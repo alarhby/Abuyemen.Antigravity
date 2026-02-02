@@ -6,10 +6,29 @@ import { AppModule } from './app.module';
 
   async function bootstrap() {
     const app = await NestFactory.create<NestExpressApplication>(AppModule);
+    
+    const allowedOrigins = [
+      'https://abuyemen.vercel.app',
+      'http://localhost:3000',
+      'http://localhost:8081',
+      'http://10.151.119.75:3000',
+      'http://10.151.119.75:8081',
+    ];
+
     app.enableCors({
-      origin: '*',
+      origin: (origin, callback) => {
+        // Allow requests with no origin (like mobile apps or curl requests)
+        if (!origin) return callback(null, true);
+        
+        if (allowedOrigins.includes(origin)) {
+          callback(null, true);
+        } else {
+          callback(new Error('Not allowed by CORS'));
+        }
+      },
       methods: 'GET,HEAD,PUT,PATCH,POST,DELETE,OPTIONS',
       allowedHeaders: 'Content-Type,Accept,Authorization,X-User-Id',
+      credentials: true,
     });
 
     app.useStaticAssets(join(process.cwd(), 'public'), {
