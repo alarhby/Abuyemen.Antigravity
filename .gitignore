@@ -1,0 +1,14 @@
+node_modules
+dist
+.next
+.expo
+build
+coverage
+*.log
+.DS_Store
+.env
+.env.local
+.env.production.local
+.vercel
+public/uploads/*
+!public/uploads/.gitkeep

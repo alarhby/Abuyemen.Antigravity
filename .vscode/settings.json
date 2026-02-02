@@ -1,0 +1,17 @@
+{
+    "chat.tools.terminal.autoApprove": {
+        "dir": true,
+        "npx kill-port": true,
+        "npm run start:dev": true,
+        "npx expo": true,
+        "Push-Location": true,
+        "Get-NetTCPConnection": true,
+        "Get-Process": true,
+        "Set-Location": true,
+        "/^cmd /c \"cd /d d:\\\\Work\\\\AI\\\\AbuyemenV0\\.1\\\\api && npm run start:dev\"$/": {
+            "approve": true,
+            "matchCommandLine": true
+        },
+        "npm list": true
+    }
+}
