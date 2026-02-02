@@ -1,4 +1,4 @@
-import { Controller, Get, Post, Body, Patch, Param, Delete, Query, Put } from '@nestjs/common';
+import { Controller, Get, Post, Body, Patch, Param, Delete, Query, Put, Logger } from '@nestjs/common';
 import { SandrylaService } from './sandryla.service';
 import { 
   CreateSandrylaProductDto, 
@@ -12,6 +12,8 @@ import {
 
 @Controller('sandryla')
 export class SandrylaController {
+  private readonly logger = new Logger(SandrylaController.name);
+  
   constructor(private readonly sandrylaService: SandrylaService) {}
 
   // --- PUBLIC/USER PRODUCT ENDPOINTS ---
@@ -48,8 +50,16 @@ export class SandrylaController {
   // --- CATEGORY ENDPOINTS ---
 
   @Get('categories')
-  getCategories() {
-    return this.sandrylaService.getAllCategories();
+  async getCategories() {
+    try {
+      this.logger.debug('Fetching sandryla categories');
+      const categories = await this.sandrylaService.getAllCategories();
+      this.logger.debug(`Successfully fetched ${categories.length} categories`);
+      return categories;
+    } catch (error) {
+      this.logger.error('Error fetching categories:', error);
+      throw error;
+    }
   }
 
   // --- ADMIN ENDPOINTS ---
