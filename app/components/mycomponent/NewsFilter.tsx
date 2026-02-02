@@ -1,0 +1,125 @@
+import React from 'react';
+import { View, Text, ScrollView, TouchableOpacity, StyleSheet, TextInput } from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
+
+interface NewsFilterProps {
+  searchQuery: string;
+  onSearchChange: (text: string) => void;
+  selectedCategory: string;
+  onCategoryChange: (category: string) => void;
+}
+
+const categories = [
+  { id: 'all', label: 'الكل' },
+  { id: 'politics', label: 'سياسة' },
+  { id: 'sports', label: 'رياضة' },
+  { id: 'economy', label: 'اقتصاد' },
+  { id: 'expatriates', label: 'المغتربين' },
+];
+
+export const NewsFilter: React.FC<NewsFilterProps> = ({
+  searchQuery,
+  onSearchChange,
+  selectedCategory,
+  onCategoryChange,
+}) => {
+  return (
+    <View style={styles.container}>
+      {/* Search Bar */}
+      <View style={styles.searchContainer}>
+        <Ionicons name="search" size={20} color="#4CAF50" style={styles.searchIcon} />
+        <TextInput
+          style={styles.searchInput}
+          placeholder="ابحث عن الأخبار ..."
+          value={searchQuery}
+          onChangeText={onSearchChange}
+          placeholderTextColor="#999"
+          textAlign="right"
+        />
+      </View>
+
+      {/* Category Tabs */}
+      <ScrollView 
+        horizontal 
+        showsHorizontalScrollIndicator={false}
+        style={styles.categoriesScroll}
+        contentContainerStyle={styles.categoriesContent}
+      >
+        {categories.map((category) => (
+          <TouchableOpacity
+            key={category.id}
+            style={[
+              styles.categoryTab,
+              selectedCategory === category.id && styles.categoryTabActive
+            ]}
+            onPress={() => onCategoryChange(category.id)}
+          >
+            <Text
+              style={[
+                styles.categoryText,
+                selectedCategory === category.id && styles.categoryTextActive
+              ]}
+            >
+              {category.label}
+            </Text>
+          </TouchableOpacity>
+        ))}
+      </ScrollView>
+    </View>
+  );
+};
+
+const styles = StyleSheet.create({
+  container: {
+    backgroundColor: '#fff',
+    paddingHorizontal: 16,
+    paddingTop: 12,
+    paddingBottom: 8,
+    gap: 12,
+  },
+  searchContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: '#f5f5f5',
+    borderRadius: 8,
+    paddingHorizontal: 12,
+    height: 44,
+  },
+  searchIcon: {
+    marginLeft: 8,
+  },
+  searchInput: {
+    flex: 1,
+    fontSize: 14,
+    color: '#333',
+    paddingVertical: 0,
+  },
+  categoriesScroll: {
+    marginHorizontal: -16,
+  },
+  categoriesContent: {
+    paddingHorizontal: 16,
+    gap: 8,
+    flexDirection: 'row-reverse',
+  },
+  categoryTab: {
+    paddingHorizontal: 20,
+    paddingVertical: 8,
+    borderRadius: 20,
+    backgroundColor: '#fff',
+    borderWidth: 1,
+    borderColor: '#e0e0e0',
+  },
+  categoryTabActive: {
+    backgroundColor: '#333',
+    borderColor: '#333',
+  },
+  categoryText: {
+    fontSize: 14,
+    color: '#666',
+  },
+  categoryTextActive: {
+    color: '#fff',
+    fontWeight: '500',
+  },
+});

@@ -1,0 +1,47 @@
+
+import { Controller, Get, Post, Patch, Delete, Body, Param, Query } from '@nestjs/common';
+import { UsersService } from './users.service';
+import { User } from '@prisma/client';
+
+@Controller('users')
+export class UsersController {
+  constructor(private readonly usersService: UsersService) {}
+
+  @Get()
+  async findAll(
+    @Query('skip') skip?: string,
+    @Query('take') take?: string,
+  ): Promise<User[]> {
+    return this.usersService.findAll({
+      skip: Number(skip) || 0,
+      take: Number(take) || 20,
+      orderBy: { createdAt: 'desc' },
+    });
+  }
+
+  @Get(':id')
+  async findOne(@Param('id') id: string): Promise<User | null> {
+    return this.usersService.findOne({ id });
+  }
+
+  @Post()
+  async create(@Body() data: any): Promise<User> {
+    return this.usersService.createUser(data);
+  }
+
+  @Patch(':id')
+  async update(
+    @Param('id') id: string,
+    @Body() data: any,
+  ): Promise<User> {
+    return this.usersService.updateUser({
+      where: { id },
+      data,
+    });
+  }
+
+  @Delete(':id')
+  async remove(@Param('id') id: string): Promise<User> {
+    return this.usersService.deleteUser({ id });
+  }
+}

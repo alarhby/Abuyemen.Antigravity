@@ -1,0 +1,176 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum UserRole {
+  VISITOR
+  MEMBER
+  PROFESSIONAL
+  ADMIN
+}
+
+model User {
+  id            String         @id @default(uuid())
+  email         String         @unique
+  phone         String?        @unique
+  password      String
+  name          String
+  role          UserRole       @default(VISITOR)
+  createdAt     DateTime       @default(now())
+  updatedAt     DateTime       @updatedAt
+  driverProfile DriverProfile?
+  homeBusiness  HomeBusiness?
+  listings      Listing[]
+  stories       Story[]
+  parcels       Parcel[]
+  trips         Trip[]         @relation("PassengerTrips")
+}
+
+model DriverProfile {
+  id             String   @id @default(uuid())
+  userId         String   @unique
+  user           User     @relation(fields: [userId], references: [id])
+  licenseNumber  String
+  vehicleType    String
+  vehiclePlate   String
+  route          String?
+  isVerified     Boolean  @default(false)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+  organizedTrips Trip[]   @relation("DriverTrips")
+}
+
+enum FacilityType {
+  SCHOOL
+  HOSPITAL
+  INSURANCE
+  OTHER
+}
+
+model ServiceFacility {
+  id          String       @id @default(uuid())
+  name        String
+  type        FacilityType
+  description String?
+  address     String?
+  location    String?
+  phone       String?
+  website     String?
+  rating      Float?       @default(0)
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @default(now())
+}
+
+model HomeBusiness {
+  id          String    @id @default(uuid())
+  userId      String    @unique
+  user        User      @relation(fields: [userId], references: [id])
+  name        String
+  description String?
+  products    Product[]
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+}
+
+model Product {
+  id          String       @id @default(uuid())
+  businessId  String
+  business    HomeBusiness @relation(fields: [businessId], references: [id])
+  name        String
+  description String?
+  price       Float
+  imageUrl    String?
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
+}
+
+enum ListingType {
+  JOB
+  REAL_ESTATE
+  USED_ITEM
+}
+
+model Listing {
+  id          String      @id @default(uuid())
+  userId      String
+  user        User        @relation(fields: [userId], references: [id])
+  type        ListingType
+  title       String
+  description String
+  price       Float?
+  location    String?
+  status      String      @default("ACTIVE")
+  createdAt   DateTime    @default(now())
+  updatedAt   DateTime    @updatedAt
+}
+
+model Trip {
+  id             String        @id @default(uuid())
+  driverId       String
+  driver         DriverProfile @relation("DriverTrips", fields: [driverId], references: [id])
+  passengerId    String?
+  passenger      User?         @relation("PassengerTrips", fields: [passengerId], references: [id])
+  origin         String
+  destination    String
+  departureTime  DateTime
+  availableSeats Int
+  pricePerSeat   Float
+  status         String        @default("SCHEDULED")
+  createdAt      DateTime      @default(now())
+  updatedAt      DateTime      @updatedAt
+}
+
+model Parcel {
+  id          String   @id @default(uuid())
+  userId      String
+  user        User     @relation(fields: [userId], references: [id])
+  description String
+  weight      Float?
+  origin      String
+  destination String
+  status      String   @default("PENDING")
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+enum ContentType {
+  NEWS
+  STORY
+  PORT_STATUS
+}
+
+model Content {
+  id        String      @id @default(uuid())
+  type      ContentType
+  title     String
+  body      String
+  imageUrl  String?
+  source    String?
+  createdAt DateTime    @default(now())
+  updatedAt DateTime    @updatedAt
+}
+
+model Story {
+  id          String   @id @default(uuid())
+  userId      String
+  user        User     @relation(fields: [userId], references: [id])
+  title       String
+  content     String
+  isPublished Boolean  @default(false)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model NewsSource {
+  id        String   @id @default(uuid())
+  name      String
+  url       String   @unique
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}

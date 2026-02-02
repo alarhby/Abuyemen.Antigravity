@@ -1,0 +1,948 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// enum UserRole {
+//   VISITOR
+//   MEMBER
+//   PROFESSIONAL
+//   ADMIN
+// }
+
+
+model User {
+  id            String         @id @default(uuid())
+  email         String         @unique
+  phone         String?        @unique
+  password      String
+  name          String
+  role          String         @default("USER")
+  roleId        String?
+  roleData      Role?          @relation(fields: [roleId], references: [id])
+  createdAt     DateTime       @default(now())
+  updatedAt     DateTime       @updatedAt
+  driverProfile DriverProfile?
+  homeBusiness  HomeBusiness?
+  listings      Listing[]
+  stories       Story[]
+  parcels       Parcel[]
+  trips         Trip[]         @relation("PassengerTrips")
+  sheinOrders    SheinOrder[]
+  sheinReviews   SheinReview[]
+  classifiedAds  ClassifiedAd[]
+  sandrylaOrders SandrylaOrder[]
+  souqProducts   SouqProduct[]
+  souqReviews    SouqProductReview[]
+  souqOrders     SouqOrder[]
+  souqCart       SouqCart?
+}
+
+model Role {
+  id          String   @id @default(uuid())
+  name        String   @unique
+  description String?
+  users       User[]
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+
+model DriverProfile {
+  id             String   @id @default(uuid())
+  userId         String   @unique
+  user           User     @relation(fields: [userId], references: [id])
+  licenseNumber  String
+  vehicleType    String
+  vehiclePlate   String
+  route          String?
+  isVerified     Boolean  @default(false)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+  organizedTrips Trip[]   @relation("DriverTrips")
+}
+
+// enum FacilityType {
+//   SCHOOL
+//   HOSPITAL
+//   INSURANCE
+//   OTHER
+// }
+
+
+model ServiceFacility {
+  id          String       @id @default(uuid())
+  name        String
+  type        String
+  description String?
+  address     String?
+  location    String?
+  phone       String?
+  website     String?
+  rating      Float?       @default(0)
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @default(now())
+}
+
+model HomeBusiness {
+  id          String    @id @default(uuid())
+  userId      String    @unique
+  user        User      @relation(fields: [userId], references: [id])
+  name        String
+  description String?
+  products    Product[]
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+}
+
+model Product {
+  id          String       @id @default(uuid())
+  businessId  String
+  business    HomeBusiness @relation(fields: [businessId], references: [id])
+  name        String
+  description String?
+  price       Float
+  imageUrl    String?
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
+}
+
+// enum ListingType {
+//   JOB
+//   REAL_ESTATE
+//   USED_ITEM
+// }
+
+
+model Listing {
+  id          String      @id @default(uuid())
+  userId      String
+  user        User        @relation(fields: [userId], references: [id])
+  type        String
+  title       String
+  description String
+  price       Float?
+  location    String?
+  status      String      @default("ACTIVE")
+  createdAt   DateTime    @default(now())
+  updatedAt   DateTime    @updatedAt
+}
+
+model Trip {
+  id             String        @id @default(uuid())
+  driverId       String
+  driver         DriverProfile @relation("DriverTrips", fields: [driverId], references: [id])
+  passengerId    String?
+  passenger      User?         @relation("PassengerTrips", fields: [passengerId], references: [id])
+  origin         String
+  destination    String
+  departureTime  DateTime
+  availableSeats Int
+  pricePerSeat   Float
+  status         String        @default("SCHEDULED")
+  createdAt      DateTime      @default(now())
+  updatedAt      DateTime      @updatedAt
+}
+
+model Parcel {
+  id          String   @id @default(uuid())
+  userId      String
+  user        User     @relation(fields: [userId], references: [id])
+  description String
+  weight      Float?
+  origin      String
+  destination String
+  status      String   @default("PENDING")
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+// enum ContentType {
+//   NEWS
+//   STORY
+//   PORT_STATUS
+// }
+
+
+model Content {
+  id        String      @id @default(uuid())
+  type      String
+  title     String
+  body      String
+  imageUrl  String?
+  source    String?
+  createdAt DateTime    @default(now())
+  updatedAt DateTime    @updatedAt
+}
+
+model Story {
+  id          String   @id @default(uuid())
+  userId      String
+  user        User     @relation(fields: [userId], references: [id])
+  title       String
+  content     String
+  isPublished Boolean  @default(false)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model NewsSource {
+  id             String     @id @default(uuid())
+  name           String
+  url            String     @unique
+  logoUrl        String?
+  category       String     @default("General")
+  type           String     @default("RSS") // RSS, XML, JSON
+  contentXPath   String?    // Optional: for scraping full content
+  headers        String?    // Optional: JSON string for custom headers
+  isActive       Boolean    @default(true)
+  lastFetch      DateTime?
+  fetchStatus    String?    // SUCCESS, ERROR
+  errorCount     Int        @default(0)
+  createdAt      DateTime   @default(now())
+  updatedAt      DateTime   @updatedAt
+  items          NewsItem[]
+}
+
+model NewsItem {
+  id          String     @id @default(uuid())
+  sourceId    String
+  source      NewsSource @relation(fields: [sourceId], references: [id])
+  title       String
+  summary     String?
+  content     String?
+  url         String     @unique
+  imageUrl    String?
+  publishedAt DateTime
+  isBreaking  Boolean    @default(false)
+  viewCount   Int        @default(0)
+  createdAt   DateTime   @default(now())
+  updatedAt   DateTime   @updatedAt
+
+  @@index([publishedAt])
+  @@index([sourceId])
+}
+
+model CronLog {
+  id        String   @id @default(uuid())
+  startTime DateTime
+  endTime   DateTime?
+  status    String   // RUNNING, SUCCESS, ERROR
+  messages  String?
+  stats     String?  // JSON string
+  createdAt DateTime @default(now())
+}
+
+model NewsSettings {
+  id                    String   @id // singleton "main"
+  breakingKeywords      String   // JSON array string
+  breakingTimeWindow    Int      @default(30) // minutes - how long news is considered breaking
+  maxBreakingNews       Int      @default(5) // maximum number of breaking news to show
+  autoFetchInterval     Int      @default(15) // minutes
+  enableNightMode       Boolean  @default(false)
+  nightStartHour        Int      @default(22)
+  nightEndHour          Int      @default(8)
+  nightInterval         Int      @default(60)
+  updatedAt             DateTime @updatedAt
+}
+
+model Tag {
+  id        String   @id @default(uuid())
+  name      String   @unique
+  count     Int      @default(0)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+// ============================================
+// CLASSIFIED ADS SYSTEM (إعلانات مبوبة)
+// ============================================
+
+model AdCategory {
+  id          String    @id @default(uuid())
+  nameAr      String
+  nameEn      String
+  icon        String?   // Icon name for UI
+  color       String    @default("#3B82F6")
+  order       Int       @default(0)
+  isActive    Boolean   @default(true)
+  parentId    String?   // For subcategories
+  parent      AdCategory? @relation("CategoryParent", fields: [parentId], references: [id])
+  children    AdCategory[] @relation("CategoryParent")
+  ads         ClassifiedAd[]
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  @@index([isActive])
+  @@index([order])
+}
+
+model ClassifiedAd {
+  id              String       @id @default(uuid())
+  userId          String
+  user            User         @relation(fields: [userId], references: [id])
+  categoryId      String
+  category        AdCategory   @relation(fields: [categoryId], references: [id])
+  
+  // Basic Info
+  title           String
+  description     String
+  price           Float?
+  currency        String       @default("SAR")
+  isNegotiable    Boolean      @default(false)
+  
+  // Location
+  city            String
+  district        String?
+  
+  // Contact
+  contactPhone    String?
+  contactWhatsApp String?
+  showPhone       Boolean      @default(true)
+  showWhatsApp    Boolean      @default(true)
+  
+  // Media
+  images          AdImage[]
+  
+  // Status & Moderation
+  status          AdStatus     @default(PENDING)
+  isFeatured      Boolean      @default(false)
+  isPromoted      Boolean      @default(false)
+  promotionExpiry DateTime?
+  
+  // Statistics
+  viewCount       Int          @default(0)
+  favoriteCount   Int          @default(0)
+  
+  // Reports
+  reports         AdReport[]
+  
+  // Relations
+  favorites       AdFavorite[]
+  
+  createdAt       DateTime     @default(now())
+  updatedAt       DateTime     @updatedAt
+
+  @@index([status])
+  @@index([categoryId])
+  @@index([userId])
+  @@index([city])
+  @@index([isFeatured])
+  @@index([createdAt])
+}
+
+model AdImage {
+  id          String       @id @default(uuid())
+  adId        String
+  ad          ClassifiedAd @relation(fields: [adId], references: [id], onDelete: Cascade)
+  url         String
+  order       Int          @default(0)
+  createdAt   DateTime     @default(now())
+}
+
+model AdFavorite {
+  id          String       @id @default(uuid())
+  adId        String
+  ad          ClassifiedAd @relation(fields: [adId], references: [id], onDelete: Cascade)
+  userId      String
+  createdAt   DateTime     @default(now())
+
+  @@unique([adId, userId])
+}
+
+model AdReport {
+  id          String       @id @default(uuid())
+  adId        String
+  ad          ClassifiedAd @relation(fields: [adId], references: [id], onDelete: Cascade)
+  reporterId  String
+  reason      String
+  details     String?
+  status      ReportStatus @default(PENDING)
+  createdAt   DateTime     @default(now())
+  resolvedAt  DateTime?
+  resolvedBy  String?
+}
+
+enum AdStatus {
+  PENDING     // بانتظار الموافقة
+  ACTIVE      // نشط
+  REJECTED    // مرفوض
+  SOLD        // تم البيع
+  EXPIRED     // منتهي
+  HIDDEN      // مخفي
+}
+
+enum ReportStatus {
+  PENDING
+  REVIEWING
+  RESOLVED
+  DISMISSED
+}
+
+model PushSubscription {
+  id        String   @id @default(uuid())
+  endpoint  String   @unique
+  keys      String   // JSON string
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model SheinOrder {
+  id              String         @id @default(uuid())
+  userId          String
+  user            User           @relation(fields: [userId], references: [id])
+  cartLink        String
+  description     String?
+  totalPrice      Float?
+  appFee          Float?
+  shippingFee     Float?
+  finalPrice      Float?
+  currency        String         @default("SAR")
+  status          String         @default("PENDINGREVIEW") // PENDINGREVIEW, PENDINGPAYMENT, PAID, PURCHASED, SHIPPED_TO_KSA, IN_KSA, SHIPPED_TO_YEMEN, READY_FOR_PICKUP, DELIVERED, COMPLETED, CANCELLED
+  paymentProofUrl String?
+  
+  // Reshipping Details (Set by Admin)
+  warehouseStatus     String? // ARRIVED_KSA, REPACKAGED
+  yemenShipmentDetails String? // JSON: { pickupPoint, deliveryPersonName, deliveryPersonPhone }
+  
+  trackingNumber  String?
+  
+  createdAt       DateTime       @default(now())
+  updatedAt       DateTime       @updatedAt
+  
+  reviews         SheinReview[]
+}
+
+model SheinReview {
+  id              String     @id @default(uuid())
+  orderId         String
+  order           SheinOrder @relation(fields: [orderId], references: [id])
+  userId          String
+  user            User       @relation(fields: [userId], references: [id])
+  serviceRating   Int
+  appRating       Int
+  deliveryRating  Int
+  comment         String?
+  createdAt       DateTime   @default(now())
+}
+
+model SheinSettings {
+  id              String     @id @default("main")
+  feeType         String     @default("FIXED") // FIXED, PERCENTAGE
+  feeValue        Float      @default(0)
+  ksaAddress      String?    // The address where items are initially shipped to in KSA
+  updatedAt       DateTime   @updatedAt
+}
+
+model SheinStatus {
+  id              String     @id @default(uuid())
+  labelAr         String
+  labelEn         String
+  value           String     @unique
+  color           String     @default("#3B82F6")
+  order           Int        @default(0)
+  createdAt       DateTime   @default(now())
+}
+
+// ============================================
+// SANDRYLA MARKET (SHEIN Returns)
+// ============================================
+
+model SandrylaProduct {
+  id              String           @id @default(uuid())
+  name            String
+  description     String?
+  category        String
+  marketType      String           @default("شي ان") // "شي ان" or "سوق الملح"
+  size            String
+  weight          Float?           // Weight in Kg
+  quantity        Int              @default(1)
+  price           Float
+  shippingFeeKsa  Float            @default(0)
+  sheinLink       String?
+  images          SandrylaImage[]
+  isActive        Boolean          @default(true)
+  orderItems      SandrylaOrderItem[]
+  createdAt       DateTime         @default(now())
+  updatedAt       DateTime         @updatedAt
+
+  @@index([category])
+  @@index([marketType])
+  @@index([isActive])
+}
+
+model SandrylaImage {
+  id        String          @id @default(uuid())
+  productId String
+  product   SandrylaProduct @relation(fields: [productId], references: [id], onDelete: Cascade)
+  url       String
+  order     Int             @default(0)
+  createdAt DateTime        @default(now())
+}
+
+model SandrylaOrder {
+  id              String              @id @default(uuid())
+  userId          String
+  user            User                @relation(fields: [userId], references: [id])
+  
+  // Customer Info (Fetched or Manual)
+  customerName    String
+  customerPhone   String
+  
+  // Address
+  country         String
+  city            String
+  district        String
+  street          String
+  houseNumber     String
+  
+  // Payment & Totals
+  paymentMethod   SandrylaPaymentMethod @default(CASH_ON_DELIVERY)
+  totalPrice      Float
+  totalShipping   Float
+  finalPrice      Float
+  
+  status          SandrylaOrderStatus   @default(PENDING)
+  
+  items           SandrylaOrderItem[]
+  
+  createdAt       DateTime            @default(now())
+  updatedAt       DateTime            @updatedAt
+
+  @@index([userId])
+  @@index([status])
+}
+
+model SandrylaOrderItem {
+  id          String          @id @default(uuid())
+  orderId     String
+  order       SandrylaOrder   @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  productId   String
+  product     SandrylaProduct @relation(fields: [productId], references: [id])
+  price       Float
+  shippingFee Float
+  quantity    Int             @default(1)
+}
+
+model SandrylaCategory {
+  id        String   @id @default(uuid())
+  name      String   @unique
+  nameAr    String?
+  description String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model SandrylaSettings {
+  id              String   @id @default("main")
+  whatsappNumber  String
+  bankName        String?
+  iban            String?
+  accountHolder   String?
+  maxShippingFee  Float    @default(30)
+  updatedAt       DateTime @updatedAt
+}
+
+enum SandrylaOrderStatus {
+  PENDING
+  PAID
+  SHIPPED
+  DELIVERED
+  CANCELED
+}
+
+enum SandrylaPaymentMethod {
+  BANK_TRANSFER
+  CASH_ON_DELIVERY
+}
+
+// ============================================
+// SOUQ ONLINE SHOPPING MODULE (سوق أبو يمن)
+// ============================================
+
+model SouqCategory {
+  id          String    @id @default(uuid())
+  name        String
+  description String?
+  icon        String?   // Icon name for UI
+  color       String    @default("#10B981")
+  imageUrl    String?   // Category image
+  order       Int       @default(0)
+  isActive    Boolean   @default(true)
+  parentId    String?   // For subcategories
+  parent      SouqCategory? @relation("CategoryParent", fields: [parentId], references: [id])
+  children    SouqCategory[] @relation("CategoryParent")
+  products    SouqProduct[]
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  @@index([isActive])
+  @@index([order])
+}
+
+model SouqProduct {
+  id              String    @id @default(uuid())
+  name            String
+  description     String
+  shortDescription String?
+  nameEn          String?
+  
+  // Pricing
+  price           Float
+  compareAtPrice  Float?    // Original price for showing discounts
+  costPrice       Float?    // For seller reference
+  currency        String    @default("SAR")
+  
+  // Inventory
+  sku             String?   @unique  // Stock Keeping Unit
+  barcode         String?   @unique
+  quantity        Int       @default(0)
+  trackInventory  Boolean   @default(true)
+  allowBackorders Boolean   @default(false)
+  
+  // Organization
+  categoryId      String
+  category        SouqCategory @relation(fields: [categoryId], references: [id])
+  sellerId        String?   // User who listed the product
+  seller          User?     @relation(fields: [sellerId], references: [id])
+  tags            String[]  // Array of tags
+  
+  // Media
+  images          SouqProductImage[]
+  
+  // Attributes (e.g., size, color, material)
+  attributes      SouqProductAttribute[]
+  variants        SouqProductVariant[]
+  
+  // Shipping
+  weight          Float?    // in kg
+  dimensions      String?   // JSON: { length, width, height }
+  shippingClass   String?   // standard, express, free
+  
+  // SEO & Marketing
+  metaTitle       String?
+  metaDescription String?
+  isFeatured      Boolean   @default(false)
+  isActive        Boolean   @default(true)
+  
+  // Statistics
+  viewCount       Int       @default(0)
+  salesCount      Int       @default(0)
+  rating          Float     @default(0)
+  reviewCount     Int       @default(0)
+  
+  // Reviews
+  reviews         SouqProductReview[]
+  
+  // Relations
+  orderItems      SouqOrderItem[]
+  cartItems       SouqCartItem[]
+  
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+
+  @@index([categoryId])
+  @@index([sellerId])
+  @@index([isActive])
+  @@index([isFeatured])
+  @@index([price])
+}
+
+model SouqProductImage {
+  id          String      @id @default(uuid())
+  productId   String
+  product     SouqProduct @relation(fields: [productId], references: [id], onDelete: Cascade)
+  url         String
+  alt         String?     // Alt text for accessibility
+  order       Int         @default(0)
+  isPrimary   Boolean     @default(false)
+  createdAt   DateTime    @default(now())
+}
+
+model SouqProductAttribute {
+  id          String      @id @default(uuid())
+  productId   String
+  product     SouqProduct @relation(fields: [productId], references: [id], onDelete: Cascade)
+  name        String      // e.g., "Color", "Size"
+  values      String[]    // e.g., ["Red", "Blue", "Green"]
+  createdAt   DateTime    @default(now())
+}
+
+model SouqProductVariant {
+  id          String      @id @default(uuid())
+  productId   String
+  product     SouqProduct @relation(fields: [productId], references: [id], onDelete: Cascade)
+  sku         String?     @unique
+  price       Float?      // Override product price if different
+  quantity    Int         @default(0)
+  options     String      // JSON: { "Color": "Red", "Size": "Large" }
+  imageUrl    String?     // Variant-specific image
+  isActive    Boolean     @default(true)
+  createdAt   DateTime    @default(now())
+  updatedAt   DateTime    @updatedAt
+}
+
+model SouqProductReview {
+  id          String      @id @default(uuid())
+  productId   String
+  product     SouqProduct @relation(fields: [productId], references: [id], onDelete: Cascade)
+  userId      String
+  user        User        @relation(fields: [userId], references: [id])
+  rating      Int         // 1-5 stars
+  title       String?
+  comment     String?
+  isVerified  Boolean     @default(false)  // Verified purchase
+  isActive    Boolean     @default(true)
+  createdAt   DateTime    @default(now())
+  updatedAt   DateTime    @updatedAt
+
+  @@index([productId])
+  @@index([userId])
+}
+
+// Shopping Cart
+model SouqCart {
+  id          String      @id @default(uuid())
+  userId      String?     @unique  // Null for guest carts
+  user        User?       @relation(fields: [userId], references: [id])
+  sessionId   String?     // For guest users
+  items       SouqCartItem[]
+  
+  // Cart totals (calculated)
+  subtotal    Float       @default(0)
+  shipping    Float       @default(0)
+  discount    Float       @default(0)
+  tax         Float       @default(0)
+  total       Float       @default(0)
+  
+  // Coupon
+  couponCode  String?
+  
+  createdAt   DateTime    @default(now())
+  updatedAt   DateTime    @updatedAt
+
+  @@index([userId])
+  @@index([sessionId])
+}
+
+model SouqCartItem {
+  id          String      @id @default(uuid())
+  cartId      String
+  cart        SouqCart    @relation(fields: [cartId], references: [id], onDelete: Cascade)
+  productId   String
+  product     SouqProduct @relation(fields: [productId], references: [id])
+  variantId   String?     // If product has variants
+  quantity    Int         @default(1)
+  price       Float       // Price at time of adding to cart
+  
+  createdAt   DateTime    @default(now())
+  updatedAt   DateTime    @updatedAt
+
+  @@unique([cartId, productId, variantId])
+}
+
+// Orders
+model SouqOrder {
+  id              String    @id @default(uuid())
+  orderNumber     String    @unique  // Human-readable order number (e.g., SOUQ-2024-0001)
+  
+  // Customer Info
+  userId          String
+  user            User      @relation(fields: [userId], references: [id])
+  
+  // Shipping Address
+  shippingName    String
+  shippingPhone   String
+  shippingCountry String
+  shippingCity    String
+  shippingDistrict String?
+  shippingStreet  String
+  shippingHouse   String?
+  shippingZip     String?
+  
+  // Billing Address (if different)
+  billingSameAsShipping Boolean @default(true)
+  billingName     String?
+  billingPhone    String?
+  billingCountry  String?
+  billingCity     String?
+  billingDistrict String?
+  billingStreet   String?
+  billingHouse    String?
+  
+  // Order Items
+  items           SouqOrderItem[]
+  
+  // Pricing
+  subtotal        Float
+  shippingCost    Float
+  discount        Float     @default(0)
+  tax             Float     @default(0)
+  total           Float
+  
+  // Coupon
+  couponCode      String?
+  couponDiscount  Float     @default(0)
+  
+  // Payment
+  paymentMethod   SouqPaymentMethod
+  paymentStatus   SouqPaymentStatus @default(PENDING)
+  paidAt          DateTime?
+  
+  // Order Status
+  status          SouqOrderStatus @default(PENDING)
+  
+  // Shipping
+  shippingMethod  String?   // standard, express
+  trackingNumber  String?
+  shippedAt       DateTime?
+  deliveredAt     DateTime?
+  
+  // Notes
+  customerNote    String?
+  adminNote       String?
+  
+  // Timestamps
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+
+  @@index([userId])
+  @@index([status])
+  @@index([paymentStatus])
+  @@index([createdAt])
+}
+
+model SouqOrderItem {
+  id          String      @id @default(uuid())
+  orderId     String
+  order       SouqOrder   @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  productId   String
+  product     SouqProduct @relation(fields: [productId], references: [id])
+  variantId   String?
+  variantName String?     // Snapshot of variant info
+  productName String      // Snapshot of product name
+  sku         String?     // Snapshot of SKU
+  
+  // Pricing at time of purchase
+  price       Float
+  quantity    Int
+  total       Float
+  
+  createdAt   DateTime    @default(now())
+}
+
+// Coupons/Discounts
+model SouqCoupon {
+  id              String    @id @default(uuid())
+  code            String    @unique
+  description     String?
+  
+  // Discount Type
+  type            SouqCouponType
+  value           Float     // Percentage or fixed amount
+  
+  // Limits
+  minOrderAmount  Float?    // Minimum order to apply
+  maxDiscount     Float?    // Maximum discount for percentage coupons
+  usageLimit      Int?      // Total usage limit
+  usageCount      Int       @default(0)
+  perUserLimit    Int       @default(1)
+  
+  // Validity
+  startDate       DateTime?
+  endDate         DateTime?
+  isActive        Boolean   @default(true)
+  
+  // Applicability
+  applicableTo    String    @default("all") // all, categories, products
+  categoryIds     String[]  // If applicable to specific categories
+  productIds      String[]  // If applicable to specific products
+  
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+
+  @@index([code])
+  @@index([isActive])
+}
+
+// Settings
+model SouqSettings {
+  id                  String   @id @default("main")
+  
+  // Store Info
+  storeName           String   @default("سوق أبو يمن")
+  storeDescription    String?
+  storeLogo           String?
+  
+  // Contact
+  contactPhone        String?
+  contactEmail        String?
+  contactWhatsApp     String?
+  
+  // Shipping
+  freeShippingThreshold Float? // Free shipping for orders above this amount
+  standardShippingCost  Float  @default(0)
+  expressShippingCost   Float  @default(0)
+  
+  // Tax
+  taxRate             Float    @default(0) // Percentage
+  taxIncluded         Boolean  @default(true)
+  
+  // Currency
+  currency            String   @default("SAR")
+  currencySymbol      String   @default("ر.س")
+  
+  // Order Settings
+  orderPrefix         String   @default("SOUQ")
+  autoConfirmOrders   Boolean  @default(false)
+  
+  // Payment Methods
+  enableCOD           Boolean  @default(true)  // Cash on Delivery
+  enableBankTransfer  Boolean  @default(true)
+  enableOnlinePayment Boolean  @default(false)
+  
+  // Bank Details
+  bankName            String?
+  bankAccountName     String?
+  bankAccountNumber   String?
+  bankIban            String?
+  
+  updatedAt           DateTime @updatedAt
+}
+
+// Enums
+enum SouqPaymentMethod {
+  COD               // Cash on Delivery
+  BANK_TRANSFER
+  ONLINE_PAYMENT
+}
+
+enum SouqPaymentStatus {
+  PENDING
+  PAID
+  FAILED
+  REFUNDED
+  PARTIALLY_REFUNDED
+}
+
+enum SouqOrderStatus {
+  PENDING           // Waiting for confirmation
+  CONFIRMED         // Order confirmed
+  PROCESSING        // Preparing items
+  SHIPPED           // Items shipped
+  OUT_FOR_DELIVERY  // Out for delivery
+  DELIVERED         // Delivered to customer
+  CANCELLED         // Cancelled
+  REFUNDED          // Refunded
+  ON_HOLD           // On hold
+}
+
+enum SouqCouponType {
+  PERCENTAGE
+  FIXED_AMOUNT
+  FREE_SHIPPING
+}

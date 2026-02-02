@@ -1,0 +1,295 @@
+<!doctype html>
+<html dir="rtl" lang="ar">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>روابط Expo - أبو يمن</title>
+    <script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.3/build/qrcode.min.js"></script>
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      body {
+        font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        min-height: 100vh;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        padding: 20px;
+      }
+
+      .container {
+        background: white;
+        border-radius: 20px;
+        padding: 40px;
+        max-width: 800px;
+        width: 100%;
+        box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+      }
+
+      h1 {
+        color: #333;
+        margin-bottom: 10px;
+        font-size: 32px;
+      }
+
+      .subtitle {
+        color: #666;
+        margin-bottom: 40px;
+        font-size: 16px;
+      }
+
+      .qr-section {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 30px;
+        margin-bottom: 40px;
+      }
+
+      .qr-card {
+        background: #f8f9fa;
+        border-radius: 15px;
+        padding: 25px;
+        text-align: center;
+      }
+
+      .qr-card h2 {
+        color: #4caf50;
+        margin-bottom: 15px;
+        font-size: 20px;
+      }
+
+      .qr-code {
+        background: white;
+        padding: 15px;
+        border-radius: 10px;
+        margin: 15px auto;
+        display: inline-block;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+      }
+
+      .link-section {
+        background: #f8f9fa;
+        border-radius: 15px;
+        padding: 25px;
+        margin-bottom: 30px;
+      }
+
+      .link-section h3 {
+        color: #333;
+        margin-bottom: 15px;
+        font-size: 18px;
+      }
+
+      .link {
+        background: white;
+        padding: 15px;
+        border-radius: 8px;
+        margin-bottom: 10px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        transition: transform 0.2s;
+      }
+
+      .link:hover {
+        transform: translateX(-5px);
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+      }
+
+      .link code {
+        color: #4caf50;
+        font-size: 14px;
+        word-break: break-all;
+        flex: 1;
+      }
+
+      .copy-btn {
+        background: #4caf50;
+        color: white;
+        border: none;
+        padding: 8px 15px;
+        border-radius: 6px;
+        cursor: pointer;
+        margin-right: 10px;
+        font-size: 13px;
+        transition: background 0.3s;
+      }
+
+      .copy-btn:hover {
+        background: #45a049;
+      }
+
+      .copy-btn:active {
+        transform: scale(0.95);
+      }
+
+      .instructions {
+        background: #e3f2fd;
+        border-right: 4px solid #2196f3;
+        padding: 20px;
+        border-radius: 10px;
+        margin-top: 30px;
+      }
+
+      .instructions h3 {
+        color: #1976d2;
+        margin-bottom: 15px;
+      }
+
+      .instructions ol {
+        margin-right: 20px;
+        color: #555;
+        line-height: 1.8;
+      }
+
+      .badge {
+        display: inline-block;
+        background: #4caf50;
+        color: white;
+        padding: 3px 10px;
+        border-radius: 12px;
+        font-size: 12px;
+        margin-right: 5px;
+      }
+
+      @media (max-width: 768px) {
+        .qr-section {
+          grid-template-columns: 1fr;
+        }
+
+        .container {
+          padding: 20px;
+        }
+
+        h1 {
+          font-size: 24px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <h1>📱 روابط تطبيق أبو يمن</h1>
+      <p class="subtitle">
+        استخدم الروابط أو QR Code أدناه لفتح التطبيق على هاتفك
+      </p>
+
+      <!-- QR Codes Section -->
+      <div class="qr-section">
+        <div class="qr-card">
+          <h2>📱 للهاتف المحمول</h2>
+          <div class="qr-code">
+            <canvas id="qr-mobile"></canvas>
+          </div>
+          <p style="color: #666; font-size: 13px">
+            امسح باستخدام تطبيق Expo Go
+          </p>
+        </div>
+
+        <div class="qr-card">
+          <h2>🌐 للمتصفح (Web)</h2>
+          <div class="qr-code">
+            <canvas id="qr-web"></canvas>
+          </div>
+          <p style="color: #666; font-size: 13px">افتح في المتصفح مباشرة</p>
+        </div>
+      </div>
+
+      <!-- Links Section -->
+      <div class="link-section">
+        <h3>🔗 الروابط المباشرة</h3>
+
+        <div class="link">
+          <code id="expo-link">exp://192.168.8.200:8081</code>
+          <button class="copy-btn" onclick="copyToClipboard('expo-link')">
+            نسخ
+          </button>
+        </div>
+
+        <div class="link">
+          <code id="web-link">http://192.168.8.200:8081</code>
+          <button class="copy-btn" onclick="copyToClipboard('web-link')">
+            نسخ
+          </button>
+        </div>
+
+        <div class="link">
+          <code id="localhost-link">http://localhost:8081</code>
+          <button class="copy-btn" onclick="copyToClipboard('localhost-link')">
+            نسخ
+          </button>
+        </div>
+      </div>
+
+      <!-- Instructions -->
+      <div class="instructions">
+        <h3>📋 كيفية الاستخدام:</h3>
+        <ol>
+          <li>
+            <strong>للهاتف:</strong> نزّل تطبيق
+            <span class="badge">Expo Go</span> من App Store أو Google Play
+          </li>
+          <li>افتح تطبيق Expo Go واضغط على <strong>"Scan QR code"</strong></li>
+          <li>امسح QR Code أعلاه (📱 للهاتف المحمول)</li>
+          <li>سيتم تحميل التطبيق تلقائياً على هاتفك</li>
+        </ol>
+        <br />
+        <p>
+          <strong>ملاحظة:</strong> تأكد أن هاتفك وجهاز الكمبيوتر على نفس شبكة
+          الـ WiFi
+        </p>
+      </div>
+    </div>
+
+    <script>
+      // Generate QR Codes
+      QRCode.toCanvas(
+        document.getElementById("qr-mobile"),
+        "exp://192.168.8.200:8081",
+        {
+          width: 200,
+          margin: 2,
+          color: {
+            dark: "#000000",
+            light: "#ffffff",
+          },
+        },
+      );
+
+      QRCode.toCanvas(
+        document.getElementById("qr-web"),
+        "http://192.168.8.200:8081",
+        {
+          width: 200,
+          margin: 2,
+          color: {
+            dark: "#4CAF50",
+            light: "#ffffff",
+          },
+        },
+      );
+
+      // Copy to clipboard function
+      function copyToClipboard(elementId) {
+        const element = document.getElementById(elementId);
+        const text = element.textContent;
+
+        navigator.clipboard.writeText(text).then(() => {
+          const btn = event.target;
+          btn.textContent = "✓ تم النسخ";
+          btn.style.background = "#45a049";
+
+          setTimeout(() => {
+            btn.textContent = "نسخ";
+            btn.style.background = "#4CAF50";
+          }, 2000);
+        });
+      }
+    </script>
+  </body>
+</html>

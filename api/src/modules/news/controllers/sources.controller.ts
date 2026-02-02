@@ -1,0 +1,60 @@
+import { Controller, Get, Post, Body, Param, Delete, Put } from '@nestjs/common';
+import { SourcesService } from '../services/sources.service';
+import { FetcherService } from '../services/fetcher.service';
+import { Prisma } from '@prisma/client';
+
+@Controller('sources')
+export class SourcesController {
+  constructor(
+    private readonly sourcesService: SourcesService,
+    private readonly fetcherService: FetcherService
+  ) {}
+
+  @Post()
+  create(@Body() createSourceDto: Prisma.NewsSourceCreateInput) {
+    return this.sourcesService.create(createSourceDto);
+  }
+
+  @Get()
+  async findAll() {
+    try {
+      return await this.sourcesService.findAll();
+    } catch (error) {
+      console.error('Error in findAll sources controller:', error);
+      // Return empty array instead of throwing to prevent 500 error
+      return [];
+    }
+  }
+
+  @Get(':id')
+  findOne(@Param('id') id: string) {
+    return this.sourcesService.findOne(id);
+  }
+
+  @Put(':id')
+  update(@Param('id') id: string, @Body() updateSourceDto: Prisma.NewsSourceUpdateInput) {
+    return this.sourcesService.update(id, updateSourceDto);
+  }
+
+  @Delete(':id')
+  remove(@Param('id') id: string) {
+    return this.sourcesService.remove(id);
+  }
+
+  @Post(':id/fetch')
+  async triggerFetch(@Param('id') id: string) {
+    const source = await this.sourcesService.findOne(id);
+    if (!source) throw new Error('Source not found');
+    return this.fetcherService.fetchSource(source);
+  }
+
+  @Post('fetch-all')
+  async triggerFetchAll() {
+    return this.fetcherService.runFetcher();
+  }
+
+  @Delete(':id/news')
+  async clearNews(@Param('id') id: string) {
+    return this.sourcesService.clearNews(id);
+  }
+}

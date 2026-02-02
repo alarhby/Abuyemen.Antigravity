@@ -1,0 +1,306 @@
+import AsyncStorage from '@react-native-async-storage/async-storage';
+
+const AUTHENTICA_API_URL = 'https://api.authentica.sa/api/v2';
+const AUTHENTICA_API_KEY = '$2y$10$1suNo7KWCY6jEyhxKb/5UuxOjgmPzlSRL0r5Q585lNWjGiZ7Jw9TS';
+const TEMPLATE_ID = 31; // Default template ID for OTP
+
+export interface User {
+  id: string;
+  name: string;
+  phone: string;
+  country: 'yemen' | 'saudi';
+  createdAt: string;
+}
+
+interface SendOTPResponse {
+  success: boolean;
+  message?: string;
+  error?: string;
+}
+
+interface VerifyOTPResponse {
+  success: boolean;
+  message?: string;
+  error?: string;
+}
+
+class AuthService {
+  private currentUser: User | null = null;
+
+  // Send OTP to phone number
+  async sendOTP(phone: string): Promise<SendOTPResponse> {
+    try {
+      // Format phone number (should include country code)
+      const formattedPhone = this.formatPhoneNumber(phone);
+      
+      const fallbackEmail = `${formattedPhone.replace(/\+/g, '')}@temp.authentica.sa`;
+      
+      const response = await fetch(`${AUTHENTICA_API_URL}/send-otp`, {
+        method: 'POST',
+        headers: {
+          'Accept': 'application/json',
+          'X-Authorization': AUTHENTICA_API_KEY,
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          method: 'sms',
+          phone: formattedPhone,
+          template_id: TEMPLATE_ID,
+          fallback_email: fallbackEmail,
+        }),
+      });
+
+      const data = await response.json();
+
+      if (response.ok) {
+        return { success: true, message: 'تم إرسال رمز التحقق بنجاح' };
+      } else {
+        return { success: false, error: data.message || 'فشل إرسال رمز التحقق' };
+      }
+    } catch (error) {
+      console.error('Send OTP Error:', error);
+      return { success: false, error: 'حدث خطأ في الاتصال. يرجى المحاولة مرة أخرى' };
+    }
+  }
+
+  // Verify OTP
+  async verifyOTP(phone: string, otp: string): Promise<VerifyOTPResponse> {
+    try {
+      const formattedPhone = this.formatPhoneNumber(phone);
+      
+      // Authentica requires email field, using a fallback since we only collect phone
+      const fallbackEmail = `${formattedPhone.replace(/\+/g, '')}@temp.authentica.sa`;
+      
+      const response = await fetch(`${AUTHENTICA_API_URL}/verify-otp`, {
+        method: 'POST',
+        headers: {
+          'Accept': 'application/json',
+          'X-Authorization': AUTHENTICA_API_KEY,
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          phone: formattedPhone,
+          otp: otp,
+        }),
+      });
+
+      const data = await response.json();
+      console.log('Verify OTP Response:', { status: response.status, data });
+
+      if (response.ok) {
+        return { success: true, message: 'تم التحقق بنجاح' };
+      } else {
+        return { success: false, error: data.message || 'رمز التحقق غير صحيح' };
+      }
+    } catch (error) {
+      console.error('Verify OTP Error:', error);
+      return { success: false, error: 'حدث خطأ في التحقق. يرجى المحاولة مرة أخرى' };
+    }
+  }
+
+  // Format phone number to international format
+  private formatPhoneNumber(phone: string): string {
+    // Remove any spaces, dashes, or parentheses
+    let cleaned = phone.replace(/[\s\-\(\)]/g, '');
+    
+    // If it starts with 0, remove it
+    if (cleaned.startsWith('0')) {
+      cleaned = cleaned.substring(1);
+    }
+    
+    // Add country code if not present
+    if (!cleaned.startsWith('+')) {
+      // Assume Saudi if starts with 5, Yemen if starts with 7
+      if (cleaned.startsWith('5')) {
+        cleaned = '+966' + cleaned;
+      } else if (cleaned.startsWith('7')) {
+        cleaned = '+967' + cleaned;
+      }
+    }
+    
+    return cleaned;
+  }
+
+  // Detect country from phone number
+  detectCountry(phone: string): 'yemen' | 'saudi' | null {
+    const cleaned = phone.replace(/[\s\-\(\)]/g, '');
+    
+    if (cleaned.startsWith('+966') || cleaned.startsWith('966') || cleaned.startsWith('05')) {
+      return 'saudi';
+    } else if (cleaned.startsWith('+967') || cleaned.startsWith('967') || cleaned.startsWith('07')) {
+      return 'yemen';
+    }
+    
+    return null;
+  }
+
+  // Register new user
+  async register(name: string, phone: string, otp: string): Promise<{ success: boolean; user?: User; error?: string }> {
+    try {
+      // First verify OTP
+      const verifyResult = await this.verifyOTP(phone, otp);
+      
+      if (!verifyResult.success) {
+        return { success: false, error: verifyResult.error };
+      }
+
+      // Create user object
+      const country = this.detectCountry(phone);
+      if (!country) {
+        return { success: false, error: 'رقم الهاتف غير صالح' };
+      }
+
+      const formattedPhone = this.formatPhoneNumber(phone);
+      
+      // Create user in backend database
+      try {
+        const response = await fetch('http://localhost:3001/users', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            email: `${formattedPhone.replace(/\+/g, '')}@abuyemen.app`,
+            phone: formattedPhone,
+            password: 'oauth-user', // Placeholder since we use OTP
+            name,
+            role: 'USER'
+          })
+        });
+
+        if (!response.ok) {
+          console.error('Failed to create user in database');
+          return { success: false, error: 'فشل إنشاء الحساب في قاعدة البيانات' };
+        }
+
+        const dbUser = await response.json();
+        
+        const user: User = {
+          id: dbUser.id,
+          name: dbUser.name,
+          phone: dbUser.phone,
+          country,
+          createdAt: dbUser.createdAt,
+        };
+
+        // Save user to AsyncStorage
+        await AsyncStorage.setItem('user', JSON.stringify(user));
+        await AsyncStorage.setItem('isAuthenticated', 'true');
+        
+        this.currentUser = user;
+
+        return { success: true, user };
+      } catch (error) {
+        console.error('Backend user creation error:', error);
+        return { success: false, error: 'فشل الاتصال بالخادم' };
+      }
+    } catch (error) {
+      console.error('Register Error:', error);
+      return { success: false, error: 'فشل إنشاء الحساب. يرجى المحاولة مرة أخرى' };
+    }
+  }
+
+  // Sign in existing user
+  async signIn(phone: string, otp: string): Promise<{ success: boolean; user?: User; error?: string }> {
+    try {
+      // Verify OTP
+      const verifyResult = await this.verifyOTP(phone, otp);
+      
+      if (!verifyResult.success) {
+        return { success: false, error: verifyResult.error };
+      }
+
+      const formattedPhone = this.formatPhoneNumber(phone);
+      
+      // Try to fetch user from backend database
+      try {
+        const response = await fetch(`http://localhost:3001/users?phone=${encodeURIComponent(formattedPhone)}`);
+        
+        if (response.ok) {
+          const users = await response.json();
+          
+          if (users && users.length > 0) {
+            const dbUser = users[0];
+            const country = this.detectCountry(phone);
+            
+            const user: User = {
+              id: dbUser.id,
+              name: dbUser.name,
+              phone: dbUser.phone,
+              country: country || 'saudi',
+              createdAt: dbUser.createdAt,
+            };
+            
+            await AsyncStorage.setItem('user', JSON.stringify(user));
+            await AsyncStorage.setItem('isAuthenticated', 'true');
+            this.currentUser = user;
+            
+            return { success: true, user };
+          }
+        }
+      } catch (error) {
+        console.error('Backend user fetch error:', error);
+      }
+      
+      // Fallback: Check local storage
+      const storedUser = await AsyncStorage.getItem('user');
+      
+      if (storedUser) {
+        const user: User = JSON.parse(storedUser);
+        
+        // Check if phone matches
+        if (user.phone === formattedPhone) {
+          await AsyncStorage.setItem('isAuthenticated', 'true');
+          this.currentUser = user;
+          return { success: true, user };
+        }
+      }
+
+      // If user not found, return error
+      return { success: false, error: 'الحساب غير موجود. يرجى التسجيل أولاً' };
+    } catch (error) {
+      console.error('Sign In Error:', error);
+      return { success: false, error: 'فشل تسجيل الدخول. يرجى المحاولة مرة أخرى' };
+    }
+  }
+
+  // Sign out
+  async signOut(): Promise<void> {
+    try {
+      await AsyncStorage.setItem('isAuthenticated', 'false');
+      this.currentUser = null;
+    } catch (error) {
+      console.error('Sign Out Error:', error);
+    }
+  }
+
+  // Check if user is authenticated
+  async isAuthenticated(): Promise<boolean> {
+    try {
+      const isAuth = await AsyncStorage.getItem('isAuthenticated');
+      return isAuth === 'true';
+    } catch (error) {
+      return false;
+    }
+  }
+
+  // Get current user
+  async getCurrentUser(): Promise<User | null> {
+    try {
+      if (this.currentUser) {
+        return this.currentUser;
+      }
+
+      const storedUser = await AsyncStorage.getItem('user');
+      if (storedUser) {
+        this.currentUser = JSON.parse(storedUser);
+        return this.currentUser;
+      }
+
+      return null;
+    } catch (error) {
+      console.error('Get Current User Error:', error);
+      return null;
+    }
+  }
+}
+
+export const authService = new AuthService();
