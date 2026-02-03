@@ -12,42 +12,58 @@ const allowedOrigins = [
   'http://10.151.119.75:8081',
 ];
 
-let cachedServer: Express;
+let cachedServer: Express | null = null;
 
 async function createNestApp() {
   if (cachedServer) {
     return cachedServer;
   }
 
-  const expressApp = express();
-  const app = await NestFactory.create(
-    AppModule,
-    new ExpressAdapter(expressApp),
-    { logger: ['error', 'warn'] }
-  );
+  try {
+    const expressApp = express();
 
-  app.enableCors({
-    origin: (origin, callback) => {
-      if (!origin) return callback(null, true);
-      if (allowedOrigins.includes(origin)) {
-        callback(null, true);
-      } else {
-        callback(new Error('Not allowed by CORS'));
-      }
-    },
-    methods: ['GET', 'HEAD', 'PUT', 'PATCH', 'POST', 'DELETE', 'OPTIONS'],
-    allowedHeaders: ['Content-Type', 'Accept', 'Authorization', 'X-User-Id'],
-    credentials: true,
-    preflightContinue: false,
-    optionsSuccessStatus: 204,
-  });
+    // Basic health check to avoid 500 on root path
+    expressApp.get('/', (_req, res) => {
+      res.status(200).send('OK');
+    });
 
-  await app.init();
-  cachedServer = expressApp;
-  return expressApp;
+    const app = await NestFactory.create(
+      AppModule,
+      new ExpressAdapter(expressApp),
+      { logger: ['error', 'warn'] }
+    );
+
+    app.enableCors({
+      origin: (origin, callback) => {
+        if (!origin) return callback(null, true);
+        if (allowedOrigins.includes(origin)) {
+          callback(null, true);
+        } else {
+          callback(new Error('Not allowed by CORS'));
+        }
+      },
+      methods: ['GET', 'HEAD', 'PUT', 'PATCH', 'POST', 'DELETE', 'OPTIONS'],
+      allowedHeaders: ['Content-Type', 'Accept', 'Authorization', 'X-User-Id'],
+      credentials: true,
+      preflightContinue: false,
+      optionsSuccessStatus: 204,
+    });
+
+    await app.init();
+    cachedServer = expressApp;
+    return expressApp;
+  } catch (error) {
+    console.error('Failed to initialize Nest app:', error);
+    throw error;
+  }
 }
 
 export default async (req, res) => {
-  const server = await createNestApp();
-  return server(req, res);
+  try {
+    const server = await createNestApp();
+    return server(req, res);
+  } catch (error) {
+    console.error('Request failed:', error);
+    res.status(500).json({ error: 'Internal Server Error' });
+  }
 };
