@@ -64,6 +64,11 @@ export default async (req, res) => {
     return server(req, res);
   } catch (error) {
     console.error('Request failed:', error);
-    res.status(500).json({ error: 'Internal Server Error' });
+    // Return the actual error to the client for debugging
+    res.status(500).json({ 
+      error: 'Internal Server Error',
+      message: error.message,
+      stack: error.stack
+    });
   }
 };
