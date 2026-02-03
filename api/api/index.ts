@@ -2,7 +2,7 @@ import { NestFactory } from '@nestjs/core';
 import { AppModule } from '../src/app.module';
 import { ExpressAdapter } from '@nestjs/platform-express';
 import { INestApplication } from '@nestjs/common';
-import express from 'express';
+import express, { Express } from 'express';
 
 const allowedOrigins = [
   'https://abuyemen.vercel.app',
@@ -12,11 +12,11 @@ const allowedOrigins = [
   'http://10.151.119.75:8081',
 ];
 
-let cachedApp: INestApplication;
+let cachedServer: Express;
 
 async function createNestApp() {
-  if (cachedApp) {
-    return cachedApp;
+  if (cachedServer) {
+    return cachedServer;
   }
 
   const expressApp = express();
@@ -43,7 +43,7 @@ async function createNestApp() {
   });
 
   await app.init();
-  cachedApp = app;
+  cachedServer = expressApp;
   return expressApp;
 }
 
