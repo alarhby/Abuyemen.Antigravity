@@ -23,12 +23,15 @@ import { AppModule } from './app.module';
         if (allowedOrigins.includes(origin)) {
           callback(null, true);
         } else {
+          console.log(`CORS blocked origin: ${origin}`);
           callback(new Error('Not allowed by CORS'));
         }
       },
-      methods: 'GET,HEAD,PUT,PATCH,POST,DELETE,OPTIONS',
-      allowedHeaders: 'Content-Type,Accept,Authorization,X-User-Id',
+      methods: ['GET', 'HEAD', 'PUT', 'PATCH', 'POST', 'DELETE', 'OPTIONS'],
+      allowedHeaders: ['Content-Type', 'Accept', 'Authorization', 'X-User-Id'],
       credentials: true,
+      preflightContinue: false,
+      optionsSuccessStatus: 204,
     });
 
     app.useStaticAssets(join(process.cwd(), 'public'), {
