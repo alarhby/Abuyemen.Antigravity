@@ -12,10 +12,19 @@ export class SupabaseService {
     const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
     this.bucket = process.env.SUPABASE_STORAGE_BUCKET || 'uploads';
 
-    if (url && key) {
-      this.client = createClient(url, key, {
-        auth: { persistSession: false },
-      });
+    // Only initialize Supabase if both URL and key are provided and valid
+    if (url && key && url.trim() !== '' && key.trim() !== '') {
+      try {
+        this.client = createClient(url, key, {
+          auth: { persistSession: false },
+        });
+        console.log('✅ Supabase client initialized successfully');
+      } catch (error) {
+        console.error('❌ Failed to initialize Supabase client:', error.message);
+        this.client = null;
+      }
+    } else {
+      console.warn('⚠️ Supabase not configured - SUPABASE_URL or SUPABASE_SERVICE_ROLE_KEY missing');
     }
   }
 
