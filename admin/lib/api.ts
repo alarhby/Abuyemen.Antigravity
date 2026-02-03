@@ -85,7 +85,8 @@ export interface NewsSource {
 class ApiService {
   private async fetchApi(endpoint: string, options?: RequestInit, retries = 2): Promise<any> {
     try {
-        const response = await fetch(`${API_BASE_URL}${endpoint}`, {
+        const url = `${API_BASE_URL}${endpoint.startsWith('/') ? endpoint : '/' + endpoint}`;
+        const response = await fetch(url, {
           ...options,
           headers: {
             'Content-Type': 'application/json',
