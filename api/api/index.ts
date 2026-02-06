@@ -6,7 +6,9 @@ import express, { Express } from 'express';
 
 const allowedOrigins = [
   'https://abuyemen.vercel.app',
+  'https://abuyemen-admin.vercel.app',
   'http://localhost:3000',
+  'http://localhost:3001',
   'http://localhost:8081',
   'http://10.151.119.75:3000',
   'http://10.151.119.75:8081',
