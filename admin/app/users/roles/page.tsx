@@ -218,35 +218,28 @@ export default function RolesPage() {
                       </FormItem>
                     )}
                   />
-                  <FormField
-                    control={form.control}
-                    name="modules"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>الوحدات المسموح بها</FormLabel>
-                        <div className="grid gap-2 sm:grid-cols-2">
-                          {MODULE_OPTIONS.map((option) => (
-                            <label key={option.key} className="flex items-center gap-2">
-                              <Checkbox
-                                checked={(field.value || []).includes(option.key)}
-                                onCheckedChange={(checked) => {
-                                  const current = new Set(field.value || []);
-                                  if (checked === true) {
-                                    current.add(option.key);
-                                  } else {
-                                    current.delete(option.key);
-                                  }
-                                  field.onChange(Array.from(current));
-                                }}
-                              />
-                              <span className="text-sm text-muted-foreground">{option.label}</span>
-                            </label>
-                          ))}
+                  <div className="space-y-3">
+                    <label className="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70">الوحدات المسموح بها</label>
+                    <div className="grid gap-3 sm:grid-cols-2">
+                      {MODULE_OPTIONS.map((option) => (
+                        <div key={option.key} className="flex items-center space-x-2">
+                          <Checkbox
+                            id={`module-${option.key}`}
+                            checked={form.watch('modules')?.includes(option.key) || false}
+                            onCheckedChange={(checked) => {
+                              const currentModules = form.getValues('modules') || [];
+                              if (checked) {
+                                form.setValue('modules', [...currentModules, option.key], { shouldDirty: true });
+                              } else {
+                                form.setValue('modules', currentModules.filter(m => m !== option.key), { shouldDirty: true });
+                              }
+                            }}
+                          />
+                          <label htmlFor={`module-${option.key}`} className="text-sm text-muted-foreground cursor-pointer">{option.label}</label>
                         </div>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
+                      ))}
+                    </div>
+                  </div>
                   <DialogFooter className="pt-6 sm:justify-start gap-2 flex-shrink-0">
                     <Button type="submit" className="emerald-gradient text-white">إضافة الدور</Button>
                     <Button type="button" variant="ghost" onClick={() => setIsAddDialogOpen(false)}>إلغاء</Button>
@@ -397,35 +390,28 @@ export default function RolesPage() {
                   </FormItem>
                 )}
               />
-              <FormField
-                control={form.control}
-                name="modules"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>الوحدات المسموح بها</FormLabel>
-                    <div className="grid gap-2 sm:grid-cols-2">
-                      {MODULE_OPTIONS.map((option) => (
-                        <label key={option.key} className="flex items-center gap-2">
-                          <Checkbox
-                            checked={(field.value || []).includes(option.key)}
-                            onCheckedChange={(checked) => {
-                              const current = new Set(field.value || []);
-                              if (checked === true) {
-                                current.add(option.key);
-                              } else {
-                                current.delete(option.key);
-                              }
-                              field.onChange(Array.from(current));
-                            }}
-                          />
-                          <span className="text-sm text-muted-foreground">{option.label}</span>
-                        </label>
-                      ))}
+              <div className="space-y-3">
+                <label className="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70">الوحدات المسموح بها</label>
+                <div className="grid gap-3 sm:grid-cols-2">
+                  {MODULE_OPTIONS.map((option) => (
+                    <div key={option.key} className="flex items-center space-x-2">
+                      <Checkbox
+                        id={`edit-module-${option.key}`}
+                        checked={form.watch('modules')?.includes(option.key) || false}
+                        onCheckedChange={(checked) => {
+                          const currentModules = form.getValues('modules') || [];
+                          if (checked) {
+                            form.setValue('modules', [...currentModules, option.key], { shouldDirty: true });
+                          } else {
+                            form.setValue('modules', currentModules.filter(m => m !== option.key), { shouldDirty: true });
+                          }
+                        }}
+                      />
+                      <label htmlFor={`edit-module-${option.key}`} className="text-sm text-muted-foreground cursor-pointer">{option.label}</label>
                     </div>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
+                  ))}
+                </div>
+              </div>
               <DialogFooter className="pt-6 sm:justify-start gap-2 flex-shrink-0">
                 <Button type="submit" className="emerald-gradient text-white">تحديث</Button>
                 <Button type="button" variant="ghost" onClick={() => setIsEditDialogOpen(false)}>إلغاء</Button>
