@@ -185,10 +185,10 @@ export default function RolesPage() {
                 إضافة دور جديد
               </Button>
             </DialogTrigger>
-            <DialogContent className="sm:max-w-[425px] border-border/50">
+            <DialogContent className="sm:max-w-[550px] border-border/50 max-h-[90vh] overflow-y-auto">
               <DialogHeader>
                 <DialogTitle>إضافة دور جديد</DialogTitle>
-                <DialogDescription>قم بتعريف اسم الدور ووصفه هنا.</DialogDescription>
+                <DialogDescription>قم بتعريف اسم الدور ووصفه والوحدات المسموح بها.</DialogDescription>
               </DialogHeader>
               <Form {...form}>
                 <form onSubmit={form.handleSubmit(handleCreateRole)} className="space-y-4 pt-4 text-right" dir="rtl">
@@ -365,7 +365,7 @@ export default function RolesPage() {
 
       {/* Edit Dialog */}
       <Dialog open={isEditDialogOpen} onOpenChange={setIsEditDialogOpen}>
-        <DialogContent className="sm:max-w-[425px] border-border/50">
+        <DialogContent className="sm:max-w-[550px] border-border/50 max-h-[90vh] overflow-y-auto">
           <DialogHeader>
             <DialogTitle>تعديل بيانات الدور</DialogTitle>
           </DialogHeader>
