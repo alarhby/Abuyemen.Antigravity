@@ -10,8 +10,7 @@ import { X, Plus, Save, AlertCircle, Zap, Clock, ListOrdered, RefreshCw, Moon } 
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Switch } from '@/components/ui/switch';
-
-const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001';
+import { API_URL } from '@/lib/api';
 
 interface BreakingNewsSettings {
   breakingKeywords: string[];

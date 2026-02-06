@@ -8,6 +8,7 @@ import { ExternalLink, Search, Calendar, Landmark, ArrowRight, ChevronLeft, Chev
 import { Skeleton } from "@/components/ui/skeleton";
 import { Input } from "@/components/ui/input";
 import { motion, AnimatePresence } from "framer-motion";
+import { API_URL } from "@/lib/api";
 
 const containerVariants = {
   hidden: { opacity: 0 },
@@ -21,8 +22,6 @@ const itemVariants = {
   hidden: { y: 20, opacity: 0 },
   visible: { y: 0, opacity: 1 }
 };
-
-const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001';
 
 interface NewsItem {
   id: string;
