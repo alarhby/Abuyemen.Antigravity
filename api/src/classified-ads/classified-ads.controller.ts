@@ -15,6 +15,8 @@ import {
 } from '@nestjs/common';
 import { ClassifiedAdsService } from './classified-ads.service';
 import { AdStatus, ReportStatus } from '@prisma/client';
+import { ModuleAccess } from '../common/decorators/module-access.decorator';
+import { ModuleAccessGuard } from '../common/guards/module-access.guard';
 
 // Simple auth guard - in production, use proper JWT guard
 function extractUserId(req: any): string {
@@ -211,16 +213,22 @@ export class ClassifiedAdsController {
 
   // ==================== ADMIN ENDPOINTS ====================
 
+  @UseGuards(ModuleAccessGuard)
+  @ModuleAccess('CLASSIFIED_ADS')
   @Post('admin/seed-categories')
   async seedCategories() {
     return this.adsService.seedCategories();
   }
 
+  @UseGuards(ModuleAccessGuard)
+  @ModuleAccess('CLASSIFIED_ADS')
   @Get('admin/stats')
   async getStats() {
     return this.adsService.getStats();
   }
 
+  @UseGuards(ModuleAccessGuard)
+  @ModuleAccess('CLASSIFIED_ADS')
   @Get('admin/all')
   async getAllAdsForAdmin(
     @Query('status') status?: AdStatus,
@@ -234,6 +242,8 @@ export class ClassifiedAdsController {
     });
   }
 
+  @UseGuards(ModuleAccessGuard)
+  @ModuleAccess('CLASSIFIED_ADS')
   @Patch('admin/:id/moderate')
   async moderateAd(
     @Param('id') id: string,
@@ -242,6 +252,8 @@ export class ClassifiedAdsController {
     return this.adsService.moderateAd(id, action);
   }
 
+  @UseGuards(ModuleAccessGuard)
+  @ModuleAccess('CLASSIFIED_ADS')
   @Patch('admin/:id/feature')
   async featureAd(
     @Param('id') id: string,
@@ -250,6 +262,8 @@ export class ClassifiedAdsController {
     return this.adsService.featureAd(id, isFeatured);
   }
 
+  @UseGuards(ModuleAccessGuard)
+  @ModuleAccess('CLASSIFIED_ADS')
   @Patch('admin/:id/promote')
   async promoteAd(
     @Param('id') id: string,
@@ -258,6 +272,8 @@ export class ClassifiedAdsController {
     return this.adsService.promoteAd(id, days);
   }
 
+  @UseGuards(ModuleAccessGuard)
+  @ModuleAccess('CLASSIFIED_ADS')
   @Post('admin/categories')
   async createCategory(@Body() body: {
     nameAr: string;
@@ -270,6 +286,8 @@ export class ClassifiedAdsController {
     return this.adsService.createCategory(body);
   }
 
+  @UseGuards(ModuleAccessGuard)
+  @ModuleAccess('CLASSIFIED_ADS')
   @Put('admin/categories/:id')
   async updateCategory(
     @Param('id') id: string,
@@ -286,6 +304,8 @@ export class ClassifiedAdsController {
     return this.adsService.updateCategory(id, body);
   }
 
+  @UseGuards(ModuleAccessGuard)
+  @ModuleAccess('CLASSIFIED_ADS')
   @Delete('admin/categories/:id')
   async deleteCategory(@Param('id') id: string) {
     return this.adsService.deleteCategory(id);
@@ -293,11 +313,15 @@ export class ClassifiedAdsController {
 
   // ==================== ADMIN REPORTS ====================
 
+  @UseGuards(ModuleAccessGuard)
+  @ModuleAccess('CLASSIFIED_ADS')
   @Get('admin/reports')
   async getReports(@Query('status') status?: ReportStatus) {
     return this.adsService.getReports(status);
   }
 
+  @UseGuards(ModuleAccessGuard)
+  @ModuleAccess('CLASSIFIED_ADS')
   @Patch('admin/reports/:id/resolve')
   async resolveReport(
     @Request() req,

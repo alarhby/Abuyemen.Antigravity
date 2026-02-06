@@ -1,6 +1,10 @@
-import { Controller, Get, Put, Body } from '@nestjs/common';
+import { Controller, Get, Put, Body, UseGuards } from '@nestjs/common';
 import { SettingsService } from '../services/settings.service';
+import { ModuleAccess } from '../../../common/decorators/module-access.decorator';
+import { ModuleAccessGuard } from '../../../common/guards/module-access.guard';
 
+@UseGuards(ModuleAccessGuard)
+@ModuleAccess('NEWS')
 @Controller('settings')
 export class SettingsController {
   constructor(private readonly settingsService: SettingsService) {}

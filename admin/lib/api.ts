@@ -1,4 +1,5 @@
 const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001';
+const ADMIN_USER_ID = process.env.NEXT_PUBLIC_ADMIN_USER_ID;
 
 // Export API_URL for use in components
 export const API_URL = API_BASE_URL;
@@ -32,6 +33,7 @@ export interface Role {
   id: string;
   name: string;
   description?: string;
+  modules?: string[];
   createdAt: string;
   updatedAt: string;
 }
@@ -90,6 +92,7 @@ class ApiService {
           ...options,
           headers: {
             'Content-Type': 'application/json',
+            ...(ADMIN_USER_ID ? { 'X-User-Id': ADMIN_USER_ID } : {}),
             ...(options?.headers || {}),
           },
         });
@@ -511,6 +514,7 @@ class ApiService {
 
     const response = await fetch(`${API_BASE_URL}/upload/image`, {
       method: 'POST',
+      headers: ADMIN_USER_ID ? { 'X-User-Id': ADMIN_USER_ID } : undefined,
       body: formData,
     });
 

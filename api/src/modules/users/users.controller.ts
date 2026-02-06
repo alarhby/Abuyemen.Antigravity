@@ -1,8 +1,12 @@
 
-import { Controller, Get, Post, Patch, Delete, Body, Param, Query } from '@nestjs/common';
+import { Controller, Get, Post, Patch, Delete, Body, Param, Query, UseGuards } from '@nestjs/common';
 import { UsersService } from './users.service';
 import { User } from '@prisma/client';
+import { ModuleAccess } from '../../common/decorators/module-access.decorator';
+import { ModuleAccessGuard } from '../../common/guards/module-access.guard';
 
+@UseGuards(ModuleAccessGuard)
+@ModuleAccess('USERS')
 @Controller('users')
 export class UsersController {
   constructor(private readonly usersService: UsersService) {}

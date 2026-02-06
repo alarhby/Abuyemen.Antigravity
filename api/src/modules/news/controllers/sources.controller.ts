@@ -1,8 +1,12 @@
-import { Controller, Get, Post, Body, Param, Delete, Put } from '@nestjs/common';
+import { Controller, Get, Post, Body, Param, Delete, Put, UseGuards } from '@nestjs/common';
 import { SourcesService } from '../services/sources.service';
 import { FetcherService } from '../services/fetcher.service';
 import { Prisma } from '@prisma/client';
+import { ModuleAccess } from '../../../common/decorators/module-access.decorator';
+import { ModuleAccessGuard } from '../../../common/guards/module-access.guard';
 
+@UseGuards(ModuleAccessGuard)
+@ModuleAccess('NEWS')
 @Controller('sources')
 export class SourcesController {
   constructor(

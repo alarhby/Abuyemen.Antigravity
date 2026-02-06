@@ -1,7 +1,11 @@
 
-import { Controller, Get, Post, Patch, Delete, Body, Param } from '@nestjs/common';
+import { Controller, Get, Post, Patch, Delete, Body, Param, UseGuards } from '@nestjs/common';
 import { RolesService } from './roles.service';
+import { ModuleAccess } from '../../common/decorators/module-access.decorator';
+import { ModuleAccessGuard } from '../../common/guards/module-access.guard';
 
+@UseGuards(ModuleAccessGuard)
+@ModuleAccess('ROLES')
 @Controller('roles')
 export class RolesController {
   constructor(private readonly rolesService: RolesService) {}

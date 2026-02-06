@@ -1,6 +1,8 @@
 
 import { Controller, Get, Post, Body, Patch, Param, Put, Query, UseGuards, Request, Delete } from '@nestjs/common';
 import { SheinService } from './shein.service';
+import { ModuleAccess } from '../common/decorators/module-access.decorator';
+import { ModuleAccessGuard } from '../common/guards/module-access.guard';
 
 @Controller('shein')
 export class SheinController {
@@ -42,11 +44,15 @@ export class SheinController {
 
   // --- ADMIN ENDPOINTS ---
 
+  @UseGuards(ModuleAccessGuard)
+  @ModuleAccess('SHEIN')
   @Get('admin/orders')
   getAdminOrders(@Query('status') status?: string) {
     return this.sheinService.getAdminOrders(status);
   }
 
+  @UseGuards(ModuleAccessGuard)
+  @ModuleAccess('SHEIN')
   @Patch('admin/orders/:id/price')
   updateOrderPrice(
     @Param('id') id: string,
@@ -55,6 +61,8 @@ export class SheinController {
     return this.sheinService.updateOrderPrice(id, body.totalPrice, body.appFee, body.shippingFee, body.currency);
   }
 
+  @UseGuards(ModuleAccessGuard)
+  @ModuleAccess('SHEIN')
   @Patch('admin/orders/:id/status')
   updateOrderStatus(
     @Param('id') id: string,
@@ -63,6 +71,8 @@ export class SheinController {
     return this.sheinService.updateOrderStatus(id, body.status);
   }
   
+  @UseGuards(ModuleAccessGuard)
+  @ModuleAccess('SHEIN')
   @Patch('admin/orders/:id/shipping')
   updateShippingDetails(
     @Param('id') id: string,
@@ -71,11 +81,15 @@ export class SheinController {
       return this.sheinService.updateShippingDetails(id, body);
   }
 
+  @UseGuards(ModuleAccessGuard)
+  @ModuleAccess('SHEIN')
   @Get('admin/settings')
   getSettings() {
     return this.sheinService.getSettings();
   }
 
+  @UseGuards(ModuleAccessGuard)
+  @ModuleAccess('SHEIN')
   @Patch('admin/settings')
   updateSettings(@Body() body: any) {
     return this.sheinService.updateSettings(body);
@@ -83,21 +97,29 @@ export class SheinController {
 
   // --- STATUS MANAGEMENT ENDPOINTS ---
 
+  @UseGuards(ModuleAccessGuard)
+  @ModuleAccess('SHEIN')
   @Get('admin/statuses')
   getStatuses() {
     return this.sheinService.getStatuses();
   }
 
+  @UseGuards(ModuleAccessGuard)
+  @ModuleAccess('SHEIN')
   @Post('admin/statuses')
   createStatus(@Body() body: any) {
     return this.sheinService.createStatus(body);
   }
 
+  @UseGuards(ModuleAccessGuard)
+  @ModuleAccess('SHEIN')
   @Patch('admin/statuses/:id')
   updateStatus(@Param('id') id: string, @Body() body: any) {
     return this.sheinService.updateStatus(id, body);
   }
 
+  @UseGuards(ModuleAccessGuard)
+  @ModuleAccess('SHEIN')
   @Delete('admin/statuses/:id')
   deleteStatus(@Param('id') id: string) {
     return this.sheinService.deleteStatus(id);

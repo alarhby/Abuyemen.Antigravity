@@ -10,6 +10,7 @@ import { NewsController } from './controllers/news.controller';
 import { SourcesController } from './controllers/sources.controller';
 import { SettingsController } from './controllers/settings.controller';
 import { NewsScheduler } from './scheduler/news.scheduler';
+import { ModuleAccessGuard } from '../../common/guards/module-access.guard';
 
 @Module({
   imports: [
@@ -24,6 +25,7 @@ import { NewsScheduler } from './scheduler/news.scheduler';
     SourcesService,
     SettingsService,
     NewsScheduler,
+    ModuleAccessGuard,
   ],
   exports: [NewsService, SourcesService, SettingsService],
 })

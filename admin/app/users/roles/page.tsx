@@ -32,6 +32,7 @@ import {
 } from "@/components/ui/table";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { Checkbox } from "@/components/ui/checkbox";
 import { 
   Dialog, 
   DialogContent, 
@@ -59,7 +60,26 @@ import { motion, AnimatePresence } from 'framer-motion';
 const roleSchema = z.object({
   name: z.string().min(2, 'الاسم يجب أن يكون حرفين على الأقل'),
   description: z.string().optional(),
+  modules: z.array(z.string()).optional(),
 });
+
+const MODULE_OPTIONS = [
+  { key: 'NEWS', label: 'إدارة الأخبار' },
+  { key: 'SHEIN', label: 'سوق شي إن' },
+  { key: 'SANDRYLA', label: 'متجر Sandryla' },
+  { key: 'CLASSIFIED_ADS', label: 'الإعلانات المبوبة' },
+  { key: 'USERS', label: 'إدارة المستخدمين' },
+  { key: 'ROLES', label: 'الأدوار والصلاحيات' },
+  { key: 'STATS', label: 'الإحصائيات' },
+  { key: 'CONTENT', label: 'المحتوى' },
+  { key: 'LISTINGS', label: 'القوائم والإعلانات' },
+  { key: 'TRIPS', label: 'الرحلات' },
+  { key: 'PARCELS', label: 'الطرود' },
+  { key: 'DRIVER_PROFILES', label: 'ملفات السائقين' },
+  { key: 'HOME_BUSINESSES', label: 'الأعمال المنزلية' },
+  { key: 'SERVICE_FACILITIES', label: 'الخدمات والمرافق' },
+  { key: 'UPLOAD', label: 'الرفع والملفات' },
+];
 
 type RoleFormValues = z.infer<typeof roleSchema>;
 
@@ -77,6 +97,7 @@ export default function RolesPage() {
     defaultValues: {
       name: '',
       description: '',
+      modules: [],
     },
   });
 
@@ -197,6 +218,35 @@ export default function RolesPage() {
                       </FormItem>
                     )}
                   />
+                  <FormField
+                    control={form.control}
+                    name="modules"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>الوحدات المسموح بها</FormLabel>
+                        <div className="grid gap-2 sm:grid-cols-2">
+                          {MODULE_OPTIONS.map((option) => (
+                            <label key={option.key} className="flex items-center gap-2">
+                              <Checkbox
+                                checked={(field.value || []).includes(option.key)}
+                                onCheckedChange={(checked) => {
+                                  const current = new Set(field.value || []);
+                                  if (checked === true) {
+                                    current.add(option.key);
+                                  } else {
+                                    current.delete(option.key);
+                                  }
+                                  field.onChange(Array.from(current));
+                                }}
+                              />
+                              <span className="text-sm text-muted-foreground">{option.label}</span>
+                            </label>
+                          ))}
+                        </div>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
                   <DialogFooter className="pt-6 sm:justify-start gap-2">
                     <Button type="submit" className="emerald-gradient text-white">إضافة الدور</Button>
                     <Button type="button" variant="ghost" onClick={() => setIsAddDialogOpen(false)}>إلغاء</Button>
@@ -228,6 +278,7 @@ export default function RolesPage() {
                 <TableRow>
                   <TableHead className="text-right">الدور</TableHead>
                   <TableHead className="text-right">الوصف</TableHead>
+                  <TableHead className="text-right">الوحدات</TableHead>
                   <TableHead className="text-right">تاريخ الإضافة</TableHead>
                   <TableHead className="text-left">التحكم</TableHead>
                 </TableRow>
@@ -236,11 +287,11 @@ export default function RolesPage() {
                 <AnimatePresence mode="popLayout">
                   {loading ? (
                     <TableRow>
-                      <TableCell colSpan={4} className="h-32 text-center text-muted-foreground">جاري التحميل...</TableCell>
+                      <TableCell colSpan={5} className="h-32 text-center text-muted-foreground">جاري التحميل...</TableCell>
                     </TableRow>
                   ) : filteredRoles.length === 0 ? (
                     <TableRow>
-                      <TableCell colSpan={4} className="h-32 text-center text-muted-foreground">لا يوجد نتائج</TableCell>
+                      <TableCell colSpan={5} className="h-32 text-center text-muted-foreground">لا يوجد نتائج</TableCell>
                     </TableRow>
                   ) : (
                     filteredRoles.map((role) => (
@@ -264,6 +315,11 @@ export default function RolesPage() {
                           {role.description || 'لا يوجد وصف'}
                         </TableCell>
                         <TableCell className="text-sm text-muted-foreground">
+                          {role.modules && role.modules.length > 0
+                            ? `${role.modules.length} وحدة`
+                            : 'لا يوجد'}
+                        </TableCell>
+                        <TableCell className="text-sm text-muted-foreground">
                           {new Date(role.createdAt).toLocaleDateString('ar-YE')}
                         </TableCell>
                         <TableCell>
@@ -277,6 +333,7 @@ export default function RolesPage() {
                                 form.reset({
                                   name: role.name,
                                   description: role.description || '',
+                                  modules: role.modules || [],
                                 });
                                 setIsEditDialogOpen(true);
                               }}
@@ -336,6 +393,35 @@ export default function RolesPage() {
                     <FormControl>
                       <Input className="text-right" {...field} />
                     </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              <FormField
+                control={form.control}
+                name="modules"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>الوحدات المسموح بها</FormLabel>
+                    <div className="grid gap-2 sm:grid-cols-2">
+                      {MODULE_OPTIONS.map((option) => (
+                        <label key={option.key} className="flex items-center gap-2">
+                          <Checkbox
+                            checked={(field.value || []).includes(option.key)}
+                            onCheckedChange={(checked) => {
+                              const current = new Set(field.value || []);
+                              if (checked === true) {
+                                current.add(option.key);
+                              } else {
+                                current.delete(option.key);
+                              }
+                              field.onChange(Array.from(current));
+                            }}
+                          />
+                          <span className="text-sm text-muted-foreground">{option.label}</span>
+                        </label>
+                      ))}
+                    </div>
                     <FormMessage />
                   </FormItem>
                 )}

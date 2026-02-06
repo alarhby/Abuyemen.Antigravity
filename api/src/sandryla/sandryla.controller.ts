@@ -1,4 +1,4 @@
-import { Controller, Get, Post, Body, Patch, Param, Delete, Query, Put, Logger } from '@nestjs/common';
+import { Controller, Get, Post, Body, Patch, Param, Delete, Query, Put, Logger, UseGuards } from '@nestjs/common';
 import { SandrylaService } from './sandryla.service';
 import { 
   CreateSandrylaProductDto, 
@@ -9,6 +9,8 @@ import {
   CreateSandrylaCategoryDto,
   UpdateSandrylaCategoryDto
 } from './dto/sandryla.dto';
+import { ModuleAccess } from '../common/decorators/module-access.decorator';
+import { ModuleAccessGuard } from '../common/guards/module-access.guard';
 
 @Controller('sandryla')
 export class SandrylaController {
@@ -64,36 +66,50 @@ export class SandrylaController {
 
   // --- ADMIN ENDPOINTS ---
 
+  @UseGuards(ModuleAccessGuard)
+  @ModuleAccess('SANDRYLA')
   @Get('admin/products')
   getAdminAllProducts() {
     return this.sandrylaService.getAllProducts(true);
   }
 
+  @UseGuards(ModuleAccessGuard)
+  @ModuleAccess('SANDRYLA')
   @Post('admin/products')
   createProduct(@Body() dto: CreateSandrylaProductDto) {
     return this.sandrylaService.createProduct(dto);
   }
 
+  @UseGuards(ModuleAccessGuard)
+  @ModuleAccess('SANDRYLA')
   @Put('admin/products/:id')
   updateProduct(@Param('id') id: string, @Body() dto: UpdateSandrylaProductDto) {
     return this.sandrylaService.updateProduct(id, dto);
   }
 
+  @UseGuards(ModuleAccessGuard)
+  @ModuleAccess('SANDRYLA')
   @Delete('admin/products/:id')
   deleteProduct(@Param('id') id: string) {
     return this.sandrylaService.deleteProduct(id);
   }
 
+  @UseGuards(ModuleAccessGuard)
+  @ModuleAccess('SANDRYLA')
   @Get('admin/orders')
   getAllOrders() {
     return this.sandrylaService.getAllOrders();
   }
 
+  @UseGuards(ModuleAccessGuard)
+  @ModuleAccess('SANDRYLA')
   @Patch('admin/orders/:id/status')
   updateOrderStatus(@Param('id') id: string, @Body() dto: UpdateSandrylaOrderStatusDto) {
     return this.sandrylaService.updateOrderStatus(id, dto);
   }
 
+  @UseGuards(ModuleAccessGuard)
+  @ModuleAccess('SANDRYLA')
   @Patch('admin/settings')
   updateSettings(@Body() dto: UpdateSandrylaSettingsDto) {
     return this.sandrylaService.updateSettings(dto);
@@ -101,16 +117,22 @@ export class SandrylaController {
 
   // --- ADMIN CATEGORY ENDPOINTS ---
 
+  @UseGuards(ModuleAccessGuard)
+  @ModuleAccess('SANDRYLA')
   @Post('admin/categories')
   createCategory(@Body() dto: CreateSandrylaCategoryDto) {
     return this.sandrylaService.createCategory(dto);
   }
 
+  @UseGuards(ModuleAccessGuard)
+  @ModuleAccess('SANDRYLA')
   @Put('admin/categories/:id')
   updateCategory(@Param('id') id: string, @Body() dto: UpdateSandrylaCategoryDto) {
     return this.sandrylaService.updateCategory(id, dto);
   }
 
+  @UseGuards(ModuleAccessGuard)
+  @ModuleAccess('SANDRYLA')
   @Delete('admin/categories/:id')
   deleteCategory(@Param('id') id: string) {
     return this.sandrylaService.deleteCategory(id);

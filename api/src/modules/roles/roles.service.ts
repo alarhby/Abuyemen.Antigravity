@@ -19,16 +19,26 @@ export class RolesService {
     });
   }
 
-  async create(data: Prisma.RoleCreateInput): Promise<Role> {
+  async create(data: Prisma.RoleCreateInput & { modules?: string[] }): Promise<Role> {
     return this.prisma.role.create({
       data,
     });
   }
 
-  async update(id: string, data: Prisma.RoleUpdateInput): Promise<Role> {
+  async update(
+    id: string,
+    data: Prisma.RoleUpdateInput & { modules?: string[] }
+  ): Promise<Role> {
+    const { modules, ...rest } = data as Prisma.RoleUpdateInput & {
+      modules?: string[];
+    };
+
     return this.prisma.role.update({
       where: { id },
-      data,
+      data: {
+        ...rest,
+        ...(modules ? { modules: { set: modules } } : {}),
+      },
     });
   }
 
