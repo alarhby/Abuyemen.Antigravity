@@ -185,13 +185,13 @@ export default function RolesPage() {
                 إضافة دور جديد
               </Button>
             </DialogTrigger>
-            <DialogContent className="sm:max-w-[550px] border-border/50 max-h-[90vh] overflow-y-auto">
-              <DialogHeader>
+            <DialogContent className="sm:max-w-[600px] border-border/50 flex flex-col max-h-[90vh]">
+              <DialogHeader className="flex-shrink-0">
                 <DialogTitle>إضافة دور جديد</DialogTitle>
                 <DialogDescription>قم بتعريف اسم الدور ووصفه والوحدات المسموح بها.</DialogDescription>
               </DialogHeader>
               <Form {...form}>
-                <form onSubmit={form.handleSubmit(handleCreateRole)} className="space-y-4 pt-4 text-right" dir="rtl">
+                <form onSubmit={form.handleSubmit(handleCreateRole)} className="space-y-4 pt-4 text-right overflow-y-auto flex-1" dir="rtl">
                   <FormField
                     control={form.control}
                     name="name"
@@ -247,7 +247,7 @@ export default function RolesPage() {
                       </FormItem>
                     )}
                   />
-                  <DialogFooter className="pt-6 sm:justify-start gap-2">
+                  <DialogFooter className="pt-6 sm:justify-start gap-2 flex-shrink-0">
                     <Button type="submit" className="emerald-gradient text-white">إضافة الدور</Button>
                     <Button type="button" variant="ghost" onClick={() => setIsAddDialogOpen(false)}>إلغاء</Button>
                   </DialogFooter>
@@ -365,12 +365,12 @@ export default function RolesPage() {
 
       {/* Edit Dialog */}
       <Dialog open={isEditDialogOpen} onOpenChange={setIsEditDialogOpen}>
-        <DialogContent className="sm:max-w-[550px] border-border/50 max-h-[90vh] overflow-y-auto">
-          <DialogHeader>
+        <DialogContent className="sm:max-w-[600px] border-border/50 flex flex-col max-h-[90vh]">
+          <DialogHeader className="flex-shrink-0">
             <DialogTitle>تعديل بيانات الدور</DialogTitle>
           </DialogHeader>
           <Form {...form}>
-            <form onSubmit={form.handleSubmit(handleUpdateRole)} className="space-y-4 pt-4 text-right" dir="rtl">
+            <form onSubmit={form.handleSubmit(handleUpdateRole)} className="space-y-4 pt-4 text-right overflow-y-auto flex-1" dir="rtl">
               <FormField
                 control={form.control}
                 name="name"
@@ -426,7 +426,7 @@ export default function RolesPage() {
                   </FormItem>
                 )}
               />
-              <DialogFooter className="pt-6 sm:justify-start gap-2">
+              <DialogFooter className="pt-6 sm:justify-start gap-2 flex-shrink-0">
                 <Button type="submit" className="emerald-gradient text-white">تحديث</Button>
                 <Button type="button" variant="ghost" onClick={() => setIsEditDialogOpen(false)}>إلغاء</Button>
               </DialogFooter>
