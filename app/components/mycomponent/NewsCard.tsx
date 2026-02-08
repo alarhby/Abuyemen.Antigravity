@@ -1,6 +1,7 @@
 import React from 'react';
 import { View, Text, Image, TouchableOpacity, StyleSheet } from 'react-native';
 import { useRouter } from 'expo-router';
+import { fixImageUrl } from '../../src/services/api';
 
 interface NewsSource {
   name: string;
@@ -51,7 +52,7 @@ export const NewsCard: React.FC<NewsCardProps> = ({ item }) => {
       <View style={styles.imageContainer}>
         {item.imageUrl ? (
           <Image 
-            source={{ uri: item.imageUrl }} 
+            source={{ uri: fixImageUrl(item.imageUrl) }} 
             style={styles.image} 
             resizeMode="cover" 
           />

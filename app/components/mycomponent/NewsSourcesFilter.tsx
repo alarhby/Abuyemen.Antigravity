@@ -9,6 +9,8 @@ interface NewsSourcesFilterProps {
   onSearchChange: (text: string) => void;
   selectedSource: string;
   onSourceChange: (sourceId: string) => void;
+  hideSearch?: boolean;
+  hideSources?: boolean;
 }
 
 interface NewsSource {
@@ -25,6 +27,8 @@ export const NewsSourcesFilter: React.FC<NewsSourcesFilterProps> = ({
   onSearchChange,
   selectedSource,
   onSourceChange,
+  hideSearch = false,
+  hideSources = false,
 }) => {
   const router = useRouter();
   const [sources, setSources] = useState<NewsSource[]>([]);
@@ -66,106 +70,82 @@ export const NewsSourcesFilter: React.FC<NewsSourcesFilterProps> = ({
   const topSources = sources.slice(0, 5);
 
   return (
-    <View style={styles.container}>
+    <View style={[styles.container, (hideSearch || hideSources) && { gap: 0 }]}>
       {/* Search Bar */}
-      <View style={styles.searchContainer}>
-        <Ionicons name="search" size={20} color="#4CAF50" style={styles.searchIcon} />
-        <TextInput
-          style={styles.searchInput}
-          placeholder="ابحث عن الأخبار ..."
-          value={searchQuery}
-          onChangeText={onSearchChange}
-          placeholderTextColor="#999"
-          textAlign="right"
-        />
-      </View>
+      {!hideSearch && (
+        <View style={styles.searchContainer}>
+          <Ionicons name="search" size={20} color="#4CAF50" style={styles.searchIcon} />
+          <TextInput
+            style={styles.searchInput}
+            placeholder="ابحث عن الأخبار ..."
+            value={searchQuery}
+            onChangeText={onSearchChange}
+            placeholderTextColor="#999"
+            textAlign="right"
+          />
+        </View>
+      )}
 
       {/* Sources Tabs */}
-      {loading ? (
-        <View style={styles.loadingContainer}>
-          <ActivityIndicator size="small" color="#4CAF50" />
-        </View>
-      ) : (
-        <ScrollView 
-          horizontal 
-          showsHorizontalScrollIndicator={false}
-          style={styles.sourcesScroll}
-          contentContainerStyle={styles.sourcesContent}
-        >
-          {/* All Sources Tab */}
-          {/*<TouchableOpacity
-            style={[
-              styles.sourceTab,
-              selectedSource === 'all' && styles.sourceTabActive
-            ]}
-            onPress={() => onSourceChange('all')}
+      {!hideSources && (
+        loading ? (
+          <View style={styles.loadingContainer}>
+            <ActivityIndicator size="small" color="#4CAF50" />
+          </View>
+        ) : (
+          <ScrollView 
+            horizontal 
+            showsHorizontalScrollIndicator={false}
+            style={styles.sourcesScroll}
+            contentContainerStyle={styles.sourcesContent}
           >
-            <View style={[styles.sourceCircle, selectedSource === 'all' && styles.sourceCircleActive]}>
-              <Ionicons name="apps" size={24} color={selectedSource === 'all' ? '#fff' : '#4CAF50'} />
-            </View>
-            <Text style={[styles.sourceName, selectedSource === 'all' && styles.sourceNameActive]}>
-              الكل
-            </Text>
-            <View style={styles.countBadge}>
-              <Text style={styles.countText}>
-                {sources.reduce((sum, s) => sum + s._count.items, 0)}
-              </Text>
-            </View>
-          </TouchableOpacity>
-*/}
-          {/* Top 5 Sources */}
-          {topSources.map((source) => (
-            <TouchableOpacity
-              key={source.id}
-              style={[
-                styles.sourceTab,
-                selectedSource === source.id && styles.sourceTabActive
-              ]}
-              onPress={() => onSourceChange(source.id)}
-            >
-              <View style={[styles.sourceCircle, selectedSource === source.id && styles.sourceCircleActive]}>
-                {source.logoUrl ? (
-                  <Image 
-                    source={{ uri: source.logoUrl }} 
-                    style={styles.sourceLogo}
-                    resizeMode="contain"
-                  />
-                ) : (
-                  <Text style={[styles.sourceInitial, selectedSource === source.id && styles.sourceInitialActive]}>
-                    {source.name.charAt(0)}
-                  </Text>
-                )}
-              </View>
-              <Text 
-                style={[styles.sourceName, selectedSource === source.id && styles.sourceNameActive]}
-                numberOfLines={1}
+            {topSources.map((source) => (
+              <TouchableOpacity
+                key={source.id}
+                style={[
+                  styles.sourceTab,
+                  selectedSource === source.id && styles.sourceTabActive
+                ]}
+                onPress={() => onSourceChange(source.id)}
               >
-                {source.name}
-              </Text>
-              {/* <View style={styles.countBadge}>
-                <Text style={styles.countText}>{source._count.items}</Text>
-              </View> */}
-            </TouchableOpacity>
-          ))}
+                <View style={[styles.sourceCircle, selectedSource === source.id && styles.sourceCircleActive]}>
+                  {source.logoUrl ? (
+                    <Image 
+                      source={{ uri: source.logoUrl }} 
+                      style={styles.sourceLogo}
+                      resizeMode="contain"
+                    />
+                  ) : (
+                    <Text style={[styles.sourceInitial, selectedSource === source.id && styles.sourceInitialActive]}>
+                      {source.name.charAt(0)}
+                    </Text>
+                  )}
+                </View>
+                <Text 
+                  style={[styles.sourceName, selectedSource === source.id && styles.sourceNameActive]}
+                  numberOfLines={1}
+                >
+                  {source.name}
+                </Text>
+              </TouchableOpacity>
+            ))}
 
-          {/* View All Sources Button */}
-          {sources.length > 5 && (
-            <TouchableOpacity
-              style={styles.viewAllTab}
-              onPress={() => router.push('/news/sources')}
-            >
-              <View style={styles.viewAllCircle}>
-                <Ionicons name="chevron-back" size={24} color="#4CAF50" />
-              </View>
-              <Text style={styles.viewAllText}>
-                المزيد
-              </Text>
-              {/* <View style={styles.countBadge}>
-                <Text style={styles.countText}>+{sources.length - 5}</Text>
-              </View> */}
-            </TouchableOpacity>
-          )}
-        </ScrollView>
+            {/* View All Sources Button */}
+            {sources.length > 5 && (
+              <TouchableOpacity
+                style={styles.viewAllTab}
+                onPress={() => router.push('/news/sources')}
+              >
+                <View style={styles.viewAllCircle}>
+                  <Ionicons name="chevron-back" size={24} color="#4CAF50" />
+                </View>
+                <Text style={styles.viewAllText}>
+                  المزيد
+                </Text>
+              </TouchableOpacity>
+            )}
+          </ScrollView>
+        )
       )}
     </View>
   );

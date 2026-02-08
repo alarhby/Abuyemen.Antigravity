@@ -47,44 +47,9 @@ async function bootstrap() {
 
   await app.init();
 
-  const port = process.env.PORT ?? 3000;
+  const port = process.env.PORT ?? 3001;
   await app.listen(port);
   console.log(`Application is running on: http://localhost:${port}`);
 }
 
-// For Vercel serverless deployment
-export default async (req, res) => {
-  const expressApp = express();
-  const app = await NestFactory.create<NestExpressApplication>(
-    AppModule,
-    new ExpressAdapter(expressApp)
-  );
-
-  app.enableCors({
-    origin: (origin, callback) => {
-      if (!origin) return callback(null, true);
-      if (allowedOrigins.includes(origin)) {
-        callback(null, true);
-      } else {
-        callback(new Error('Not allowed by CORS'));
-      }
-    },
-    methods: ['GET', 'HEAD', 'PUT', 'PATCH', 'POST', 'DELETE', 'OPTIONS'],
-    allowedHeaders: ['Content-Type', 'Accept', 'Authorization', 'X-User-Id'],
-    credentials: true,
-    preflightContinue: false,
-    optionsSuccessStatus: 204,
-  });
-
-  app.useStaticAssets(join(process.cwd(), 'public'), {
-    prefix: '/public/',
-  });
-
-  await app.init();
-  return expressApp(req, res);
-};
-
-// For local development
-if (require.main === module) {
-  bootstrap();
-}
+bootstrap();

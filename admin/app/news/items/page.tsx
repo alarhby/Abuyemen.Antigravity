@@ -9,6 +9,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Input } from "@/components/ui/input";
 import { motion, AnimatePresence } from "framer-motion";
 import { API_URL } from "@/lib/api";
+import { fixImageUrl } from "@/lib/utils";
 
 const containerVariants = {
   hidden: { opacity: 0 },
@@ -104,7 +105,7 @@ export default function NewsItemsPage() {
                             <div className="relative aspect-video w-full overflow-hidden">
                                 {item.imageUrl ? (
                                     <img 
-                                        src={item.imageUrl} 
+                                        src={fixImageUrl(item.imageUrl)} 
                                         alt={item.title} 
                                         className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110" 
                                     />

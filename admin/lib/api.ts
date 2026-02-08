@@ -1,4 +1,4 @@
-const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001';
+const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || 'https://abuyemen-api.vercel.app';
 const ADMIN_USER_ID = process.env.NEXT_PUBLIC_ADMIN_USER_ID;
 
 // Export API_URL for use in components
@@ -84,9 +84,73 @@ export interface NewsSource {
   };
 }
 
+// Simple cache implementation
+interface CacheEntry<T> {
+  data: T;
+  timestamp: number;
+}
+
 class ApiService {
-  private async fetchApi(endpoint: string, options?: RequestInit, retries = 2): Promise<any> {
-    try {
+  private cache = new Map<string, CacheEntry<any>>();
+  private pendingRequests = new Map<string, Promise<any>>();
+  private readonly CACHE_TTL = 30000; // 30 seconds
+
+  private getCacheKey(endpoint: string): string {
+    return endpoint;
+  }
+
+  private getFromCache<T>(key: string): T | null {
+    const entry = this.cache.get(key);
+    if (!entry) return null;
+    
+    const now = Date.now();
+    if (now - entry.timestamp > this.CACHE_TTL) {
+      this.cache.delete(key);
+      return null;
+    }
+    
+    return entry.data as T;
+  }
+
+  private setCache<T>(key: string, data: T): void {
+    this.cache.set(key, {
+      data,
+      timestamp: Date.now()
+    });
+  }
+
+  public clearCache(pattern?: string): void {
+    if (pattern) {
+      const keys = Array.from(this.cache.keys());
+      keys.forEach(key => {
+        if (key.includes(pattern)) {
+          this.cache.delete(key);
+        }
+      });
+    } else {
+      this.cache.clear();
+    }
+  }
+
+  private async fetchApi(endpoint: string, options?: RequestInit, retries = 2, useCache = true): Promise<any> {
+    const cacheKey = this.getCacheKey(endpoint);
+    
+    // Check cache for GET requests
+    if ((!options || options.method === 'GET' || !options.method) && useCache) {
+      const cached = this.getFromCache(cacheKey);
+      if (cached !== null) {
+        return cached;
+      }
+      
+      // Check if there's already a pending request for this endpoint
+      const pending = this.pendingRequests.get(cacheKey);
+      if (pending) {
+        return pending;
+      }
+    }
+
+    const fetchPromise = (async () => {
+      try {
         const url = `${API_BASE_URL}${endpoint.startsWith('/') ? endpoint : '/' + endpoint}`;
         const response = await fetch(url, {
           ...options,
@@ -101,16 +165,33 @@ class ApiService {
           throw new Error(`API Error: ${response.statusText}`);
         }
 
-        return response.json();
-    } catch (error: any) {
-        // Retry on network errors or specifically ERR_NETWORK_CHANGED (which shows up as a TypeError in fetch)
+        const data = await response.json();
+        
+        // Cache successful GET requests
+        if ((!options || options.method === 'GET' || !options.method) && useCache) {
+          this.setCache(cacheKey, data);
+        }
+        
+        return data;
+      } catch (error: any) {
+        // Retry on network errors
         if (retries > 0) {
-            console.warn(`Network error, retrying... (${retries} left)`, error);
-            await new Promise(resolve => setTimeout(resolve, 1000));
-            return this.fetchApi(endpoint, options, retries - 1);
+          console.warn(`Network error, retrying... (${retries} left)`, error);
+          await new Promise(resolve => setTimeout(resolve, 1000));
+          return this.fetchApi(endpoint, options, retries - 1, useCache);
         }
         throw error;
+      } finally {
+        this.pendingRequests.delete(cacheKey);
+      }
+    })();
+
+    // Store pending request
+    if ((!options || options.method === 'GET' || !options.method) && useCache) {
+      this.pendingRequests.set(cacheKey, fetchPromise);
     }
+
+    return fetchPromise;
   }
 
   async getDashboardStats(): Promise<DashboardStats> {

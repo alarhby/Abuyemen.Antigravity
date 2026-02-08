@@ -1,37 +1,18 @@
 import { Platform } from 'react-native';
 import Constants from 'expo-constants';
 
-// Get the local network IP from Expo's debug server URL
+// Get the API URL from environment variable or fallback for local development
 const getApiUrl = () => {
-  // For web, always use localhost since the browser runs on the same machine
-  if (Platform.OS === 'web') {
-    const hostname = typeof window !== 'undefined' ? window.location.hostname : 'localhost';
-    console.log(`🌐 Platform: Web - using ${hostname}`);
-    return `http://${hostname}:3001`;
+  // Primary: Use environment variable if available (Vercel production URL)
+  const envApiUrl = process.env.EXPO_PUBLIC_API_URL;
+  if (envApiUrl && envApiUrl.startsWith('https://')) {
+    console.log(`✅ Using API URL from environment: ${envApiUrl}`);
+    return envApiUrl;
   }
   
-  // For physical devices, try to get the network IP from Expo
-  const debuggerHost = Constants.expoConfig?.hostUri;
-  
-  if (debuggerHost) {
-    // Extract IP from debuggerHost (e.g., "192.168.8.200:8081")
-    const host = debuggerHost.split(':')[0];
-    const networkUrl = `http://${host}:3001`;
-    console.log(`📱 Platform: ${Platform.OS} - using network IP from Expo`);
-    console.log(`🔗 Debugger Host: ${debuggerHost}`);
-    console.log(`🔗 API URL: ${networkUrl}`);
-    return networkUrl;
-  }
-  
-  // Fallback to platform-specific localhost
-  console.log(`📱 Platform: ${Platform.OS} - using platform-specific localhost`);
-  const fallbackUrl = Platform.select({
-    android: 'http://10.0.2.2:3001', // Android emulator
-    ios: 'http://localhost:3001',     // iOS simulator
-    default: 'http://localhost:3001',
-  }) as string;
-  
-  console.log(`🔗 Fallback API URL: ${fallbackUrl}`);
+  // Fallback to Vercel API
+  const fallbackUrl = 'https://abuyemen-api.vercel.app';
+  console.log(`🔗 Using Vercel API URL: ${fallbackUrl}`);
   return fallbackUrl;
 };
 
@@ -39,3 +20,36 @@ export const API_URL = getApiUrl();
 
 // Log the final API URL
 console.log('✅ Final API URL:', API_URL);
+
+/**
+ * Ensures image URLs point to the production API instead of localhost
+ */
+export const fixImageUrl = (url: string | null | undefined): string => {
+  if (!url) return '';
+  // If the URL contains localhost:3001, replace it with the production URL
+  if (url.includes('localhost:3001')) {
+    return url.replace(/http:\/\/localhost:3001/g, 'https://abuyemen-api.vercel.app');
+  }
+  // Handle relative paths if any
+  if (url.startsWith('/public/')) {
+    return `https://abuyemen-api.vercel.app${url}`;
+  }
+  return url;
+};
+
+// Add a fetch wrapper with better error logging
+const originalFetch = global.fetch;
+global.fetch = function(...args: any[]) {
+  console.log(`📡 API Request: ${args[0]}`);
+  return originalFetch.apply(this, args)
+    .then(response => {
+      if (!response.ok) {
+        console.error(`❌ API Error: ${response.status} ${response.statusText} from ${args[0]}`);
+      }
+      return response;
+    })
+    .catch(error => {
+      console.error(`❌ Network Error: ${error.message} when calling ${args[0]}`);
+      throw error;
+    });
+} as any;

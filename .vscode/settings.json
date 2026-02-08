@@ -17,6 +17,10 @@
         "npm run android": true,
         "git add": true,
         "git commit": true,
-        "git push": true
+        "git push": true,
+        "Get-Command": true,
+        "eas": true,
+        "npm run web": true,
+        ".\\gradlew": true
     }
 }

@@ -20,6 +20,7 @@ import { Dialog, DialogContent, DialogTitle, DialogTrigger } from "@/components/
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { toast } from "sonner";
 import { apiService } from "@/lib/api";
+import { fixImageUrl } from "@/lib/utils";
 
 // Interfaces
 interface SheinOrder {
@@ -263,7 +264,7 @@ export default function SheinOrdersPage() {
 
                         {order.status === 'PENDINGPAYMENT' && order.paymentProofUrl && (
                             <div className="flex gap-2">
-                                <Button size="sm" onClick={() => window.open(order.paymentProofUrl, '_blank')}>عرض الإيصال</Button>
+                                <Button size="sm" onClick={() => window.open(fixImageUrl(order.paymentProofUrl), '_blank')}>عرض الإيصال</Button>
                                 <Button size="sm" onClick={() => updateStatus(order.id, 'PAID')}>تأكيد الدفع</Button>
                             </div>
                         )}

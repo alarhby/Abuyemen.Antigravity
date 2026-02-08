@@ -1,4 +1,5 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { API_URL } from './api';
 
 const AUTHENTICA_API_URL = 'https://api.authentica.sa/api/v2';
 const AUTHENTICA_API_KEY = '$2y$10$1suNo7KWCY6jEyhxKb/5UuxOjgmPzlSRL0r5Q585lNWjGiZ7Jw9TS';
@@ -154,7 +155,7 @@ class AuthService {
       
       // Create user in backend database
       try {
-        const response = await fetch('http://localhost:3001/users', {
+        const response = await fetch(`${API_URL}/users`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
@@ -212,7 +213,7 @@ class AuthService {
       
       // Try to fetch user from backend database
       try {
-        const response = await fetch(`http://localhost:3001/users?phone=${encodeURIComponent(formattedPhone)}`);
+        const response = await fetch(`${API_URL}/users?phone=${encodeURIComponent(formattedPhone)}`);
         
         if (response.ok) {
           const users = await response.json();

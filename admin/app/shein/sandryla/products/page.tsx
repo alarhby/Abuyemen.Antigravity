@@ -22,6 +22,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { toast } from "sonner";
 import { apiService } from "@/lib/api";
 import { Plus, Pencil, Trash2, ExternalLink, Image as ImageIcon, Upload, X } from "lucide-react";
+import { fixImageUrl } from "@/lib/utils";
 
 const SIZES = [
   { label: "S", value: "S" },
@@ -308,7 +309,7 @@ export default function SandrylaProductsPage() {
                 <div className="flex flex-wrap gap-2">
                   {formData.images.map((url, index) => (
                     <div key={index} className="relative group w-20 h-24 rounded border overflow-hidden">
-                      <img src={url} className="w-full h-full object-cover" alt="" />
+                      <img src={fixImageUrl(url)} className="w-full h-full object-cover" alt="" />
                       <button 
                         onClick={() => removeImage(index)}
                         className="absolute top-0 right-0 bg-rose-500 text-white p-0.5 opacity-0 group-hover:opacity-100 transition-opacity"
@@ -403,7 +404,7 @@ export default function SandrylaProductsPage() {
                     <TableRow key={p.id}>
                       <TableCell>
                         {p.images?.[0] ? (
-                          <img src={p.images[0].url} className="w-12 h-16 object-cover rounded" alt="" />
+                          <img src={fixImageUrl(p.images[0].url)} className="w-12 h-16 object-cover rounded" alt="" />
                         ) : (
                           <div className="w-12 h-16 bg-muted flex items-center justify-center rounded">
                             <ImageIcon className="w-4 h-4 text-muted-foreground" />

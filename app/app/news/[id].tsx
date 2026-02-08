@@ -3,7 +3,7 @@ import { View, Text, ScrollView, StyleSheet, Image, ActivityIndicator, Touchable
 import RenderHTML from 'react-native-render-html';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { theme } from '../../theme';
-import { API_URL } from '../../src/services/api';
+import { API_URL, fixImageUrl } from '../../src/services/api';
 
 const sanitizeHtml = (html: string) => {
   if (!html) return '';
@@ -121,7 +121,7 @@ export default function NewsDetailScreen() {
         {/* Hero Image */}
         {item.imageUrl && (
           <View style={styles.heroImageContainer}>
-            <Image source={{ uri: item.imageUrl }} style={styles.heroImage} />
+            <Image source={{ uri: fixImageUrl(item.imageUrl) }} style={styles.heroImage} />
           </View>
         )}
 

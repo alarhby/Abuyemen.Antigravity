@@ -100,13 +100,13 @@ export default function NewsFeedScreen() {
 
   return (
     <View style={styles.container}>
-      {/*<NewsHeader />*/}
-      <BreakingNewsBanner />
+      {/* Search Bar - STICKY */}
       <NewsSourcesFilter 
         searchQuery={searchQuery}
         onSearchChange={setSearchQuery}
         selectedSource={selectedSource}
         onSourceChange={setSelectedSource}
+        hideSources={true}
       />
 
       {loading && page === 1 ? (
@@ -120,6 +120,18 @@ export default function NewsFeedScreen() {
           renderItem={renderItem}
           keyExtractor={(item) => item.id}
           numColumns={numColumns}
+          ListHeaderComponent={
+            <>
+              <BreakingNewsBanner />
+              <NewsSourcesFilter 
+                searchQuery={searchQuery}
+                onSearchChange={setSearchQuery}
+                selectedSource={selectedSource}
+                onSourceChange={setSelectedSource}
+                hideSearch={true}
+              />
+            </>
+          }
           contentContainerStyle={[
             styles.list, 
             isWeb && { maxWidth: 1200, alignSelf: 'center', width: '100%' }
@@ -159,10 +171,11 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   list: {
-    padding: 16,
+    paddingVertical: 16,
   },
   cardWrapper: {
     flex: 1,
+    paddingHorizontal: 16,
     marginBottom: 8,
     // Add gap handling for web grid if needed manually, but columnWrapperStyle handles typical gaps
   },

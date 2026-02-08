@@ -1,8 +1,9 @@
 import { NestFactory } from '@nestjs/core';
 import { AppModule } from '../src/app.module';
-import { ExpressAdapter } from '@nestjs/platform-express';
+import { ExpressAdapter, NestExpressApplication } from '@nestjs/platform-express';
 import { INestApplication } from '@nestjs/common';
 import express, { Express } from 'express';
+import { join } from 'path';
 
 const allowedOrigins = [
   'https://abuyemen.vercel.app',
@@ -52,7 +53,7 @@ async function createNestApp() {
       res.status(200).send('OK');
     });
 
-    const app = await NestFactory.create(
+    const app = await NestFactory.create<NestExpressApplication>(
       AppModule,
       new ExpressAdapter(expressApp),
       { logger: ['error', 'warn'] }
@@ -72,6 +73,10 @@ async function createNestApp() {
       credentials: true,
       preflightContinue: false,
       optionsSuccessStatus: 204,
+    });
+
+    app.useStaticAssets(join(process.cwd(), 'public'), {
+      prefix: '/public/',
     });
 
     await app.init();
