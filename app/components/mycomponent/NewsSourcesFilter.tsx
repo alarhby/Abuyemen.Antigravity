@@ -99,6 +99,28 @@ export const NewsSourcesFilter: React.FC<NewsSourcesFilterProps> = ({
             style={styles.sourcesScroll}
             contentContainerStyle={styles.sourcesContent}
           >
+            <TouchableOpacity
+              style={[
+                styles.sourceTab,
+                selectedSource === 'all' && styles.sourceTabActive
+              ]}
+              onPress={() => onSourceChange('all')}
+            >
+              <View style={[styles.sourceCircle, selectedSource === 'all' && styles.sourceCircleActive]}>
+                <Ionicons 
+                  name="apps-outline" 
+                  size={24} 
+                  color={selectedSource === 'all' ? "#fff" : "#4CAF50"} 
+                />
+              </View>
+              <Text 
+                style={[styles.sourceName, selectedSource === 'all' && styles.sourceNameActive]}
+                numberOfLines={1}
+              >
+                الكل
+              </Text>
+            </TouchableOpacity>
+
             {topSources.map((source) => (
               <TouchableOpacity
                 key={source.id}
