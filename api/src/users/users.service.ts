@@ -53,7 +53,9 @@ export class UsersService {
         role: true,
         createdAt: true,
         updatedAt: true,
-        password: false
+        isMoaqeb: true,
+        // password: false // password is not selected by default if not listed, but if we select specific fields we must list all required ones.
+        // Actually best practice with Prisma select is to list what we want.
       }
     });
   }
@@ -69,6 +71,7 @@ export class UsersService {
         role: true,
         createdAt: true,
         updatedAt: true,
+        isMoaqeb: true,
         password: false
       }
     });
@@ -85,6 +88,7 @@ export class UsersService {
         role: true,
         createdAt: true,
         updatedAt: true,
+        isMoaqeb: true,
         password: false
       }
     });

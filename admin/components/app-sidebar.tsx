@@ -16,7 +16,8 @@ import {
   Search,
   GalleryVerticalEnd,
   ShoppingBag,
-  Tag
+  Tag,
+  FileText
 } from "lucide-react"
 
 import { SearchForm } from "@/components/search-form"
@@ -127,6 +128,16 @@ const data = {
         {
           title: "التصنيفات",
           url: "/ads/categories",
+        },
+      ],
+    },
+    {
+      title: "خدمات التعقيب",
+      icon: FileText,
+      items: [
+        {
+          title: "إدارة الخدمات",
+          url: "/mueaqib",
         },
       ],
     },

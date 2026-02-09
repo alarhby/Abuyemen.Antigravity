@@ -41,6 +41,12 @@ model User {
   souqReviews    SouqProductReview[]
   souqOrders     SouqOrder[]
   souqCart       SouqCart?
+
+  // Mueaqib System
+  isMoaqeb         Boolean           @default(false)
+  moaqebServices   MoaqebService[]
+  clientRequests   MueaqibRequest[]  @relation("ClientRequests")
+  moaqebTasks      MueaqibRequest[]  @relation("MoaqebTasks")
 }
 
 model Role {
@@ -947,4 +953,79 @@ enum SouqCouponType {
   PERCENTAGE
   FIXED_AMOUNT
   FREE_SHIPPING
+}
+
+// ============================================
+// MUEAQIB SYSTEM (خدمات التعقيب)
+// ============================================
+
+model MueaqibService {
+  id          String   @id @default(uuid())
+  name        String   // e.g., Jwazat, Ministry of Commerce
+  description String?
+  icon        String?  // Icon name for UI
+  isActive    Boolean  @default(true)
+  requests    MueaqibRequest[]
+  moaqebs     MoaqebService[]
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model MueaqibRequest {
+  id          String            @id @default(uuid())
+  userId      String
+  user        User              @relation("ClientRequests", fields: [userId], references: [id])
+  serviceId   String
+  service     MueaqibService    @relation(fields: [serviceId], references: [id])
+  description String
+  status      MueaqibRequestStatus @default(PENDING)
+  
+  // Assigned Moaqeb
+  moaqebId    String?
+  moaqeb      User?             @relation("MoaqebTasks", fields: [moaqebId], references: [id])
+
+  // Attachments
+  attachments MueaqibAttachment[]
+  
+  // Status Log
+  logs        MueaqibLog[]
+
+  createdAt   DateTime          @default(now())
+  updatedAt   DateTime          @updatedAt
+}
+
+model MueaqibAttachment {
+  id        String         @id @default(uuid())
+  requestId String
+  request   MueaqibRequest @relation(fields: [requestId], references: [id], onDelete: Cascade)
+  url       String
+  type      String         // IMAGE, PDF
+  createdAt DateTime       @default(now())
+}
+
+model MueaqibLog {
+  id        String         @id @default(uuid())
+  requestId String
+  request   MueaqibRequest @relation(fields: [requestId], references: [id], onDelete: Cascade)
+  status    MueaqibRequestStatus
+  note      String?
+  createdAt DateTime       @default(now())
+}
+
+model MoaqebService {
+  id        String         @id @default(uuid())
+  userId    String
+  user      User           @relation(fields: [userId], references: [id])
+  serviceId String
+  service   MueaqibService @relation(fields: [serviceId], references: [id])
+  
+  @@unique([userId, serviceId])
+}
+
+enum MueaqibRequestStatus {
+  PENDING
+  ACCEPTED
+  IN_PROGRESS
+  COMPLETED
+  CANCELLED
 }

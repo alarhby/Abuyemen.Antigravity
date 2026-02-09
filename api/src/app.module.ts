@@ -18,6 +18,7 @@ import { ClassifiedAdsModule } from './classified-ads/classified-ads.module';
 import { SandrylaModule } from './sandryla/sandryla.module';
 import { UploadModule } from './modules/upload/upload.module';
 import { StatsModule } from './stats/stats.module';
+import { MueaqibModule } from './mueaqib/mueaqib.module';
 
 @Module({
   imports: [
@@ -37,7 +38,8 @@ import { StatsModule } from './stats/stats.module';
     ClassifiedAdsModule,
     SandrylaModule,
     UploadModule,
-    StatsModule
+    StatsModule,
+    MueaqibModule
   ],
   controllers: [AppController],
   providers: [AppService],
