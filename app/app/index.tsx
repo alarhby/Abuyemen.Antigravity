@@ -25,7 +25,7 @@ export default function Home() {
     { id: 'souq-almalah', title: 'سوق الملح', icon: 'store', color: '#F59E0B', library: 'MaterialCommunityIcons' },
     { id: 'transport', title: 'النقل', icon: 'truck', color: '#F97316', library: 'MaterialCommunityIcons' },
     { id: 'government', title: 'السفارة', icon: 'bank', color: '#802f29ff', library: 'MaterialCommunityIcons' },
-    { id: 'legal', title: 'قانوني', icon: 'gavel', color: '#D97706', library: 'MaterialCommunityIcons' },
+    { id: 'mueaqib', title: 'معقب', icon: 'gavel', color: '#D97706', library: 'MaterialCommunityIcons' },
     { id: 'logistics', title: 'لوجستيك', icon: 'package-variant', color: '#06B6D4', library: 'MaterialCommunityIcons' },
     { id: 'health', title: 'الصحة', icon: 'medical-bag', color: '#EF4444', library: 'MaterialCommunityIcons' },
     { id: 'ads', title: 'إعلانات', icon: 'bullhorn', color: '#EF4444', library: 'MaterialCommunityIcons' },
@@ -126,6 +126,8 @@ export default function Home() {
                     router.push('/shein/sandryla');
                   } else if (service.id === 'souq-almalah') {
                     router.push('/shein/souq-almalah');
+                  } else if (service.id === 'mueaqib') {
+                    router.push('/mueaqib');
                   }
                 }}
               >

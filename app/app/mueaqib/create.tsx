@@ -1,6 +1,7 @@
-import { View, Text, TextInput, TouchableOpacity, ScrollView, Alert, ActivityIndicator } from 'react-native';
+import { View, Text, TextInput, TouchableOpacity, ScrollView, Alert, ActivityIndicator, Image } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useState } from 'react';
+import * as ImagePicker from 'expo-image-picker';
 import { mueaqibService } from '../../src/services/mueaqib';
 import { theme } from '../../theme';
 import { Ionicons } from '@expo/vector-icons';
@@ -13,6 +14,52 @@ export default function CreateRequest() {
 
   const [description, setDescription] = useState('');
   const [loading, setLoading] = useState(false);
+  const [uploading, setUploading] = useState(false);
+  const [attachments, setAttachments] = useState<string[]>([]);
+  const [tempImages, setTempImages] = useState<string[]>([]);
+
+  const pickImage = async () => {
+    const result = await ImagePicker.launchImageLibraryAsync({
+      mediaTypes: ['images'],
+      allowsMultipleSelection: true,
+      quality: 0.7,
+    });
+
+    if (!result.canceled) {
+      setUploading(true);
+      try {
+        const uploadedUrls = [];
+        const previewUris = [];
+        
+        for (const asset of result.assets) {
+           previewUris.push(asset.uri);
+           const url = await mueaqibService.uploadFile({
+               uri: asset.uri,
+               name: asset.fileName || `image_${Date.now()}.jpg`,
+               type: asset.mimeType || 'image/jpeg'
+           });
+           uploadedUrls.push(url);
+        }
+        
+        setAttachments([...attachments, ...uploadedUrls]);
+        setTempImages([...tempImages, ...previewUris]);
+      } catch (error) {
+        console.error(error);
+        Alert.alert('خطأ', 'فشل رفع بعض الملفات');
+      } finally {
+        setUploading(false);
+      }
+    }
+  };
+
+  const removeImage = (index: number) => {
+      const newAttachments = [...attachments];
+      const newTemp = [...tempImages];
+      newAttachments.splice(index, 1);
+      newTemp.splice(index, 1);
+      setAttachments(newAttachments);
+      setTempImages(newTemp);
+  };
 
   const handleSubmit = async () => {
     if (!description.trim()) {
@@ -25,7 +72,7 @@ export default function CreateRequest() {
       await mueaqibService.createRequest({
         serviceId,
         description,
-        attachments: [] // Todo: Add image picker
+        attachments: attachments
       });
       Alert.alert('نجاح', 'تم إرسال الطلب بنجاح', [
         { text: 'موافق', onPress: () => router.replace('/mueaqib') }
@@ -56,15 +103,36 @@ export default function CreateRequest() {
         />
       </View>
 
-      <TouchableOpacity className="bg-gray-100 p-4 rounded-lg flex-row items-center justify-center mb-6 border-dashed border-2 border-gray-300">
-        <Ionicons name="attach" size={24} color="gray" />
-        <Text className="text-gray-500 ml-2">إرفاق ملفات (صور/PDF)</Text>
-      </TouchableOpacity>
+      <Text className="text-gray-600 mb-2 text-right font-medium">المرفقات</Text>
+      <ScrollView horizontal className="flex-row mb-4" showsHorizontalScrollIndicator={false}>
+          {tempImages.map((img, index) => (
+              <View key={index} className="mr-2 relative">
+                  <Image source={{ uri: img }} className="w-20 h-20 rounded-lg" />
+                  <TouchableOpacity 
+                    className="absolute -top-2 -right-2 bg-red-500 rounded-full p-1"
+                    onPress={() => removeImage(index)}
+                  >
+                      <Ionicons name="close" size={14} color="white" />
+                  </TouchableOpacity>
+              </View>
+          ))}
+          <TouchableOpacity 
+            className="w-20 h-20 bg-gray-100 rounded-lg items-center justify-center border-dashed border-2 border-gray-300"
+            onPress={pickImage}
+            disabled={uploading}
+          >
+            {uploading ? (
+                <ActivityIndicator color="gray" />
+            ) : (
+                <Ionicons name="add" size={32} color="gray" />
+            )}
+          </TouchableOpacity>
+      </ScrollView>
 
       <TouchableOpacity 
-        className={`bg-green-600 p-4 rounded-xl items-center ${loading ? 'opacity-50' : ''}`}
+        className={`bg-green-600 p-4 rounded-xl items-center mt-4 ${loading || uploading ? 'opacity-50' : ''}`}
         onPress={handleSubmit}
-        disabled={loading}
+        disabled={loading || uploading}
       >
         {loading ? (
             <ActivityIndicator color="white" />
@@ -72,6 +140,8 @@ export default function CreateRequest() {
             <Text className="text-white font-bold text-lg">إرسال الطلب</Text>
         )}
       </TouchableOpacity>
+      
+      <View className="h-10" />
     </ScrollView>
   );
 }

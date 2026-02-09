@@ -53,3 +53,66 @@ global.fetch = function(...args: any[]) {
       throw error;
     });
 } as any;
+
+/**
+ * Basic API client that mimics axios for consistency across services
+ */
+export const api = {
+  get: async (url: string, config?: any) => {
+    const response = await fetch(`${API_URL}${url}`, {
+      method: 'GET',
+      headers: {
+        'Content-Type': 'application/json',
+        ...config?.headers,
+      },
+    });
+    const data = await response.json();
+    return { data, status: response.status, ok: response.ok };
+  },
+  post: async (url: string, body: any, config?: any) => {
+    const response = await fetch(`${API_URL}${url}`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        ...config?.headers,
+      },
+      body: JSON.stringify(body),
+    });
+    const data = await response.json();
+    return { data, status: response.status, ok: response.ok };
+  },
+  put: async (url: string, body: any, config?: any) => {
+    const response = await fetch(`${API_URL}${url}`, {
+      method: 'PUT',
+      headers: {
+        'Content-Type': 'application/json',
+        ...config?.headers,
+      },
+      body: JSON.stringify(body),
+    });
+    const data = await response.json();
+    return { data, status: response.status, ok: response.ok };
+  },
+  patch: async (url: string, body: any, config?: any) => {
+    const response = await fetch(`${API_URL}${url}`, {
+      method: 'PATCH',
+      headers: {
+        'Content-Type': 'application/json',
+        ...config?.headers,
+      },
+      body: JSON.stringify(body),
+    });
+    const data = await response.json();
+    return { data, status: response.status, ok: response.ok };
+  },
+  delete: async (url: string, config?: any) => {
+    const response = await fetch(`${API_URL}${url}`, {
+      method: 'DELETE',
+      headers: {
+        ...config?.headers,
+      },
+    });
+    const data = await response.json();
+    return { data, status: response.status, ok: response.ok };
+  },
+};

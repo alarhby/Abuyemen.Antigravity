@@ -50,10 +50,10 @@ export class UploadController {
               },
             }),
       fileFilter: (req: Request, file: MulterFile, cb) => {
-        if (!file.mimetype.match(/\/(jpg|jpeg|png|gif|webp)$/)) {
+        if (!file.mimetype.match(/\/(jpg|jpeg|png|gif|webp|pdf)$/)) {
           return cb(
             new HttpException(
-              'Only image files are allowed!',
+              'Only image and PDF files are allowed!',
               HttpStatus.BAD_REQUEST,
             ),
             false,

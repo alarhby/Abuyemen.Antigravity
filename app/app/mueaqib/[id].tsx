@@ -1,4 +1,4 @@
-import { View, Text, ScrollView, TouchableOpacity, Linking, ActivityIndicator, Alert } from 'react-native';
+import { View, Text, ScrollView, TouchableOpacity, Linking, ActivityIndicator, Alert, Image } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useState, useEffect } from 'react';
 import { mueaqibService } from '../../src/services/mueaqib';
@@ -63,6 +63,20 @@ export default function RequestDetails() {
         <Text className="text-gray-500 text-right mb-2 text-xs">الوصف</Text>
         <Text className="text-gray-800 text-right text-lg leading-6">{request.description}</Text>
       </View>
+
+      {/* Attachments */}
+      {request.attachments && request.attachments.length > 0 && (
+          <View className="bg-white p-4 shadow-sm mb-4 mx-4 rounded-lg">
+          <Text className="text-gray-800 font-bold text-right mb-3">المرفقات</Text>
+          <ScrollView horizontal showsHorizontalScrollIndicator={false} className="flex-row">
+              {request.attachments.map((file: any, index: number) => (
+                  <TouchableOpacity key={index} className="mr-2" onPress={() => Linking.openURL(file.url)}>
+                      <Image source={{ uri: file.url }} className="w-24 h-24 rounded-lg bg-gray-100" />
+                  </TouchableOpacity>
+              ))}
+          </ScrollView>
+        </View>
+      )}
 
       {/* Contact Info (Only if Accepted) */}
       {(request.status === 'ACCEPTED' || request.status === 'IN_PROGRESS' || request.status === 'COMPLETED') && contactPhone && (

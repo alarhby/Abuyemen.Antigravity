@@ -4,17 +4,23 @@ import { useState, useEffect } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
-import { Plus, Trash } from 'lucide-react';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Badge } from "@/components/ui/badge";
+import { Plus, Trash, FileText, ClipboardList, Clock, CheckCircle } from 'lucide-react';
+import { format } from 'date-fns';
+import { ar } from 'date-fns/locale';
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL || 'https://abuyemen-api.vercel.app';
 
 export default function MueaqibAdmin() {
   const [services, setServices] = useState<any[]>([]);
+  const [requests, setRequests] = useState<any[]>([]);
   const [newService, setNewService] = useState({ name: '', description: '', icon: '' });
   const [loading, setLoading] = useState(false);
 
   useEffect(() => {
     fetchServices();
+    fetchAllRequests();
   }, []);
 
   const fetchServices = async () => {
@@ -25,6 +31,18 @@ export default function MueaqibAdmin() {
     } catch (error) {
       console.error('Failed to fetch services:', error);
     }
+  };
+
+  const fetchAllRequests = async () => {
+      try {
+          // Note: In a real app, this should be an admin-only endpoint
+          // For now, if we don't have one, we might need to add it to the backend
+          const res = await fetch(`${API_URL}/mueaqib/marketplace`); // Using marketplace as a proxy for available tasks
+          const data = await res.json();
+          setRequests(Array.isArray(data) ? data : []);
+      } catch (error) {
+          console.error('Failed to fetch requests:', error);
+      }
   };
 
   const addService = async () => {
@@ -45,62 +63,149 @@ export default function MueaqibAdmin() {
     }
   };
 
+  const getStatusBadge = (status: string) => {
+      switch(status) {
+          case 'PENDING': return <Badge variant="outline" className="bg-yellow-50 text-yellow-700 border-yellow-200">قيد الانتظار</Badge>;
+          case 'ACCEPTED': return <Badge variant="outline" className="bg-blue-50 text-blue-700 border-blue-200">تم القبول</Badge>;
+          case 'IN_PROGRESS': return <Badge variant="outline" className="bg-purple-50 text-purple-700 border-purple-200">قيد التنفيذ</Badge>;
+          case 'COMPLETED': return <Badge variant="outline" className="bg-green-50 text-green-700 border-green-200">مكتمل</Badge>;
+          case 'CANCELLED': return <Badge variant="outline" className="bg-red-50 text-red-700 border-red-200">ملغي</Badge>;
+          default: return <Badge>{status}</Badge>;
+      }
+  };
+
   return (
     <div className="p-8 space-y-6" dir="rtl">
-      <Card>
-        <CardHeader>
-          <CardTitle>إدارة خدمات التعقيب</CardTitle>
-        </CardHeader>
-        <CardContent>
-          <div className="flex gap-4 mb-6 items-end">
-            <div className="flex-1 space-y-2">
-              <label className="text-sm font-medium">اسم الخدمة</label>
-              <Input 
-                value={newService.name} 
-                onChange={(e) => setNewService({...newService, name: e.target.value})}
-                placeholder="مثال: الجوازات"
-              />
-            </div>
-            <div className="flex-1 space-y-2">
-              <label className="text-sm font-medium">الوصف</label>
-              <Input 
-                value={newService.description} 
-                onChange={(e) => setNewService({...newService, description: e.target.value})}
-                placeholder="وصف الخدمة"
-              />
-            </div>
-            <Button onClick={addService} disabled={loading} className="bg-emerald-600 hover:bg-emerald-700">
-              <Plus className="ml-2 h-4 w-4" /> إضافة خدمة
-            </Button>
-          </div>
+      <div className="flex justify-between items-center">
+        <h1 className="text-3xl font-bold gradient-heading">نظام التعقيب</h1>
+      </div>
 
-          <div className="grid gap-4 mt-6">
-            {services.map((s) => (
-              <div key={s.id} className="flex justify-between items-center p-4 border rounded-lg bg-white shadow-sm hover:shadow-md transition-shadow">
-                <div className="flex items-center gap-4">
-                  <div className="w-10 h-10 bg-emerald-100 rounded-full flex items-center justify-center text-emerald-700 font-bold">
-                    {s.name[0]}
-                  </div>
-                  <div>
-                    <h3 className="font-bold text-lg">{s.name}</h3>
-                    <p className="text-sm text-gray-500">{s.description || 'لا يوجد وصف'}</p>
-                  </div>
+      <Tabs defaultValue="requests" className="w-full">
+        <TabsList className="bg-background/50 backdrop-blur-md mb-6 p-1 border border-border/40 rounded-xl inline-flex">
+          <TabsTrigger value="requests" className="rounded-lg data-[state=active]:bg-primary data-[state=active]:text-white transition-all px-6 py-2">
+            <ClipboardList className="ml-2 h-4 w-4" /> جميع الطلبات
+          </TabsTrigger>
+          <TabsTrigger value="services" className="rounded-lg data-[state=active]:bg-primary data-[state=active]:text-white transition-all px-6 py-2">
+            <FileText className="ml-2 h-4 w-4" /> إدارة الخدمات
+          </TabsTrigger>
+        </TabsList>
+
+        <TabsContent value="services">
+          <Card className="border-border/40 bg-background/50 backdrop-blur-md shadow-xl overflow-hidden">
+            <CardHeader className="border-b border-border/40 bg-muted/30">
+              <CardTitle className="text-xl font-bold flex items-center">
+                <FileText className="ml-2 h-5 w-5 text-primary" /> إضافة خدمة جديدة
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="p-6">
+              <div className="flex flex-col md:flex-row gap-4 mb-8 items-end">
+                <div className="flex-1 space-y-2 w-full">
+                  <label className="text-sm font-bold text-muted-foreground mr-1">اسم الخدمة</label>
+                  <Input 
+                    value={newService.name} 
+                    onChange={(e) => setNewService({...newService, name: e.target.value})}
+                    placeholder="مثال: الجوازات، البلدية..."
+                    className="h-11 rounded-xl"
+                  />
                 </div>
-                <div className="flex items-center gap-2">
-                  <Button variant="ghost" size="icon" className="text-red-500 hover:text-red-700 hover:bg-red-50">
-                    <Trash className="h-4 w-4" />
-                  </Button>
+                <div className="flex-1 space-y-2 w-full">
+                  <label className="text-sm font-bold text-muted-foreground mr-1">الوصف</label>
+                  <Input 
+                    value={newService.description} 
+                    onChange={(e) => setNewService({...newService, description: e.target.value})}
+                    placeholder="شرح موجز للخدمة"
+                    className="h-11 rounded-xl"
+                  />
                 </div>
+                <Button onClick={addService} disabled={loading} className="emerald-gradient hover:opacity-90 h-11 px-8 rounded-xl font-bold shadow-lg shadow-primary/20 transition-all active:scale-95">
+                  <Plus className="ml-2 h-5 w-5" /> إضافة خدمة
+                </Button>
               </div>
-            ))}
-            {services.length === 0 && (
-              <div className="text-center p-8 text-gray-500 bg-gray-50 rounded-lg">
-                لا توجد خدمات مضافة بعد
+
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                {services.map((s) => (
+                  <div key={s.id} className="flex justify-between items-center p-5 border border-border/40 rounded-2xl bg-white shadow-sm hover:shadow-md transition-all duration-300 group">
+                    <div className="flex items-center gap-4">
+                      <div className="w-12 h-12 emerald-gradient rounded-xl flex items-center justify-center text-white shadow-inner">
+                        <FileText className="h-6 w-6" />
+                      </div>
+                      <div>
+                        <h3 className="font-bold text-lg">{s.name}</h3>
+                        <p className="text-sm text-muted-foreground line-clamp-1">{s.description || 'لا يوجد وصف'}</p>
+                      </div>
+                    </div>
+                    <Button variant="ghost" size="icon" className="text-red-500 hover:text-red-700 hover:bg-red-50 rounded-xl opacity-0 group-hover:opacity-100 transition-opacity">
+                      <Trash className="h-5 w-5" />
+                    </Button>
+                  </div>
+                ))}
+                {services.length === 0 && (
+                  <div className="col-span-full text-center p-12 text-muted-foreground bg-muted/20 border-2 border-dashed border-border/40 rounded-3xl">
+                    <FileText className="mx-auto h-12 w-12 opacity-20 mb-4" />
+                    <p className="font-medium">لا توجد خدمات مضافة بعد</p>
+                  </div>
+                )}
               </div>
-            )}
-          </div>
-        </CardContent>
-      </Card>
+            </CardContent>
+          </Card>
+        </TabsContent>
+
+        <TabsContent value="requests">
+          <Card className="border-border/40 bg-background/50 backdrop-blur-md shadow-xl overflow-hidden">
+            <CardHeader className="border-b border-border/40 bg-muted/30">
+              <CardTitle className="text-xl font-bold flex items-center">
+                <ClipboardList className="ml-2 h-5 w-5 text-primary" /> الطلبات المتاحة في السوق
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="p-0">
+              <div className="overflow-x-auto">
+                <table className="w-full text-right border-collapse">
+                  <thead>
+                    <tr className="bg-muted/50 text-muted-foreground">
+                      <th className="p-4 font-bold border-b border-border/40">الخدمة</th>
+                      <th className="p-4 font-bold border-b border-border/40">الوصف</th>
+                      <th className="p-4 font-bold border-b border-border/40">الحالة</th>
+                      <th className="p-4 font-bold border-b border-border/40">التاريخ</th>
+                      <th className="p-4 font-bold border-b border-border/40 text-center">الإجراءات</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {requests.map((req) => (
+                      <tr key={req.id} className="border-b border-border/40 hover:bg-muted/10 transition-colors">
+                        <td className="p-4 font-bold">
+                          <div className="flex items-center gap-2">
+                            <Badge variant="secondary" className="bg-emerald-100 text-emerald-800">
+                                {req.service?.name}
+                            </Badge>
+                          </div>
+                        </td>
+                        <td className="p-4 max-w-xs truncate">{req.description}</td>
+                        <td className="p-4">{getStatusBadge(req.status)}</td>
+                        <td className="p-4 text-xs text-muted-foreground">
+                          {format(new Date(req.createdAt), 'dd MMMM yyyy HH:mm', { locale: ar })}
+                        </td>
+                        <td className="p-4 text-center">
+                          <Button variant="outline" size="sm" className="rounded-lg h-9">
+                            تفاصيل
+                          </Button>
+                        </td>
+                      </tr>
+                    ))}
+                    {requests.length === 0 && (
+                      <tr>
+                        <td colSpan={5} className="p-12 text-center text-muted-foreground">
+                            <Clock className="mx-auto h-12 w-12 opacity-20 mb-4" />
+                            <p className="font-medium">لا توجد طلبات نشطة حالياً</p>
+                        </td>
+                      </tr>
+                    )}
+                  </tbody>
+                </table>
+              </div>
+            </CardContent>
+          </Card>
+        </TabsContent>
+      </Tabs>
     </div>
   );
 }

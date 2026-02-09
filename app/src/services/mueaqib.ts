@@ -1,4 +1,5 @@
-import { api } from './api';
+import { Platform } from 'react-native';
+import { api, API_URL } from './api';
 import { authService } from './auth';
 
 export interface MueaqibServiceType {
@@ -61,6 +62,37 @@ export const mueaqibService = {
     } catch (error) {
        console.error('Create Request Error:', error);
        throw error;
+    }
+  },
+
+  uploadFile: async (file: { uri: string; name: string; type: string }) => {
+    try {
+      const formData = new FormData();
+      
+      // On mobile, uri needs to be formatted
+      const uri = Platform.OS === 'android' ? file.uri : file.uri.replace('file://', '');
+      
+      formData.append('image', {
+        uri: uri,
+        name: file.name,
+        type: file.type,
+      } as any);
+
+      const response = await fetch(`${API_URL}/upload/image`, {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'multipart/form-data',
+        },
+        body: formData,
+      });
+
+      if (!response.ok) throw new Error('فشل رفع الملف');
+      
+      const result = await response.json();
+      return result.url; // Return the final URL
+    } catch (error) {
+      console.error('Upload File Error:', error);
+      throw error;
     }
   },
 
