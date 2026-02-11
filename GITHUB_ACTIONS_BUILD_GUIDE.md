@@ -2,9 +2,21 @@
 
 This guide shows you how to build your Android APK using the included GitHub Actions workflow.
 
+## ⚠️ Important: Merge the PR First!
+
+**The workflow won't appear in Actions tab until you merge this PR to your main branch.**
+
+If you don't see "Build Android APK" in your Actions tab:
+1. Merge this pull request to your default branch (main/master)
+2. Wait a few seconds for GitHub to process it
+3. Refresh the Actions page
+4. The workflow will now be visible
+
+📖 See [WORKFLOW_NOT_VISIBLE_FIX.md](./WORKFLOW_NOT_VISIBLE_FIX.md) for detailed troubleshooting.
+
 ## Prerequisites
 
-- This code pushed to your GitHub repository
+- **This PR must be merged** to your repository's default branch
 - GitHub Actions enabled in your repository (it's enabled by default)
 
 ## Steps to Build APK

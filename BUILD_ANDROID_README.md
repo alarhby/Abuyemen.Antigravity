@@ -2,6 +2,8 @@
 
 Your Android APK build setup is **ready**! 🎉
 
+> **⚠️ Workflow Not Visible?** The workflow will appear in Actions tab after you **merge this PR** to your main branch. See [WORKFLOW_NOT_VISIBLE_FIX.md](./WORKFLOW_NOT_VISIBLE_FIX.md) for details.
+
 ## 🚀 Fastest Way: Use GitHub Actions (Recommended)
 
 ### Simple 4-Step Process:
