@@ -69,24 +69,33 @@ export const mueaqibService = {
     try {
       const formData = new FormData();
       
-      // On mobile, uri needs to be formatted
-      const uri = Platform.OS === 'android' ? file.uri : file.uri.replace('file://', '');
-      
-      formData.append('image', {
-        uri: uri,
-        name: file.name,
-        type: file.type,
-      } as any);
+      if (Platform.OS === 'web') {
+        // On web, fetch the blob from the URI
+        const response = await fetch(file.uri);
+        const blob = await response.blob();
+        formData.append('image', blob, file.name);
+      } else {
+        // On mobile, uri needs to be formatted
+        const uri = Platform.OS === 'android' ? file.uri : file.uri.replace('file://', '');
+        
+        formData.append('image', {
+          uri: uri,
+          name: file.name,
+          type: file.type,
+        } as any);
+      }
 
       const response = await fetch(`${API_URL}/upload/image`, {
         method: 'POST',
-        headers: {
-            'Content-Type': 'multipart/form-data',
-        },
+        // Don't set Content-Type header - let the browser set it with the correct boundary
         body: formData,
       });
 
-      if (!response.ok) throw new Error('فشل رفع الملف');
+      if (!response.ok) {
+        const errorText = await response.text();
+        console.error('Upload failed:', errorText);
+        throw new Error('فشل رفع الملف');
+      }
       
       const result = await response.json();
       return result.url; // Return the final URL
