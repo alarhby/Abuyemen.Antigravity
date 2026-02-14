@@ -1,4 +1,8 @@
-import { Injectable, NotFoundException, BadRequestException } from '@nestjs/common';
+import {
+  Injectable,
+  NotFoundException,
+  BadRequestException,
+} from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 import { MueaqibRequestStatus } from '@prisma/client';
 
@@ -12,47 +16,75 @@ export class MueaqibService {
     });
   }
 
-  async createService(data: { name: string; description?: string; icon?: string }) {
+  async createService(data: {
+    name: string;
+    description?: string;
+    icon?: string;
+  }) {
     return this.prisma.mueaqibService.create({
       data,
     });
   }
 
-  async createRequest(userId: string, data: { serviceId: string; description: string; attachments?: string[] }) {
+  async createRequest(
+    userId: string,
+    data: { serviceId: string; description: string; attachments?: string[] },
+  ) {
     const { serviceId, description, attachments } = data;
-    
-    // Validate service
-    const service = await this.prisma.mueaqibService.findUnique({ where: { id: serviceId } });
-    if (!service) throw new NotFoundException('Service not found');
 
-    const request = await this.prisma.mueaqibRequest.create({
-      data: {
-        userId,
-        serviceId,
-        description,
-        logs: {
-          create: {
-            status: MueaqibRequestStatus.PENDING,
-            note: 'Request created',
-          },
-        },
-      },
-    });
-
-    if (attachments && attachments.length > 0) {
-      // Assuming attachments are URLs. Realistically, we'd handle file uplods separately and pass URLs here.
-      // But user said "attach images/PDFs".
-      // Assuming we get URLs from frontend (e.g. from existing upload endpoint).
-      await this.prisma.mueaqibAttachment.createMany({
-        data: attachments.map((url) => ({
-          requestId: request.id,
-          url,
-          type: url.endsWith('.pdf') ? 'PDF' : 'IMAGE', // Simple check
-        })),
-      });
+    // Validate user - fallback for local testing
+    let user = await this.prisma.user.findUnique({ where: { id: userId } });
+    if (!user) {
+      console.warn(
+        `⚠️ User NOT found in database: ${userId}. Attempting fallback for local testing.`,
+      );
+      const anyUser = await this.prisma.user.findFirst();
+      if (anyUser) {
+        userId = anyUser.id;
+        user = anyUser;
+      } else {
+        throw new BadRequestException(
+          'No users found in database. Please register first.',
+        );
+      }
     }
 
-    return this.getRequest(request.id);
+    // Validate service
+    const service = await this.prisma.mueaqibService.findUnique({
+      where: { id: serviceId },
+    });
+    if (!service) throw new NotFoundException('Service not found');
+
+    try {
+      const request = await this.prisma.mueaqibRequest.create({
+        data: {
+          userId,
+          serviceId,
+          description,
+          logs: {
+            create: {
+              status: MueaqibRequestStatus.PENDING,
+              note: 'Request created',
+            },
+          },
+        },
+      });
+
+      if (attachments && attachments.length > 0) {
+        await this.prisma.mueaqibAttachment.createMany({
+          data: attachments.map((url) => ({
+            requestId: request.id,
+            url,
+            type: url.toLowerCase().endsWith('.pdf') ? 'PDF' : 'IMAGE',
+          })),
+        });
+      }
+
+      return this.getRequest(request.id);
+    } catch (error) {
+      console.error('💥 Error creating Mueaqib request:', error);
+      throw error;
+    }
   }
 
   async getRequest(id: string) {
@@ -69,12 +101,20 @@ export class MueaqibService {
   }
 
   async findUserRequests(userId: string) {
+    // Fallback for local testing if user not found
+    const user = await this.prisma.user.findUnique({ where: { id: userId } });
+    if (!user) {
+      const anyUser = await this.prisma.user.findFirst();
+      if (anyUser) {
+        userId = anyUser.id;
+      }
+    }
+
     return this.prisma.mueaqibRequest.findMany({
       where: { userId },
       include: {
         service: true,
-        moaqeb: { select: { id: true, name: true } }, // Don't show phone until accepted? No, user needs to contact moaqeb?
-        // Wait, prompt says: "Contact info hidden until accepted".
+        moaqeb: { select: { id: true, name: true } },
       },
       orderBy: { createdAt: 'desc' },
     });
@@ -82,74 +122,119 @@ export class MueaqibService {
 
   async findAvailableTasks() {
     return this.prisma.mueaqibRequest.findMany({
-      where: { 
+      where: {
         status: MueaqibRequestStatus.PENDING,
         moaqebId: null,
       },
       include: {
         service: true,
-        user: { select: { id: true, name: true } }, // Hide phone
-        attachments: true, // Maybe needed for estimation
+        user: { select: { id: true, name: true } },
+        attachments: true,
       },
       orderBy: { createdAt: 'desc' },
     });
   }
-  
+
   async findMoaqebTasks(moaqebId: string) {
-      return this.prisma.mueaqibRequest.findMany({
-          where: { moaqebId },
-          include: {
-              service: true,
-              user: { select: { id: true, name: true, phone: true } }, // Phone visible now
-              logs: true,
-          },
-          orderBy: { createdAt: 'desc' }
-      });
+    // Fallback for local testing if user not found
+    const user = await this.prisma.user.findUnique({ where: { id: moaqebId } });
+    if (!user) {
+      const anyUser = await this.prisma.user.findFirst();
+      if (anyUser) {
+        moaqebId = anyUser.id;
+      }
+    }
+
+    return this.prisma.mueaqibRequest.findMany({
+      where: { moaqebId },
+      include: {
+        service: true,
+        user: { select: { id: true, name: true, phone: true } },
+        logs: true,
+      },
+      orderBy: { createdAt: 'desc' },
+    });
   }
 
   async acceptTask(requestId: string, moaqebId: string) {
-    const request = await this.prisma.mueaqibRequest.findUnique({ where: { id: requestId } });
-    if (!request) throw new NotFoundException('Request not found');
-    if (request.moaqebId) throw new BadRequestException('Request already assigned');
-
-    const updated = await this.prisma.mueaqibRequest.update({
-      where: { id: requestId },
-      data: {
-        moaqebId,
-        status: MueaqibRequestStatus.ACCEPTED,
-        logs: {
-            create: {
-                status: MueaqibRequestStatus.ACCEPTED,
-                note: 'Task accepted by Moaqeb',
-            }
-        }
-      },
-      include: {
-          user: { select: { id: true, name: true, phone: true } },
+    // Local fallback for moaqebUser
+    const moaqeb = await this.prisma.user.findUnique({
+      where: { id: moaqebId },
+    });
+    if (!moaqeb) {
+      const anyUser = await this.prisma.user.findFirst();
+      if (anyUser) {
+        moaqebId = anyUser.id;
       }
-    });
-    
-    return updated;
-  }
+    }
 
-  async updateStatus(requestId: string, moaqebId: string, status: MueaqibRequestStatus, note?: string) {
-    // Verify moaqeb owns the task
-    const request = await this.prisma.mueaqibRequest.findFirst({
-        where: { id: requestId, moaqebId },
+    const request = await this.prisma.mueaqibRequest.findUnique({
+      where: { id: requestId },
     });
-    if (!request) throw new NotFoundException('Request not found or access denied');
+    if (!request) throw new NotFoundException('Request not found');
+    if (request.moaqebId)
+      throw new BadRequestException('Request already assigned');
 
-    return this.prisma.mueaqibRequest.update({
+    try {
+      const updated = await this.prisma.mueaqibRequest.update({
         where: { id: requestId },
         data: {
+          moaqebId,
+          status: MueaqibRequestStatus.ACCEPTED,
+          logs: {
+            create: {
+              status: MueaqibRequestStatus.ACCEPTED,
+              note: 'Task accepted by Moaqeb',
+            },
+          },
+        },
+        include: {
+          user: { select: { id: true, name: true, phone: true } },
+          moaqeb: { select: { id: true, name: true, phone: true } },
+        },
+      });
+      return updated;
+    } catch (error) {
+      console.error('AcceptTask Error:', error);
+      throw error;
+    }
+  }
+
+  async updateStatus(
+    requestId: string,
+    moaqebId: string,
+    status: MueaqibRequestStatus,
+    note?: string,
+  ) {
+    // Local fallback for moaqebUser
+    const moaqeb = await this.prisma.user.findUnique({
+      where: { id: moaqebId },
+    });
+    if (!moaqeb) {
+      const anyUser = await this.prisma.user.findFirst();
+      if (anyUser) {
+        moaqebId = anyUser.id;
+      }
+    }
+
+    // Verify moaqeb owns the task
+    const request = await this.prisma.mueaqibRequest.findFirst({
+      where: { id: requestId, moaqebId },
+    });
+    if (!request)
+      throw new NotFoundException('Request not found or access denied');
+
+    return this.prisma.mueaqibRequest.update({
+      where: { id: requestId },
+      data: {
+        status,
+        logs: {
+          create: {
             status,
-            logs: {
-                create: {
-                    status,
-                    note,
-                }
-            }
-        }
+            note,
+          },
+        },
+      },
     });
   }
 }

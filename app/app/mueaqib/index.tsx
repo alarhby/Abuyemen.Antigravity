@@ -1,40 +1,57 @@
 import { View, Text, TouchableOpacity, FlatList, ActivityIndicator, Image } from 'react-native';
-import { useRouter } from 'expo-router';
+import { useRouter, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { mueaqibService } from '../../src/services/mueaqib';
+import { authService } from '../../src/services/auth';
 import { theme } from '../../theme';
 import { Ionicons } from '@expo/vector-icons';
 
 export default function MueaqibHome() {
   const router = useRouter();
-  const [activeTab, setActiveTab] = useState<'services' | 'requests'>('services');
+  const params = useLocalSearchParams();
+  const [activeTab, setActiveTab] = useState<'services' | 'requests'>((params.tab as any) || 'services');
   const [services, setServices] = useState<any[]>([]);
   const [requests, setRequests] = useState<any[]>([]);
   const [loading, setLoading] = useState(false);
+  const [userId, setUserId] = useState<string>('');
+
+  useEffect(() => {
+    if (params.tab === 'requests' || params.tab === 'services') {
+      setActiveTab(params.tab as any);
+    }
+  }, [params.tab]);
 
   useEffect(() => {
     fetchData();
   }, [activeTab]);
 
   const fetchData = async () => {
+    // Get user for debug 
+    const user = await authService.getCurrentUser();
+    if (user) setUserId(user.id);
+    
     setLoading(true);
-    if (activeTab === 'services') {
-      const data = await mueaqibService.getServices();
-      setServices(data || []);
-      // If no services, add dummies for demo
-      if (!data || data.length === 0) {
-          setServices([
-              { id: '1', name: 'الجوازات', icon: 'card-outline', description: 'تجديد جوازات، تأشيرات' },
-              { id: '2', name: 'مكتب العمل', icon: 'briefcase-outline', description: 'نقل كفالة، بلاغات' },
-              { id: '3', name: 'المرور', icon: 'car-sport-outline', description: 'رخص قيادة، مخالفات' },
-              { id: '4', name: 'وزارة التجارة', icon: 'business-outline', description: 'سجلات تجارية' },
-          ]);
+    try {
+      if (activeTab === 'services') {
+        const data = await mueaqibService.getServices();
+        setServices(data || []);
+        if (!data || data.length === 0) {
+            setServices([
+                { id: '1', name: 'الجوازات', icon: 'card-outline', description: 'تجديد جوازات، تأشيرات' },
+                { id: '2', name: 'مكتب العمل', icon: 'briefcase-outline', description: 'نقل كفالة، بلاغات' },
+                { id: '3', name: 'المرور', icon: 'car-sport-outline', description: 'رخص قيادة، مخالفات' },
+                { id: '4', name: 'وزارة التجارة', icon: 'business-outline', description: 'سجلات تجارية' },
+            ]);
+        }
+      } else {
+        const data = await mueaqibService.getRequests();
+        setRequests(data || []);
       }
-    } else {
-      const data = await mueaqibService.getRequests(); // Should implement this properly
-      setRequests(data || []);
+    } catch (error) {
+      console.error('❌ FetchData error:', error);
+    } finally {
+      setLoading(false);
     }
-    setLoading(false);
   };
 
   const renderServiceItem = ({ item }: { item: any }) => (
@@ -88,10 +105,11 @@ export default function MueaqibHome() {
       }
   };
 
+
   return (
     <View className="flex-1 bg-gray-50">
       {/* Header Tabs */}
-      <View className="flex-row bg-white p-2 mb-4 shadow-sm">
+      <View className="flex-row bg-white p-2 shadow-sm">
         <TouchableOpacity 
           className={`flex-1 py-3 border-b-2 ${activeTab === 'requests' ? 'border-green-600' : 'border-transparent'}`}
           onPress={() => setActiveTab('requests')}
@@ -110,8 +128,16 @@ export default function MueaqibHome() {
         </TouchableOpacity>
       </View>
 
+      {/* Subtle Refresh Row */}
+      <View className="px-4 py-2 flex-row justify-end items-center bg-gray-50">
+        <TouchableOpacity onPress={fetchData} className="flex-row items-center opacity-70 active:opacity-100">
+            <Ionicons name="refresh" size={14} color={theme.colors.text} />
+            <Text className="text-[10px] text-gray-500 ml-1">تحديث القائمة</Text>
+        </TouchableOpacity>
+      </View>
+
       {/* Content */}
-      <View className="flex-1 px-4">
+      <View className="flex-1 px-4 mt-1">
         {loading ? (
           <ActivityIndicator size="large" color={theme.colors.primary} className="mt-10" />
         ) : (

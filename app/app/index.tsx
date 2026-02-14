@@ -7,6 +7,7 @@ import { FontAwesome5, Ionicons, MaterialCommunityIcons } from '@expo/vector-ico
 import { StatusBar } from 'expo-status-bar';
 import { LatestNewsCarousel } from '../components/mycomponent/LatestNewsCarousel';
 import { BottomNav } from '../components/mycomponent/BottomNav';
+import { PromotionBanner } from '../components/mycomponent/PromotionBanner';
 
 export default function Home() {
   const router = useRouter();
@@ -71,35 +72,8 @@ export default function Home() {
           />
         </View>
 
-        {/* Featured Port Status Card */}
-        <View style={styles.featuredCard}>
-          <View style={styles.featuredHeader}>
-            <View style={styles.liveIndicator}>
-              <View style={styles.liveDot} />
-              <Text style={styles.liveText}>مباشر الآن</Text>
-            </View>
-          </View>
-          
-          <View style={styles.featuredContent}>
-            <View style={styles.featuredIcon}>
-              <MaterialCommunityIcons name="car" size={32} color="#10B981" />
-            </View>
-            
-            <View style={styles.featuredInfo}>
-              <Text style={styles.featuredTitle}>حالة منفذ الوديعة</Text>
-              <Text style={styles.featuredSubtitle}>حركة السير: سالكة ومستقرة</Text>
-              <View style={styles.updateInfo}>
-                <Ionicons name="time-outline" size={14} color="#6B7280" />
-                <Text style={styles.updateText}>آخر تحديث منذ 5 دقائق • 32° مئوية</Text>
-              </View>
-            </View>
-          </View>
-          
-          <TouchableOpacity style={styles.viewDetailsBtn}>
-            <Ionicons name="eye-outline" size={18} color="#fff" />
-            <Text style={styles.viewDetailsText}>عرض البث المباشر والكاميرات</Text>
-          </TouchableOpacity>
-        </View>
+        {/* Internal Promotions Banner */}
+        <PromotionBanner />
 
         {/* Services Section */}
         <View style={styles.servicesSection}>
@@ -128,6 +102,8 @@ export default function Home() {
                     router.push('/shein/souq-almalah');
                   } else if (service.id === 'mueaqib') {
                     router.push('/mueaqib');
+                  } else if (service.id === 'transport' || service.id === 'logistics') {
+                    router.push('/rafeeq');
                   }
                 }}
               >

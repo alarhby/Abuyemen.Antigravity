@@ -16,6 +16,7 @@ export interface DashboardStats {
   totalBusinesses: number;
   recentActivity: number;
   growthRate: number;
+  totalPromotions?: number;
 }
 
 export interface User {
@@ -82,6 +83,18 @@ export interface NewsSource {
   _count?: {
     items: number;
   };
+}
+
+export interface Promotion {
+  id: string;
+  title: string;
+  description?: string;
+  imageUrl: string;
+  link: string;
+  isActive: boolean;
+  order: number;
+  createdAt: string;
+  updatedAt: string;
 }
 
 // Simple cache implementation
@@ -604,6 +617,36 @@ class ApiService {
     }
 
     return response.json();
+  }
+
+  // ==================== PROMOTIONS ====================
+  async getPromotionsAdmin(): Promise<Promotion[]> {
+    try {
+      return await this.fetchApi('/promotions/admin');
+    } catch (error) {
+      console.error('Failed to fetch promotions:', error);
+      return [];
+    }
+  }
+
+  async createPromotion(data: Partial<Promotion>): Promise<Promotion> {
+    return this.fetchApi('/promotions', {
+      method: 'POST',
+      body: JSON.stringify(data),
+    });
+  }
+
+  async updatePromotion(id: string, data: Partial<Promotion>): Promise<Promotion> {
+    return this.fetchApi(`/promotions/${id}`, {
+      method: 'PATCH',
+      body: JSON.stringify(data),
+    });
+  }
+
+  async deletePromotion(id: string): Promise<any> {
+    return this.fetchApi(`/promotions/${id}`, {
+      method: 'DELETE',
+    });
   }
 }
 

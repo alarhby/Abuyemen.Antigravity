@@ -141,19 +141,14 @@ export default function AdsPage() {
   };
 
   const getCategoryIcon = (iconName: string | null) => {
+    if (!iconName) return 'tag';
     const iconMap: { [key: string]: string } = {
-      'home': 'home',
-      'car': 'car',
-      'laptop': 'laptop',
-      'sofa': 'sofa',
-      'tshirt': 'tshirt',
-      'briefcase': 'briefcase',
-      'tools': 'tools',
-      'paw': 'paw',
-      'utensils': 'food',
       'box': 'cube',
+      'utensils': 'food',
+      'clothing': 'tshirt-crew',
+      'laptop': 'monitor', 
     };
-    return iconMap[iconName || ''] || 'tag';
+    return iconMap[iconName] || iconName;
   };
 
   // New category item design matching the image
@@ -208,9 +203,11 @@ export default function AdsPage() {
       
       <View style={styles.adContent}>
         <Text style={styles.adTitle} numberOfLines={2}>{item.title}</Text>
-        <Text style={styles.adPrice}>
-          {formatPrice(item.price, item.currency, item.isNegotiable)}
-        </Text>
+        {item.price && item.price > 0 && (
+          <Text style={styles.adPrice}>
+            {formatPrice(item.price, item.currency, item.isNegotiable)}
+          </Text>
+        )}
         <View style={styles.adFooter}>
           <View style={styles.adLocation}>
             <Ionicons name="location-outline" size={12} color="#6B7280" />
@@ -253,9 +250,11 @@ export default function AdsPage() {
       
       <View style={styles.adListContent}>
         <Text style={styles.adListTitle} numberOfLines={2}>{item.title}</Text>
-        <Text style={styles.adListPrice}>
-          {formatPrice(item.price, item.currency, item.isNegotiable)}
-        </Text>
+        {item.price && item.price > 0 && (
+          <Text style={styles.adListPrice}>
+            {formatPrice(item.price, item.currency, item.isNegotiable)}
+          </Text>
+        )}
         <View style={styles.adListFooter}>
           <View style={styles.adListLocation}>
             <Ionicons name="location-outline" size={14} color="#6B7280" />

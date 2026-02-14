@@ -2,7 +2,7 @@
 
 import React, { useEffect, useState, useMemo, memo, lazy, Suspense } from 'react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
-import { Activity, CreditCard, DollarSign, Users, TrendingUp, Download, RefreshCw } from "lucide-react";
+import { Activity, CreditCard, DollarSign, Users, TrendingUp, Download, RefreshCw, Sparkles } from "lucide-react";
 import { apiService, DashboardStats } from '@/lib/api';
 import { formatNumber } from '@/lib/utils';
 import { Skeleton } from "@/components/ui/skeleton";
@@ -242,10 +242,10 @@ export default function Dashboard() {
                 icon={CreditCard}
               />
               <StatCard
-                title="النشطون الآن"
-                value={`+${formatNumber(stats?.activeDrivers || 0)}`}
-                change="+201 منذ الساعة الماضية"
-                icon={Activity}
+                title="العروض والبنرات"
+                value={stats?.totalPromotions || 0}
+                change="البنرات النشطة حالياً"
+                icon={Sparkles}
               />
             </motion.div>
 

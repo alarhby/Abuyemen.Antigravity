@@ -36,6 +36,7 @@ model User {
   sheinOrders    SheinOrder[]
   sheinReviews   SheinReview[]
   classifiedAds  ClassifiedAd[]
+  adComments     AdComment[]
   sandrylaOrders SandrylaOrder[]
   souqProducts   SouqProduct[]
   souqReviews    SouqProductReview[]
@@ -47,6 +48,14 @@ model User {
   moaqebServices   MoaqebService[]
   clientRequests   MueaqibRequest[]  @relation("ClientRequests")
   moaqebTasks      MueaqibRequest[]  @relation("MoaqebTasks")
+
+  // Rafeeq Module Relations
+  rafeeqDriverTrips    RafeeqTrip[]      @relation("RafeeqDriverTrips")
+  rafeeqVehicles       RafeeqVehicle[]   @relation("RafeeqDriverVehicles")
+  rafeeqShipments      RafeeqShipment[]  @relation("RafeeqUserShipments")
+  rafeeqOffers         RafeeqOffer[]     @relation("RafeeqDriverOffers")
+  rafeeqBookings       RafeeqBooking[]   @relation("RafeeqUserBookings")
+  rafeeqFavorites      RafeeqFavorite[]  @relation("RafeeqUserFavorites")
 }
 
 model Role {
@@ -331,6 +340,7 @@ model ClassifiedAd {
   
   // Relations
   favorites       AdFavorite[]
+  comments        AdComment[]
   
   createdAt       DateTime     @default(now())
   updatedAt       DateTime     @updatedAt
@@ -360,6 +370,23 @@ model AdFavorite {
   createdAt   DateTime     @default(now())
 
   @@unique([adId, userId])
+}
+
+model AdComment {
+  id        String       @id @default(uuid())
+  adId      String
+  ad        ClassifiedAd @relation(fields: [adId], references: [id], onDelete: Cascade)
+  userId    String
+  user      User         @relation(fields: [userId], references: [id])
+  content   String
+  parentId  String?
+  parent    AdComment?   @relation("CommentReplies", fields: [parentId], references: [id])
+  children  AdComment[]  @relation("CommentReplies")
+  createdAt DateTime     @default(now())
+  updatedAt DateTime     @updatedAt
+
+  @@index([adId])
+  @@index([parentId])
 }
 
 model AdReport {
@@ -515,6 +542,7 @@ model SandrylaOrder {
   finalPrice      Float
   
   status          SandrylaOrderStatus   @default(PENDING)
+  paymentProofUrl String?
   
   items           SandrylaOrderItem[]
   
@@ -1028,4 +1056,190 @@ enum MueaqibRequestStatus {
   IN_PROGRESS
   COMPLETED
   CANCELLED
+}
+
+model Promotion {
+  id          String   @id @default(uuid())
+  title       String
+  description String?
+  imageUrl    String
+  link        String   // Deep link UI/Screen ID (e.g. "/mueaqib", "shein/orders", etc.)
+  isActive    Boolean  @default(true)
+  order       Int      @default(0)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+// ============================================
+// CMS SYSTEM (نظام إدارة المحتوى)
+// ============================================
+
+model Post {
+  id            String    @id @default(uuid())
+  category      String
+  title         String
+  content       String    @db.Text
+  thumbnailUrl  String?   @map("thumbnail_url")
+  internalSlug  String    @unique @map("internal_slug")
+  eventDate     DateTime? @map("event_date")
+  isFeatured    Boolean   @default(false) @map("is_featured")
+  
+  createdAt     DateTime  @default(now()) @map("created_at")
+  updatedAt     DateTime  @updatedAt @map("updated_at")
+
+  @@index([category])
+  @@index([internalSlug])
+  @@index([isFeatured])
+  @@index([createdAt])
+  @@map("posts")
+}
+
+// ============================================
+// RAFEEQ MODULE (Carpooling & Logistics)
+// ============================================
+
+model RafeeqTrip {
+  id             String          @id @default(uuid())
+  driverId       String
+  driver         User            @relation("RafeeqDriverTrips", fields: [driverId], references: [id])
+  vehicleId      String?
+  vehicle        RafeeqVehicle?  @relation(fields: [vehicleId], references: [id])
+  
+  fromCountry    String
+  fromCity       String
+  toCountry      String
+  toCity         String
+  
+  date           DateTime
+  time           String
+  
+  price          Float
+  currency       String          @default("SAR")
+  
+  seatsAvailable Int
+  seatsBooked    Int             @default(0)
+  
+  notes          String?
+  status         String          @default("ACTIVE") // ACTIVE, FULL, CANCELLED, COMPLETED
+  
+  bookings       RafeeqBooking[]
+  favorites      RafeeqFavorite[]
+  
+  createdAt      DateTime        @default(now())
+  updatedAt      DateTime        @updatedAt
+
+  @@index([fromCity])
+  @@index([toCity])
+  @@index([date])
+  @@index([driverId])
+}
+
+model RafeeqVehicle {
+  id             String          @id @default(uuid())
+  driverId       String
+  driver         User            @relation("RafeeqDriverVehicles", fields: [driverId], references: [id])
+  
+  make           String
+  model          String
+  year           String
+  plateNumber    String
+  status         String          @default("PENDING") // PENDING, APPROVED, REJECTED
+  
+  photos         Json?           // { front, back, side }
+  documents      Json?           // { license, registration, idCard }
+  
+  trips          RafeeqTrip[]
+  
+  createdAt      DateTime        @default(now())
+  updatedAt      DateTime        @updatedAt
+
+  @@index([driverId])
+}
+
+model RafeeqShipment {
+  id               String          @id @default(uuid())
+  userId           String
+  user             User            @relation("RafeeqUserShipments", fields: [userId], references: [id])
+  
+  title            String
+  type             String          // Document, Box, Furniture, etc.
+  weight           Float
+  quantity         Int             @default(1)
+  
+  fromCountry      String?
+  fromCity         String
+  senderAddress    String?
+  
+  toCountry        String?
+  toCity           String
+  recipientName    String
+  recipientPhone   String
+  recipientAddress String?
+  
+  date             DateTime
+  status           String          @default("PENDING") // PENDING, OFFERED, ACCEPTED, DELIVERED
+  
+  offersCount      Int             @default(0)
+  description      String?
+  images           String[]        // Array of image URLs
+  
+  offers           RafeeqOffer[]
+  
+  createdAt        DateTime        @default(now())
+  updatedAt        DateTime        @updatedAt
+
+  @@index([userId])
+  @@index([fromCity])
+  @@index([toCity])
+  @@index([status])
+}
+
+model RafeeqOffer {
+  id             String          @id @default(uuid())
+  shipmentId     String
+  shipment       RafeeqShipment  @relation(fields: [shipmentId], references: [id])
+  
+  driverId       String
+  driver         User            @relation("RafeeqDriverOffers", fields: [driverId], references: [id])
+  
+  price          Float
+  currency       String          @default("SAR")
+  status         String          @default("PENDING") // PENDING, ACCEPTED, REJECTED
+  
+  createdAt      DateTime        @default(now())
+  updatedAt      DateTime        @updatedAt
+
+  @@index([shipmentId])
+  @@index([driverId])
+}
+
+model RafeeqBooking {
+  id             String          @id @default(uuid())
+  tripId         String
+  trip           RafeeqTrip      @relation(fields: [tripId], references: [id])
+  
+  userId         String
+  user           User            @relation("RafeeqUserBookings", fields: [userId], references: [id])
+  
+  seats          Int             @default(1)
+  status         String          @default("PENDING") // PENDING, CONFIRMED, CANCELLED
+  
+  createdAt      DateTime        @default(now())
+  updatedAt      DateTime        @updatedAt
+
+  @@index([tripId])
+  @@index([userId])
+}
+
+model RafeeqFavorite {
+  id             String          @id @default(uuid())
+  tripId         String
+  trip           RafeeqTrip      @relation(fields: [tripId], references: [id])
+  
+  userId         String
+  user           User            @relation("RafeeqUserFavorites", fields: [userId], references: [id])
+  
+  createdAt      DateTime        @default(now())
+
+  @@unique([tripId, userId])
 }

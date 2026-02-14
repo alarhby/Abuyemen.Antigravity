@@ -116,6 +116,34 @@ export class SandrylaService {
   // --- ORDER MANAGEMENT ---
 
   async createOrder(userId: string, dto: CreateSandrylaOrderDto): Promise<SandrylaOrder> {
+    console.log('Creating order for userId:', userId);
+    
+    // 0. Ensure User exists (Sync if missing)
+    const user = await this.prisma.user.findUnique({
+      where: { id: userId }
+    });
+
+    if (!user) {
+      console.log(`User ${userId} not found in DB. Creating shadow user...`);
+      try {
+        // Create user if missing - using data from the order
+        await this.prisma.user.create({
+          data: {
+            id: userId,
+            email: `${dto.customerPhone.replace(/[\+\s\-\(\)]/g, '')}@abuyemen.app`,
+            phone: dto.customerPhone,
+            name: dto.customerName,
+            password: 'oauth-user', // Placeholder
+            role: 'USER'
+          }
+        });
+      } catch (e) {
+        console.error('Failed to create shadow user:', e);
+        // If it fails (e.g. unique constraint), we'll still hit the P2003 later 
+        // unless we handle it, but at least we log why.
+      }
+    }
+
     // 1. Verify inventory
     let totalPrice = 0;
     let totalShipping = 0;
@@ -210,6 +238,23 @@ export class SandrylaService {
     });
   }
 
+  async getOrderById(id: string): Promise<SandrylaOrder> {
+    const order = await this.prisma.sandrylaOrder.findUnique({
+      where: { id },
+      include: {
+        items: {
+          include: {
+            product: {
+              include: { images: true }
+            }
+          }
+        }
+      }
+    });
+    if (!order) throw new NotFoundException('Order not found');
+    return order;
+  }
+
   async getAllOrders(): Promise<SandrylaOrder[]> {
     return this.prisma.sandrylaOrder.findMany({
       include: {
@@ -246,6 +291,29 @@ export class SandrylaService {
     return this.prisma.sandrylaOrder.update({
       where: { id },
       data: { status: dto.status as SandrylaOrderStatus },
+      include: {
+        items: {
+          include: { 
+            product: {
+              include: { images: true }
+            }
+          }
+        }
+      }
+    });
+  }
+
+  async uploadPaymentProof(id: string, paymentProofUrl: string): Promise<SandrylaOrder> {
+    const order = await this.prisma.sandrylaOrder.findUnique({ where: { id } });
+    if (!order) throw new NotFoundException('Order not found');
+
+    return this.prisma.sandrylaOrder.update({
+      where: { id },
+      data: { 
+        paymentProofUrl,
+        // We might want to keep it as PENDING until admin verifies it, 
+        // but for now let's just update the field.
+      },
       include: {
         items: {
           include: { 

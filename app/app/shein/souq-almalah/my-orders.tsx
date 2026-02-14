@@ -11,6 +11,7 @@ import {
   Image
 } from 'react-native';
 import { useRouter } from 'expo-router';
+import { useFocusEffect } from '@react-navigation/native';
 import { Ionicons, MaterialCommunityIcons } from '@expo/vector-icons';
 import { authService } from '../../../src/services/auth';
 import { souqAlmalahService, SouqAlmalahOrder } from '../../../src/services/souq-almalah';
@@ -20,9 +21,11 @@ export default function SouqAlmalahMyOrdersPage() {
   const [orders, setOrders] = useState<SouqAlmalahOrder[]>([]);
   const [loading, setLoading] = useState(true);
 
-  useEffect(() => {
-    loadOrders();
-  }, []);
+  useFocusEffect(
+    React.useCallback(() => {
+      loadOrders();
+    }, [])
+  );
 
   const loadOrders = async () => {
     try {
@@ -103,13 +106,18 @@ export default function SouqAlmalahMyOrdersPage() {
               <View style={styles.divider} />
 
               {order.items.map((item, index) => (
-                <View key={index} style={styles.itemRow}>
+                <TouchableOpacity 
+                  key={index} 
+                  style={styles.itemRow}
+                  onPress={() => router.push(`/shein/souq-almalah/details/${item.product.id}`)}
+                >
                   <Image source={{ uri: item.product.images?.[0]?.url }} style={styles.itemImage} />
                   <View style={styles.itemInfo}>
                     <Text style={styles.itemName} numberOfLines={1}>{item.product.name}</Text>
                     <Text style={styles.itemDetails}>الكمية: {item.quantity} | المقاس: {item.product.size}</Text>
                   </View>
-                </View>
+                  <Ionicons name="chevron-back" size={16} color="#D1D5DB" />
+                </TouchableOpacity>
               ))}
 
               <View style={styles.divider} />
@@ -123,6 +131,26 @@ export default function SouqAlmalahMyOrdersPage() {
                   {new Date(order.createdAt).toLocaleDateString('ar-SA')}
                 </Text>
               </View>
+
+              {order.status === 'PENDING' && !order.paymentProofUrl && (
+                <TouchableOpacity 
+                  style={styles.confirmPaymentButton}
+                  onPress={() => router.push({
+                    pathname: '/shein/souq-almalah/payment-proof',
+                    params: { orderId: order.id, total: order.finalPrice }
+                  })}
+                >
+                  <Ionicons name="card-outline" size={20} color="#F59E0B" />
+                  <Text style={styles.confirmPaymentText}>تأكيد الدفع (إرفاق الإيصال)</Text>
+                </TouchableOpacity>
+              )}
+
+              {order.paymentProofUrl && order.status === 'PENDING' && (
+                <View style={styles.proofSentBadge}>
+                  <Ionicons name="checkmark-circle" size={16} color="#D97706" />
+                  <Text style={styles.proofSentText}>تم إرسال إثبات الدفع - قيد المراجعة</Text>
+                </View>
+              )}
             </View>
           ))
         )}
@@ -183,4 +211,36 @@ const styles = StyleSheet.create({
     borderRadius: 12,
   },
   browseButtonText: { color: '#92400E', fontWeight: 'bold', fontSize: 16 },
+  confirmPaymentButton: {
+    flexDirection: 'row-reverse',
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: '#FEF3C7',
+    paddingVertical: 12,
+    borderRadius: 12,
+    marginTop: 12,
+    borderWidth: 1,
+    borderColor: '#F59E0B',
+    gap: 8,
+  },
+  confirmPaymentText: {
+    color: '#D97706',
+    fontWeight: 'bold',
+    fontSize: 14,
+  },
+  proofSentBadge: {
+    flexDirection: 'row-reverse',
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: '#F3F4F6',
+    paddingVertical: 10,
+    borderRadius: 12,
+    marginTop: 12,
+    gap: 6,
+  },
+  proofSentText: {
+    color: '#D97706',
+    fontSize: 13,
+    fontWeight: '500',
+  },
 });

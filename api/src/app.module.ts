@@ -19,6 +19,10 @@ import { SandrylaModule } from './sandryla/sandryla.module';
 import { UploadModule } from './modules/upload/upload.module';
 import { StatsModule } from './stats/stats.module';
 import { MueaqibModule } from './mueaqib/mueaqib.module';
+import { PromotionsModule } from './promotions/promotions.module';
+import { PostsModule } from './posts/posts.module';
+import { WebhooksModule } from './webhooks/webhooks.module';
+import { RafeeqModule } from './rafeeq/rafeeq.module';
 
 @Module({
   imports: [
@@ -39,7 +43,11 @@ import { MueaqibModule } from './mueaqib/mueaqib.module';
     SandrylaModule,
     UploadModule,
     StatsModule,
-    MueaqibModule
+    MueaqibModule,
+    PromotionsModule,
+    PostsModule,
+    WebhooksModule,
+    RafeeqModule
   ],
   controllers: [AppController],
   providers: [AppService],

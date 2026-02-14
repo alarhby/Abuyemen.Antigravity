@@ -18,6 +18,7 @@ import { Ionicons, MaterialCommunityIcons } from '@expo/vector-icons';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { classifiedAdsService, ClassifiedAd } from '../../../src/services/classified-ads';
 import { authService } from '../../../src/services/auth';
+import { AdComments } from '../../../src/components/classified-ads/AdComments';
 
 const { width } = Dimensions.get('window');
 
@@ -228,70 +229,111 @@ export default function AdDetailsPage() {
         {/* Content Card */}
         <View style={styles.contentCard}>
           {/* Price and Negotiable Badge */}
-          <View style={styles.priceRow}>
-            <View style={styles.negotiableBadge}>
-              <Text style={styles.negotiableText}>قابل للتفاوض</Text>
+          {ad.price && ad.price > 0 && (
+            <View style={styles.priceRow}>
+              {ad.isNegotiable && (
+                <View style={styles.negotiableBadge}>
+                  <Text style={styles.negotiableText}>قابل للتفاوض</Text>
+                </View>
+              )}
+              <Text style={styles.priceText}>{formatPrice(ad.price, ad.currency)}</Text>
             </View>
-            <Text style={styles.priceText}>{formatPrice(ad.price, ad.currency)}</Text>
-          </View>
+          )}
 
           {/* Title */}
           <Text style={styles.title}>{ad.title}</Text>
 
-          {/* Info Badges */}
-          <View style={styles.badgesContainer}>
-            {/* Category Badge */}
-            <View style={styles.badge}>
-              <Text style={styles.badgeText}>{ad.category.nameAr}</Text>
-              <Ionicons name={getCategoryIcon(ad.category.icon) as any} size={18} color="#4B5563" />
-            </View>
-            
-            {/* Location Badge */}
-            <View style={styles.badge}>
-              <Text style={styles.badgeText}>{ad.district ? `${ad.city}، ${ad.district}` : ad.city}</Text>
-              <Ionicons name="location-outline" size={18} color="#4B5563" />
-            </View>
-            
-            {/* Time Badge */}
-            <View style={styles.badge}>
-              <Text style={styles.badgeText}>{formatDate(ad.createdAt)}</Text>
-              <Ionicons name="time-outline" size={18} color="#4B5563" />
-            </View>
-            
-            {/* Views Badge */}
-            <View style={styles.badge}>
-              <Text style={styles.badgeText}>{ad.viewCount || 0} مشاهدة</Text>
-              <Ionicons name="eye-outline" size={18} color="#4B5563" />
-            </View>
-            
-            {/* Featured Badge (if applicable) */}
-            {ad.isFeatured && (
-              <View style={[styles.badge, styles.featuredBadgeTag]}>
-                <Text style={styles.featuredBadgeText}>مميز</Text>
-                <Ionicons name="star" size={18} color="#F59E0B" />
+          {/* Unified Details Card */}
+          <View style={styles.unifiedCard}>
+            {/* Seller Header */}
+            <TouchableOpacity 
+              style={styles.unifiedSellerRow} 
+              onPress={() => router.push(`/profile/${ad.userId}`)}
+            >
+              <View style={styles.unifiedSellerInfo}>
+                <View style={styles.unifiedAvatarContainer}>
+                  {(ad.user as any)?.avatar ? (
+                    <Image source={{ uri: (ad.user as any).avatar }} style={styles.unifiedAvatar} />
+                  ) : (
+                    <View style={styles.unifiedAvatarPlaceholder}>
+                      <Ionicons name="person" size={20} color="#fff" />
+                    </View>
+                  )}
+                  <View style={styles.unifiedVerifiedBadge}>
+                    <Ionicons name="checkmark" size={10} color="#fff" />
+                  </View>
+                </View>
+                <View style={styles.unifiedSellerText}>
+                  <Text style={styles.unifiedSellerName}>{ad.user?.name || 'مستخدم أبويمن'}</Text>
+                  <View style={styles.unifiedRatingRow}>
+                    <Ionicons name="star" size={12} color="#F59E0B" />
+                    <Text style={styles.unifiedRatingText}>4.8</Text>
+                    <Text style={styles.unifiedDot}>•</Text>
+                    <Text style={styles.unifiedMemberSince}>عضو موثوق</Text>
+                  </View>
+                </View>
               </View>
-            )}
+              <Ionicons name="chevron-back" size={20} color="#9CA3AF" />
+            </TouchableOpacity>
 
-            {/* Promoted Badge (if applicable) */}
-            {(ad as any).isPromoted && (
-              <View style={[styles.badge, styles.promotedBadgeTag]}>
-                <Text style={styles.promotedBadgeText}>إعلان ممول</Text>
-                <Ionicons name="megaphone-outline" size={18} color="#10B981" />
-              </View>
-            )}
-            
-            {/* Status Badge (Sold/Expired) */}
-            {ad.status === 'SOLD' && (
-              <View style={[styles.badge, styles.soldBadgeTag]}>
-                <Text style={styles.soldBadgeText}>تم البيع</Text>
-                <Ionicons name="checkmark-circle" size={18} color="#EF4444" />
-              </View>
-            )}
+            <View style={styles.unifiedDivider} />
 
-            {ad.status === 'EXPIRED' && (
-              <View style={[styles.badge, styles.soldBadgeTag]}>
-                <Text style={styles.soldBadgeText}>منتهي</Text>
-                <Ionicons name="alert-circle-outline" size={18} color="#6B7280" />
+            {/* Info Grid */}
+            <View style={styles.unifiedGrid}>
+              <View style={styles.unifiedGridItem}>
+                <View style={[styles.unifiedIconBox, { backgroundColor: '#EEF2FF' }]}>
+                  <Ionicons name={getCategoryIcon(ad.category.icon) as any} size={18} color="#4F46E5" />
+                </View>
+                <Text style={styles.unifiedLabel}>القسم</Text>
+                <Text style={styles.unifiedValue}>{ad.category.nameAr}</Text>
+              </View>
+
+              <View style={styles.unifiedGridItem}>
+                <View style={[styles.unifiedIconBox, { backgroundColor: '#ECFDF5' }]}>
+                  <Ionicons name="location" size={18} color="#10B981" />
+                </View>
+                <Text style={styles.unifiedLabel}>الموقع</Text>
+                <Text style={styles.unifiedValue}>{ad.city}</Text>
+              </View>
+
+              <View style={styles.unifiedGridItem}>
+                <View style={[styles.unifiedIconBox, { backgroundColor: '#FFF7ED' }]}>
+                  <Ionicons name="time" size={18} color="#F97316" />
+                </View>
+                <Text style={styles.unifiedLabel}>نشر</Text>
+                <Text style={styles.unifiedValue}>{formatDate(ad.createdAt)}</Text>
+              </View>
+
+              <View style={styles.unifiedGridItem}>
+                <View style={[styles.unifiedIconBox, { backgroundColor: '#F3F4F6' }]}>
+                  <Ionicons name="eye" size={18} color="#6B7280" />
+                </View>
+                <Text style={styles.unifiedLabel}>مشاهدات</Text>
+                <Text style={styles.unifiedValue}>{ad.viewCount || 0}</Text>
+              </View>
+            </View>
+
+            {/* Tags Row */}
+            {(ad.isFeatured || (ad as any).isPromoted || ad.status === 'SOLD' || ad.status === 'EXPIRED') && (
+              <View style={styles.unifiedTagsRow}>
+                {ad.isFeatured && (
+                  <View style={[styles.unifiedTag, styles.unifiedFeaturedTag]}>
+                    <Text style={[styles.unifiedTagText, { color: '#B45309' }]}>إعلان مميز</Text>
+                    <Ionicons name="star" size={12} color="#B45309" />
+                  </View>
+                )}
+                {(ad as any).isPromoted && (
+                  <View style={[styles.unifiedTag, styles.unifiedPromotedTag]}>
+                    <Text style={[styles.unifiedTagText, { color: '#059669' }]}>ممول</Text>
+                    <Ionicons name="megaphone" size={12} color="#059669" />
+                  </View>
+                )}
+                {ad.status === 'SOLD' && (
+                  <View style={[styles.unifiedTag, styles.unifiedSoldTag]}>
+                    <Text style={[styles.unifiedTagText, { color: '#B91C1C' }]}>تم البيع</Text>
+                    <Ionicons name="checkmark-circle" size={12} color="#B91C1C" />
+                  </View>
+                )}
               </View>
             )}
           </View>
@@ -305,46 +347,7 @@ export default function AdDetailsPage() {
             <Text style={styles.description}>{ad.description}</Text>
           </View>
 
-          {/* Seller Info Card */}
-          <View style={styles.sellerSection}>
-            <Text style={styles.sellerLabel}>معلومات المعلن</Text>
-            <View style={styles.sellerCard}>
-              <TouchableOpacity style={styles.profileButton}>
-                <Text style={styles.profileButtonText}>البروفايل</Text>
-              </TouchableOpacity>
-              <View style={styles.sellerInfo}>
-                <View style={styles.sellerTextInfo}>
-                  <Text style={styles.sellerName}>{ad.user?.name || 'أحمد اليماني'}</Text>
-                  <View style={styles.sellerMeta}>
-                    <Text style={styles.memberSince}>عضو منذ ٢٠٢٢</Text>
-                    <Text style={styles.metaDot}>•</Text>
-                    <Text style={styles.rating}>4.8</Text>
-                    <Ionicons name="star" size={14} color="#F59E0B" />
-                  </View>
-                </View>
-                <View style={styles.avatarContainer}>
-                  {(ad.user as any)?.avatar ? (
-                    <Image source={{ uri: (ad.user as any).avatar }} style={styles.avatar} />
-                  ) : (
-                    <View style={styles.avatarPlaceholder}>
-                      <Ionicons name="person" size={24} color="#fff" />
-                    </View>
-                  )}
-                  <View style={styles.verifiedBadge}>
-                    <Ionicons name="checkmark" size={10} color="#fff" />
-                  </View>
-                </View>
-              </View>
-            </View>
-          </View>
-
-          {/* Warning Banner */}
-          <View style={styles.warningBanner}>
-            <Text style={styles.warningText}>
-              تجنب تحويل أي مبالغ مالية قبل معاينة السيارة وفحصها. تعامل دائماً وجهاً لوجه في مكان عام.
-            </Text>
-            <Ionicons name="shield-checkmark-outline" size={20} color="#D97706" />
-          </View>
+          <AdComments adId={id as string} ownerId={ad.userId} />
 
           <View style={{ height: 100 }} />
         </View>
@@ -753,5 +756,171 @@ const styles = StyleSheet.create({
     fontSize: 16,
     fontWeight: 'bold',
     color: '#fff',
+  },
+  // Unified Card Styles
+  unifiedCard: {
+    backgroundColor: '#fff',
+    borderRadius: 20,
+    marginTop: 16,
+    padding: 16,
+    borderWidth: 1,
+    borderColor: '#E5E7EB',
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 1 },
+    shadowOpacity: 0.05,
+    shadowRadius: 2,
+    elevation: 2,
+  },
+  unifiedSellerRow: {
+    flexDirection: 'row-reverse',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginBottom: 16,
+  },
+  unifiedSellerInfo: {
+    flexDirection: 'row-reverse',
+    alignItems: 'center',
+    gap: 12,
+  },
+  unifiedAvatarContainer: {
+    position: 'relative',
+  },
+  unifiedAvatar: {
+    width: 48,
+    height: 48,
+    borderRadius: 24,
+    borderWidth: 2,
+    borderColor: '#fff',
+  },
+  unifiedAvatarPlaceholder: {
+    width: 48,
+    height: 48,
+    borderRadius: 24,
+    backgroundColor: '#D1D5DB',
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  unifiedVerifiedBadge: {
+    position: 'absolute',
+    bottom: 0,
+    right: 0,
+    width: 16,
+    height: 16,
+    borderRadius: 8,
+    backgroundColor: '#10B981',
+    justifyContent: 'center',
+    alignItems: 'center',
+    borderWidth: 2,
+    borderColor: '#fff',
+  },
+  unifiedSellerText: {
+    alignItems: 'flex-end',
+  },
+  unifiedSellerName: {
+    fontSize: 15,
+    fontWeight: 'bold',
+    color: '#111827',
+    marginBottom: 2,
+  },
+  unifiedRatingRow: {
+    flexDirection: 'row-reverse',
+    alignItems: 'center',
+    gap: 4,
+  },
+  unifiedRatingText: {
+    fontSize: 12,
+    fontWeight: '700',
+    color: '#1F2937',
+  },
+  unifiedDot: {
+    fontSize: 12,
+    color: '#9CA3AF',
+  },
+  unifiedMemberSince: {
+    fontSize: 12,
+    color: '#6B7280',
+  },
+  unifiedProfileBtn: {
+    paddingHorizontal: 12,
+    paddingVertical: 6,
+    backgroundColor: '#F9FAFB',
+    borderRadius: 16,
+    borderWidth: 1,
+    borderColor: '#E5E7EB',
+  },
+  unifiedProfileBtnText: {
+    fontSize: 12,
+    fontWeight: '600',
+    color: '#374151',
+  },
+  unifiedDivider: {
+    height: 1,
+    backgroundColor: '#F3F4F6',
+    marginBottom: 16,
+  },
+  unifiedGrid: {
+    flexDirection: 'row-reverse',
+    justifyContent: 'space-between',
+    flexWrap: 'wrap',
+    gap: 12,
+  },
+  unifiedGridItem: {
+    width: '22%',
+    alignItems: 'center',
+    gap: 8,
+  },
+  unifiedIconBox: {
+    width: 42,
+    height: 42,
+    borderRadius: 14,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  unifiedLabel: {
+    fontSize: 11,
+    color: '#6B7280',
+    marginBottom: 2,
+  },
+  unifiedValue: {
+    fontSize: 11,
+    fontWeight: '600',
+    color: '#111827',
+    textAlign: 'center',
+  },
+  unifiedTagsRow: {
+    flexDirection: 'row-reverse',
+    flexWrap: 'wrap',
+    gap: 8,
+    marginTop: 20,
+    paddingTop: 16,
+    borderTopWidth: 1,
+    borderTopColor: '#F3F4F6',
+  },
+  unifiedTag: {
+    flexDirection: 'row-reverse',
+    alignItems: 'center',
+    paddingHorizontal: 10,
+    paddingVertical: 6,
+    borderRadius: 8,
+    gap: 6,
+  },
+  unifiedTagText: {
+    fontSize: 11,
+    fontWeight: '700',
+  },
+  unifiedFeaturedTag: {
+    backgroundColor: '#FFFBEB',
+    borderWidth: 1,
+    borderColor: '#FCD34D',
+  },
+  unifiedPromotedTag: {
+    backgroundColor: '#ECFDF5',
+    borderWidth: 1,
+    borderColor: '#34D399',
+  },
+  unifiedSoldTag: {
+    backgroundColor: '#FEF2F2',
+    borderWidth: 1,
+    borderColor: '#F87171',
   },
 });

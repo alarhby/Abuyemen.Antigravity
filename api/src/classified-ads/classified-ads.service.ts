@@ -531,27 +531,106 @@ export class ClassifiedAdsService {
     });
   }
 
+  // ==================== COMMENTS ====================
+
+  async getComments(adId: string) {
+    const comments = await this.prisma.adComment.findMany({
+      where: { adId, parentId: null },
+      include: {
+        user: {
+          select: { id: true, name: true }
+        },
+        children: {
+          include: {
+            user: {
+              select: { id: true, name: true }
+            }
+          },
+          orderBy: { createdAt: 'asc' }
+        }
+      },
+      orderBy: { createdAt: 'desc' }
+    });
+    return comments;
+  }
+
+  async addComment(adId: string, userId: string, content: string, parentId?: string) {
+    // Verify ad exists
+    const ad = await this.prisma.classifiedAd.findUnique({
+      where: { id: adId }
+    });
+    if (!ad) throw new NotFoundException('Ad not found');
+
+    // If replying, verify parent comment exists
+    if (parentId) {
+      const parent = await this.prisma.adComment.findUnique({
+        where: { id: parentId }
+      });
+      if (!parent) throw new NotFoundException('Parent comment not found');
+    }
+
+    return this.prisma.adComment.create({
+      data: {
+        adId,
+        userId,
+        content,
+        parentId
+      },
+      include: {
+        user: {
+          select: { id: true, name: true }
+        }
+      }
+    });
+  }
+
+  async deleteComment(commentId: string, userId: string, isAdmin = false) {
+    const comment = await this.prisma.adComment.findUnique({
+      where: { id: commentId },
+      include: { ad: true }
+    });
+
+    if (!comment) throw new NotFoundException('Comment not found');
+
+    // Allow deletion if:
+    // 1. User is the comment author
+    // 2. User is the ad owner
+    // 3. User is an admin
+    if (!isAdmin && comment.userId !== userId && comment.ad.userId !== userId) {
+      throw new BadRequestException('You do not have permission to delete this comment');
+    }
+
+    return this.prisma.adComment.delete({
+      where: { id: commentId }
+    });
+  }
+
   // ==================== SEED DATA ====================
 
   async seedCategories() {
     const categories = [
-      { nameAr: 'عقارات', nameEn: 'Real Estate', icon: 'home', color: '#3B82F6', order: 1 },
-      { nameAr: 'سيارات', nameEn: 'Vehicles', icon: 'car', color: '#EF4444', order: 2 },
-      { nameAr: 'إلكترونيات', nameEn: 'Electronics', icon: 'laptop', color: '#10B981', order: 3 },
-      { nameAr: 'أثاث', nameEn: 'Furniture', icon: 'sofa', color: '#F59E0B', order: 4 },
-      { nameAr: 'ملابس', nameEn: 'Clothing', icon: 'tshirt', color: '#8B5CF6', order: 5 },
+      { nameAr: 'سيارات ومركبات', nameEn: 'Vehicles', icon: 'car', color: '#EF4444', order: 1 },
+      { nameAr: 'عقارات', nameEn: 'Real Estate', icon: 'home-city', color: '#3B82F6', order: 2 },
+      { nameAr: 'جوالات وإكسسوارات', nameEn: 'Mobiles', icon: 'cellphone', color: '#10B981', order: 3 },
+      { nameAr: 'إلكترونيات وأجهزة', nameEn: 'Electronics', icon: 'monitor', color: '#6366F1', order: 4 },
+      { nameAr: 'أثاث وديكور', nameEn: 'Furniture', icon: 'sofa', color: '#F59E0B', order: 5 },
       { nameAr: 'وظائف', nameEn: 'Jobs', icon: 'briefcase', color: '#06B6D4', order: 6 },
       { nameAr: 'خدمات', nameEn: 'Services', icon: 'tools', color: '#EC4899', order: 7 },
-      { nameAr: 'حيوانات', nameEn: 'Pets', icon: 'paw', color: '#84CC16', order: 8 },
-      { nameAr: 'أطعمة', nameEn: 'Food', icon: 'utensils', color: '#F97316', order: 9 },
-      { nameAr: 'أخرى', nameEn: 'Others', icon: 'box', color: '#6B7280', order: 10 },
+      { nameAr: 'حيوانات أليفة', nameEn: 'Pets', icon: 'paw', color: '#84CC16', order: 8 },
+      { nameAr: 'أزياء وملابس', nameEn: 'Fashion', icon: 'tshirt-crew', color: '#8B5CF6', order: 9 },
+      { nameAr: 'مستلزمات أطفال', nameEn: 'Baby & Kids', icon: 'baby-carriage', color: '#F472B6', order: 10 },
+      { nameAr: 'أطعمة ومكملات', nameEn: 'Food', icon: 'food-apple', color: '#F97316', order: 11 },
+      { nameAr: 'كتب وهوايات', nameEn: 'Hobbies', icon: 'book-open-page-variant', color: '#14B8A6', order: 12 },
+      { nameAr: 'معدات ثقيلة', nameEn: 'Heavy Equipment', icon: 'excavator', color: '#78350F', order: 13 },
+      { nameAr: 'مقاولات', nameEn: 'Contracting', icon: 'hard-hat', color: '#0F172A', order: 14 },
+      { nameAr: 'أخرى', nameEn: 'Others', icon: 'dots-horizontal', color: '#6B7280', order: 15 },
     ];
 
     for (const cat of categories) {
       await this.prisma.adCategory.upsert({
-        where: { id: cat.nameEn.toLowerCase().replace(' ', '-') },
+        where: { id: cat.nameEn.toLowerCase().replace(/ /g, '-').replace('&', 'and') },
         update: cat,
-        create: { id: cat.nameEn.toLowerCase().replace(' ', '-'), ...cat }
+        create: { id: cat.nameEn.toLowerCase().replace(/ /g, '-').replace('&', 'and'), ...cat }
       });
     }
 

@@ -65,15 +65,19 @@ export const mueaqibService = {
     }
   },
 
-  uploadFile: async (file: { uri: string; name: string; type: string }) => {
+  uploadFile: async (file: { uri: string; name: string; type: string }): Promise<string> => {
     try {
       const formData = new FormData();
       
+      // Sanitize mime type
+      const mimeType = file.type === 'image/jpg' ? 'image/jpeg' : file.type;
+
       if (Platform.OS === 'web') {
-        // On web, fetch the blob from the URI
+        // On web, fetch the blob from the URI and create a File object
         const response = await fetch(file.uri);
         const blob = await response.blob();
-        formData.append('image', blob, file.name);
+        const fileObj = new File([blob], file.name, { type: mimeType });
+        formData.append('image', fileObj);
       } else {
         // On mobile, uri needs to be formatted
         const uri = Platform.OS === 'android' ? file.uri : file.uri.replace('file://', '');
@@ -81,23 +85,23 @@ export const mueaqibService = {
         formData.append('image', {
           uri: uri,
           name: file.name,
-          type: file.type,
+          type: mimeType,
         } as any);
       }
 
-      const response = await fetch(`${API_URL}/upload/image`, {
+      const uploadResponse = await fetch(`${API_URL}/upload/image`, {
         method: 'POST',
-        // Don't set Content-Type header - let the browser set it with the correct boundary
         body: formData,
+        // MUST NOT set Content-Type header when sending FormData
       });
 
-      if (!response.ok) {
-        const errorText = await response.text();
+      if (!uploadResponse.ok) {
+        const errorText = await uploadResponse.text();
         console.error('Upload failed:', errorText);
         throw new Error('فشل رفع الملف');
       }
       
-      const result = await response.json();
+      const result = await uploadResponse.json();
       return result.url; // Return the final URL
     } catch (error) {
       console.error('Upload File Error:', error);
@@ -124,6 +128,20 @@ export const mueaqibService = {
           console.error('Fetch Marketplace Error:', error);
           return [];
       }
+  },
+
+  getMoaqebTasks: async () => {
+    try {
+        const user = await authService.getCurrentUser();
+        if (!user) return [];
+        const response = await api.get('/mueaqib/moaqeb/tasks', {
+            headers: { 'x-user-id': user.id }
+        });
+        return response.data || [];
+    } catch (error) {
+        console.error('Fetch Moaqeb Tasks Error:', error);
+        return [];
+    }
   },
 
   acceptTask: async (requestId: string) => {

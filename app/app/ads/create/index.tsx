@@ -12,6 +12,7 @@ import {
   Image,
   Platform,
 } from 'react-native';
+import * as ImagePicker from 'expo-image-picker';
 import { useRouter } from 'expo-router';
 import { Ionicons, MaterialCommunityIcons } from '@expo/vector-icons';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -72,7 +73,8 @@ export default function CreateAdPage() {
   const [showWhatsApp, setShowWhatsApp] = useState(true);
   const [images, setImages] = useState<string[]>([]);
   const [currentStep, setCurrentStep] = useState(1);
-  const [addingImage, setAddingImage] = useState(false);
+  const [addingImage, setAddingImage] = useState(false); // Can keep or remove, used for loading indicator on button
+  const [uploading, setUploading] = useState(false);
 
   useEffect(() => {
     checkAuth();
@@ -176,36 +178,104 @@ export default function CreateAdPage() {
   };
 
   const handleAddImage = () => {
-    // In a real app, this would open image picker
+    if (images.length >= 10) {
+      showAlert('تنبيه', 'لا يمكنك إضافة أكثر من 10 صور');
+      return;
+    }
+
     if (Platform.OS === 'web') {
-      const source = window.confirm('هل تريد إضافة صورة تجريبية؟');
-      if (source) {
-        addMockImage();
-      }
+      pickImage(false);
     } else {
       Alert.alert('إضافة صورة', 'اختر مصدر الصورة:', [
         { text: 'إلغاء', style: 'cancel' },
         { 
           text: 'الكاميرا', 
-          onPress: () => addMockImage()
+          onPress: () => pickImage(true)
         },
         { 
           text: 'معرض الصور', 
-          onPress: () => addMockImage()
+          onPress: () => pickImage(false)
         },
       ]);
     }
   };
 
-  const addMockImage = () => {
+  const pickImage = async (useCamera: boolean) => {
+    try {
+      let result;
+      
+      if (useCamera) {
+        const { status } = await ImagePicker.requestCameraPermissionsAsync();
+        if (status !== 'granted') {
+          showAlert('تنبيه', 'نحتاج إلى إذن الوصول للكاميرا');
+          return;
+        }
+        
+        result = await ImagePicker.launchCameraAsync({
+          mediaTypes: ImagePicker.MediaTypeOptions.Images,
+          allowsEditing: true, // Camera usually allows editing 1 photo
+          quality: 0.7,
+        });
+      } else {
+        const { status } = await ImagePicker.requestMediaLibraryPermissionsAsync();
+        if (status !== 'granted') {
+          showAlert('تنبيه', 'نحتاج إلى إذن الوصول للصور');
+          return;
+        }
+
+        result = await ImagePicker.launchImageLibraryAsync({
+          mediaTypes: ImagePicker.MediaTypeOptions.Images,
+          allowsMultipleSelection: true,
+          selectionLimit: 10 - images.length,
+          quality: 0.7,
+        });
+      }
+
+      if (!result.canceled) {
+        uploadImages(result.assets);
+      }
+    } catch (error) {
+      console.error('Image picker error:', error);
+      showAlert('خطأ', 'حدث خطأ أثناء اختيار الصور');
+    }
+  };
+
+  const uploadImages = async (assets: ImagePicker.ImagePickerAsset[]) => {
     setAddingImage(true);
-    const mockImage = `https://picsum.photos/400/400?random=${Date.now()}`;
-    setImages(prevImages => {
-      const newImages = [...prevImages, mockImage];
-      console.log('Image added, total:', newImages.length);
-      return newImages;
-    });
-    setTimeout(() => setAddingImage(false), 500);
+    setUploading(true);
+    
+    const newImages = [...images];
+    let successCount = 0;
+
+    try {
+      for (const asset of assets) {
+        if (newImages.length >= 10) break;
+
+        try {
+          const uploadedUrl = await classifiedAdsService.uploadImage({
+            uri: asset.uri,
+            name: asset.fileName || `ad_img_${Date.now()}.jpg`,
+            type: asset.mimeType || 'image/jpeg',
+          });
+          newImages.push(uploadedUrl);
+          successCount++;
+        } catch (error) {
+          console.error('Failed to upload image:', error);
+        }
+      }
+
+      setImages(newImages);
+      
+      if (successCount < assets.length) {
+        showAlert('تنبيه', 'تم رفع بعض الصور فقط');
+      }
+    } catch (error) {
+        console.error('Upload process error:', error);
+        showAlert('خطأ', 'حدث خطأ أثناء رفع الصور');
+    } finally {
+      setAddingImage(false);
+      setUploading(false);
+    }
   };
 
   const handleRemoveImage = (index: number) => {
@@ -248,7 +318,7 @@ export default function CreateAdPage() {
         contactWhatsApp: contactWhatsApp.trim() || undefined,
         showPhone,
         showWhatsApp,
-        images: images.length > 0 ? images.map(img => img.uri) : undefined,
+        images: images.length > 0 ? images : undefined,
       };
 
       console.log('Ad data ready for submission:', adData);
@@ -309,7 +379,7 @@ export default function CreateAdPage() {
               style={[
                 styles.categoryCard,
                 selectedCategory === cat.id && styles.categoryCardActive,
-                { borderColor: cat.color }
+                // Removed dynamic borderColor
               ]}
               onPress={() => setSelectedCategory(cat.id)}
             >
@@ -477,7 +547,7 @@ export default function CreateAdPage() {
         {images.map((img, index) => (
           <View key={`img-${index}`} style={styles.imageWrapper}>
             <Image 
-              source={{ uri: img.uri }} 
+              source={{ uri: img }} 
               style={styles.image}
               resizeMode="cover"
               onError={(e) => console.log('Image load error:', e.nativeEvent.error)}
@@ -690,13 +760,13 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     padding: 12,
     borderRadius: 12,
-    borderWidth: 2,
-    borderColor: '#E5E7EB',
+    borderWidth: 0, 
+    // borderColor removed
     backgroundColor: '#fff',
     minWidth: 90,
   },
   categoryCardActive: {
-    borderColor: '#10B981',
+    // borderColor removed
     backgroundColor: '#ECFDF5',
   },
   categoryIcon: {

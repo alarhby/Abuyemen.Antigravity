@@ -15,6 +15,7 @@ import { Ionicons, FontAwesome5 } from '@expo/vector-icons';
 import { authService, User } from '../../../src/services/auth';
 import { sandrylaService } from '../../../src/services/sandryla';
 import { cartStore, CartItem } from './CartStore';
+import CityPicker from '../../../src/components/CityPicker';
 
 export default function SandrylaCheckoutPage() {
   const router = useRouter();
@@ -180,16 +181,13 @@ export default function SandrylaCheckoutPage() {
         {/* Address Section */}
         <View style={styles.section}>
           <Text style={styles.sectionTitle}>بيانات التوصيل</Text>
-          <View style={styles.inputGroup}>
-            <Text style={styles.label}>المدينة <Text style={styles.required}>*</Text></Text>
-            <TextInput
-              style={styles.input}
-              placeholder="مثال: الرياض"
-              value={formData.city}
-              onChangeText={(text) => setFormData({ ...formData, city: text })}
-              textAlign="right"
-            />
-          </View>
+          <CityPicker
+            value={formData.city}
+            onSelect={(city) => setFormData({ ...formData, city })}
+            primaryColor="#10B981"
+            label="المدينة"
+            required
+          />
           <View style={styles.row}>
             <View style={[styles.inputGroup, { flex: 1 }]}>
                 <Text style={styles.label}>الشارع <Text style={styles.required}>*</Text></Text>
@@ -243,21 +241,6 @@ export default function SandrylaCheckoutPage() {
             <FontAwesome5 name="money-bill-wave" size={20} color="#6B7280" />
           </TouchableOpacity>
 
-          <TouchableOpacity 
-            style={[styles.paymentOption, paymentMethod === 'BANK_TRANSFER' && styles.activePayment]}
-            onPress={() => setPaymentMethod('BANK_TRANSFER')}
-          >
-            <Ionicons 
-                name={paymentMethod === 'BANK_TRANSFER' ? "radio-button-on" : "radio-button-off"} 
-                size={22} 
-                color={paymentMethod === 'BANK_TRANSFER' ? "#10B981" : "#D1D5DB"} 
-            />
-            <View style={styles.paymentInfo}>
-                <Text style={styles.paymentTitle}>تحويل بنكي</Text>
-                <Text style={styles.paymentDesc}>سيتم ارسال بيانات الحساب بعد تأكيد الطلب</Text>
-            </View>
-            <FontAwesome5 name="university" size={20} color="#6B7280" />
-          </TouchableOpacity>
         </View>
 
         <View style={{ height: 120 }} />

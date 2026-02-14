@@ -1,4 +1,5 @@
 import { API_URL } from './api';
+import { Platform } from 'react-native';
 
 export interface AdCategory {
   id: string;
@@ -266,4 +267,101 @@ export const classifiedAdsService = {
       throw new Error(error.message || 'Failed to report ad');
     }
   },
+
+  // Comments
+  uploadImage: async (file: { uri: string; name: string; type: string }): Promise<string> => {
+    try {
+      const formData = new FormData();
+      
+      // Sanitize mime type
+      const mimeType = file.type === 'image/jpg' ? 'image/jpeg' : file.type;
+
+      if (Platform.OS === 'web') {
+        // On web, fetch the blob from the URI and create a File object
+        const response = await fetch(file.uri);
+        const blob = await response.blob();
+        const fileObj = new File([blob], file.name, { type: mimeType });
+        formData.append('image', fileObj); 
+      } else {
+        // On mobile, uri needs to be formatted
+        const uri = Platform.OS === 'android' ? file.uri : file.uri.replace('file://', '');
+        
+        formData.append('image', {
+          uri: uri,
+          name: file.name,
+          type: mimeType,
+        } as any);
+      }
+
+      const uploadResponse = await fetch(`${API_URL}/upload/image`, {
+        method: 'POST',
+        headers: {
+          'Accept': 'application/json',
+        },
+        body: formData,
+      });
+
+      if (!uploadResponse.ok) {
+        const errorText = await uploadResponse.text();
+        console.error('Upload failed:', errorText);
+        throw new Error('فشل رفع الملف');
+      }
+      
+      const result = await uploadResponse.json();
+      return result.url;
+    } catch (error) {
+      console.error('Upload Image Error:', error);
+      throw error;
+    }
+  },
+
+  // Comments
+  getComments: async (adId: string): Promise<AdComment[]> => {
+    const response = await fetch(`${API_URL}/classified-ads/${adId}/comments`);
+    if (!response.ok) throw new Error('Failed to fetch comments');
+    return response.json();
+  },
+
+  addComment: async (adId: string, userId: string, content: string, parentId?: string): Promise<AdComment> => {
+    const response = await fetch(`${API_URL}/classified-ads/${adId}/comments`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'X-User-Id': userId,
+      },
+      body: JSON.stringify({ content, parentId }),
+    });
+    if (!response.ok) {
+      const error = await response.json();
+      throw new Error(error.message || 'Failed to add comment');
+    }
+    return response.json();
+  },
+
+  deleteComment: async (commentId: string, userId: string): Promise<void> => {
+    const response = await fetch(`${API_URL}/classified-ads/comments/${commentId}`, {
+      method: 'DELETE',
+      headers: {
+        'X-User-Id': userId,
+      },
+    });
+    if (!response.ok) {
+      const error = await response.json();
+      throw new Error(error.message || 'Failed to delete comment');
+    }
+  },
 };
+
+export interface AdComment {
+  id: string;
+  adId: string;
+  userId: string;
+  content: string;
+  parentId: string | null;
+  createdAt: string;
+  user: {
+    id: string;
+    name: string;
+  };
+  children: AdComment[];
+}

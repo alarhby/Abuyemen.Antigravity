@@ -32,6 +32,7 @@ export interface SouqAlmalahOrder {
   totalShipping: number;
   finalPrice: number;
   status: 'PENDING' | 'PAID' | 'SHIPPED' | 'DELIVERED' | 'CANCELED';
+  paymentProofUrl?: string;
   items: {
     id: string;
     product: SouqAlmalahProduct;
@@ -103,10 +104,31 @@ export const souqAlmalahService = {
     return response.json();
   },
 
+  getOrder: async (id: string): Promise<SouqAlmalahOrder> => {
+    const response = await fetch(`${API_URL}/sandryla/orders/${id}`);
+    if (!response.ok) throw new Error('Failed to fetch order');
+    return response.json();
+  },
+
   // Settings
   getSettings: async (): Promise<SouqAlmalahSettings> => {
     const response = await fetch(`${API_URL}/sandryla/settings`);
     if (!response.ok) throw new Error('Failed to fetch settings');
+    return response.json();
+  },
+
+  uploadPaymentProof: async (orderId: string, url: string): Promise<any> => {
+    const response = await fetch(`${API_URL}/sandryla/orders/${orderId}/payment-proof`, {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ url }),
+    });
+
+    if (!response.ok) {
+      const errorText = await response.text();
+      throw new Error(errorText || 'Failed to upload payment proof');
+    }
+
     return response.json();
   },
 };

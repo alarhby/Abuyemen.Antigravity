@@ -11,6 +11,7 @@ import {
   Image
 } from 'react-native';
 import { useRouter } from 'expo-router';
+import { useFocusEffect } from '@react-navigation/native';
 import { Ionicons, MaterialCommunityIcons } from '@expo/vector-icons';
 import { authService } from '../../../src/services/auth';
 import { sandrylaService, SandrylaOrder } from '../../../src/services/sandryla';
@@ -20,9 +21,11 @@ export default function SandrylaMyOrdersPage() {
   const [orders, setOrders] = useState<SandrylaOrder[]>([]);
   const [loading, setLoading] = useState(true);
 
-  useEffect(() => {
-    loadOrders();
-  }, []);
+  useFocusEffect(
+    React.useCallback(() => {
+      loadOrders();
+    }, [])
+  );
 
   const loadOrders = async () => {
     try {
@@ -101,15 +104,20 @@ export default function SandrylaMyOrdersPage() {
               </View>
 
               <View style={styles.divider} />
-
+              
               {order.items.map((item, index) => (
-                <View key={index} style={styles.itemRow}>
+                <TouchableOpacity 
+                  key={index} 
+                  style={styles.itemRow}
+                  onPress={() => router.push(`/shein/sandryla/details/${item.product.id}`)}
+                >
                   <Image source={{ uri: item.product.images?.[0]?.url }} style={styles.itemImage} />
                   <View style={styles.itemInfo}>
                     <Text style={styles.itemName} numberOfLines={1}>{item.product.name}</Text>
                     <Text style={styles.itemDetails}>الكمية: {item.quantity} | المقاس: {item.product.size}</Text>
                   </View>
-                </View>
+                  <Ionicons name="chevron-back" size={16} color="#D1D5DB" />
+                </TouchableOpacity>
               ))}
 
               <View style={styles.divider} />
@@ -123,6 +131,26 @@ export default function SandrylaMyOrdersPage() {
                   {new Date(order.createdAt).toLocaleDateString('ar-SA')}
                 </Text>
               </View>
+
+              {order.status === 'PENDING' && !order.paymentProofUrl && (
+                <TouchableOpacity 
+                  style={styles.confirmPaymentButton}
+                  onPress={() => router.push({
+                    pathname: '/shein/sandryla/payment-proof',
+                    params: { orderId: order.id, total: order.finalPrice }
+                  })}
+                >
+                  <Ionicons name="card-outline" size={20} color="#10B981" />
+                  <Text style={styles.confirmPaymentText}>تأكيد الدفع (إرفاق الإيصال)</Text>
+                </TouchableOpacity>
+              )}
+
+              {order.paymentProofUrl && order.status === 'PENDING' && (
+                <View style={styles.proofSentBadge}>
+                  <Ionicons name="checkmark-circle" size={16} color="#059669" />
+                  <Text style={styles.proofSentText}>تم إرسال إثبات الدفع - قيد المراجعة</Text>
+                </View>
+              )}
             </View>
           ))
         )}
@@ -183,4 +211,36 @@ const styles = StyleSheet.create({
     borderRadius: 12,
   },
   browseButtonText: { color: '#065F46', fontWeight: 'bold', fontSize: 16 },
+  confirmPaymentButton: {
+    flexDirection: 'row-reverse',
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: '#ECFDF5',
+    paddingVertical: 12,
+    borderRadius: 12,
+    marginTop: 12,
+    borderWidth: 1,
+    borderColor: '#10B981',
+    gap: 8,
+  },
+  confirmPaymentText: {
+    color: '#059669',
+    fontWeight: 'bold',
+    fontSize: 14,
+  },
+  proofSentBadge: {
+    flexDirection: 'row-reverse',
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: '#F3F4F6',
+    paddingVertical: 10,
+    borderRadius: 12,
+    marginTop: 12,
+    gap: 6,
+  },
+  proofSentText: {
+    color: '#059669',
+    fontSize: 13,
+    fontWeight: '500',
+  },
 });

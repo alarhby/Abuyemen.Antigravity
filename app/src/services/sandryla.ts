@@ -30,6 +30,7 @@ export interface SandrylaOrder {
   totalShipping: number;
   finalPrice: number;
   status: 'PENDING' | 'PAID' | 'SHIPPED' | 'DELIVERED' | 'CANCELED';
+  paymentProofUrl: string | null;
   items: {
     id: string;
     product: SandrylaProduct;
@@ -144,6 +145,51 @@ export const sandrylaService = {
       }));
     } catch (error) {
       console.error('[Sandryla] getMyOrders error:', error);
+      throw error;
+    }
+  },
+
+  getOrder: async (id: string): Promise<SandrylaOrder> => {
+    try {
+      const url = `${API_URL}/sandryla/orders/${id}`;
+      console.log(`[Sandryla] Fetching order from: ${url}`);
+      const response = await fetch(url);
+      if (!response.ok) {
+        const errorText = await response.text();
+        throw new Error(errorText || 'Failed to fetch order');
+      }
+      const order = await response.json();
+      return {
+        ...order,
+        items: order.items?.map((item: any) => ({
+          ...item,
+          product: item.product ? {
+            ...item.product,
+            images: item.product.images?.map((img: any) => ({ ...img, url: fixImageUrl(img.url) })) || []
+          } : item.product
+        })) || []
+      };
+    } catch (error) {
+      console.error('[Sandryla] getOrder error:', error);
+      throw error;
+    }
+  },
+
+  uploadPaymentProof: async (orderId: string, url: string): Promise<SandrylaOrder> => {
+    try {
+      const apiUrl = `${API_URL}/sandryla/orders/${orderId}/payment-proof`;
+      const response = await fetch(apiUrl, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ url }),
+      });
+      if (!response.ok) {
+        const errorText = await response.text();
+        throw new Error(errorText || 'Failed to upload payment proof');
+      }
+      return response.json();
+    } catch (error) {
+      console.error('[Sandryla] uploadPaymentProof error:', error);
       throw error;
     }
   },

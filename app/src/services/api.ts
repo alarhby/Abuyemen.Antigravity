@@ -3,9 +3,9 @@ import Constants from 'expo-constants';
 
 // Get the API URL from environment variable or fallback for local development
 const getApiUrl = () => {
-  // Primary: Use environment variable if available (Vercel production URL)
+  // Primary: Use environment variable if available
   const envApiUrl = process.env.EXPO_PUBLIC_API_URL;
-  if (envApiUrl && envApiUrl.startsWith('https://')) {
+  if (envApiUrl) {
     console.log(`✅ Using API URL from environment: ${envApiUrl}`);
     return envApiUrl;
   }
@@ -22,17 +22,20 @@ export const API_URL = getApiUrl();
 console.log('✅ Final API URL:', API_URL);
 
 /**
- * Ensures image URLs point to the production API instead of localhost
+ * Ensures image URLs point to the correct API
  */
 export const fixImageUrl = (url: string | null | undefined): string => {
   if (!url) return '';
-  // If the URL contains localhost:3001, replace it with the production URL
-  if (url.includes('localhost:3001')) {
-    return url.replace(/http:\/\/localhost:3001/g, 'https://abuyemen-api.vercel.app');
+  // If the URL is already absolute (e.g. from Supabase), return it as is
+  if (url.startsWith('http://') || url.startsWith('https://')) {
+    return url;
   }
-  // Handle relative paths if any
-  if (url.startsWith('/public/')) {
-    return `https://abuyemen-api.vercel.app${url}`;
+  // Handle relative paths
+  if (url.startsWith('/')) {
+    return `${API_URL}${url}`;
+  }
+  if (url.startsWith('public/')) {
+    return `${API_URL}/${url}`;
   }
   return url;
 };

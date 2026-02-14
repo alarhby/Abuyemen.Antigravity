@@ -1,4 +1,4 @@
-import { View, Text, TextInput, TouchableOpacity, ScrollView, Alert, ActivityIndicator, Image } from 'react-native';
+import { View, Text, TextInput, TouchableOpacity, ScrollView, Alert, ActivityIndicator, Image, Platform } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useState } from 'react';
 import * as ImagePicker from 'expo-image-picker';
@@ -63,23 +63,36 @@ export default function CreateRequest() {
 
   const handleSubmit = async () => {
     if (!description.trim()) {
-      Alert.alert('خطأ', 'يرجى كتابة وصف الطلب');
+      const msg = 'يرجى كتابة وصف الطلب';
+      if (Platform.OS === 'web') alert(msg);
+      else Alert.alert('خطأ', msg);
       return;
     }
     
     setLoading(true);
     try {
-      await mueaqibService.createRequest({
+      const response = await mueaqibService.createRequest({
         serviceId,
         description,
         attachments: attachments
       });
-      Alert.alert('نجاح', 'تم إرسال الطلب بنجاح', [
-        { text: 'موافق', onPress: () => router.replace('/mueaqib') }
-      ]);
+      
+      console.log('✅ Request created successfully:', response);
+      
+      const successMsg = 'تم إرسال الطلب بنجاح';
+      if (Platform.OS === 'web') {
+        alert(successMsg);
+        router.replace({ pathname: '/mueaqib', params: { tab: 'requests' } });
+      } else {
+        Alert.alert('نجاح', successMsg, [
+          { text: 'موافق', onPress: () => router.replace({ pathname: '/mueaqib', params: { tab: 'requests' } }) }
+        ]);
+      }
     } catch (error) {
-      console.error(error);
-      Alert.alert('خطأ', 'فشل إرسال الطلب. تأكد من تسجيل الدخول.');
+      console.error('❌ Error submitting request:', error);
+      const errorMsg = 'فشل إرسال الطلب. تأكد من تسجيل الدخول.';
+      if (Platform.OS === 'web') alert(errorMsg);
+      else Alert.alert('خطأ', errorMsg);
     } finally {
       setLoading(false);
     }

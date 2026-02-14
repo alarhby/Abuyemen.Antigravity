@@ -43,6 +43,16 @@ export class SandrylaController {
     return this.sandrylaService.getMyOrders(userId);
   }
 
+  @Get('orders/:id')
+  getOrder(@Param('id') id: string) {
+    return this.sandrylaService.getOrderById(id);
+  }
+  
+  @Patch('orders/:id/payment-proof')
+  uploadPaymentProof(@Param('id') id: string, @Body() body: { url: string }) {
+    return this.sandrylaService.uploadPaymentProof(id, body.url);
+  }
+
   @Get('settings')
   getPublicSettings() {
     // Both user and admin need these settings (e.g. WhatsApp, Bank Info)

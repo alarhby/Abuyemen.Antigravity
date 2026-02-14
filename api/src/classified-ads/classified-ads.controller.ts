@@ -211,6 +211,35 @@ export class ClassifiedAdsController {
     return this.adsService.reportAd(adId, userId, body);
   }
 
+  // ==================== COMMENTS ====================
+
+  @Get(':id/comments')
+  async getComments(@Param('id') adId: string) {
+    return this.adsService.getComments(adId);
+  }
+
+  @Post(':id/comments')
+  async addComment(
+    @Request() req,
+    @Param('id') adId: string,
+    @Body() body: { content: string; parentId?: string }
+  ) {
+    const userId = extractUserId(req);
+    if (!userId) {
+      throw new HttpException('User ID required', HttpStatus.UNAUTHORIZED);
+    }
+    return this.adsService.addComment(adId, userId, body.content, body.parentId);
+  }
+
+  @Delete('comments/:commentId')
+  async deleteComment(@Request() req, @Param('commentId') commentId: string) {
+    const userId = extractUserId(req);
+    if (!userId) {
+      throw new HttpException('User ID required', HttpStatus.UNAUTHORIZED);
+    }
+    return this.adsService.deleteComment(commentId, userId);
+  }
+
   // ==================== ADMIN ENDPOINTS ====================
 
   @UseGuards(ModuleAccessGuard)

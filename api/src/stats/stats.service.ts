@@ -11,11 +11,13 @@ export class StatsService {
       totalContent,
       totalListings,
       totalTrips,
+      totalPromotions,
     ] = await Promise.all([
       this.prisma.user.count().catch(() => 0),
       this.prisma.content.count().catch(() => 0),
       this.prisma.listing.count().catch(() => 0),
       this.prisma.trip.count().catch(() => 0),
+      this.prisma.promotion.count().catch(() => 0),
     ]);
 
     return {
@@ -23,6 +25,7 @@ export class StatsService {
       totalContent,
       totalListings,
       totalTrips,
+      totalPromotions,
       totalProducts: 0,
       totalOrders: 0,
       totalRevenue: 0,
