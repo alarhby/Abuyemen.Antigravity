@@ -171,7 +171,6 @@ export default function SignInScreen() {
         {step === 'otp' && (
           <View style={styles.inputContainer}>
             <Text style={styles.label}>رمز التحقق</Text>
-            <Text style={styles.label}>رمز التحقق</Text>
             <View style={styles.otpWrapper}>
               <OTPInput
                 length={4}
@@ -220,7 +219,6 @@ export default function SignInScreen() {
           <TouchableOpacity onPress={() => router.push('/register')}>
             <Text style={styles.registerLink}>إنشاء حساب جديد</Text>
           </TouchableOpacity>
-          <Text style={styles.registerText}>ليس لديك حساب؟ </Text>
         </View>
       </ScrollView>
     </KeyboardAvoidingView>
