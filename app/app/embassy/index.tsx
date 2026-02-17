@@ -22,34 +22,7 @@ export default function EmbassyHome() {
       color: '#10B981',
       route: '/embassy/passport-service',
     },
-    {
-      id: 'legal',
-      title: 'المحررات القانونية',
-      subtitle: 'توكيلات وتصديق',
-      icon: 'file-sign',
-      library: 'MaterialCommunityIcons',
-      color: '#10B981',
-      route: null,
-    },
-    {
-      id: 'commercial',
-      title: 'التصديق التجاري',
-      subtitle: 'اعتماد تجاري',
-      icon: 'store',
-      library: 'MaterialCommunityIcons',
-      color: '#10B981',
-      route: null,
-    },
-    {
-      id: 'education',
-      title: 'الشهادات التعليمية',
-      subtitle: 'معادلة وتصديق',
-      icon: 'school',
-      library: 'MaterialCommunityIcons',
-      color: '#10B981',
-      route: null,
-    },
-    {
+     {
       id: 'civil',
       title: 'الأحوال المدنية',
       subtitle: 'هوية وعائلة',
@@ -58,23 +31,42 @@ export default function EmbassyHome() {
       color: '#10B981',
       route: '/embassy/civil-services',
     },
-    {
-      id: 'visas',
-      title: 'خدمات التأشيرات',
-      subtitle: 'دخول وإقامة',
+     {
+      id: 'visa',
+      title: 'التاشيرات',
+      subtitle: 'تاشيرات الاجانب ',
       icon: 'globe-model',
       library: 'MaterialCommunityIcons',
       color: '#10B981',
-      route: null,
+      route: '/embassy/visa',
     },
+   
     {
       id: 'attachments',
       title: 'الملحقيات',
       subtitle: 'دليل التواصل المباشر',
-      icon: 'card-account-mail',
+      icon: 'account-tie',
       library: 'MaterialCommunityIcons',
       color: '#10B981',
       route: '/embassy/consular-services',
+    },
+       {
+      id: 'transit_permit',
+      title: 'تصاريح المرور ',
+      subtitle: 'مساعدة من تتقطع بهم السبل للعودة إلى البلاد',
+      icon: 'hand-heart',
+      library: 'MaterialCommunityIcons',
+      color: '#10B981',
+      route: '/embassy/transit_permit',
+    },
+    {
+      id: 'certification',
+      title: 'التصديقات',
+      subtitle: 'تصديق الوثائق ',
+      icon: 'file-certificate',
+      library: 'MaterialCommunityIcons',
+      color: '#10B981',
+      route: '/embassy/certification',
     },
   ];
 
@@ -102,45 +94,67 @@ export default function EmbassyHome() {
       />
 
       <ScrollView style={styles.scrollView} contentContainerStyle={styles.scrollContent}>
-        {/* Search Bar */}
-        <View style={styles.searchContainer}>
-          <TextInput
-            style={styles.searchInput}
-            placeholder="ابحث عن خدمة قنصلية..."
-            placeholderTextColor="#9CA3AF"
-            textAlign="right"
-          />
-          <Ionicons name="search" size={20} color="#10B981" />
+        {/* Electronic Services Section */}
+        <View style={styles.eServicesSection}>
+          <View style={styles.eServicesHeader}>
+            <Text style={styles.eServicesTitle}>الخدمات الإلكترونية</Text>
+            <MaterialCommunityIcons name="laptop" size={24} color="#fff" />
+          </View>
+          
+          <View style={styles.eServicesGrid}>
+            {[
+              { title: 'الاصدار الالي للجوازات', icon: 'passport', url: 'https://www.yemenembassy-sa.org/%D8%A7%D9%84%D8%A5%D8%B5%D8%AF%D8%A7%D8%B1-%D8%A7%D9%84%D8%A3%D9%84%D9%8A-%D9%84%D9%84%D8%AC%D9%88%D8%A7%D8%B2%D8%A7%D8%AA' },
+              { title: 'الوكالات', icon: 'file-document-edit', url: 'https://www.yemenembassy-sa.org/pro/template.php?op=2' },
+              { title: 'الاستعلام عن معاملة', icon: 'magnify', url: 'https://www.yemenembassy-sa.org/pro/check_service.php' },
+              { title: 'حجز موعد', icon: 'calendar-clock', url: 'https://www.yemenembassy-sa.org/pro/appointments.php' },
+              { title: 'طباعة موعد', icon: 'printer', url: 'https://www.yemenembassy-sa.org/pro/print_appointment.php' },
+              { title: 'الغاء موعد', icon: 'calendar-remove', url: 'https://www.yemenembassy-sa.org/pages/%D8%A7%D9%84%D8%BA%D8%A7%D8%A1-%D9%85%D9%88%D8%B9%D8%AF' },
+            ].map((item, index) => (
+              <TouchableOpacity 
+                key={index}
+                style={styles.eServiceCard}
+                onPress={() => Linking.openURL(item.url)}
+              >
+                <View style={styles.eServiceIconBox}>
+                  <MaterialCommunityIcons name={item.icon as any} size={24} color="#10B981" />
+                </View>
+                <Text style={styles.eServiceText}>{item.title}</Text>
+              </TouchableOpacity>
+            ))}
+          </View>
         </View>
 
         {/* Section Header */}
-        <View style={styles.sectionHeader}>
-          <Text style={styles.sectionTitle}>الخدمات المتاحة</Text>
-          <Text style={styles.sectionSubtitle}>اختر الخدمة التي ترغب في التقديم عليها</Text>
-        </View>
-
-        <View style={styles.grid}>
-          {sortedServices.map((service) => {
-            const isActive = !!service.route;
-            return (
-              <TouchableOpacity 
-                key={service.id} 
-                style={[styles.card, !isActive && styles.disabledCard]}
-                onPress={() => {
-                  if (isActive) {
-                    router.push(service.route as any);
-                  }
-                }}
-                activeOpacity={isActive ? 0.7 : 1}
-              >
-                <View style={[styles.iconContainer, !isActive && styles.disabledIconContainer]}>
-                  {renderIcon(service.icon, service.library, service.color, isActive)}
-                </View>
-                <Text style={[styles.cardTitle, !isActive && styles.disabledText]}>{service.title}</Text>
-                <Text style={[styles.cardSubtitle, !isActive && styles.disabledText]}>{service.subtitle}</Text>
-              </TouchableOpacity>
-            );
-          })}
+        {/* Services Guide Section */}
+        <View style={[styles.eServicesSection, { marginTop: 24 }]}>
+          <View style={styles.eServicesHeader}>
+            <Text style={styles.eServicesTitle}>دليل الخدمات</Text>
+            <MaterialCommunityIcons name="book-open-page-variant" size={24} color="#fff" />
+          </View>
+          
+          <View style={[styles.grid, { backgroundColor: '#fff', padding: 12 }]}>
+            {sortedServices.map((service) => {
+              const isActive = !!service.route;
+              return (
+                <TouchableOpacity 
+                  key={service.id} 
+                  style={[styles.card, !isActive && styles.disabledCard, { width: '48%', marginBottom: 16 }]}
+                  onPress={() => {
+                    if (isActive) {
+                      router.push(service.route as any);
+                    }
+                  }}
+                  activeOpacity={isActive ? 0.7 : 1}
+                >
+                  <View style={[styles.iconContainer, !isActive && styles.disabledIconContainer]}>
+                    {renderIcon(service.icon, service.library, service.color, isActive)}
+                  </View>
+                  <Text style={[styles.cardTitle, !isActive && styles.disabledText]}>{service.title}</Text>
+                  <Text style={[styles.cardSubtitle, !isActive && styles.disabledText]}>{service.subtitle}</Text>
+                </TouchableOpacity>
+              );
+            })}
+          </View>
         </View>
 
         {/* Support Card */}
@@ -180,27 +194,61 @@ const styles = StyleSheet.create({
     paddingHorizontal: 20,
     paddingBottom: 40,
   },
-  searchContainer: {
+  eServicesSection: {
+    marginTop: 20,
+    backgroundColor: '#10B981',
+    borderRadius: 20,
+    overflow: 'hidden',
+    shadowColor: '#10B981',
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.2,
+    shadowRadius: 8,
+    elevation: 4,
+  },
+  eServicesHeader: {
     flexDirection: 'row',
     alignItems: 'center',
+    justifyContent: 'flex-end',
+    padding: 16,
+    paddingBottom: 12,
+  },
+  eServicesTitle: {
+    fontSize: 18,
+    fontWeight: 'bold',
+    color: '#fff',
+    marginRight: 8,
+  },
+  eServicesGrid: {
     backgroundColor: '#fff',
-    marginTop: 20,
-    paddingHorizontal: 16,
-    paddingVertical: 14,
-    borderRadius: 15,
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    padding: 12,
+    gap: 12,
+  },
+  eServiceCard: {
+    width: '31%', // roughly 3 columns
+    backgroundColor: '#F9FAFB',
+    borderRadius: 12,
+    padding: 12,
+    alignItems: 'center',
+    justifyContent: 'center',
     borderWidth: 1,
     borderColor: '#E5E7EB',
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.03,
-    shadowRadius: 10,
-    elevation: 2,
   },
-  searchInput: {
-    flex: 1,
-    fontSize: 15,
-    color: '#1F2937',
-    marginRight: 10,
+  eServiceIconBox: {
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    backgroundColor: '#ECFDF5',
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginBottom: 8,
+  },
+  eServiceText: {
+    fontSize: 11,
+    fontWeight: 'bold',
+    color: '#374151',
+    textAlign: 'center',
   },
   sectionHeader: {
     marginTop: 30,

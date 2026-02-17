@@ -9,8 +9,8 @@ export const BottomNav = () => {
 
   const navItems = [
     { id: 'account', label: 'حسابي', icon: 'person-outline', route: '/account' },
-    { id: 'orders', label: 'طلباتي', icon: 'newspaper-outline', route: '/orders' },
-    { id: 'services', label: 'الخدمات', icon: 'grid-outline', route: '/services' },
+    { id: 'orders', label: 'سوق الملح', icon: 'storefront-outline', route: '/shein/souq-almalah' },
+    { id: 'services', label: 'إعلانات', icon: 'megaphone-outline', route: '/ads' },
     { id: 'news', label: 'الأخبار', icon: 'newspaper-outline', route: '/news' },
     { id: 'home', label: 'الرئيسية', icon: 'home', route: '/' },
   ];
@@ -51,7 +51,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     backgroundColor: '#fff',
     paddingVertical: 12,
-    paddingBottom: 25,
+    paddingBottom: 12,
     borderTopWidth: 1,
     borderTopColor: '#E5E7EB',
     shadowColor: '#000',

@@ -14,8 +14,9 @@ import {
 import { useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { sandrylaService } from '../../../src/services/sandryla';
-// import { authService } from '../../../src/services/auth';
+import { authService } from '../../../src/services/auth';
 import { cartStore, CartItem } from './CartStore';
+import { BottomNav } from '../../../components/mycomponent/BottomNav';
 
 export default function SandrylaCartPage() {
   const router = useRouter();
@@ -98,6 +99,7 @@ export default function SandrylaCartPage() {
             <Text style={styles.browseButtonText}>تصفح المنتجات</Text>
           </TouchableOpacity>
         </View>
+        <BottomNav />
       </SafeAreaView>
     );
   }
@@ -215,6 +217,7 @@ export default function SandrylaCartPage() {
           <Ionicons name="chevron-back" size={20} color="#fff" />
         </TouchableOpacity>
       </View>
+      <BottomNav />
     </SafeAreaView>
   );
 }

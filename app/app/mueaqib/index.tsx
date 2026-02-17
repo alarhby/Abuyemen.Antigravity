@@ -5,6 +5,7 @@ import { mueaqibService } from '../../src/services/mueaqib';
 import { authService } from '../../src/services/auth';
 import { theme } from '../../theme';
 import { Ionicons } from '@expo/vector-icons';
+import { BottomNav } from '../../components/mycomponent/BottomNav';
 
 export default function MueaqibHome() {
   const router = useRouter();
@@ -163,6 +164,8 @@ export default function MueaqibHome() {
         <Ionicons name="briefcase" size={24} color="white" />
         <Text className="text-white ml-2 font-bold">بوابة المعقبين</Text>
       </TouchableOpacity>
+
+      <BottomNav />
     </View>
   );
 }

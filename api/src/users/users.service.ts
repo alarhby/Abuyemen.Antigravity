@@ -43,8 +43,13 @@ export class UsersService {
     });
   }
 
-  async findAll(): Promise<UserWithoutPassword[]> {
+  async findAll(filters?: { role?: string; isMoaqeb?: boolean }): Promise<UserWithoutPassword[]> {
+    const where: any = {};
+    if (filters?.role) where.role = filters.role;
+    if (filters?.isMoaqeb !== undefined) where.isMoaqeb = filters.isMoaqeb;
+
     return this.prisma.user.findMany({
+      where,
       select: {
         id: true,
         email: true,
@@ -54,8 +59,6 @@ export class UsersService {
         createdAt: true,
         updatedAt: true,
         isMoaqeb: true,
-        // password: false // password is not selected by default if not listed, but if we select specific fields we must list all required ones.
-        // Actually best practice with Prisma select is to list what we want.
       }
     });
   }

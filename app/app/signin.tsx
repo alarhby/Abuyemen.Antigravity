@@ -3,7 +3,9 @@ import { View, Text, StyleSheet, TextInput, TouchableOpacity, ActivityIndicator,
 import { useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { authService } from '../src/services/auth';
+
 import { StatusBar } from 'expo-status-bar';
+import { OTPInput } from '../components/mycomponent/OTPInput';
 
 export default function SignInScreen() {
   const router = useRouter();
@@ -12,7 +14,9 @@ export default function SignInScreen() {
   const [step, setStep] = useState<'phone' | 'otp'>('phone');
   const [loading, setLoading] = useState(false);
   const [otpSent, setOtpSent] = useState(false);
+
   const [countdown, setCountdown] = useState(0);
+  const [otpError, setOtpError] = useState('');
 
   // Start countdown timer
   const startCountdown = () => {
@@ -68,15 +72,12 @@ export default function SignInScreen() {
   // Verify OTP and Sign In
   const handleSignIn = async () => {
     if (!otp || otp.length < 4) {
-      if (Platform.OS === 'web') {
-        window.alert('يرجى إدخال رمز التحقق');
-      } else {
-        Alert.alert('خطأ', 'يرجى إدخال رمز التحقق');
-      }
+      setOtpError('يرجى إدخال رمز التحقق كاملاً');
       return;
     }
 
     setLoading(true);
+    setOtpError('');
     const result = await authService.signIn(phone, otp);
     setLoading(false);
 
@@ -103,11 +104,7 @@ export default function SignInScreen() {
         ]);
       }
     } else {
-      if (Platform.OS === 'web') {
-        window.alert(result.error || 'فشل تسجيل الدخول');
-      } else {
-        Alert.alert('خطأ', result.error || 'فشل تسجيل الدخول');
-      }
+      setOtpError(result.error || 'رمز التحقق غير صحيح');
     }
   };
 
@@ -174,19 +171,19 @@ export default function SignInScreen() {
         {step === 'otp' && (
           <View style={styles.inputContainer}>
             <Text style={styles.label}>رمز التحقق</Text>
-            <View style={styles.phoneInputWrapper}>
-              <Ionicons name="lock-closed-outline" size={20} color="#10B981" style={styles.inputIcon} />
-              <TextInput
-                style={styles.input}
-                placeholder="أدخل رمز التحقق"
-                placeholderTextColor="#9CA3AF"
+            <Text style={styles.label}>رمز التحقق</Text>
+            <View style={styles.otpWrapper}>
+              <OTPInput
+                length={4}
                 value={otp}
-                onChangeText={setOtp}
-                keyboardType="number-pad"
-                textAlign="center"
-                maxLength={6}
+                onChange={(val) => {
+                  setOtp(val);
+                  setOtpError('');
+                }}
+                error={!!otpError}
               />
             </View>
+            {otpError ? <Text style={styles.errorText}>{otpError}</Text> : null}
             
             {/* Resend OTP */}
             <View style={styles.resendContainer}>
@@ -319,6 +316,7 @@ const styles = StyleSheet.create({
     paddingVertical: 16,
     fontSize: 16,
     color: '#1F2937',
+    textAlign: 'center',
   },
   hint: {
     fontSize: 12,
@@ -373,5 +371,17 @@ const styles = StyleSheet.create({
     fontSize: 14,
     color: '#10B981',
     fontWeight: '600',
+  },
+  otpWrapper: {
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginBottom: 8,
+  },
+  errorText: {
+    fontSize: 14,
+    color: '#EF4444',
+    textAlign: 'center',
+    marginTop: 8,
+    fontWeight: '500',
   },
 });

@@ -8,6 +8,7 @@ import { StatusBar } from 'expo-status-bar';
 import { LatestNewsCarousel } from '../components/mycomponent/LatestNewsCarousel';
 import { BottomNav } from '../components/mycomponent/BottomNav';
 import { PromotionBanner } from '../components/mycomponent/PromotionBanner';
+import { fixImageUrl } from '../src/services/api';
 
 export default function Home() {
   const router = useRouter();
@@ -22,15 +23,15 @@ export default function Home() {
   }, []);
 
   const services = [
-    { id: 'shein', title: 'شي ان', icon: 'shopping', color: '#000000', library: 'MaterialCommunityIcons', imageUrl: 'https://img.ltwebstatic.com/images3_pi/2021/03/17/1615967980590a36a7751c1676f1c4293910542387.png' },
-    { id: 'souq-almalah', title: 'سوق الملح', icon: 'store', color: '#F59E0B', library: 'MaterialCommunityIcons' },
-    { id: 'transport', title: 'النقل', icon: 'truck', color: '#F97316', library: 'MaterialCommunityIcons' },
-    { id: 'government', title: 'السفارة', icon: 'bank', color: '#802f29ff', library: 'MaterialCommunityIcons' },
-    { id: 'mueaqib', title: 'معقب', icon: 'gavel', color: '#D97706', library: 'MaterialCommunityIcons' },
-    { id: 'logistics', title: 'لوجستيك', icon: 'package-variant', color: '#06B6D4', library: 'MaterialCommunityIcons' },
-    { id: 'health', title: 'الصحة', icon: 'medical-bag', color: '#EF4444', library: 'MaterialCommunityIcons' },
-    { id: 'ads', title: 'إعلانات', icon: 'bullhorn', color: '#EF4444', library: 'MaterialCommunityIcons' },
-
+    { id: 'shein', title: 'شي ان', icon: 'shopping', color: '#000000', library: 'MaterialCommunityIcons', imageUrl: 'https://img.ltwebstatic.com/images3_pi/2021/03/17/1615967980590a36a7751c1676f1c4293910542387.png', hid: 'N' },
+    { id: 'souq-almalah', title: 'سوق الملح', icon: 'store', color: '#F59E0B', library: 'MaterialCommunityIcons', hid: 'N' },
+    { id: 'transport', title: 'النقل', icon: 'truck', color: '#F97316', library: 'MaterialCommunityIcons', hid: 'Y' },
+    { id: 'embassy', title: 'السفارة', icon: 'bank', color: '#802f29ff', library: 'MaterialCommunityIcons', imageSource: require('../src/images/Emblem_of_Yemen_png.png'), hid: 'N' },
+    { id: 'mueaqib', title: 'معقب', icon: 'gavel', color: '#D97706', library: 'MaterialCommunityIcons', hid: 'N' },
+    { id: 'logistics', title: 'لوجستيك', icon: 'package-variant', color: '#06B6D4', library: 'MaterialCommunityIcons', hid: 'Y' },
+    { id: 'health', title: 'الصحة', icon: 'medical-bag', color: '#EF4444', library: 'MaterialCommunityIcons', hid: 'Y' },
+    { id: 'ads', title: 'إعلانات', icon: 'bullhorn', color: '#EF4444', library: 'MaterialCommunityIcons', hid: 'N' },
+    { id: 'news', title: 'أخبار', icon: 'newspaper', color: '#1E40AF', library: 'MaterialCommunityIcons', hid: 'N' },
   ];
 
   const renderIcon = (iconName: string, library: string, size: number, color: string) => {
@@ -61,17 +62,7 @@ export default function Home() {
       </View>
 
       <ScrollView style={styles.scrollView} showsVerticalScrollIndicator={false}>
-        {/* Search Bar */}
-        <View style={styles.searchContainer}>
-          <Ionicons name="search" size={20} color="#10B981" style={styles.searchIcon} />
-          <TextInput
-            style={styles.searchInput}
-            placeholder="ابحث عن الخدمات أو الأخبار..."
-            placeholderTextColor="#9CA3AF"
-            textAlign="right"
-          />
-        </View>
-
+        
         {/* Internal Promotions Banner */}
         <PromotionBanner />
 
@@ -85,12 +76,12 @@ export default function Home() {
           </View>
           
           <View style={styles.servicesGrid}>
-            {services.map((service) => (
+            {services.filter(s => s.hid !== 'Y').map((service) => (
               <TouchableOpacity 
                 key={service.id} 
                 style={styles.serviceCard}
                 onPress={() => {
-                  if (service.id === 'government') {
+                  if (service.id === 'embassy') {
                     router.push('/embassy');
                   } else if (service.id === 'shein') {
                     router.push('/shein');
@@ -104,11 +95,17 @@ export default function Home() {
                     router.push('/mueaqib');
                   } else if (service.id === 'transport' || service.id === 'logistics') {
                     router.push('/rafeeq');
+                      } else if (service.id === 'news') {
+                    router.push('/news');
                   }
                 }}
               >
                 <View style={[styles.serviceIcon, { backgroundColor: service.color + '15' }]}>
-                  {renderIcon(service.icon, service.library, 28, service.color)}
+                  {service.imageSource ? (
+                    <Image source={service.imageSource} style={{ width: 32, height: 32 }} resizeMode="contain" />
+                  ) : (
+                    renderIcon(service.icon, service.library, 28, service.color)
+                  )}
                 </View>
                 <Text style={styles.serviceTitle}>{service.title}</Text>
               </TouchableOpacity>

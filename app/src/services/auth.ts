@@ -45,7 +45,7 @@ class AuthService {
         },
         body: JSON.stringify({
           method: 'sms',
-          phone: formattedPhone,
+          phone: formattedPhone, // Ensure it is in E.164 format (e.g. +9665XXXXXXXX)
           template_id: TEMPLATE_ID,
           fallback_email: fallbackEmail,
         }),
@@ -300,6 +300,43 @@ class AuthService {
     } catch (error) {
       console.error('Get Current User Error:', error);
       return null;
+    }
+  }
+
+  // Update user profile
+  async updateProfile(userId: string, updates: Partial<User>): Promise<{ success: boolean; user?: User; error?: string }> {
+    try {
+      const response = await fetch(`${API_URL}/users/${userId}`, {
+        method: 'PATCH',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(updates),
+      });
+
+      if (response.ok) {
+        const updatedUser = await response.json();
+        
+        // Update local storage
+        const user: User = {
+          id: updatedUser.id,
+          name: updatedUser.name,
+          phone: updatedUser.phone,
+          country: this.detectCountry(updatedUser.phone) || 'saudi', // Re-detect country in case phone changed
+          createdAt: updatedUser.createdAt,
+        };
+
+        await AsyncStorage.setItem('user', JSON.stringify(user));
+        this.currentUser = user;
+
+        return { success: true, user };
+      } else {
+        const errorData = await response.json();
+        return { success: false, error: errorData.message || 'فشل تحديث الملف الشخصي' };
+      }
+    } catch (error) {
+      console.error('Update Profile Error:', error);
+      return { success: false, error: 'حدث خطأ أثناء تحديث الملف الشخصي' };
     }
   }
 }

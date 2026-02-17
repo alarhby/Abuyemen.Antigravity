@@ -17,6 +17,7 @@ import { Ionicons, MaterialCommunityIcons } from '@expo/vector-icons';
 import { souqAlmalahService, SouqAlmalahProduct } from '../../../src/services/souq-almalah';
 import { souqAlmalahCartStore as cartStore } from './CartStore';
 import { authService } from '../../../src/services/auth';
+import { BottomNav } from '../../../components/mycomponent/BottomNav';
 
 const { width } = Dimensions.get('window');
 const COLUMN_WIDTH = (width - 48) / 2;
@@ -188,6 +189,8 @@ export default function SouqAlmalahCatalogPage() {
            </TouchableOpacity>
         </View>
       )}
+
+      <BottomNav />
     </SafeAreaView>
   );
 }
@@ -295,7 +298,7 @@ const styles = StyleSheet.create({
 
   bottomActions: {
     position: 'absolute',
-    bottom: 0,
+    bottom: 96,
     left: 0,
     right: 0,
     padding: 16,

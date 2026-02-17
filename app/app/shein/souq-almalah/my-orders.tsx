@@ -15,6 +15,7 @@ import { useFocusEffect } from '@react-navigation/native';
 import { Ionicons, MaterialCommunityIcons } from '@expo/vector-icons';
 import { authService } from '../../../src/services/auth';
 import { souqAlmalahService, SouqAlmalahOrder } from '../../../src/services/souq-almalah';
+import { BottomNav } from '../../../components/mycomponent/BottomNav';
 
 export default function SouqAlmalahMyOrdersPage() {
   const router = useRouter();
@@ -155,6 +156,7 @@ export default function SouqAlmalahMyOrdersPage() {
           ))
         )}
       </ScrollView>
+      <BottomNav />
     </SafeAreaView>
   );
 }

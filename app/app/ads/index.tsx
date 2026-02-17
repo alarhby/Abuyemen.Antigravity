@@ -8,18 +8,26 @@ import {
   ActivityIndicator,
   RefreshControl,
   TextInput,
-  ScrollView,
   Image,
-  Dimensions,
+  Modal,
+  ScrollView,
+  useWindowDimensions,
 } from 'react-native';
+import { BottomNav } from '../../components/mycomponent/BottomNav';
 import { useRouter } from 'expo-router';
 import { Ionicons, MaterialCommunityIcons } from '@expo/vector-icons';
+import { SearchAndFilter } from '../../components/mycomponent/SearchAndFilter';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { classifiedAdsService, AdCategory, ClassifiedAd } from '../../src/services/classified-ads';
 import { authService } from '../../src/services/auth';
 
-const { width } = Dimensions.get('window');
-const CARD_WIDTH = (width - 48) / 2;
+const CITIES = [
+  'الرياض', 'جدة', 'مكة المكرمة', 'المدينة المنورة', 'الدمام', 'الخبر',
+  'الطائف', 'تبوك', 'بريدة', 'خميس مشيط', 'الهفوف', 'المبرز',
+  'حفر الباطن', 'الجبيل', 'الخرج', 'أبها', 'نجران', 'ينبع',
+  'صبيا', 'الدوادمي', 'صامطة', 'وادي الدواسر', 'الأحساء', 'عرعر',
+  'سكاكا', 'جازان', 'الباحة', 'القريات', 'القنفذة', 'الزلفي',
+];
 
 export default function AdsPage() {
   const router = useRouter();
@@ -32,7 +40,28 @@ export default function AdsPage() {
   const [page, setPage] = useState(1);
   const [hasMore, setHasMore] = useState(true);
   const [user, setUser] = useState<any>(null);
-  const [viewMode, setViewMode] = useState<'grid' | 'list'>('grid');
+  const [viewMode, setViewMode] = useState<'grid' | 'list'>('list');
+  const [showFilter, setShowFilter] = useState(false);
+  const [selectedCity, setSelectedCity] = useState('');
+  const [minPrice, setMinPrice] = useState('');
+  const [maxPrice, setMaxPrice] = useState('');
+
+  const { width } = useWindowDimensions();
+
+  const getGridConfig = () => {
+    let numColumns = 2;
+    if (width >= 1024) numColumns = 4;
+    else if (width >= 768) numColumns = 3;
+
+    const spacing = 16;
+    const totalPadding = 32; // 16 left + 16 right
+    const totalGap = (numColumns - 1) * spacing;
+    const cardWidth = (width - totalPadding - totalGap) / numColumns;
+
+    return { numColumns, cardWidth };
+  };
+
+  const { numColumns, cardWidth } = getGridConfig();
 
   useEffect(() => {
     loadInitialData();
@@ -68,6 +97,9 @@ export default function AdsPage() {
       const filters: any = { page: 1, limit: 20 };
       if (selectedCategory) filters.categoryId = selectedCategory;
       if (searchQuery) filters.search = searchQuery;
+      if (selectedCity) filters.city = selectedCity;
+      if (minPrice) filters.minPrice = parseFloat(minPrice);
+      if (maxPrice) filters.maxPrice = parseFloat(maxPrice);
       
       const adsData = await classifiedAdsService.getAds(filters);
       setAds(adsData.ads);
@@ -87,6 +119,9 @@ export default function AdsPage() {
       const filters: any = { page: nextPage, limit: 20 };
       if (selectedCategory) filters.categoryId = selectedCategory;
       if (searchQuery) filters.search = searchQuery;
+      if (selectedCity) filters.city = selectedCity;
+      if (minPrice) filters.minPrice = parseFloat(minPrice);
+      if (maxPrice) filters.maxPrice = parseFloat(maxPrice);
       
       const adsData = await classifiedAdsService.getAds(filters);
       setAds(prev => [...prev, ...adsData.ads]);
@@ -105,6 +140,9 @@ export default function AdsPage() {
       const filters: any = { page: 1, limit: 20 };
       if (categoryId) filters.categoryId = categoryId;
       if (searchQuery) filters.search = searchQuery;
+      if (selectedCity) filters.city = selectedCity;
+      if (minPrice) filters.minPrice = parseFloat(minPrice);
+      if (maxPrice) filters.maxPrice = parseFloat(maxPrice);
       
       const adsData = await classifiedAdsService.getAds(filters);
       setAds(adsData.ads);
@@ -123,6 +161,9 @@ export default function AdsPage() {
       const filters: any = { page: 1, limit: 20 };
       if (selectedCategory) filters.categoryId = selectedCategory;
       if (searchQuery.trim()) filters.search = searchQuery.trim();
+      if (selectedCity) filters.city = selectedCity;
+      if (minPrice) filters.minPrice = parseFloat(minPrice);
+      if (maxPrice) filters.maxPrice = parseFloat(maxPrice);
       
       const adsData = await classifiedAdsService.getAds(filters);
       setAds(adsData.ads);
@@ -132,6 +173,34 @@ export default function AdsPage() {
     } finally {
       setLoading(false);
     }
+  };
+
+  const handleApplyFilters = async () => {
+    setShowFilter(false);
+    setPage(1);
+    setLoading(true);
+    try {
+      const filters: any = { page: 1, limit: 20 };
+      if (selectedCategory) filters.categoryId = selectedCategory;
+      if (searchQuery.trim()) filters.search = searchQuery.trim();
+      if (selectedCity) filters.city = selectedCity;
+      if (minPrice) filters.minPrice = parseFloat(minPrice);
+      if (maxPrice) filters.maxPrice = parseFloat(maxPrice);
+      
+      const adsData = await classifiedAdsService.getAds(filters);
+      setAds(adsData.ads);
+      setHasMore(adsData.pagination.totalPages > 1);
+    } catch (error) {
+      console.error('Failed to apply filters:', error);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleResetFilters = () => {
+    setSelectedCity('');
+    setMinPrice('');
+    setMaxPrice('');
   };
 
   const formatPrice = (price: number | null, currency: string, isNegotiable: boolean) => {
@@ -173,11 +242,11 @@ export default function AdsPage() {
   // Grid View Card
   const renderAdCard = ({ item }: { item: ClassifiedAd }) => (
     <TouchableOpacity
-      style={styles.adCard}
+      style={[styles.adCard, { width: cardWidth }]}
       onPress={() => router.push(`/ads/details/${item.id}`)}
       activeOpacity={0.9}
     >
-      <View style={styles.adImageContainer}>
+      <View style={[styles.adImageContainer, { height: cardWidth }]}>
         {item.images && item.images.length > 0 ? (
           <Image source={{ uri: item.images[0].url }} style={styles.adImage} />
         ) : (
@@ -271,46 +340,8 @@ export default function AdsPage() {
     </TouchableOpacity>
   );
 
-  return (
-    <SafeAreaView style={styles.container} edges={['top']}>
-      {/* Header */}
-      <View style={styles.header}>
-        <TouchableOpacity onPress={() => router.back()} style={styles.backButton}>
-          <Ionicons name="chevron-forward" size={28} color="#1F2937" />
-        </TouchableOpacity>
-        <Text style={styles.headerTitle}>السوق المبوب</Text>
-        <TouchableOpacity 
-          style={styles.myAdsButton}
-          onPress={() => {
-            if (user) {
-              router.push('/ads/my-ads');
-            } else {
-              router.push('/account/login');
-            }
-          }}
-        >
-          <Ionicons name="list" size={24} color="#10B981" />
-        </TouchableOpacity>
-      </View>
-
-      {/* Search Bar */}
-      <View style={styles.searchContainer}>
-        <View style={styles.searchWrapper}>
-          <TouchableOpacity style={styles.searchIconButton} onPress={handleSearch}>
-            <Ionicons name="search" size={24} color="#0da540" />
-          </TouchableOpacity>
-          <TextInput
-            style={styles.searchInput}
-            placeholder="ابحث عن سيارات، عقارات، إلكترونيات..."
-            placeholderTextColor="#9CA3AF"
-            value={searchQuery}
-            onChangeText={setSearchQuery}
-            onSubmitEditing={handleSearch}
-            textAlign="right"
-          />
-        </View>
-      </View>
-
+  const renderHeader = () => (
+    <View>
       {/* Categories - New Design */}
       <View style={styles.categoriesSectionNew}>
         <ScrollView
@@ -355,40 +386,141 @@ export default function AdsPage() {
           </TouchableOpacity>
         </View>
       </View>
+    </View>
+  );
+
+  return (
+    <SafeAreaView style={styles.container} edges={['top']}>
+      {/* Header */}
+      <View style={styles.header}>
+        <TouchableOpacity onPress={() => router.back()} style={styles.backButton}>
+          <Ionicons name="chevron-forward" size={28} color="#1F2937" />
+        </TouchableOpacity>
+        <Text style={styles.headerTitle}>السوق المبوب</Text>
+        <TouchableOpacity 
+          style={styles.myAdsButton}
+          onPress={() => {
+            if (user) {
+              router.push('/ads/my-ads');
+            } else {
+              router.push('/signin');
+            }
+          }}
+        >
+          <Ionicons name="list" size={24} color="#10B981" />
+        </TouchableOpacity>
+      </View>
+
+      <SearchAndFilter
+        searchQuery={searchQuery}
+        onSearchChange={setSearchQuery}
+        onSearchSubmit={handleSearch}
+        placeholder="ابحث عن سيارات، عقارات، إلكترونيات..."
+        filterVisible={showFilter}
+        setFilterVisible={setShowFilter}
+        onReset={handleResetFilters}
+        onApply={handleApplyFilters}
+      >
+        {/* Category */}
+        <Text style={styles.filterLabel}>التصنيف</Text>
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.citiesFilterList}>
+          <TouchableOpacity
+            style={[styles.cityFilterItem, selectedCategory === null && styles.cityFilterItemActive]}
+            onPress={() => setSelectedCategory(null)}
+          >
+            <Text style={[styles.cityFilterText, selectedCategory === null && styles.cityFilterTextActive]}>الكل</Text>
+          </TouchableOpacity>
+          {categories.map((category) => (
+            <TouchableOpacity
+              key={category.id}
+              style={[styles.cityFilterItem, selectedCategory === category.id && styles.cityFilterItemActive]}
+              onPress={() => setSelectedCategory(category.id)}
+            >
+              <Text style={[styles.cityFilterText, selectedCategory === category.id && styles.cityFilterTextActive]}>{category.nameAr}</Text>
+            </TouchableOpacity>
+          ))}
+        </ScrollView>
+
+        {/* City */}
+        <Text style={styles.filterLabel}>المدينة</Text>
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.citiesFilterList}>
+          <TouchableOpacity
+            style={[styles.cityFilterItem, selectedCity === '' && styles.cityFilterItemActive]}
+            onPress={() => setSelectedCity('')}
+          >
+            <Text style={[styles.cityFilterText, selectedCity === '' && styles.cityFilterTextActive]}>الكل</Text>
+          </TouchableOpacity>
+          {CITIES.map(city => (
+            <TouchableOpacity
+              key={city}
+              style={[styles.cityFilterItem, selectedCity === city && styles.cityFilterItemActive]}
+              onPress={() => setSelectedCity(city)}
+            >
+              <Text style={[styles.cityFilterText, selectedCity === city && styles.cityFilterTextActive]}>{city}</Text>
+            </TouchableOpacity>
+          ))}
+        </ScrollView>
+
+        {/* Price Range */}
+        <Text style={styles.filterLabel}>السعر</Text>
+        <View style={styles.priceFilterRow}>
+          <View style={styles.priceInputWrapper}>
+              <Text style={styles.priceLabel}>من</Text>
+              <TextInput
+                style={styles.priceInput}
+                placeholder="0"
+                keyboardType="numeric"
+                value={minPrice}
+                onChangeText={setMinPrice}
+              />
+          </View>
+          <View style={styles.priceInputWrapper}>
+              <Text style={styles.priceLabel}>إلى</Text>
+              <TextInput
+                style={styles.priceInput}
+                placeholder="0"
+                keyboardType="numeric"
+                value={maxPrice}
+                onChangeText={setMaxPrice}
+              />
+          </View>
+        </View>
+      </SearchAndFilter>
 
       {/* Ads List */}
-      {loading && ads.length === 0 ? (
-        <View style={styles.loadingContainer}>
-          <ActivityIndicator size="large" color="#10B981" />
-        </View>
-      ) : (
-        <FlatList
-          data={ads}
-          renderItem={viewMode === 'grid' ? renderAdCard : renderAdListItem}
-          keyExtractor={(item) => item.id}
-          numColumns={viewMode === 'grid' ? 2 : 1}
-          key={viewMode} // Force re-render when view mode changes
-          contentContainerStyle={viewMode === 'grid' ? styles.adsList : styles.adsListColumn}
-          columnWrapperStyle={viewMode === 'grid' ? styles.adsRow : undefined}
-          refreshControl={
-            <RefreshControl refreshing={refreshing} onRefresh={onRefresh} colors={['#10B981']} />
-          }
-          onEndReached={loadMore}
-          onEndReachedThreshold={0.5}
-          ListEmptyComponent={
+      <FlatList
+        data={ads}
+        renderItem={viewMode === 'grid' ? renderAdCard : renderAdListItem}
+        keyExtractor={(item) => item.id}
+        numColumns={viewMode === 'grid' ? numColumns : 1}
+        key={viewMode + numColumns}
+        contentContainerStyle={viewMode === 'grid' ? styles.adsList : styles.adsListColumn}
+        columnWrapperStyle={viewMode === 'grid' ? [styles.adsRow, { gap: 16 }] : undefined}
+        ListHeaderComponent={renderHeader}
+        refreshControl={
+          <RefreshControl refreshing={refreshing} onRefresh={onRefresh} colors={['#10B981']} />
+        }
+        onEndReached={loadMore}
+        onEndReachedThreshold={0.5}
+        ListEmptyComponent={
+          loading ? (
+            <View style={styles.loadingContainer}>
+              <ActivityIndicator size="large" color="#10B981" />
+            </View>
+          ) : (
             <View style={styles.emptyContainer}>
               <MaterialCommunityIcons name="tag-off" size={64} color="#D1D5DB" />
               <Text style={styles.emptyText}>لا توجد إعلانات</Text>
               <Text style={styles.emptySubtext}>كن أول من ينشر إعلاناً في هذا القسم</Text>
             </View>
-          }
-          ListFooterComponent={
-            hasMore ? (
-              <ActivityIndicator style={styles.loadMoreIndicator} color="#10B981" />
-            ) : null
-          }
-        />
-      )}
+          )
+        }
+        ListFooterComponent={
+          hasMore && ads.length > 0 ? (
+            <ActivityIndicator style={styles.loadMoreIndicator} color="#10B981" />
+          ) : null
+        }
+      />
 
       {/* FAB - Add Ad */}
       <TouchableOpacity
@@ -397,12 +529,17 @@ export default function AdsPage() {
           if (user) {
             router.push('/ads/create');
           } else {
-            router.push('/account/login');
+            router.push('/signin');
           }
         }}
       >
         <Ionicons name="add" size={32} color="#fff" />
       </TouchableOpacity>
+
+
+
+      {/* Unified Bottom Navigation */}
+      <BottomNav />
     </SafeAreaView>
   );
 }
@@ -434,34 +571,6 @@ const styles = StyleSheet.create({
     padding: 8,
     backgroundColor: '#ECFDF5',
     borderRadius: 8,
-  },
-  searchContainer: {
-    paddingHorizontal: 16,
-    paddingVertical: 16,
-    backgroundColor: '#f6f8f6',
-  },
-  searchWrapper: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: '#fff',
-    borderRadius: 50,
-    paddingHorizontal: 16,
-    height: 56,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.05,
-    shadowRadius: 8,
-    elevation: 2,
-  },
-  searchIconButton: {
-    padding: 8,
-    marginRight: 8,
-  },
-  searchInput: {
-    flex: 1,
-    fontSize: 15,
-    color: '#1F2937',
-    paddingVertical: 0,
   },
   // New Category Design
   categoriesSectionNew: {
@@ -546,7 +655,6 @@ const styles = StyleSheet.create({
     marginBottom: 16,
   },
   adCard: {
-    width: CARD_WIDTH,
     backgroundColor: '#fff',
     borderRadius: 16,
     overflow: 'hidden',
@@ -558,7 +666,6 @@ const styles = StyleSheet.create({
   },
   adImageContainer: {
     width: '100%',
-    height: CARD_WIDTH,
     position: 'relative',
   },
   adImage: {
@@ -754,7 +861,7 @@ const styles = StyleSheet.create({
   },
   fab: {
     position: 'absolute',
-    bottom: 24,
+    bottom: 96,
     left: 24,
     width: 60,
     height: 60,
@@ -768,4 +875,60 @@ const styles = StyleSheet.create({
     shadowRadius: 8,
     elevation: 8,
   },
+  // Modal Styles - Content Only (Shell is in Component)
+  filterLabel: {
+    fontSize: 16,
+    fontWeight: 'bold',
+    color: '#374151',
+    marginBottom: 12,
+    marginTop: 8,
+    textAlign: 'right',
+  },
+  citiesFilterList: {
+    gap: 8,
+    paddingBottom: 8,
+  },
+  cityFilterItem: {
+    paddingHorizontal: 16,
+    paddingVertical: 8,
+    borderRadius: 20,
+    backgroundColor: '#F3F4F6',
+    borderWidth: 1,
+    borderColor: '#E5E7EB',
+  },
+  cityFilterItemActive: {
+    backgroundColor: '#ECFDF5',
+    borderColor: '#10B981',
+  },
+  cityFilterText: {
+    fontSize: 14,
+    color: '#4B5563',
+  },
+  cityFilterTextActive: {
+    color: '#10B981',
+    fontWeight: 'bold',
+  },
+  priceFilterRow: {
+    flexDirection: 'row',
+    gap: 16,
+  },
+  priceInputWrapper: {
+    flex: 1,
+  },
+  priceLabel: {
+    fontSize: 12,
+    color: '#6B7280',
+    marginBottom: 4,
+    textAlign: 'right',
+  },
+  priceInput: {
+    backgroundColor: '#F9FAFB',
+    borderWidth: 1,
+    borderColor: '#E5E7EB',
+    borderRadius: 12,
+    padding: 12,
+    textAlign: 'center',
+    fontSize: 16,
+  },
+
 });

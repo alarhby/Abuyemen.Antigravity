@@ -15,6 +15,7 @@ import { useFocusEffect } from '@react-navigation/native';
 import { Ionicons, MaterialCommunityIcons } from '@expo/vector-icons';
 import { authService } from '../../../src/services/auth';
 import { sandrylaService, SandrylaOrder } from '../../../src/services/sandryla';
+import { BottomNav } from '../../../components/mycomponent/BottomNav';
 
 export default function SandrylaMyOrdersPage() {
   const router = useRouter();
@@ -155,6 +156,7 @@ export default function SandrylaMyOrdersPage() {
           ))
         )}
       </ScrollView>
+      <BottomNav />
     </SafeAreaView>
   );
 }

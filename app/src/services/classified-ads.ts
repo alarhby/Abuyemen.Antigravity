@@ -44,6 +44,7 @@ export interface ClassifiedAd {
     nameAr: string;
     nameEn: string;
     icon: string | null;
+    color?: string;
   };
   user: {
     id: string;

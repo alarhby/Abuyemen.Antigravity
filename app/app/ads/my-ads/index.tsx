@@ -10,7 +10,9 @@ import {
   Alert,
   Image,
   ScrollView,
+  Platform,
 } from 'react-native';
+import { BottomNav } from '../../../components/mycomponent/BottomNav';
 import { useRouter } from 'expo-router';
 import { Ionicons, MaterialCommunityIcons } from '@expo/vector-icons';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -74,7 +76,7 @@ export default function MyAdsPage() {
     if (!currentUser) {
       Alert.alert('تسجيل الدخول مطلوب', 'يجب تسجيل الدخول لعرض إعلاناتك', [
         { text: 'إلغاء', onPress: () => router.back() },
-        { text: 'تسجيل الدخول', onPress: () => router.push('/account/login') }
+        { text: 'تسجيل الدخول', onPress: () => router.push('/signin') }
       ]);
       return;
     }
@@ -109,51 +111,83 @@ export default function MyAdsPage() {
     setRefreshing(false);
   }, [user, activeTab]);
 
+  const performDelete = async (adId: string) => {
+    try {
+      await classifiedAdsService.deleteAd(adId, user.id);
+      if (Platform.OS === 'web') {
+        window.alert('تم حذف الإعلان بنجاح');
+      } else {
+        Alert.alert('تم', 'تم حذف الإعلان بنجاح');
+      }
+      loadMyAds();
+    } catch (error) {
+      console.error('Failed to delete ad:', error);
+      if (Platform.OS === 'web') {
+        window.alert('فشل حذف الإعلان');
+      } else {
+        Alert.alert('خطأ', 'فشل حذف الإعلان');
+      }
+    }
+  };
+
   const handleDeleteAd = (adId: string) => {
-    Alert.alert(
-      'حذف الإعلان',
-      'هل أنت متأكد من حذف هذا الإعلان؟ لا يمكن التراجع عن هذا الإجراء.',
-      [
-        { text: 'إلغاء', style: 'cancel' },
-        { 
-          text: 'حذف', 
-          style: 'destructive',
-          onPress: async () => {
-            try {
-              await classifiedAdsService.deleteAd(adId, user.id);
-              Alert.alert('تم', 'تم حذف الإعلان بنجاح');
-              loadMyAds();
-            } catch (error) {
-              console.error('Failed to delete ad:', error);
-              Alert.alert('خطأ', 'فشل حذف الإعلان');
-            }
+    if (Platform.OS === 'web') {
+      if (window.confirm('هل أنت متأكد من حذف هذا الإعلان؟ لا يمكن التراجع عن هذا الإجراء.')) {
+        performDelete(adId);
+      }
+    } else {
+      Alert.alert(
+        'حذف الإعلان',
+        'هل أنت متأكد من حذف هذا الإعلان؟ لا يمكن التراجع عن هذا الإجراء.',
+        [
+          { text: 'إلغاء', style: 'cancel' },
+          { 
+            text: 'حذف', 
+            style: 'destructive',
+            onPress: () => performDelete(adId)
           }
-        }
-      ]
-    );
+        ]
+      );
+    }
+  };
+
+  const performMarkAsSold = async (adId: string) => {
+    try {
+      await classifiedAdsService.markAsSold(adId, user.id);
+      if (Platform.OS === 'web') {
+        window.alert('تم تحديث حالة الإعلان');
+      } else {
+        Alert.alert('تم', 'تم تحديث حالة الإعلان');
+      }
+      loadMyAds();
+    } catch (error) {
+      console.error('Failed to mark as sold:', error);
+      if (Platform.OS === 'web') {
+        window.alert('فشل تحديث حالة الإعلان');
+      } else {
+        Alert.alert('خطأ', 'فشل تحديث حالة الإعلان');
+      }
+    }
   };
 
   const handleMarkAsSold = (adId: string) => {
-    Alert.alert(
-      'تم البيع',
-      'هل تم بيع هذه السلعة؟',
-      [
-        { text: 'إلغاء', style: 'cancel' },
-        { 
-          text: 'نعم، تم البيع', 
-          onPress: async () => {
-            try {
-              await classifiedAdsService.markAsSold(adId, user.id);
-              Alert.alert('تم', 'تم تحديث حالة الإعلان');
-              loadMyAds();
-            } catch (error) {
-              console.error('Failed to mark as sold:', error);
-              Alert.alert('خطأ', 'فشل تحديث حالة الإعلان');
-            }
+    if (Platform.OS === 'web') {
+      if (window.confirm('هل تم بيع هذه السلعة؟')) {
+        performMarkAsSold(adId);
+      }
+    } else {
+      Alert.alert(
+        'تم البيع',
+        'هل تم بيع هذه السلعة؟',
+        [
+          { text: 'إلغاء', style: 'cancel' },
+          { 
+            text: 'نعم، تم البيع', 
+            onPress: () => performMarkAsSold(adId)
           }
-        }
-      ]
-    );
+        ]
+      );
+    }
   };
 
   const handleEditAd = (adId: string) => {
@@ -262,9 +296,20 @@ export default function MyAdsPage() {
           <Ionicons name="chevron-forward" size={28} color="#1F2937" />
         </TouchableOpacity>
         <Text style={styles.headerTitle}>إعلاناتي</Text>
-        <TouchableOpacity style={styles.addButton} onPress={() => router.push('/ads/create')}>
-          <Ionicons name="add" size={24} color="#10B981" />
-        </TouchableOpacity>
+            {/* FAB - Add Ad */}
+              <TouchableOpacity
+                style={styles.addButton}
+                onPress={() => {
+                  if (user) {
+                    router.push('/ads/create');
+                  } else {
+                    router.push('/signin');
+                  }
+                }}
+              >
+                <Ionicons name="add" size={32} color="#fff" />
+              </TouchableOpacity>
+        
       </View>
 
       {/* Stats */}
@@ -333,6 +378,7 @@ export default function MyAdsPage() {
           }
         />
       )}
+      <BottomNav />
     </SafeAreaView>
   );
 }
@@ -362,7 +408,7 @@ const styles = StyleSheet.create({
   },
   addButton: {
     padding: 8,
-    backgroundColor: '#ECFDF5',
+    backgroundColor: '#14c673ff',
     borderRadius: 8,
   },
   statsContainer: {

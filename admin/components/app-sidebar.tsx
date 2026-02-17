@@ -130,6 +130,10 @@ const data = {
           title: "التصنيفات",
           url: "/ads/categories",
         },
+        {
+          title: "إنشاء ذكي (AI)",
+          url: "/ads/ai",
+        },
       ],
     },
     {

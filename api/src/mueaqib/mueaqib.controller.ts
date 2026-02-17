@@ -7,6 +7,7 @@ import {
   Patch,
   Headers,
   UnauthorizedException,
+  BadRequestException,
 } from '@nestjs/common';
 import { MueaqibService } from './mueaqib.service';
 import { CreateMueaqibRequestDto } from './dto/create-request.dto';
@@ -73,5 +74,18 @@ export class MueaqibController {
   ) {
     if (!userId) throw new UnauthorizedException('User ID required');
     return this.mueaqibService.updateStatus(id, userId, body.status, body.note);
+  }
+  @Get('admin/requests')
+  findAllRequestsAdmin() {
+    return this.mueaqibService.findAllRequestsAdmin();
+  }
+
+  @Patch('admin/requests/:id/assign')
+  assignRequestAdmin(
+    @Param('id') id: string,
+    @Body() body: { moaqebId: string },
+  ) {
+    if (!body.moaqebId) throw new BadRequestException('Moaqeb ID required');
+    return this.mueaqibService.assignRequestAdmin(id, body.moaqebId);
   }
 }

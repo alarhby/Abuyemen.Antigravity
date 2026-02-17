@@ -55,9 +55,20 @@ export default function AdDetailsPage() {
 
   const handleShare = async () => {
     try {
+      const appUrl = `https://abuyemen.com/ads/details/${id}`;
+      const description = ad?.description ? `\nالتفاصيل:\n${ad.description}\n` : '';
+      const message = `شاهد هذا الإعلان المميز في أبو يمن: ${ad?.title}
+السعر: ${formatPrice(ad?.price ?? null, ad?.currency || '')}
+${description}
+للتفاصيل والصور:
+${appUrl}
+
+تمت المشاركة عبر تطبيق أبو يمن`;
+
       await Share.share({
-        message: `شاهد هذا الإعلان: ${ad?.title}\nالسعر: ${ad?.price} ${ad?.currency}`,
+        message: message,
         title: ad?.title,
+        url: appUrl, // iOS prefers separate URL field
       });
     } catch (error) {
       console.error('Failed to share:', error);
@@ -171,185 +182,178 @@ export default function AdDetailsPage() {
         contentContainerStyle={styles.scrollContent}
       >
         {/* Hero Image Section */}
+        {/* Hero Image Section */}
+        {ad.images && ad.images.length > 0 && (
         <View style={styles.heroSection}>
           {/* Header Overlay */}
           <View style={styles.headerOverlay}>
             <TouchableOpacity style={styles.overlayButton} onPress={handleBack}>
               <Ionicons name="arrow-forward" size={24} color="#fff" />
             </TouchableOpacity>
-            <View style={styles.headerActions}>
-              <TouchableOpacity style={styles.overlayButton} onPress={handleShare}>
-                <Ionicons name="share-social-outline" size={24} color="#fff" />
-              </TouchableOpacity>
-            </View>
+            <View style={styles.headerActions} />
           </View>
 
           {/* Image Carousel */}
-          {ad.images && ad.images.length > 0 ? (
-            <ScrollView
-              horizontal
-              pagingEnabled
-              showsHorizontalScrollIndicator={false}
-              onScroll={(e) => {
-                const index = Math.round(e.nativeEvent.contentOffset.x / width);
-                setCurrentImageIndex(index);
-              }}
-              scrollEventThrottle={16}
-            >
-              {ad.images.map((image, index) => (
-                <View key={index} style={styles.imageWrapper}>
-                  <Image source={{ uri: image.url }} style={styles.heroImage} />
-                  <View style={styles.imageGradient} />
-                </View>
-              ))}
-            </ScrollView>
-          ) : (
-            <View style={styles.noImageContainer}>
-              <View style={styles.imageGradient} />
-              <MaterialCommunityIcons name="image-off" size={64} color="#9CA3AF" />
-            </View>
-          )}
+            <>
+              <ScrollView
+                horizontal
+                pagingEnabled
+                showsHorizontalScrollIndicator={false}
+                onScroll={(e) => {
+                  const index = Math.round(e.nativeEvent.contentOffset.x / width);
+                  setCurrentImageIndex(index);
+                }}
+                scrollEventThrottle={16}
+              >
+                {ad.images.map((image, index) => (
+                  <View key={index} style={styles.imageWrapper}>
+                    <Image source={{ uri: image.url }} style={styles.heroImage} />
+                    <View style={styles.imageGradient} />
+                  </View>
+                ))}
+              </ScrollView>
 
-          {/* Pagination Dots */}
-          {ad.images && ad.images.length > 1 && (
-            <View style={styles.paginationContainer}>
-              {ad.images.map((_, index) => (
-                <View
-                  key={index}
-                  style={[
-                    styles.paginationDot,
-                    currentImageIndex === index && styles.paginationDotActive
-                  ]}
-                />
-              ))}
-            </View>
-          )}
-        </View>
-
-        {/* Content Card */}
-        <View style={styles.contentCard}>
-          {/* Price and Negotiable Badge */}
-          {ad.price && ad.price > 0 && (
-            <View style={styles.priceRow}>
-              {ad.isNegotiable && (
-                <View style={styles.negotiableBadge}>
-                  <Text style={styles.negotiableText}>قابل للتفاوض</Text>
+              {/* Pagination Dots */}
+              {ad.images.length > 1 && (
+                <View style={styles.paginationContainer}>
+                  {ad.images.map((_, index) => (
+                    <View
+                      key={index}
+                      style={[
+                        styles.paginationDot,
+                        currentImageIndex === index && styles.paginationDotActive
+                      ]}
+                    />
+                  ))}
                 </View>
               )}
-              <Text style={styles.priceText}>{formatPrice(ad.price, ad.currency)}</Text>
-            </View>
-          )}
+            </>
+        </View>
+        )}
+
+        {/* Content Card */}
+        <View style={[styles.contentCard, !(ad.images && ad.images.length > 0) && styles.contentCardNoHero]}>
+          {/* Header Row (Back, Negotiable, Price) */}
+          <View style={styles.cardHeaderRow}>
+             <View style={styles.headerLeft}>
+                {!(ad.images && ad.images.length > 0) && (
+                  <TouchableOpacity onPress={handleBack} style={styles.inlineBackButton}>
+                    <Ionicons name="arrow-forward" size={24} color="#374151" />
+                  </TouchableOpacity>
+                )}
+                {ad.isNegotiable && (
+                    <View style={styles.negotiableBadge}>
+                       <Text style={styles.negotiableText}>قابل للتفاوض</Text>
+                    </View>
+                )}
+             </View>
+             
+             {ad.price && ad.price > 0 && (
+                <Text style={styles.priceText}>{formatPrice(ad.price ?? null, ad.currency || '')}</Text>
+             )}
+          </View>
 
           {/* Title */}
           <Text style={styles.title}>{ad.title}</Text>
+          
+          {/* Metadata Row */}
+          <View style={styles.metadataRow}>
+            {/* Category */}
+            <View style={styles.metadataItem}>
+              <Ionicons name={getCategoryIcon(ad.category.icon) as any} size={14} color="#6B7280" />
+              <Text style={styles.metadataText}>{ad.category.nameAr}</Text>
+            </View>
+            <Text style={styles.metadataDot}>•</Text>
 
+            {/* Views */}
+            <View style={styles.metadataItem}>
+              <Ionicons name="eye-outline" size={14} color="#6B7280" />
+              <Text style={styles.metadataText}>{ad.viewCount || 0} مشاهدة</Text>
+            </View>
+            <Text style={styles.metadataDot}>•</Text>
+
+            {/* Time */}
+            <View style={styles.metadataItem}>
+              <Ionicons name="time-outline" size={14} color="#6B7280" />
+              <Text style={styles.metadataText}>{formatDate(ad.createdAt)}</Text>
+            </View>
+            <Text style={styles.metadataDot}>•</Text>
+
+            {/* Location */}
+            <View style={styles.metadataItem}>
+              <Ionicons name="location-outline" size={14} color="#6B7280" />
+              <Text style={styles.metadataText}>{ad.city}</Text>
+            </View>
+          </View>
+          
+          <View style={styles.divider} />
+
+          {/* Description Section */}
+          <View style={styles.section}>
+            <Text style={styles.description}>{ad.description}</Text>
+          </View>
           {/* Unified Details Card */}
-          <View style={styles.unifiedCard}>
-            {/* Seller Header */}
+          {/* Information Cards Grid */}
+          <View style={styles.mobileGridContainer}>
+            {/* 1. Seller Card */}
             <TouchableOpacity 
-              style={styles.unifiedSellerRow} 
+              style={styles.mobileCard} 
               onPress={() => router.push(`/profile/${ad.userId}`)}
             >
-              <View style={styles.unifiedSellerInfo}>
-                <View style={styles.unifiedAvatarContainer}>
+              <View style={styles.mobileSellerRow}>
+                <View style={styles.mobileAvatarContainer}>
                   {(ad.user as any)?.avatar ? (
-                    <Image source={{ uri: (ad.user as any).avatar }} style={styles.unifiedAvatar} />
+                    <Image source={{ uri: (ad.user as any).avatar }} style={styles.mobileAvatar} />
                   ) : (
-                    <View style={styles.unifiedAvatarPlaceholder}>
-                      <Ionicons name="person" size={20} color="#fff" />
+                    <View style={styles.mobileAvatarPlaceholder}>
+                      <Ionicons name="person" size={24} color="#fff" />
                     </View>
                   )}
-                  <View style={styles.unifiedVerifiedBadge}>
+                  <View style={styles.mobileVerifiedBadge}>
                     <Ionicons name="checkmark" size={10} color="#fff" />
                   </View>
                 </View>
-                <View style={styles.unifiedSellerText}>
-                  <Text style={styles.unifiedSellerName}>{ad.user?.name || 'مستخدم أبويمن'}</Text>
-                  <View style={styles.unifiedRatingRow}>
-                    <Ionicons name="star" size={12} color="#F59E0B" />
-                    <Text style={styles.unifiedRatingText}>4.8</Text>
-                    <Text style={styles.unifiedDot}>•</Text>
-                    <Text style={styles.unifiedMemberSince}>عضو موثوق</Text>
+                <View style={styles.mobileSellerInfo}>
+                  <Text style={styles.mobileSellerName}>{ad.user?.name || 'مستخدم أبويمن'}</Text>
+                  <View style={styles.mobileRatingRow}>
+                    <Ionicons name="star" size={14} color="#F59E0B" />
+                    <Text style={styles.mobileRatingText}>4.8</Text>
+                    <Text style={styles.mobileDot}>•</Text>
+                    <Text style={styles.mobileMemberSince}>عضو موثوق</Text>
                   </View>
                 </View>
+                <View style={styles.mobileArrowContainer}>
+                  <Ionicons name="chevron-back" size={20} color="#9CA3AF" />
+                </View>
               </View>
-              <Ionicons name="chevron-back" size={20} color="#9CA3AF" />
             </TouchableOpacity>
 
-            <View style={styles.unifiedDivider} />
-
-            {/* Info Grid */}
-            <View style={styles.unifiedGrid}>
-              <View style={styles.unifiedGridItem}>
-                <View style={[styles.unifiedIconBox, { backgroundColor: '#EEF2FF' }]}>
-                  <Ionicons name={getCategoryIcon(ad.category.icon) as any} size={18} color="#4F46E5" />
-                </View>
-                <Text style={styles.unifiedLabel}>القسم</Text>
-                <Text style={styles.unifiedValue}>{ad.category.nameAr}</Text>
-              </View>
-
-              <View style={styles.unifiedGridItem}>
-                <View style={[styles.unifiedIconBox, { backgroundColor: '#ECFDF5' }]}>
-                  <Ionicons name="location" size={18} color="#10B981" />
-                </View>
-                <Text style={styles.unifiedLabel}>الموقع</Text>
-                <Text style={styles.unifiedValue}>{ad.city}</Text>
-              </View>
-
-              <View style={styles.unifiedGridItem}>
-                <View style={[styles.unifiedIconBox, { backgroundColor: '#FFF7ED' }]}>
-                  <Ionicons name="time" size={18} color="#F97316" />
-                </View>
-                <Text style={styles.unifiedLabel}>نشر</Text>
-                <Text style={styles.unifiedValue}>{formatDate(ad.createdAt)}</Text>
-              </View>
-
-              <View style={styles.unifiedGridItem}>
-                <View style={[styles.unifiedIconBox, { backgroundColor: '#F3F4F6' }]}>
-                  <Ionicons name="eye" size={18} color="#6B7280" />
-                </View>
-                <Text style={styles.unifiedLabel}>مشاهدات</Text>
-                <Text style={styles.unifiedValue}>{ad.viewCount || 0}</Text>
-              </View>
-            </View>
-
-            {/* Tags Row */}
+            {/* 2. Status Tags */}
             {(ad.isFeatured || (ad as any).isPromoted || ad.status === 'SOLD' || ad.status === 'EXPIRED') && (
-              <View style={styles.unifiedTagsRow}>
+              <View style={styles.mobileTagsContainer}>
                 {ad.isFeatured && (
-                  <View style={[styles.unifiedTag, styles.unifiedFeaturedTag]}>
-                    <Text style={[styles.unifiedTagText, { color: '#B45309' }]}>إعلان مميز</Text>
-                    <Ionicons name="star" size={12} color="#B45309" />
+                  <View style={[styles.mobileTag, styles.mobileFeaturedTag]}>
+                    <Ionicons name="star" size={14} color="#B45309" />
+                    <Text style={[styles.mobileTagText, { color: '#B45309' }]}>إعلان مميز</Text>
                   </View>
                 )}
                 {(ad as any).isPromoted && (
-                  <View style={[styles.unifiedTag, styles.unifiedPromotedTag]}>
-                    <Text style={[styles.unifiedTagText, { color: '#059669' }]}>ممول</Text>
-                    <Ionicons name="megaphone" size={12} color="#059669" />
+                  <View style={[styles.mobileTag, styles.mobilePromotedTag]}>
+                    <Ionicons name="megaphone" size={14} color="#059669" />
+                    <Text style={[styles.mobileTagText, { color: '#059669' }]}>ممول</Text>
                   </View>
                 )}
                 {ad.status === 'SOLD' && (
-                  <View style={[styles.unifiedTag, styles.unifiedSoldTag]}>
-                    <Text style={[styles.unifiedTagText, { color: '#B91C1C' }]}>تم البيع</Text>
-                    <Ionicons name="checkmark-circle" size={12} color="#B91C1C" />
+                  <View style={[styles.mobileTag, styles.mobileSoldTag]}>
+                    <Ionicons name="checkmark-circle" size={14} color="#B91C1C" />
+                    <Text style={[styles.mobileTagText, { color: '#B91C1C' }]}>تم البيع</Text>
                   </View>
                 )}
               </View>
             )}
           </View>
 
-          {/* Description Section */}
-          <View style={styles.section}>
-            <View style={styles.sectionHeader}>
-              <Text style={styles.sectionTitle}>التفاصيل</Text>
-              <Ionicons name="document-text-outline" size={20} color="#0da540" />
-            </View>
-            <Text style={styles.description}>{ad.description}</Text>
-          </View>
-
           <AdComments adId={id as string} ownerId={ad.userId} />
-
-          <View style={{ height: 100 }} />
         </View>
       </ScrollView>
 
@@ -370,6 +374,14 @@ export default function AdDetailsPage() {
             <Ionicons name="call" size={20} color="#fff" />
             <Text style={styles.callButtonText}>اتصال</Text>
           </TouchableOpacity>
+          
+          <TouchableOpacity 
+            style={styles.shareButton}
+            onPress={handleShare}
+          >
+            <Ionicons name="share-social" size={24} color="#fff" />
+          </TouchableOpacity>
+
         </View>
       </View>
     </View>
@@ -412,6 +424,10 @@ const styles = StyleSheet.create({
     width: width,
     height: 400,
     position: 'relative',
+  },
+  heroSectionCompact: {
+    height: 120,
+    backgroundColor: '#0da540',
   },
   headerOverlay: {
     position: 'absolute',
@@ -485,6 +501,7 @@ const styles = StyleSheet.create({
   },
   scrollContent: {
     flexGrow: 1,
+    paddingBottom: 110,
   },
   contentCard: {
     backgroundColor: '#fff',
@@ -495,6 +512,32 @@ const styles = StyleSheet.create({
     paddingTop: 32,
     position: 'relative',
     zIndex: 20,
+    minHeight: '100%',
+  },
+  contentCardNoHero: {
+    marginTop: 0,
+    paddingTop: 40,
+    borderTopLeftRadius: 0,
+    borderTopRightRadius: 0,
+  },
+  cardHeaderRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginBottom: 4,
+  },
+  headerLeft: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+  },
+  inlineBackButton: {
+    width: 36,
+    height: 36,
+    borderRadius: 18,
+    backgroundColor: '#F3F4F6',
+    justifyContent: 'center',
+    alignItems: 'center',
   },
   priceRow: {
     flexDirection: 'row',
@@ -521,10 +564,30 @@ const styles = StyleSheet.create({
   title: {
     fontSize: 20,
     fontWeight: 'bold',
-    color: '#0d1b12',
-    marginBottom: 16,
+    color: '#111827',
+    marginBottom: 8,
     textAlign: 'right',
-    lineHeight: 28,
+  },
+  metadataRow: {
+    flexDirection: 'row-reverse',
+    alignItems: 'center',
+    flexWrap: 'wrap',
+    gap: 8,
+    rowGap: 8,
+    marginBottom: 16,
+  },
+  metadataItem: {
+    flexDirection: 'row-reverse',
+    alignItems: 'center',
+    gap: 6,
+  },
+  metadataText: {
+    fontSize: 13,
+    color: '#6B7280',
+  },
+  metadataDot: {
+    color: '#D1D5DB',
+    fontSize: 12,
   },
   badgesContainer: {
     flexDirection: 'row-reverse',
@@ -737,6 +800,16 @@ const styles = StyleSheet.create({
     shadowRadius: 4,
     elevation: 2,
   },
+  shareButton: {
+    width: 56,
+    height: 56,
+    borderRadius: 12,
+    backgroundColor: '#0da540',
+    justifyContent: 'center',
+    alignItems: 'center',
+    borderWidth: 1,
+    borderColor: '#E5E7EB',
+  },
   callButton: {
     flex: 2,
     height: 56,
@@ -757,170 +830,172 @@ const styles = StyleSheet.create({
     fontWeight: 'bold',
     color: '#fff',
   },
-  // Unified Card Styles
-  unifiedCard: {
-    backgroundColor: '#fff',
-    borderRadius: 20,
+  // Mobile Design Styles
+  mobileGridContainer: {
+    gap: 16,
     marginTop: 16,
+  },
+  mobileCard: {
+    backgroundColor: '#fff',
+    borderRadius: 16,
     padding: 16,
     borderWidth: 1,
-    borderColor: '#E5E7EB',
+    borderColor: '#F3F4F6',
     shadowColor: '#000',
-    shadowOffset: { width: 0, height: 1 },
+    shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.05,
-    shadowRadius: 2,
+    shadowRadius: 8,
     elevation: 2,
   },
-  unifiedSellerRow: {
-    flexDirection: 'row-reverse',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    marginBottom: 16,
-  },
-  unifiedSellerInfo: {
+  mobileSellerRow: {
     flexDirection: 'row-reverse',
     alignItems: 'center',
     gap: 12,
   },
-  unifiedAvatarContainer: {
+  mobileAvatarContainer: {
     position: 'relative',
   },
-  unifiedAvatar: {
-    width: 48,
-    height: 48,
-    borderRadius: 24,
+  mobileAvatar: {
+    width: 50,
+    height: 50,
+    borderRadius: 25,
     borderWidth: 2,
     borderColor: '#fff',
   },
-  unifiedAvatarPlaceholder: {
-    width: 48,
-    height: 48,
-    borderRadius: 24,
-    backgroundColor: '#D1D5DB',
+  mobileAvatarPlaceholder: {
+    width: 50,
+    height: 50,
+    borderRadius: 25,
+    backgroundColor: '#E5E7EB',
     justifyContent: 'center',
     alignItems: 'center',
   },
-  unifiedVerifiedBadge: {
+  mobileVerifiedBadge: {
     position: 'absolute',
     bottom: 0,
     right: 0,
-    width: 16,
-    height: 16,
-    borderRadius: 8,
+    width: 18,
+    height: 18,
+    borderRadius: 9,
     backgroundColor: '#10B981',
-    justifyContent: 'center',
-    alignItems: 'center',
     borderWidth: 2,
     borderColor: '#fff',
+    justifyContent: 'center',
+    alignItems: 'center',
   },
-  unifiedSellerText: {
+  mobileSellerInfo: {
+    flex: 1,
     alignItems: 'flex-end',
   },
-  unifiedSellerName: {
-    fontSize: 15,
+  mobileSellerName: {
+    fontSize: 16,
     fontWeight: 'bold',
     color: '#111827',
-    marginBottom: 2,
+    marginBottom: 4,
   },
-  unifiedRatingRow: {
+  mobileRatingRow: {
     flexDirection: 'row-reverse',
     alignItems: 'center',
     gap: 4,
   },
-  unifiedRatingText: {
-    fontSize: 12,
-    fontWeight: '700',
-    color: '#1F2937',
-  },
-  unifiedDot: {
-    fontSize: 12,
-    color: '#9CA3AF',
-  },
-  unifiedMemberSince: {
-    fontSize: 12,
-    color: '#6B7280',
-  },
-  unifiedProfileBtn: {
-    paddingHorizontal: 12,
-    paddingVertical: 6,
-    backgroundColor: '#F9FAFB',
-    borderRadius: 16,
-    borderWidth: 1,
-    borderColor: '#E5E7EB',
-  },
-  unifiedProfileBtnText: {
-    fontSize: 12,
+  mobileRatingText: {
+    fontSize: 13,
     fontWeight: '600',
     color: '#374151',
   },
-  unifiedDivider: {
-    height: 1,
-    backgroundColor: '#F3F4F6',
-    marginBottom: 16,
+  mobileDot: {
+    fontSize: 12,
+    color: '#9CA3AF',
+    marginHorizontal: 4,
   },
-  unifiedGrid: {
+  mobileMemberSince: {
+    fontSize: 12,
+    color: '#6B7280',
+    backgroundColor: '#F3F4F6',
+    paddingHorizontal: 8,
+    paddingVertical: 2,
+    borderRadius: 12,
+    overflow: 'hidden',
+  },
+  mobileArrowContainer: {
+    padding: 4,
+  },
+  
+  // Stats Row
+  mobileStatsRow: {
     flexDirection: 'row-reverse',
     justifyContent: 'space-between',
-    flexWrap: 'wrap',
-    gap: 12,
+    backgroundColor: '#fff',
+    borderRadius: 16,
+    padding: 16,
+    borderWidth: 1,
+    borderColor: '#F3F4F6',
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.03,
+    shadowRadius: 4,
+    elevation: 1,
   },
-  unifiedGridItem: {
-    width: '22%',
+  mobileStatItem: {
     alignItems: 'center',
-    gap: 8,
-  },
-  unifiedIconBox: {
-    width: 42,
-    height: 42,
-    borderRadius: 14,
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  unifiedLabel: {
-    fontSize: 11,
-    color: '#6B7280',
-    marginBottom: 2,
-  },
-  unifiedValue: {
-    fontSize: 11,
-    fontWeight: '600',
-    color: '#111827',
-    textAlign: 'center',
-  },
-  unifiedTagsRow: {
-    flexDirection: 'row-reverse',
-    flexWrap: 'wrap',
-    gap: 8,
-    marginTop: 20,
-    paddingTop: 16,
-    borderTopWidth: 1,
-    borderTopColor: '#F3F4F6',
-  },
-  unifiedTag: {
-    flexDirection: 'row-reverse',
-    alignItems: 'center',
-    paddingHorizontal: 10,
-    paddingVertical: 6,
-    borderRadius: 8,
+    flex: 1,
     gap: 6,
   },
-  unifiedTagText: {
-    fontSize: 11,
-    fontWeight: '700',
-  },
-  unifiedFeaturedTag: {
-    backgroundColor: '#FFFBEB',
+  mobileStatIcon: {
+    width: 44,
+    height: 44,
+    borderRadius: 22,
+    justifyContent: 'center',
+    alignItems: 'center',
     borderWidth: 1,
+    marginBottom: 2,
+  },
+  mobileStatLabel: {
+    fontSize: 11,
+    color: '#6B7280',
+    fontWeight: '500',
+  },
+  mobileStatValue: {
+    fontSize: 12,
+    color: '#111827',
+    fontWeight: '700',
+    textAlign: 'center',
+  },
+
+  // Tags
+  mobileTagsContainer: {
+    flexDirection: 'row-reverse',
+    flexWrap: 'wrap',
+    gap: 8,
+  },
+  mobileTag: {
+    flexDirection: 'row-reverse',
+    alignItems: 'center',
+    gap: 6,
+    paddingHorizontal: 12,
+    paddingVertical: 6,
+    borderRadius: 100,
+    borderWidth: 1,
+  },
+  mobileTagText: {
+    fontSize: 13,
+    fontWeight: '600',
+  },
+  mobileFeaturedTag: {
+    backgroundColor: '#FFFBEB',
     borderColor: '#FCD34D',
   },
-  unifiedPromotedTag: {
+  mobilePromotedTag: {
     backgroundColor: '#ECFDF5',
-    borderWidth: 1,
-    borderColor: '#34D399',
+    borderColor: '#6EE7B7',
   },
-  unifiedSoldTag: {
+  mobileSoldTag: {
     backgroundColor: '#FEF2F2',
-    borderWidth: 1,
-    borderColor: '#F87171',
+    borderColor: '#FCA5A5',
+  },
+  divider: {
+    height: 1,
+    backgroundColor: '#F3F4F6',
+    marginVertical: 12,
   },
 });

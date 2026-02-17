@@ -11,11 +11,18 @@ export class UsersController {
   }
 
   @Get()
-  async findAll(@Query('phone') phone?: string) {
+  async findAll(
+    @Query('phone') phone?: string,
+    @Query('role') role?: string,
+    @Query('isMoaqeb') isMoaqeb?: string,
+  ) {
     if (phone) {
       return this.usersService.findByPhone(phone);
     }
-    return this.usersService.findAll();
+    return this.usersService.findAll({
+      role,
+      isMoaqeb: isMoaqeb === 'true' ? true : isMoaqeb === 'false' ? false : undefined,
+    });
   }
 
   @Get(':id')

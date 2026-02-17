@@ -16,6 +16,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { souqAlmalahService } from '../../../src/services/souq-almalah';
 import { authService } from '../../../src/services/auth';
 import { souqAlmalahCartStore as cartStore, CartItem } from './CartStore';
+import { BottomNav } from '../../../components/mycomponent/BottomNav';
 
 export default function SouqAlmalahCartPage() {
   const router = useRouter();
@@ -98,6 +99,7 @@ export default function SouqAlmalahCartPage() {
             <Text style={styles.browseButtonText}>تصفح المنتجات</Text>
           </TouchableOpacity>
         </View>
+        <BottomNav />
       </SafeAreaView>
     );
   }
@@ -215,6 +217,7 @@ export default function SouqAlmalahCartPage() {
           <Ionicons name="chevron-back" size={20} color="#fff" />
         </TouchableOpacity>
       </View>
+      <BottomNav />
     </SafeAreaView>
   );
 }

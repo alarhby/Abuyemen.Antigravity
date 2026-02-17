@@ -225,7 +225,7 @@ export const AdComments: React.FC<AdCommentsProps> = ({ adId, ownerId }) => {
                 {submitting ? (
                     <ActivityIndicator size="small" color="#fff" />
                 ) : (
-                    <Ionicons name="send" size={20} color="#fff" />
+                    <Ionicons name="send" size={18} color="#fff" style={{ transform: [{ rotate: '180deg' }] }} />
                 )}
             </TouchableOpacity>
             <TextInput
@@ -248,7 +248,6 @@ const styles = StyleSheet.create({
     backgroundColor: '#fff',
     borderRadius: 20,
     marginTop: 16,
-    marginBottom: 80, // Space for bottom bar
   },
   titleRow: {
     flexDirection: 'row',
@@ -372,23 +371,26 @@ const styles = StyleSheet.create({
   },
   inputRow: {
     flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: '#F3F4F6',
+    borderRadius: 24,
+    paddingHorizontal: 6,
+    paddingVertical: 6,
     gap: 8,
-    alignItems: 'flex-end',
   },
   input: {
     flex: 1,
-    backgroundColor: '#F3F4F6',
-    borderRadius: 20,
-    paddingHorizontal: 16,
-    paddingVertical: 10,
     fontSize: 14,
     textAlign: 'right',
     maxHeight: 100,
+    paddingHorizontal: 8,
+    paddingVertical: 4,
+    color: '#1F2937',
   },
   sendButton: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
+    width: 36,
+    height: 36,
+    borderRadius: 18,
     backgroundColor: '#0da540',
     justifyContent: 'center',
     alignItems: 'center',

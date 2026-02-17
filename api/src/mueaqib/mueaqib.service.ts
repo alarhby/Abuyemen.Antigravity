@@ -237,4 +237,47 @@ export class MueaqibService {
       },
     });
   }
+  async findAllRequestsAdmin() {
+    return this.prisma.mueaqibRequest.findMany({
+      include: {
+        service: true,
+        user: { select: { id: true, name: true, phone: true } },
+        moaqeb: { select: { id: true, name: true, phone: true } },
+        attachments: true,
+      },
+      orderBy: { createdAt: 'desc' },
+    });
+  }
+
+  async assignRequestAdmin(requestId: string, moaqebId: string) {
+    // Validate request existence
+    const request = await this.prisma.mueaqibRequest.findUnique({
+      where: { id: requestId },
+    });
+    if (!request) throw new NotFoundException('Request not found');
+
+    // Validate moaqeb existence
+    const moaqeb = await this.prisma.user.findUnique({
+      where: { id: moaqebId },
+    });
+    if (!moaqeb) throw new NotFoundException('Moaqeb user not found');
+
+    // Update request
+    return this.prisma.mueaqibRequest.update({
+      where: { id: requestId },
+      data: {
+        moaqebId,
+        status: MueaqibRequestStatus.ACCEPTED, // Move to ACCEPTED when assigned
+        logs: {
+          create: {
+            status: MueaqibRequestStatus.ACCEPTED,
+            note: `Assigned to ${moaqeb.name} by Admin`,
+          },
+        },
+      },
+      include: {
+        moaqeb: { select: { id: true, name: true } },
+      },
+    });
+  }
 }
