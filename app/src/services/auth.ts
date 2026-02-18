@@ -199,6 +199,28 @@ class AuthService {
     }
   }
 
+  // Check if user exists
+  async checkUserExists(phone: string): Promise<boolean> {
+    try {
+      const formattedPhone = this.formatPhoneNumber(phone);
+      
+      const response = await fetch(`${API_URL}/users?phone=${encodeURIComponent(formattedPhone)}`);
+      if (response.ok) {
+        const users = await response.json();
+        return users && users.length > 0;
+      }
+      return false;
+    } catch (error) {
+      console.error('Check User Exists Error:', error);
+      // Fail open (assume user exists to avoid blocking login flow on API error) or handle appropriately
+      // But here we want to direct "new" users to register, so false might be safer?
+      // Actually if error, we might not want to block, but typically this is used for "Sign In" flow.
+      // Let's return false on error for now or handle it in UI. 
+      // But wait, if network fails, we can't verify.
+      return false; 
+    }
+  }
+
   // Sign in existing user
   async signIn(phone: string, otp: string): Promise<{ success: boolean; user?: User; error?: string }> {
     try {

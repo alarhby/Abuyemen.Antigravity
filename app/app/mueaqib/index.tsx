@@ -1,4 +1,4 @@
-import { View, Text, TouchableOpacity, FlatList, ActivityIndicator, Image } from 'react-native';
+import { View, Text, TouchableOpacity, FlatList, ActivityIndicator, Image, StyleSheet, Dimensions } from 'react-native';
 import { useRouter, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { mueaqibService } from '../../src/services/mueaqib';
@@ -6,6 +6,7 @@ import { authService } from '../../src/services/auth';
 import { theme } from '../../theme';
 import { Ionicons } from '@expo/vector-icons';
 import { BottomNav } from '../../components/mycomponent/BottomNav';
+import { StatusBar } from 'expo-status-bar';
 
 export default function MueaqibHome() {
   const router = useRouter();
@@ -57,48 +58,59 @@ export default function MueaqibHome() {
 
   const renderServiceItem = ({ item }: { item: any }) => (
     <TouchableOpacity 
-      className="bg-white p-4 rounded-xl mb-3 shadow-sm flex-row items-center"
+      style={styles.serviceCard}
       onPress={() => router.push({ pathname: '/mueaqib/create', params: { serviceId: item.id, serviceName: item.name } })}
     >
-      <View className="bg-green-50 p-3 rounded-full mr-4">
+      <View style={styles.iconContainer}>
         <Ionicons name={item.icon || 'document-text-outline'} size={24} color={theme.colors.primary} />
       </View>
-      <View className="flex-1">
-        <Text className="text-lg font-bold text-gray-800 text-right">{item.name}</Text>
-        <Text className="text-sm text-gray-500 text-right">{item.description}</Text>
+      <View style={styles.textContainer}>
+        <Text style={styles.serviceTitle}>{item.name}</Text>
+        <Text style={styles.serviceDesc}>{item.description}</Text>
       </View>
     </TouchableOpacity>
   );
 
   const renderRequestItem = ({ item }: { item: any }) => (
     <TouchableOpacity 
-      className="bg-white p-4 rounded-xl mb-3 shadow-sm"
+      style={styles.serviceCard}
       onPress={() => router.push(`/mueaqib/${item.id}`)}
     >
-      <View className="flex-row justify-between mb-2">
-        <Text className={`text-xs px-2 py-1 rounded-full ${getStatusColor(item.status)}`}>
-          {getStatusText(item.status)}
-        </Text>
-        <Text className="font-bold text-gray-800">{item.service?.name || 'خدمة عامة'}</Text>
+      <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginBottom: 8 }}>
+        <View style={[styles.statusBadge, getStatusStyle(item.status)]}>
+          <Text style={[styles.statusText, getStatusTextStyle(item.status)]}>
+            {getStatusText(item.status)}
+          </Text>
+        </View>
+        <Text style={styles.requestServiceTitle}>{item.service?.name || 'خدمة عامة'}</Text>
       </View>
-      <Text className="text-gray-600 text-right" numberOfLines={2}>{item.description}</Text>
-      <Text className="text-xs text-gray-400 mt-2 text-right">{new Date(item.createdAt).toLocaleDateString()}</Text>
+      <Text style={styles.requestDesc} numberOfLines={2}>{item.description}</Text>
+      <Text style={styles.dateText}>{new Date(item.createdAt).toLocaleDateString()}</Text>
     </TouchableOpacity>
   );
 
-  const getStatusColor = (status: string) => {
+  const getStatusStyle = (status: string) => {
       switch(status) {
-          case 'PENDING': return 'bg-yellow-100 text-yellow-800';
-          case 'ACCEPTED': return 'bg-blue-100 text-blue-800';
-          case 'COMPLETED': return 'bg-green-100 text-green-800';
-          default: return 'bg-gray-100 text-gray-800';
+          case 'PENDING': return { backgroundColor: '#FEF3C7' };
+          case 'ACCEPTED': return { backgroundColor: '#DBEAFE' };
+          case 'COMPLETED': return { backgroundColor: '#D1FAE5' };
+          default: return { backgroundColor: '#F3F4F6' };
       }
+  };
+
+  const getStatusTextStyle = (status: string) => {
+    switch(status) {
+        case 'PENDING': return { color: '#92400E' };
+        case 'ACCEPTED': return { color: '#1E40AF' };
+        case 'COMPLETED': return { color: '#065F46' };
+        default: return { color: '#1F2937' };
+    }
   };
 
   const getStatusText = (status: string) => {
       switch(status) {
           case 'PENDING': return 'قيد الانتظار';
-          case 'ACCEPTED': return 'جاري التنفيذ'; // Or "Accepted"
+          case 'ACCEPTED': return 'جاري التنفيذ';
           case 'IN_PROGRESS': return 'جاري التنفيذ';
           case 'COMPLETED': return 'مكتمل';
           case 'CANCELLED': return 'ملغي';
@@ -106,66 +118,214 @@ export default function MueaqibHome() {
       }
   };
 
-
   return (
-    <View className="flex-1 bg-gray-50">
+    <View style={styles.container}>
+      <StatusBar style="dark" />
       {/* Header Tabs */}
-      <View className="flex-row bg-white p-2 shadow-sm">
+      <View style={styles.tabsContainer}>
         <TouchableOpacity 
-          className={`flex-1 py-3 border-b-2 ${activeTab === 'requests' ? 'border-green-600' : 'border-transparent'}`}
-          onPress={() => setActiveTab('requests')}
+          style={[styles.tabItem, activeTab === 'services' && styles.activeTabItem]}
+          onPress={() => setActiveTab('services')}
         >
-          <Text className={`text-center font-bold ${activeTab === 'requests' ? 'text-green-600' : 'text-gray-500'}`}>
-            طلباتي
+          <Text style={[styles.tabText, activeTab === 'services' && styles.activeTabText]}>
+            الخدمات
           </Text>
         </TouchableOpacity>
         <TouchableOpacity 
-          className={`flex-1 py-3 border-b-2 ${activeTab === 'services' ? 'border-green-600' : 'border-transparent'}`}
-          onPress={() => setActiveTab('services')}
+          style={[styles.tabItem, activeTab === 'requests' && styles.activeTabItem]}
+          onPress={() => setActiveTab('requests')}
         >
-          <Text className={`text-center font-bold ${activeTab === 'services' ? 'text-green-600' : 'text-gray-500'}`}>
-            الخدمات
+          <Text style={[styles.tabText, activeTab === 'requests' && styles.activeTabText]}>
+            طلباتي
           </Text>
         </TouchableOpacity>
       </View>
 
       {/* Subtle Refresh Row */}
-      <View className="px-4 py-2 flex-row justify-end items-center bg-gray-50">
-        <TouchableOpacity onPress={fetchData} className="flex-row items-center opacity-70 active:opacity-100">
+      <View style={styles.refreshRow}>
+        <TouchableOpacity onPress={fetchData} style={styles.refreshButton}>
             <Ionicons name="refresh" size={14} color={theme.colors.text} />
-            <Text className="text-[10px] text-gray-500 ml-1">تحديث القائمة</Text>
+            <Text style={styles.refreshText}>تحديث القائمة</Text>
         </TouchableOpacity>
       </View>
 
       {/* Content */}
-      <View className="flex-1 px-4 mt-1">
+      <View style={styles.listContainer}>
         {loading ? (
-          <ActivityIndicator size="large" color={theme.colors.primary} className="mt-10" />
+          <ActivityIndicator size="large" color={theme.colors.primary} style={{ marginTop: 40 }} />
         ) : (
-          <FlatList
-            data={activeTab === 'services' ? services : requests}
-            renderItem={activeTab === 'services' ? renderServiceItem : renderRequestItem}
-            keyExtractor={(item) => item.id}
-            contentContainerStyle={{ paddingBottom: 20 }}
-            ListEmptyComponent={
-              <View className="mt-10 items-center">
-                <Text className="text-gray-500">لا يوجد بيانات لعرضها</Text>
-              </View>
-            }
-          />
+            <FlatList
+                contentContainerStyle={{ paddingBottom: 100 }}
+                data={activeTab === 'services' ? services : requests}
+                keyExtractor={(item) => item.id}
+                renderItem={activeTab === 'services' ? renderServiceItem : renderRequestItem}
+                ListEmptyComponent={
+                <View style={styles.emptyContainer}>
+                    <Text style={styles.emptyText}>لا يوجد بيانات لعرضها</Text>
+                </View>
+                }
+            />
         )}
       </View>
 
-      {/* Moaqeb Floating Button (Hidden for normal users? For demo, show it) */}
+      {/* Moaqeb Floating Button */}
       <TouchableOpacity 
-        className="absolute bottom-6 left-6 bg-green-700 p-4 rounded-full shadow-lg flex-row items-center"
+        style={styles.floatingButton}
         onPress={() => router.push('/mueaqib/marketplace')}
       >
         <Ionicons name="briefcase" size={24} color="white" />
-        <Text className="text-white ml-2 font-bold">بوابة المعقبين</Text>
+        <Text style={styles.floatingButtonText}>بوابة المعقبين</Text>
       </TouchableOpacity>
 
       <BottomNav />
     </View>
   );
 }
+
+const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+    backgroundColor: '#F9FAFB',
+  },
+  tabsContainer: {
+    flexDirection: 'row',
+    backgroundColor: '#fff',
+    padding: 2,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 1 },
+    shadowOpacity: 0.05,
+    shadowRadius: 2,
+    elevation: 2,
+  },
+  tabItem: {
+    flex: 1,
+    paddingVertical: 12,
+    borderBottomWidth: 2,
+    borderBottomColor: 'transparent',
+    alignItems: 'center',
+  },
+  activeTabItem: {
+    borderBottomColor: theme.colors.primary,
+  },
+  tabText: {
+    fontSize: 15,
+    fontWeight: '600',
+    color: '#6B7280',
+  },
+  activeTabText: {
+    color: theme.colors.primary,
+  },
+  refreshRow: {
+    paddingHorizontal: 16,
+    paddingVertical: 8,
+    flexDirection: 'row',
+    justifyContent: 'flex-end',
+    backgroundColor: '#F9FAFB',
+  },
+  refreshButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    opacity: 0.7,
+  },
+  refreshText: {
+    fontSize: 10,
+    color: '#6B7280',
+    marginLeft: 4,
+  },
+  listContainer: {
+    flex: 1,
+    paddingHorizontal: 16,
+    marginTop: 4,
+  },
+  serviceCard: {
+    backgroundColor: '#fff',
+    padding: 16,
+    borderRadius: 12,
+    marginBottom: 12,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 1 },
+    shadowOpacity: 0.05,
+    shadowRadius: 2,
+    elevation: 2,
+    flexDirection: 'row-reverse', // Align items for RTL
+    alignItems: 'center',
+  },
+  iconContainer: {
+    backgroundColor: '#ECFDF5',
+    padding: 12,
+    borderRadius: 24,
+    marginLeft: 16,
+  },
+  textContainer: {
+    flex: 1,
+    alignItems: 'flex-end',
+  },
+  serviceTitle: {
+    fontSize: 16,
+    fontWeight: 'bold',
+    color: '#1F2937',
+    textAlign: 'right',
+  },
+  serviceDesc: {
+    fontSize: 13,
+    color: '#6B7280',
+    textAlign: 'right',
+    marginTop: 2,
+  },
+  emptyContainer: {
+    marginTop: 40,
+    alignItems: 'center',
+  },
+  emptyText: {
+    color: '#9CA3AF',
+    fontSize: 16,
+  },
+  floatingButton: {
+    position: 'absolute',
+    bottom: 80, // Above bottom nav
+    left: 24,
+    backgroundColor: '#047857', // green-700
+    paddingVertical: 12,
+    paddingHorizontal: 16,
+    borderRadius: 30,
+    shadowColor: '#047857',
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.3,
+    shadowRadius: 8,
+    elevation: 6,
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+  floatingButtonText: {
+    color: '#fff',
+    fontWeight: 'bold',
+    marginLeft: 8,
+  },
+  // Request Item Styles
+  statusBadge: {
+    paddingHorizontal: 8,
+    paddingVertical: 4,
+    borderRadius: 12,
+  },
+  statusText: {
+    fontSize: 11,
+    fontWeight: '600',
+  },
+  requestServiceTitle: {
+    fontWeight: 'bold',
+    color: '#1F2937',
+    fontSize: 15,
+  },
+  requestDesc: {
+    color: '#4B5563',
+    textAlign: 'right',
+    marginTop: 8,
+    fontSize: 13,
+  },
+  dateText: {
+    fontSize: 11,
+    color: '#9CA3AF',
+    marginTop: 8,
+    textAlign: 'right',
+  },
+});

@@ -13,6 +13,7 @@ export default function RegisterScreen() {
   const [step, setStep] = useState<'details' | 'otp'>('details');
   const [loading, setLoading] = useState(false);
   const [countdown, setCountdown] = useState(0);
+  const [errors, setErrors] = useState({ name: '', phone: '', otp: '', general: '' });
 
   // Start countdown timer
   const startCountdown = () => {
@@ -30,13 +31,23 @@ export default function RegisterScreen() {
 
   // Send OTP
   const handleSendOTP = async () => {
+    // Reset errors
+    setErrors({ name: '', phone: '', otp: '', general: '' });
+    let isValid = true;
+    const newErrors = { name: '', phone: '', otp: '', general: '' };
+
     if (!name || name.trim().length < 2) {
-      Alert.alert('خطأ', 'يرجى إدخال اسمك الكامل');
-      return;
+      newErrors.name = 'يرجى إدخال اسمك الكامل';
+      isValid = false;
     }
 
     if (!phone || phone.length < 9) {
-      Alert.alert('خطأ', 'يرجى إدخال رقم هاتف صحيح');
+      newErrors.phone = 'يرجى إدخال رقم هاتف صحيح';
+      isValid = false;
+    }
+
+    if (!isValid) {
+      setErrors(newErrors);
       return;
     }
 
@@ -47,9 +58,13 @@ export default function RegisterScreen() {
     if (result.success) {
       setStep('otp');
       startCountdown();
-      Alert.alert('نجح', result.message || 'تم إرسال رمز التحقق');
+      // Only show success alert or toast if needed, but moving to next step is usually feedback enough
+      if (Platform.OS !== 'web') {
+        // Optional: Keep success alert or use a temporary success message
+         Alert.alert('نجح', result.message || 'تم إرسال رمز التحقق');
+      }
     } else {
-      Alert.alert('خطأ', result.error || 'فشل إرسال رمز التحقق');
+      setErrors(prev => ({ ...prev, general: result.error || 'فشل إرسال رمز التحقق' }));
     }
   };
 
@@ -71,12 +86,10 @@ export default function RegisterScreen() {
 
   // Complete Registration
   const handleRegister = async () => {
+    setErrors({ name: '', phone: '', otp: '', general: '' });
+    
     if (!otp || otp.length < 4) {
-      if (Platform.OS === 'web') {
-        window.alert('يرجى إدخال رمز التحقق');
-      } else {
-        Alert.alert('خطأ', 'يرجى إدخال رمز التحقق');
-      }
+      setErrors(prev => ({ ...prev, otp: 'يرجى إدخال رمز التحقق' }));
       return;
     }
 
@@ -86,8 +99,7 @@ export default function RegisterScreen() {
 
     if (result.success) {
       if (Platform.OS === 'web') {
-        window.alert('تم إنشاء حسابك بنجاح');
-        // Use replace to go to home/root
+        // window.alert('تم إنشاء حسابك بنجاح');
         router.replace('/');
       } else {
         Alert.alert('نجح', 'تم إنشاء حسابك بنجاح', [
@@ -98,11 +110,7 @@ export default function RegisterScreen() {
         ]);
       }
     } else {
-      if (Platform.OS === 'web') {
-        window.alert(result.error || 'فشل إنشاء الحساب');
-      } else {
-        Alert.alert('خطأ', result.error || 'فشل إنشاء الحساب');
-      }
+      setErrors(prev => ({ ...prev, general: result.error || 'فشل إنشاء الحساب' }));
     }
   };
 
@@ -169,42 +177,61 @@ export default function RegisterScreen() {
           </View>
         </View>
 
+        {/* Global Error Banner */}
+        {errors.general ? (
+          <View style={styles.errorBanner}>
+            <Ionicons name="alert-circle" size={20} color="#EF4444" />
+            <Text style={styles.errorBannerText}>{errors.general}</Text>
+          </View>
+        ) : null}
+
         {/* Details Form */}
         {step === 'details' && (
           <>
             <View style={styles.inputContainer}>
-              <Text style={styles.label}>الاسم الكامل</Text>
-              <View style={styles.phoneInputWrapper}>
-                <Ionicons name="person-outline" size={20} color="#10B981" style={styles.inputIcon} />
+              <Text style={styles.label}>الاسم الكامل <Text style={styles.requiredMark}>*</Text></Text>
+              <View style={[styles.phoneInputWrapper, errors.name ? styles.inputError : null]}>
+                <Ionicons name="person-outline" size={20} color={errors.name ? "#EF4444" : "#10B981"} style={styles.inputIcon} />
                 <TextInput
                   style={styles.input}
                   placeholder="أدخل اسمك الكامل"
                   placeholderTextColor="#9CA3AF"
                   value={name}
-                  onChangeText={setName}
+                  onChangeText={(text) => {
+                    setName(text);
+                    if (errors.name) setErrors(prev => ({ ...prev, name: '' }));
+                  }}
                   textAlign="right"
                 />
               </View>
+              {errors.name ? <Text style={styles.errorText}>{errors.name}</Text> : null}
             </View>
 
             <View style={styles.inputContainer}>
-              <Text style={styles.label}>رقم الهاتف {getCountryFlag()}</Text>
-              <View style={styles.phoneInputWrapper}>
-                <Ionicons name="call-outline" size={20} color="#10B981" style={styles.inputIcon} />
+              <Text style={styles.label}>رقم الهاتف {getCountryFlag()} <Text style={styles.requiredMark}>*</Text></Text>
+              <View style={[styles.phoneInputWrapper, errors.phone ? styles.inputError : null]}>
+                <Ionicons name="call-outline" size={20} color={errors.phone ? "#EF4444" : "#10B981"} style={styles.inputIcon} />
                 <TextInput
                   style={styles.input}
-                  placeholder="5XXXXXXXX أو 7XXXXXXXX"
+                  placeholder=""
                   placeholderTextColor="#9CA3AF"
                   value={phone}
-                  onChangeText={setPhone}
+                  onChangeText={(text) => {
+                    setPhone(text);
+                    if (errors.phone) setErrors(prev => ({ ...prev, phone: '' }));
+                  }}
                   keyboardType="phone-pad"
                   textAlign="right"
                   maxLength={10}
                 />
               </View>
-              <Text style={styles.hint}>
-                أدخل رقم هاتف سعودي (05XXXXXXXX) أو يمني (07XXXXXXXX)
-              </Text>
+              {errors.phone ? (
+                <Text style={styles.errorText}>{errors.phone}</Text>
+              ) : (
+                <Text style={styles.hint}>
+                  أدخل رقم هاتف سعودي (05XXXXXXXX) أو يمني (07XXXXXXXX)
+                </Text>
+              )}
             </View>
           </>
         )}
@@ -222,20 +249,24 @@ export default function RegisterScreen() {
               </View>
             </View>
 
-            <Text style={styles.label}>رمز التحقق</Text>
-            <View style={styles.phoneInputWrapper}>
-              <Ionicons name="lock-closed-outline" size={20} color="#10B981" style={styles.inputIcon} />
+            <Text style={styles.label}>رمز التحقق <Text style={styles.requiredMark}>*</Text></Text>
+            <View style={[styles.phoneInputWrapper, errors.otp ? styles.inputError : null]}>
+              <Ionicons name="lock-closed-outline" size={20} color={errors.otp ? "#EF4444" : "#10B981"} style={styles.inputIcon} />
               <TextInput
                 style={styles.input}
                 placeholder="أدخل رمز التحقق"
                 placeholderTextColor="#9CA3AF"
                 value={otp}
-                onChangeText={setOtp}
+                onChangeText={(text) => {
+                  setOtp(text);
+                  if (errors.otp) setErrors(prev => ({ ...prev, otp: '' }));
+                }}
                 keyboardType="number-pad"
                 textAlign="center"
                 maxLength={6}
               />
             </View>
+            {errors.otp ? <Text style={styles.errorText}>{errors.otp}</Text> : null}
             
             {/* Resend OTP */}
             <View style={styles.resendContainer}>
@@ -488,5 +519,35 @@ const styles = StyleSheet.create({
     fontSize: 14,
     color: '#10B981',
     fontWeight: '600',
+  },
+  inputError: {
+    borderColor: '#EF4444',
+  },
+  errorText: {
+    fontSize: 12,
+    color: '#EF4444',
+    marginTop: 4,
+    textAlign: 'right',
+  },
+  requiredMark: {
+    color: '#EF4444',
+  },
+  errorBanner: {
+    backgroundColor: '#FEF2F2',
+    borderWidth: 1,
+    borderColor: '#FCA5A5',
+    borderRadius: 8,
+    padding: 12,
+    marginBottom: 20,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'flex-start',
+  },
+  errorBannerText: {
+    color: '#B91C1C',
+    fontSize: 14,
+    marginLeft: 8,
+    textAlign: 'right',
+    flex: 1,
   },
 });

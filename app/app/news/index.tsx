@@ -279,6 +279,8 @@ export default function NewsFeedScreen() {
                     onPress={() => {
                         setSelectedSource(null);
                         setTempSelectedSource(null);
+                        setLoading(true);
+                        fetchNews(true, searchQuery, null, selectedTime, isBreaking, mostWatched);
                     }}
                   >
                     <View style={[styles.sourceIcon, !selectedSource && { backgroundColor: '#ECFDF5' }]}>
@@ -297,6 +299,8 @@ export default function NewsFeedScreen() {
                       onPress={() => {
                           setSelectedSource(source.id);
                           setTempSelectedSource(source.id);
+                          setLoading(true);
+                          fetchNews(true, searchQuery, source.id, selectedTime, isBreaking, mostWatched);
                       }}
                     >
                       <View style={[styles.sourceIcon, selectedSource === source.id && { backgroundColor: '#ECFDF5' }]}>

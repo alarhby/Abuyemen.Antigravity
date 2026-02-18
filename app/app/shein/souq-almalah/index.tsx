@@ -178,7 +178,7 @@ export default function SouqAlmalahCatalogPage() {
       )}
 
       {/* Bottom Actions - Only for logged in users */}
-      {isLoggedIn && (
+      {/* {isLoggedIn && (
         <View style={styles.bottomActions}>
            <TouchableOpacity 
              style={styles.myOrdersButton}
@@ -188,7 +188,7 @@ export default function SouqAlmalahCatalogPage() {
              <Text style={styles.myOrdersText}>طلباتي في سوق الملح</Text>
            </TouchableOpacity>
         </View>
-      )}
+      )} */}
 
       <BottomNav />
     </SafeAreaView>

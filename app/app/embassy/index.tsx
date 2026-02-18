@@ -223,10 +223,10 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     flexWrap: 'wrap',
     padding: 12,
-    gap: 12,
+    gap: 8,
   },
   eServiceCard: {
-    width: '31%', // roughly 3 columns
+    width: '31%', // Fits 3 columns with 8px gap
     backgroundColor: '#F9FAFB',
     borderRadius: 12,
     padding: 12,

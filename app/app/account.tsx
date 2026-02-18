@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { View, Text, StyleSheet, TouchableOpacity, ScrollView, Alert, ActivityIndicator, Platform, Modal, TextInput, KeyboardAvoidingView, TouchableWithoutFeedback, Keyboard } from 'react-native';
+import { View, Text, StyleSheet, TouchableOpacity, ScrollView, ActivityIndicator, Platform, Modal, TextInput, KeyboardAvoidingView, TouchableWithoutFeedback, Keyboard, Animated, Dimensions } from 'react-native';
 import { useRouter } from 'expo-router';
 import { Ionicons, MaterialCommunityIcons } from '@expo/vector-icons';
 import { authService, User } from '../src/services/auth';
@@ -11,6 +11,15 @@ export default function AccountScreen() {
   const [user, setUser] = useState<User | null>(null);
   const [loading, setLoading] = useState(true);
   const [isEditProfileVisible, setIsEditProfileVisible] = useState(false);
+  
+  // UI States
+  const [toast, setToast] = useState<{ message: string; type: 'success' | 'info' | 'error'; visible: boolean }>({ message: '', type: 'info', visible: false });
+  const [actionSheetVisible, setActionSheetVisible] = useState(false);
+
+  const showToast = (message: string, type: 'success' | 'info' | 'error' = 'info') => {
+    setToast({ message, type, visible: true });
+    setTimeout(() => setToast(prev => ({ ...prev, visible: false })), 3000);
+  };
 
   useEffect(() => {
     checkAuth();
@@ -36,18 +45,7 @@ export default function AccountScreen() {
         performSignOut();
       }
     } else {
-      Alert.alert(
-        'تسجيل الخروج',
-        'هل أنت متأكد من تسجيل الخروج؟',
-        [
-          { text: 'إلغاء', style: 'cancel' },
-          {
-            text: 'تسجيل الخروج',
-            style: 'destructive',
-            onPress: performSignOut,
-          },
-        ]
-      );
+      setActionSheetVisible(true);
     }
   };
 
@@ -79,12 +77,12 @@ export default function AccountScreen() {
       if (result.success && result.user) {
         setUser(result.user);
         setIsEditProfileVisible(false);
-        Alert.alert('نجاح', 'تم تحديث الملف الشخصي بنجاح');
+        showToast('تم تحديث الملف الشخصي بنجاح', 'success');
       } else {
-        Alert.alert('خطأ', result.error || 'فشل تحديث الملف الشخصي');
+        showToast(result.error || 'فشل تحديث الملف الشخصي', 'error');
       }
     } catch (error) {
-      Alert.alert('خطأ', 'حدث خطأ غير متوقع');
+      showToast('حدث خطأ غير متوقع', 'error');
     } finally {
       setLoading(false);
     }
@@ -295,44 +293,60 @@ export default function AccountScreen() {
         </TouchableWithoutFeedback>
       </Modal>
 
+      {/* Confirmation Action Sheet */}
+      <ActionSheet 
+        visible={actionSheetVisible} 
+        title="هل أنت متأكد من تسجيل الخروج؟"
+        onClose={() => setActionSheetVisible(false)}
+        actions={[
+          { text: 'تسجيل الخروج', type: 'destructive', onPress: () => { setActionSheetVisible(false); performSignOut(); } }
+        ]}
+      />
+
+      {/* Main Toast */}
+      {toast.visible && !isEditProfileVisible && (
+        <Toast message={toast.message} type={toast.type} onHide={() => setToast(prev => ({ ...prev, visible: false }))} />
+      )}
+
       <BottomNav />
     </View>
   );
 }
 
+// Internal Edit Profile Form with its own Toast handling
 const EditProfileForm = ({ user, onSubmit }: { user: User, onSubmit: (name: string, phone: string) => void }) => {
   const [name, setName] = useState(user.name);
   const [phone, setPhone] = useState(user.phone);
   const [otp, setOtp] = useState('');
   const [verifyMode, setVerifyMode] = useState(false);
   const [loading, setLoading] = useState(false);
+  
+  // Local toast for modal
+  const [localToast, setLocalToast] = useState<{ message: string; type: 'success' | 'info' | 'error'; visible: boolean }>({ message: '', type: 'info', visible: false });
+
+  const showLocalToast = (message: string, type: 'success' | 'info' | 'error' = 'info') => {
+    setLocalToast({ message, type, visible: true });
+    setTimeout(() => setLocalToast(prev => ({ ...prev, visible: false })), 3000);
+  };
 
   const validatePhone = (phone: string) => {
     const cleaned = phone.replace(/\D/g, '');
-    
-    // Saudi: Starts with 05 (10 digits) or 5 (9 digits)
     const isSaudi = /^(05\d{8}|5\d{8})$/.test(cleaned);
-    
-    // Yemeni: Starts with 07 (10 digits) or 7 (9 digits)
     const isYemeni = /^(07\d{8}|7\d{8})$/.test(cleaned);
-    
     return isSaudi || isYemeni;
   };
 
   const handleSave = async () => {
-    // If phone number hasn't changed, just update the name
     if (phone === user.phone) {
       onSubmit(name, phone);
       return;
     }
 
-    // Validate phone number format
     if (!validatePhone(phone)) {
-      Alert.alert('خطأ', 'رقم الهاتف غير صحيح.\nيجب أن يتكون من 9 أو 10 أرقام ويبدأ بـ:\n- 05 أو 5 (للسعودية)\n- 7 أو 07 (لليمن)');
+      showLocalToast('رقم الهاتف غير صحيح. يجب أن يبدأ بـ 05 أو 7', 'error');
       return;
     }
 
-    // If phone changed, we need to verify it first
     if (!verifyMode) {
       setLoading(true);
       const result = await authService.sendOTP(phone);
@@ -340,14 +354,13 @@ const EditProfileForm = ({ user, onSubmit }: { user: User, onSubmit: (name: stri
       
       if (result.success) {
         setVerifyMode(true);
-        Alert.alert('رمز التحقق', 'تم إرسال رمز التحقق إلى رقم هاتفك الجديد');
+        showLocalToast('تم إرسال رمز التحقق إلى رقم هاتفك الجديد', 'success');
       } else {
-        Alert.alert('خطأ', result.error || 'فشل إرسال رمز التحقق');
+        showLocalToast(result.error || 'فشل إرسال رمز التحقق', 'error');
       }
       return;
     }
 
-    // Verify OTP
     setLoading(true);
     const verifyResult = await authService.verifyOTP(phone, otp);
     setLoading(false);
@@ -355,7 +368,7 @@ const EditProfileForm = ({ user, onSubmit }: { user: User, onSubmit: (name: stri
     if (verifyResult.success) {
       onSubmit(name, phone);
     } else {
-      Alert.alert('خطأ', verifyResult.error || 'رمز التحقق غير صحيح');
+      showLocalToast(verifyResult.error || 'رمز التحقق غير صحيح', 'error');
     }
   };
 
@@ -365,14 +378,14 @@ const EditProfileForm = ({ user, onSubmit }: { user: User, onSubmit: (name: stri
         <>
           <View style={styles.inputGroup}>
             <Text style={styles.inputLabel}>الاسم الكامل</Text>
-        <TextInput
-          style={[styles.input, styles.disabledInput]}
-          value={name}
-          editable={false}
-          placeholder="أدخل اسمك الكامل"
-          textAlign="right"
-        />
-      </View>
+            <TextInput
+              style={[styles.input, styles.disabledInput]}
+              value={name}
+              editable={false}
+              placeholder="أدخل اسمك الكامل"
+              textAlign="right"
+            />
+          </View>
 
           <View style={styles.inputGroup}>
             <Text style={styles.inputLabel}>رقم الهاتف</Text>
@@ -424,7 +437,102 @@ const EditProfileForm = ({ user, onSubmit }: { user: User, onSubmit: (name: stri
           <Text style={styles.cancelButtonText}>إلغاء / تغيير الرقم</Text>
         </TouchableOpacity>
       )}
+
+      {/* Local Toast inside Modal */}
+      {localToast.visible && (
+        <Toast message={localToast.message} type={localToast.type} onHide={() => setLocalToast(prev => ({ ...prev, visible: false }))} />
+      )}
     </View>
+  );
+};
+
+/* --- Reusable Components --- */
+
+const Toast = ({ message, type, onHide }: { message: string, type: 'success' | 'info' | 'error', onHide: () => void }) => {
+  const [fadeAnim] = useState(new Animated.Value(0));
+  const [slideAnim] = useState(new Animated.Value(100)); // Start from bottom
+
+  useEffect(() => {
+    Animated.parallel([
+      Animated.timing(fadeAnim, {
+        toValue: 1,
+        duration: 300,
+        useNativeDriver: true,
+      }),
+      Animated.spring(slideAnim, {
+        toValue: 0,
+        useNativeDriver: true,
+        damping: 15
+      })
+    ]).start();
+  }, []);
+
+  const getBackgroundColor = () => {
+    switch (type) {
+      case 'success': return '#10B981';
+      case 'error': return '#EF4444';
+      default: return '#3B82F6';
+    }
+  };
+
+  const getIcon = () => {
+    switch (type) {
+      case 'success': return 'checkmark-circle';
+      case 'error': return 'alert-circle';
+      default: return 'information-circle';
+    }
+  };
+
+  return (
+    <Animated.View style={[
+      styles.toastContainer, 
+      { backgroundColor: getBackgroundColor(), opacity: fadeAnim, transform: [{ translateY: slideAnim }] }
+    ]}>
+      <Ionicons name={getIcon()} size={24} color="#fff" />
+      <Text style={styles.toastText}>{message}</Text>
+    </Animated.View>
+  );
+};
+
+const ActionSheet = ({ visible, title, actions, onClose }: { visible: boolean, title: string, actions: { text: string, type?: 'default' | 'destructive', onPress: () => void }[], onClose: () => void }) => {
+  return (
+    <Modal
+      transparent
+      visible={visible}
+      animationType="slide"
+      onRequestClose={onClose}
+    >
+      <TouchableWithoutFeedback onPress={onClose}>
+        <View style={styles.actionSheetOverlay}>
+          <TouchableWithoutFeedback>
+            <View style={styles.actionSheetContent}>
+              <Text style={styles.actionSheetTitle}>{title}</Text>
+              
+              {actions.map((action, index) => (
+                <TouchableOpacity 
+                  key={index} 
+                  style={[styles.actionSheetButton, index === actions.length - 1 && styles.actionSheetButtonLast]} 
+                  onPress={action.onPress}
+                >
+                  <Text style={[
+                    styles.actionSheetButtonText, 
+                    action.type === 'destructive' && styles.actionSheetDestructiveText
+                  ]}>
+                    {action.text}
+                  </Text>
+                </TouchableOpacity>
+              ))}
+
+              <View style={styles.actionSheetDivider} />
+
+              <TouchableOpacity style={styles.actionSheetCancelButton} onPress={onClose}>
+                <Text style={styles.actionSheetCancelText}>إلغاء</Text>
+              </TouchableOpacity>
+            </View>
+          </TouchableWithoutFeedback>
+        </View>
+      </TouchableWithoutFeedback>
+    </Modal>
   );
 };
 
@@ -703,5 +811,89 @@ const styles = StyleSheet.create({
   cancelButtonText: {
     color: '#EF4444',
     fontSize: 14,
+  },
+  
+  // Toast Styles
+  toastContainer: {
+    position: 'absolute',
+    bottom: 40,
+    left: 20,
+    right: 20,
+    padding: 16,
+    borderRadius: 12,
+    flexDirection: 'row-reverse',
+    alignItems: 'center',
+    gap: 12,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.1,
+    shadowRadius: 8,
+    elevation: 4,
+    zIndex: 9999,
+  },
+  toastText: {
+    color: '#fff',
+    fontSize: 14,
+    fontWeight: '600',
+    flex: 1,
+    textAlign: 'right',
+  },
+
+  // Action Sheet Styles
+  actionSheetOverlay: {
+    flex: 1,
+    backgroundColor: 'rgba(0,0,0,0.5)',
+    justifyContent: 'flex-end',
+  },
+  actionSheetContent: {
+    backgroundColor: '#F3F4F6', // iOS style background
+    borderTopLeftRadius: 16,
+    borderTopRightRadius: 16,
+    padding: 16,
+    paddingBottom: 40,
+  },
+  actionSheetTitle: {
+    fontSize: 13,
+    color: '#6B7280',
+    textAlign: 'center',
+    marginBottom: 16,
+    fontWeight: '500',
+  },
+  actionSheetButton: {
+    backgroundColor: '#fff',
+    padding: 18,
+    alignItems: 'center',
+    borderBottomWidth: 1,
+    borderBottomColor: '#F3F4F6',
+  },
+  actionSheetButtonLast: {
+    borderBottomWidth: 0,
+    borderBottomLeftRadius: 12,
+    borderBottomRightRadius: 12,
+    borderTopLeftRadius: 12,
+    borderTopRightRadius: 12,
+  },
+  actionSheetButtonText: {
+    fontSize: 18,
+    color: '#007AFF', // iOS Blue
+    fontWeight: '400',
+  },
+  actionSheetDestructiveText: {
+    color: '#EF4444',
+    fontWeight: '600',
+  },
+  actionSheetDivider: {
+    height: 8,
+  },
+  actionSheetCancelButton: {
+    backgroundColor: '#fff',
+    padding: 18,
+    borderRadius: 12,
+    alignItems: 'center',
+  },
+  actionSheetCancelText: {
+    fontSize: 18,
+    fontWeight: '600',
+    color: '#007AFF',
   },
 });

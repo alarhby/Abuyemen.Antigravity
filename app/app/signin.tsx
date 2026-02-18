@@ -14,6 +14,7 @@ export default function SignInScreen() {
   const [step, setStep] = useState<'phone' | 'otp'>('phone');
   const [loading, setLoading] = useState(false);
   const [otpSent, setOtpSent] = useState(false);
+  const [errors, setErrors] = useState({ phone: '', otp: '', general: '' });
 
   const [countdown, setCountdown] = useState(0);
   const [otpError, setOtpError] = useState('');
@@ -34,22 +35,44 @@ export default function SignInScreen() {
 
   // Send OTP
   const handleSendOTP = async () => {
-    if (!phone || phone.length < 9) {
-      Alert.alert('خطأ', 'يرجى إدخال رقم هاتف صحيح');
+    setErrors({ phone: '', otp: '', general: '' });
+    
+    if (!phone || phone.trim().length < 9) {
+      setErrors(prev => ({ ...prev, phone: 'يرجى إدخال رقم هاتف صحيح' }));
       return;
     }
 
     setLoading(true);
-    const result = await authService.sendOTP(phone);
-    setLoading(false);
 
-    if (result.success) {
-      setOtpSent(true);
-      setStep('otp');
-      startCountdown();
-      Alert.alert('نجح', result.message || 'تم إرسال رمز التحقق');
-    } else {
-      Alert.alert('خطأ', result.error || 'فشل إرسال رمز التحقق');
+    try {
+      // Check if user exists first
+      const exists = await authService.checkUserExists(phone);
+      if (!exists) {
+        setLoading(false);
+        setErrors(prev => ({ 
+          ...prev, 
+          general: 'رقم الهاتف غير مسجل. يرجى إنشاء حساب جديد.',
+          showRegisterLink: true // Custom flag to maybe show a link button nearby
+        }));
+        return;
+      }
+
+      const result = await authService.sendOTP(phone);
+      if (result.success) {
+        setOtpSent(true);
+        setStep('otp');
+        startCountdown();
+        // Optional: show toast or subtle success message
+        if (Platform.OS !== 'web') {
+           Alert.alert('نجح', result.message || 'تم إرسال رمز التحقق');
+        }
+      } else {
+        setErrors(prev => ({ ...prev, general: result.error || 'فشل إرسال رمز التحقق' }));
+      }
+    } catch (error) {
+       setErrors(prev => ({ ...prev, general: 'حدث خطأ غير متوقع' }));
+    } finally {
+      setLoading(false);
     }
   };
 
@@ -65,19 +88,19 @@ export default function SignInScreen() {
       startCountdown();
       Alert.alert('نجح', 'تم إعادة إرسال رمز التحقق');
     } else {
-      Alert.alert('خطأ', result.error || 'فشل إرسال رمز التحقق');
+      setErrors(prev => ({ ...prev, general: result.error || 'فشل إرسال رمز التحقق' }));
     }
   };
 
   // Verify OTP and Sign In
   const handleSignIn = async () => {
     if (!otp || otp.length < 4) {
-      setOtpError('يرجى إدخال رمز التحقق كاملاً');
+      setErrors(prev => ({ ...prev, otp: 'يرجى إدخال رمز التحقق كاملاً' }));
       return;
     }
 
     setLoading(true);
-    setOtpError('');
+    setErrors({ phone: '', otp: '', general: '' });
     const result = await authService.signIn(phone, otp);
     setLoading(false);
 
@@ -104,7 +127,7 @@ export default function SignInScreen() {
         ]);
       }
     } else {
-      setOtpError(result.error || 'رمز التحقق غير صحيح');
+      setErrors(prev => ({ ...prev, otp: result.error || 'رمز التحقق غير صحيح' }));
     }
   };
 
@@ -144,26 +167,48 @@ export default function SignInScreen() {
             : 'أدخل رمز التحقق المرسل إلى هاتفك'}
         </Text>
 
+        {/* Global Error Banner */}
+        {errors.general ? (
+          <View style={styles.errorBanner}>
+            <Ionicons name="alert-circle" size={20} color="#EF4444" />
+            <Text style={styles.errorBannerText}>{errors.general}</Text>
+            {/* Show Register Button if user not found */}
+            {errors.general.includes('غير مسجل') && (
+              <TouchableOpacity onPress={() => router.push('/register')} style={styles.inlineRegisterLink}>
+                 <Text style={{color: '#B91C1C', textDecorationLine: 'underline', fontWeight: 'bold'}}>سجل هنا</Text>
+              </TouchableOpacity>
+            )}
+          </View>
+        ) : null}
+
         {/* Phone Input */}
         {step === 'phone' && (
           <View style={styles.inputContainer}>
-            <Text style={styles.label}>رقم الهاتف</Text>
-            <View style={styles.phoneInputWrapper}>
-              <Ionicons name="call-outline" size={20} color="#10B981" style={styles.inputIcon} />
+            <Text style={styles.label}>رقم الهاتف <Text style={styles.requiredMark}>*</Text></Text>
+            <View style={[styles.phoneInputWrapper, errors.phone ? styles.inputError : null]}>
+              <Ionicons name="call-outline" size={20} color={errors.phone ? "#EF4444" : "#10B981"} style={styles.inputIcon} />
               <TextInput
                 style={styles.input}
-                placeholder="5XXXXXXXX أو 7XXXXXXXX"
-                placeholderTextColor="#9CA3AF"
                 value={phone}
-                onChangeText={setPhone}
+                onChangeText={(text) => {
+                  setPhone(text);
+                  if (errors.phone) setErrors(prev => ({ ...prev, phone: '' }));
+                  if (errors.general) setErrors(prev => ({ ...prev, general: '' }));
+                }}
                 keyboardType="phone-pad"
                 textAlign="right"
                 maxLength={10}
+                placeholder="5XXXXXXXX أو 7XXXXXXXX"
+                placeholderTextColor="#9CA3AF"
               />
             </View>
-            <Text style={styles.hint}>
-              أدخل رقم هاتف سعودي (05XXXXXXXX) أو يمني (07XXXXXXXX)
-            </Text>
+            {errors.phone ? (
+              <Text style={styles.errorText}>{errors.phone}</Text>
+            ) : (
+              <Text style={styles.hint}>
+                أدخل رقم هاتف سعودي (05XXXXXXXX) أو يمني (07XXXXXXXX)
+              </Text>
+            )}
           </View>
         )}
 
@@ -179,10 +224,10 @@ export default function SignInScreen() {
                   setOtp(val);
                   setOtpError('');
                 }}
-                error={!!otpError}
+                error={!!errors.otp}
               />
             </View>
-            {otpError ? <Text style={styles.errorText}>{otpError}</Text> : null}
+            {errors.otp ? <Text style={styles.errorText}>{errors.otp}</Text> : null}
             
             {/* Resend OTP */}
             <View style={styles.resendContainer}>
@@ -376,10 +421,38 @@ const styles = StyleSheet.create({
     marginBottom: 8,
   },
   errorText: {
-    fontSize: 14,
+    fontSize: 12,
     color: '#EF4444',
-    textAlign: 'center',
-    marginTop: 8,
-    fontWeight: '500',
+    marginTop: 4,
+    textAlign: 'right',
   },
+  inputError: {
+    borderColor: '#EF4444',
+  },
+  requiredMark: {
+    color: '#EF4444',
+  },
+  errorBanner: {
+    backgroundColor: '#FEF2F2',
+    borderWidth: 1,
+    borderColor: '#FCA5A5',
+    borderRadius: 8,
+    padding: 12,
+    marginBottom: 20,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'flex-start',
+    flexWrap: 'wrap'
+  },
+  errorBannerText: {
+    color: '#B91C1C',
+    fontSize: 14,
+    marginLeft: 8,
+    textAlign: 'right',
+    flex: 1,
+  },
+  inlineRegisterLink: {
+    marginLeft: 8,
+    padding: 4
+  }
 });
