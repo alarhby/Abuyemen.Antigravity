@@ -65,4 +65,3 @@ export class UpdateSandrylaSettingsDto {
   accountHolder?: string;
   maxShippingFee?: number;
 }
-

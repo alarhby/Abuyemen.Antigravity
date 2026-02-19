@@ -1,11 +1,11 @@
-
 import * as admin from 'firebase-admin';
 import * as fs from 'fs';
 import * as path from 'path';
 import { PrismaClient } from '@prisma/client';
 
 // Path to legacy service account key
-const SERVICE_ACCOUNT_PATH = 'D:/Work/AI/yemennews V3/server/data/serviceAccountKey.json';
+const SERVICE_ACCOUNT_PATH =
+  'D:/Work/AI/yemennews V3/server/data/serviceAccountKey.json';
 
 async function migrate() {
   console.log('Starting migration...');
@@ -15,10 +15,12 @@ async function migrate() {
     process.exit(1);
   }
 
-  const serviceAccount = JSON.parse(fs.readFileSync(SERVICE_ACCOUNT_PATH, 'utf8'));
+  const serviceAccount = JSON.parse(
+    fs.readFileSync(SERVICE_ACCOUNT_PATH, 'utf8'),
+  );
 
   admin.initializeApp({
-    credential: admin.credential.cert(serviceAccount)
+    credential: admin.credential.cert(serviceAccount),
   });
 
   const db = admin.firestore();
@@ -48,7 +50,7 @@ async function migrate() {
           nightStartHour: data?.nightStartHour,
           nightEndHour: data?.nightEndHour,
           nightInterval: data?.nightInterval,
-        }
+        },
       });
       console.log('Settings migrated.');
     }
@@ -60,8 +62,13 @@ async function migrate() {
       const data = doc.data();
       // Map fields
       // Legacy might verify 'enabled' or 'isActive'
-      const isActive = data.enabled !== undefined ? data.enabled : (data.isActive !== undefined ? data.isActive : true);
-      
+      const isActive =
+        data.enabled !== undefined
+          ? data.enabled
+          : data.isActive !== undefined
+            ? data.isActive
+            : true;
+
       try {
         await prisma.newsSource.upsert({
           where: { url: data.url },
@@ -70,7 +77,7 @@ async function migrate() {
             // Let's try to preserve ID if it's a UUID, otherwise let Prisma generate?
             // Actually, keep legacy ID if possible to maintain relationships if we migrate News.
             // But Prisma schema says @default(uuid()). We can override it.
-            id: doc.id, 
+            id: doc.id,
             name: data.name || 'Unknown Source',
             url: data.url,
             logoUrl: data.logoUrl || null,
@@ -88,7 +95,7 @@ async function migrate() {
             isActive: isActive,
             contentXPath: data.contentXPath,
             headers: data.headers ? JSON.stringify(data.headers) : null,
-          }
+          },
         });
       } catch (e) {
         console.error(`Failed to migrate source ${data.name}: ${e.message}`);
@@ -98,17 +105,18 @@ async function migrate() {
 
     // 3. Migrate News (Recent 500)
     console.log('Migrating News (fetching last 500)...');
-    const newsSnapshot = await db.collection('news')
+    const newsSnapshot = await db
+      .collection('news')
       .orderBy('publishedAt', 'desc')
       .limit(500)
       .get();
-    
+
     let newsCount = 0;
     for (const doc of newsSnapshot.docs) {
       const data = doc.data();
       // We need to ensure sourceId exists in PG.
       // If we used doc.id for sources above, we are good.
-      
+
       try {
         await prisma.newsItem.create({
           data: {
@@ -119,10 +127,12 @@ async function migrate() {
             content: data.content,
             url: data.url, // Unique constraint might trigger
             imageUrl: data.imageUrl,
-            publishedAt: data.publishedAt ? new Date(data.publishedAt) : new Date(),
+            publishedAt: data.publishedAt
+              ? new Date(data.publishedAt)
+              : new Date(),
             isBreaking: data.isBreaking || false,
             viewCount: data.viewCount || 0,
-          }
+          },
         });
         newsCount++;
       } catch (e) {
@@ -139,17 +149,17 @@ async function migrate() {
       const data = doc.data();
       // Legacy user might have email, password, etc.
       if (!data.email) continue;
-      
+
       try {
         await prisma.user.upsert({
           where: { email: data.email },
           create: {
             id: doc.id,
             email: data.email,
-            // Legacy might not have password hash or different format. 
+            // Legacy might not have password hash or different format.
             // Setting a placeholder or using existing hash if compatible.
             // Assuming legacy used simple auth or we need to reset specialized auth
-            password: data.password || 'legacy_placeholder', 
+            password: data.password || 'legacy_placeholder',
             name: data.name || data.username || 'Unknown User',
             phone: data.phoneNumber || data.phone || null,
             role: data.role ? data.role.toUpperCase() : 'VISITOR',
@@ -159,7 +169,7 @@ async function migrate() {
             name: data.name || data.username,
             phone: data.phoneNumber || data.phone,
             role: data.role ? data.role.toUpperCase() : 'VISITOR',
-          }
+          },
         });
       } catch (e) {
         console.error(`Failed to migrate user ${data.email}: ${e.message}`);
@@ -173,7 +183,7 @@ async function migrate() {
     for (const doc of tagsSnapshot.docs) {
       const data = doc.data();
       if (!data.id) continue;
-      
+
       try {
         await prisma.tag.upsert({
           where: { name: data.id }, // Legacy ID was the tag name
@@ -183,7 +193,7 @@ async function migrate() {
           },
           update: {
             count: data.count,
-          }
+          },
         });
       } catch (e) {
         // console.error(`Failed to migrate tag ${data.id}: ${e.message}`);
@@ -209,21 +219,22 @@ async function migrate() {
           update: {
             keys: JSON.stringify(data.keys || {}),
             updatedAt: new Date(),
-          }
+          },
         });
       } catch (e) {
-         console.error(`Failed to migrate subscription ${doc.id}: ${e.message}`);
+        console.error(`Failed to migrate subscription ${doc.id}: ${e.message}`);
       }
     }
     console.log(`Migrated ${subsSnapshot.size} subscriptions.`);
 
     // 7. Migrate Cron Logs (Recent 50)
     console.log('Migrating Cron Logs (last 50)...');
-    const logsSnapshot = await db.collection('cron_logs')
+    const logsSnapshot = await db
+      .collection('cron_logs')
       .orderBy('startTime', 'desc')
       .limit(50)
       .get();
-    
+
     for (const doc of logsSnapshot.docs) {
       const data = doc.data();
       try {
@@ -234,15 +245,18 @@ async function migrate() {
             endTime: data.endTime ? new Date(data.endTime) : null,
             status: data.status || 'UNKNOWN',
             messages: data.messages || null,
-            stats: data.stats ? (typeof data.stats === 'string' ? data.stats : JSON.stringify(data.stats)) : null,
-          }
+            stats: data.stats
+              ? typeof data.stats === 'string'
+                ? data.stats
+                : JSON.stringify(data.stats)
+              : null,
+          },
         });
       } catch (e) {
         // likely duplicate
       }
     }
     console.log(`Migrated ${logsSnapshot.size} cron logs.`);
-
   } catch (error) {
     console.error('Migration failed:', error);
   } finally {

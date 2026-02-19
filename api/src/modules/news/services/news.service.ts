@@ -10,56 +10,70 @@ export class NewsService {
     return this.prisma.newsItem.create({ data });
   }
 
-  async findAll(page = 1, limit = 20, sourceId?: string, q?: string, sortBy: 'latest' | 'popular' | 'oldest' = 'latest') {
+  async findAll(
+    page = 1,
+    limit = 20,
+    sourceId?: string,
+    q?: string,
+    sortBy: 'latest' | 'popular' | 'oldest' = 'latest',
+  ) {
     try {
       const skip = (page - 1) * limit;
-      
+
       // Get active source IDs
       const activeSources = await this.prisma.newsSource.findMany({
         where: { isActive: true },
-        select: { id: true }
+        select: { id: true },
       });
-      const activeSourceIds = activeSources.map(s => s.id);
-      
+      const activeSourceIds = activeSources.map((s) => s.id);
+
       // Return empty if no active sources
       if (activeSourceIds.length === 0) {
         return { items: [], total: 0, page, limit, totalPages: 0 };
       }
-      
+
       const where: Prisma.NewsItemWhereInput = {
-        sourceId: { in: activeSourceIds }
+        sourceId: { in: activeSourceIds },
       };
-      
+
       if (sourceId) {
-          where.sourceId = sourceId;
+        where.sourceId = sourceId;
       }
       if (q) {
-          where.OR = [
-              { title: { contains: q, mode: 'insensitive' } },
-              { summary: { contains: q, mode: 'insensitive' } },
-          ];
+        where.OR = [
+          { title: { contains: q, mode: 'insensitive' } },
+          { summary: { contains: q, mode: 'insensitive' } },
+        ];
       }
 
       // Build orderBy clause
-      let orderBy: Prisma.NewsItemOrderByWithRelationInput = { publishedAt: 'desc' };
+      let orderBy: Prisma.NewsItemOrderByWithRelationInput = {
+        publishedAt: 'desc',
+      };
       if (sortBy === 'popular') {
-          orderBy = { viewCount: 'desc' };
+        orderBy = { viewCount: 'desc' };
       } else if (sortBy === 'oldest') {
-          orderBy = { publishedAt: 'asc' };
+        orderBy = { publishedAt: 'asc' };
       }
-      
+
       const [items, total] = await Promise.all([
-          this.prisma.newsItem.findMany({
-              where,
-              orderBy,
-              skip,
-              take: limit,
-              include: { source: { select: { name: true, logoUrl: true } } }
-          }),
-          this.prisma.newsItem.count({ where })
+        this.prisma.newsItem.findMany({
+          where,
+          orderBy,
+          skip,
+          take: limit,
+          include: { source: { select: { name: true, logoUrl: true } } },
+        }),
+        this.prisma.newsItem.count({ where }),
       ]);
 
-      return { items, total, page, limit, totalPages: Math.ceil(total / limit) };
+      return {
+        items,
+        total,
+        page,
+        limit,
+        totalPages: Math.ceil(total / limit),
+      };
     } catch (error) {
       console.error('Error in findAll news service:', error);
       return { items: [], total: 0, page, limit, totalPages: 0 };
@@ -69,13 +83,13 @@ export class NewsService {
   async findOne(id: string) {
     return this.prisma.newsItem.findUnique({
       where: { id },
-      include: { source: true }
+      include: { source: true },
     });
   }
 
   async findByUrl(url: string) {
     return this.prisma.newsItem.findUnique({
-      where: { url }
+      where: { url },
     });
   }
 
@@ -97,7 +111,9 @@ export class NewsService {
         return [];
       }
 
-      const breakingKeywords = JSON.parse(settings.breakingKeywords) as string[];
+      const breakingKeywords = JSON.parse(
+        settings.breakingKeywords,
+      ) as string[];
       const timeWindowMinutes = settings.breakingTimeWindow;
       const maxCount = settings.maxBreakingNews;
 
@@ -108,9 +124,9 @@ export class NewsService {
       // Get active source IDs
       const activeSources = await this.prisma.newsSource.findMany({
         where: { isActive: true },
-        select: { id: true }
+        select: { id: true },
       });
-      const activeSourceIds = activeSources.map(s => s.id);
+      const activeSourceIds = activeSources.map((s) => s.id);
 
       // Return empty if no active sources
       if (activeSourceIds.length === 0) {
@@ -133,7 +149,7 @@ export class NewsService {
           AND: [
             { createdAt: { gte: timeThreshold } },
             { OR: keywordConditions },
-            { sourceId: { in: activeSourceIds } }
+            { sourceId: { in: activeSourceIds } },
           ],
         },
         orderBy: { createdAt: 'desc' },

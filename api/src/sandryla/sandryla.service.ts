@@ -1,21 +1,25 @@
-import { Injectable, NotFoundException, BadRequestException } from '@nestjs/common';
+import {
+  Injectable,
+  NotFoundException,
+  BadRequestException,
+} from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
-import { 
-  SandrylaProduct, 
-  SandrylaOrder, 
-  SandrylaSettings, 
+import {
+  SandrylaProduct,
+  SandrylaOrder,
+  SandrylaSettings,
   SandrylaOrderStatus,
   SandrylaPaymentMethod,
-  SandrylaCategory
+  SandrylaCategory,
 } from '@prisma/client';
-import { 
-  CreateSandrylaProductDto, 
-  UpdateSandrylaProductDto, 
-  CreateSandrylaOrderDto, 
-  UpdateSandrylaOrderStatusDto, 
+import {
+  CreateSandrylaProductDto,
+  UpdateSandrylaProductDto,
+  CreateSandrylaOrderDto,
+  UpdateSandrylaOrderStatusDto,
   UpdateSandrylaSettingsDto,
   CreateSandrylaCategoryDto,
-  UpdateSandrylaCategoryDto
+  UpdateSandrylaCategoryDto,
 } from './dto/sandryla.dto';
 
 @Injectable()
@@ -26,19 +30,21 @@ export class SandrylaService {
 
   async getAllProducts(includeInactive = false): Promise<SandrylaProduct[]> {
     return this.prisma.sandrylaProduct.findMany({
-      where: includeInactive ? {} : { 
-        isActive: true,
-        quantity: { gt: 0 }
-      },
+      where: includeInactive
+        ? {}
+        : {
+            isActive: true,
+            quantity: { gt: 0 },
+          },
       include: { images: true },
-      orderBy: { createdAt: 'desc' }
+      orderBy: { createdAt: 'desc' },
     });
   }
 
   async getProductById(id: string): Promise<SandrylaProduct> {
     const product = await this.prisma.sandrylaProduct.findUnique({
       where: { id },
-      include: { images: true }
+      include: { images: true },
     });
     if (!product) throw new NotFoundException('Product not found');
     return product;
@@ -50,16 +56,19 @@ export class SandrylaService {
       data: {
         ...data,
         images: {
-          create: images.map((url, index) => ({ url, order: index }))
-        }
+          create: images.map((url, index) => ({ url, order: index })),
+        },
       },
-      include: { images: true }
+      include: { images: true },
     });
   }
 
-  async updateProduct(id: string, dto: UpdateSandrylaProductDto): Promise<SandrylaProduct> {
+  async updateProduct(
+    id: string,
+    dto: UpdateSandrylaProductDto,
+  ): Promise<SandrylaProduct> {
     const { images, ...data } = dto;
-    
+
     // If images are provided, replace them
     if (images) {
       await this.prisma.sandrylaImage.deleteMany({ where: { productId: id } });
@@ -68,17 +77,17 @@ export class SandrylaService {
         data: {
           ...data,
           images: {
-            create: images.map((url, index) => ({ url, order: index }))
-          }
+            create: images.map((url, index) => ({ url, order: index })),
+          },
         },
-        include: { images: true }
+        include: { images: true },
       });
     }
 
     return this.prisma.sandrylaProduct.update({
       where: { id },
       data,
-      include: { images: true }
+      include: { images: true },
     });
   }
 
@@ -90,22 +99,29 @@ export class SandrylaService {
 
   async getAllCategories(): Promise<SandrylaCategory[]> {
     return this.prisma.sandrylaCategory.findMany({
-      orderBy: { createdAt: 'desc' }
+      orderBy: { createdAt: 'desc' },
     });
   }
 
-  async createCategory(dto: CreateSandrylaCategoryDto): Promise<SandrylaCategory> {
+  async createCategory(
+    dto: CreateSandrylaCategoryDto,
+  ): Promise<SandrylaCategory> {
     return this.prisma.sandrylaCategory.create({
-      data: dto
+      data: dto,
     });
   }
 
-  async updateCategory(id: string, dto: UpdateSandrylaCategoryDto): Promise<SandrylaCategory> {
-    const category = await this.prisma.sandrylaCategory.findUnique({ where: { id } });
+  async updateCategory(
+    id: string,
+    dto: UpdateSandrylaCategoryDto,
+  ): Promise<SandrylaCategory> {
+    const category = await this.prisma.sandrylaCategory.findUnique({
+      where: { id },
+    });
     if (!category) throw new NotFoundException('Category not found');
     return this.prisma.sandrylaCategory.update({
       where: { id },
-      data: dto
+      data: dto,
     });
   }
 
@@ -115,12 +131,15 @@ export class SandrylaService {
 
   // --- ORDER MANAGEMENT ---
 
-  async createOrder(userId: string, dto: CreateSandrylaOrderDto): Promise<SandrylaOrder> {
+  async createOrder(
+    userId: string,
+    dto: CreateSandrylaOrderDto,
+  ): Promise<SandrylaOrder> {
     console.log('Creating order for userId:', userId);
-    
+
     // 0. Ensure User exists (Sync if missing)
     const user = await this.prisma.user.findUnique({
-      where: { id: userId }
+      where: { id: userId },
     });
 
     if (!user) {
@@ -134,12 +153,12 @@ export class SandrylaService {
             phone: dto.customerPhone,
             name: dto.customerName,
             password: 'oauth-user', // Placeholder
-            role: 'USER'
-          }
+            role: 'USER',
+          },
         });
       } catch (e) {
         console.error('Failed to create shadow user:', e);
-        // If it fails (e.g. unique constraint), we'll still hit the P2003 later 
+        // If it fails (e.g. unique constraint), we'll still hit the P2003 later
         // unless we handle it, but at least we log why.
       }
     }
@@ -151,22 +170,25 @@ export class SandrylaService {
 
     for (const item of dto.items) {
       const product = await this.prisma.sandrylaProduct.findUnique({
-        where: { id: item.productId }
+        where: { id: item.productId },
       });
 
-      if (!product) throw new BadRequestException(`Product ${item.productId} not found`);
+      if (!product)
+        throw new BadRequestException(`Product ${item.productId} not found`);
       if (product.quantity < item.quantity) {
-        throw new BadRequestException(`Insufficient stock for product: ${product.name}`);
+        throw new BadRequestException(
+          `Insufficient stock for product: ${product.name}`,
+        );
       }
 
       totalPrice += product.price * item.quantity;
       totalShipping += product.shippingFeeKsa * item.quantity;
-      
+
       itemsToCreate.push({
         productId: item.productId,
         quantity: item.quantity,
         price: product.price,
-        shippingFee: product.shippingFeeKsa
+        shippingFee: product.shippingFeeKsa,
       });
     }
 
@@ -195,18 +217,18 @@ export class SandrylaService {
         finalPrice: totalPrice + totalShipping,
         status: SandrylaOrderStatus.PENDING,
         items: {
-          create: itemsToCreate
-        }
+          create: itemsToCreate,
+        },
       },
       include: {
         items: {
-          include: { 
+          include: {
             product: {
-              include: { images: true }
-            }
-          }
-        }
-      }
+              include: { images: true },
+            },
+          },
+        },
+      },
     });
 
     // 3. Update Inventory
@@ -214,8 +236,8 @@ export class SandrylaService {
       await this.prisma.sandrylaProduct.update({
         where: { id: item.productId },
         data: {
-          quantity: { decrement: item.quantity }
-        }
+          quantity: { decrement: item.quantity },
+        },
       });
     }
 
@@ -229,12 +251,12 @@ export class SandrylaService {
         items: {
           include: {
             product: {
-              include: { images: true }
-            }
-          }
-        }
+              include: { images: true },
+            },
+          },
+        },
       },
-      orderBy: { createdAt: 'desc' }
+      orderBy: { createdAt: 'desc' },
     });
   }
 
@@ -245,11 +267,11 @@ export class SandrylaService {
         items: {
           include: {
             product: {
-              include: { images: true }
-            }
-          }
-        }
-      }
+              include: { images: true },
+            },
+          },
+        },
+      },
     });
     if (!order) throw new NotFoundException('Order not found');
     return order;
@@ -262,28 +284,36 @@ export class SandrylaService {
         items: {
           include: {
             product: {
-              include: { images: true }
-            }
-          }
-        }
+              include: { images: true },
+            },
+          },
+        },
       },
-      orderBy: { createdAt: 'desc' }
+      orderBy: { createdAt: 'desc' },
     });
   }
 
-  async updateOrderStatus(id: string, dto: UpdateSandrylaOrderStatusDto): Promise<SandrylaOrder> {
+  async updateOrderStatus(
+    id: string,
+    dto: UpdateSandrylaOrderStatusDto,
+  ): Promise<SandrylaOrder> {
     const order = await this.prisma.sandrylaOrder.findUnique({ where: { id } });
     if (!order) throw new NotFoundException('Order not found');
 
     // If order is canceled, return items to inventory
-    if (dto.status === SandrylaOrderStatus.CANCELED && order.status !== SandrylaOrderStatus.CANCELED) {
-      const items = await this.prisma.sandrylaOrderItem.findMany({ where: { orderId: id } });
+    if (
+      dto.status === SandrylaOrderStatus.CANCELED &&
+      order.status !== SandrylaOrderStatus.CANCELED
+    ) {
+      const items = await this.prisma.sandrylaOrderItem.findMany({
+        where: { orderId: id },
+      });
       for (const item of items) {
         await this.prisma.sandrylaProduct.update({
           where: { id: item.productId },
           data: {
-            quantity: { increment: item.quantity }
-          }
+            quantity: { increment: item.quantity },
+          },
         });
       }
     }
@@ -293,43 +323,48 @@ export class SandrylaService {
       data: { status: dto.status as SandrylaOrderStatus },
       include: {
         items: {
-          include: { 
+          include: {
             product: {
-              include: { images: true }
-            }
-          }
-        }
-      }
+              include: { images: true },
+            },
+          },
+        },
+      },
     });
   }
 
-  async uploadPaymentProof(id: string, paymentProofUrl: string): Promise<SandrylaOrder> {
+  async uploadPaymentProof(
+    id: string,
+    paymentProofUrl: string,
+  ): Promise<SandrylaOrder> {
     const order = await this.prisma.sandrylaOrder.findUnique({ where: { id } });
     if (!order) throw new NotFoundException('Order not found');
 
     return this.prisma.sandrylaOrder.update({
       where: { id },
-      data: { 
+      data: {
         paymentProofUrl,
-        // We might want to keep it as PENDING until admin verifies it, 
+        // We might want to keep it as PENDING until admin verifies it,
         // but for now let's just update the field.
       },
       include: {
         items: {
-          include: { 
+          include: {
             product: {
-              include: { images: true }
-            }
-          }
-        }
-      }
+              include: { images: true },
+            },
+          },
+        },
+      },
     });
   }
 
   // --- SETTINGS ---
 
   async getSettings(): Promise<SandrylaSettings> {
-    let settings = await this.prisma.sandrylaSettings.findUnique({ where: { id: 'main' } });
+    let settings = await this.prisma.sandrylaSettings.findUnique({
+      where: { id: 'main' },
+    });
     if (!settings) {
       // Create initial settings if not exists
       settings = await this.prisma.sandrylaSettings.create({
@@ -339,17 +374,19 @@ export class SandrylaService {
           bankName: '',
           iban: '',
           accountHolder: '',
-          maxShippingFee: 30
-        }
+          maxShippingFee: 30,
+        },
       });
     }
     return settings;
   }
 
-  async updateSettings(dto: UpdateSandrylaSettingsDto): Promise<SandrylaSettings> {
+  async updateSettings(
+    dto: UpdateSandrylaSettingsDto,
+  ): Promise<SandrylaSettings> {
     return this.prisma.sandrylaSettings.update({
       where: { id: 'main' },
-      data: dto
+      data: dto,
     });
   }
 }

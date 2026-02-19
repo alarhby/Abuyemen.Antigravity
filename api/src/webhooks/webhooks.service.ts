@@ -17,7 +17,7 @@ export class WebhooksService {
 
     if (payload.type === 'INSERT' && payload.table === 'posts') {
       const post = payload.record;
-      
+
       // Send push notification to all users
       await this.sendPostNotification(post);
     }
@@ -30,7 +30,7 @@ export class WebhooksService {
       // TODO: Implement FCM push notification
       // This would integrate with Firebase Cloud Messaging
       console.log('Sending notification for new post:', post.title);
-      
+
       // Example FCM payload structure:
       const notification = {
         title: 'محتوى جديد في أبو يمن',
@@ -43,10 +43,9 @@ export class WebhooksService {
       };
 
       console.log('Notification payload:', notification);
-      
+
       // Here you would send to FCM:
       // await this.fcmService.sendToAll(notification);
-      
     } catch (error) {
       console.error('Failed to send notification:', error);
     }

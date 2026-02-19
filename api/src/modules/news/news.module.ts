@@ -13,10 +13,7 @@ import { NewsScheduler } from './scheduler/news.scheduler';
 import { ModuleAccessGuard } from '../../common/guards/module-access.guard';
 
 @Module({
-  imports: [
-    HttpModule,
-    ScheduleModule.forRoot()
-  ],
+  imports: [HttpModule, ScheduleModule.forRoot()],
   controllers: [SettingsController, SourcesController, NewsController],
   providers: [
     PrismaService, // Assuming it's global or available

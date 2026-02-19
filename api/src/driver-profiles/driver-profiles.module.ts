@@ -4,6 +4,6 @@ import { DriverProfilesService } from './driver-profiles.service';
 
 @Module({
   controllers: [DriverProfilesController],
-  providers: [DriverProfilesService]
+  providers: [DriverProfilesService],
 })
 export class DriverProfilesModule {}

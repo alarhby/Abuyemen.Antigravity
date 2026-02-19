@@ -132,7 +132,7 @@ export class FetcherService {
           const text = el.textContent?.trim() || '';
           const hasImages = el.querySelector('img') !== null;
           const hasVideos = el.querySelector('video') !== null;
-          
+
           // Remove if empty and has no media content
           if (!text && !hasImages && !hasVideos) {
             el.remove();
@@ -310,14 +310,18 @@ export class FetcherService {
 
       if (signal?.aborted) throw new Error('Aborted');
 
-      this.logger.log(`Found ${feed.items?.length || 0} items in feed for ${source.name}`);
-      const urls = feed.items.map(item => item.link || source.url).filter(Boolean);
-      
+      this.logger.log(
+        `Found ${feed.items?.length || 0} items in feed for ${source.name}`,
+      );
+      const urls = feed.items
+        .map((item) => item.link || source.url)
+        .filter(Boolean);
+
       const existingItems = await this.prisma.newsItem.findMany({
         where: { url: { in: urls } },
-        select: { url: true, id: true, sourceId: true }
+        select: { url: true, id: true, sourceId: true },
       });
-      const existingUrlMap = new Map(existingItems.map(i => [i.url, i]));
+      const existingUrlMap = new Map(existingItems.map((i) => [i.url, i]));
 
       const itemsToSave: Prisma.NewsItemUncheckedCreateInput[] = [];
       const itemsToUpdateSource: string[] = [];
@@ -365,7 +369,9 @@ export class FetcherService {
               signal,
             );
           } catch (e) {
-            this.logger.warn(`Failed to fetch full content for ${link}: ${e.message}`);
+            this.logger.warn(
+              `Failed to fetch full content for ${link}: ${e.message}`,
+            );
           }
         }
 
@@ -380,7 +386,9 @@ export class FetcherService {
           content: content || summary || title,
           url: link,
           imageUrl: this.extractImage(item) || source.logoUrl,
-          publishedAt: this.safeParseDate((item.pubDate || item.isoDate) as string),
+          publishedAt: this.safeParseDate(
+            (item.pubDate || item.isoDate) as string,
+          ),
           isBreaking: this.isBreakingNews(title, breakingKeywords),
           viewCount: 0,
         });
@@ -388,51 +396,56 @@ export class FetcherService {
 
       // Update source IDs for existing items if they changed
       if (itemsToUpdateSource.length > 0) {
-        this.logger.log(`Refactoring ${itemsToUpdateSource.length} items to new sourceId for ${source.name}`);
+        this.logger.log(
+          `Refactoring ${itemsToUpdateSource.length} items to new sourceId for ${source.name}`,
+        );
         await this.prisma.newsItem.updateMany({
           where: { id: { in: itemsToUpdateSource } },
-          data: { sourceId: source.id }
+          data: { sourceId: source.id },
         });
       }
 
       // Save new items
       let count = 0;
       if (itemsToSave.length > 0) {
-        this.logger.log(`Attempting to save ${itemsToSave.length} new items for ${source.name}`);
+        this.logger.log(
+          `Attempting to save ${itemsToSave.length} new items for ${source.name}`,
+        );
         for (const item of itemsToSave) {
-            try {
-                await this.newsService.create(item);
-                count++;
-            } catch (e) {
-                this.logger.error(`Failed to save item "${item.title}" from ${source.name}: ${e.message}`);
-            }
+          try {
+            await this.newsService.create(item);
+            count++;
+          } catch (e) {
+            this.logger.error(
+              `Failed to save item "${item.title}" from ${source.name}: ${e.message}`,
+            );
+          }
         }
       }
-      
-      // Total count including updated ones? 
+
+      // Total count including updated ones?
       // Let's return the count of NEWLY created plus updated if we want to show progress
       const totalProcessed = count + itemsToUpdateSource.length;
 
       await this.prisma.newsSource.update({
-          where: { id: source.id },
-          data: {
-              lastFetch: new Date(),
-              fetchStatus: 'SUCCESS',
-              errorCount: 0
-          }
+        where: { id: source.id },
+        data: {
+          lastFetch: new Date(),
+          fetchStatus: 'SUCCESS',
+          errorCount: 0,
+        },
       });
 
       return { success: true, count: totalProcessed };
-
     } catch (e) {
       if (e.name !== 'AbortError' && e.message !== 'Aborted') {
         this.logger.error(`Error fetching ${source.name}: ${e.message}`);
         await this.prisma.newsSource.update({
-            where: { id: source.id },
-            data: {
-                fetchStatus: 'ERROR',
-                errorCount: { increment: 1 }
-            }
+          where: { id: source.id },
+          data: {
+            fetchStatus: 'ERROR',
+            errorCount: { increment: 1 },
+          },
         });
       }
       return { success: false, count: 0, error: e.message };
@@ -440,46 +453,54 @@ export class FetcherService {
   }
 
   async runFetcher() {
-      const logId = crypto.randomUUID();
-      const startTime = new Date();
-      this.logger.log(`[${startTime.toISOString()}] Starting Background Fetch...`);
+    const logId = crypto.randomUUID();
+    const startTime = new Date();
+    this.logger.log(
+      `[${startTime.toISOString()}] Starting Background Fetch...`,
+    );
 
-      // Create Cron Log
-      await this.prisma.cronLog.create({
-          data: {
-              id: logId,
-              startTime,
-              status: 'RUNNING',
-              messages: 'Starting fetch...'
-          }
-      });
+    // Create Cron Log
+    await this.prisma.cronLog.create({
+      data: {
+        id: logId,
+        startTime,
+        status: 'RUNNING',
+        messages: 'Starting fetch...',
+      },
+    });
 
-      const sources = await this.prisma.newsSource.findMany({ where: { isActive: true } });
-      
-      // Get settings from DB
-      const settings = await this.settingsService.getSettings();
-      const breakingKeywords = settings.breakingKeywords;
+    const sources = await this.prisma.newsSource.findMany({
+      where: { isActive: true },
+    });
 
-      let totalNew = 0;
-      const sourceStats = {};
+    // Get settings from DB
+    const settings = await this.settingsService.getSettings();
+    const breakingKeywords = settings.breakingKeywords;
 
-      // Simple sequential or limited concurrency
-      for (const source of sources) {
-          const result = await this.fetchSource(source, breakingKeywords);
-          sourceStats[source.name] = { count: result.count, success: result.success, error: result.error };
-          totalNew += result.count;
-      }
+    let totalNew = 0;
+    const sourceStats = {};
 
-      const endTime = new Date();
-      await this.prisma.cronLog.update({
-          where: { id: logId },
-          data: {
-              endTime,
-              status: 'SUCCESS',
-              messages: `Fetched ${totalNew} items.`,
-              stats: JSON.stringify({ total: totalNew, sources: sourceStats })
-          }
-      });
-      this.logger.log(`Fetch complete. Total new: ${totalNew}`);
+    // Simple sequential or limited concurrency
+    for (const source of sources) {
+      const result = await this.fetchSource(source, breakingKeywords);
+      sourceStats[source.name] = {
+        count: result.count,
+        success: result.success,
+        error: result.error,
+      };
+      totalNew += result.count;
+    }
+
+    const endTime = new Date();
+    await this.prisma.cronLog.update({
+      where: { id: logId },
+      data: {
+        endTime,
+        status: 'SUCCESS',
+        messages: `Fetched ${totalNew} items.`,
+        stats: JSON.stringify({ total: totalNew, sources: sourceStats }),
+      },
+    });
+    this.logger.log(`Fetch complete. Total new: ${totalNew}`);
   }
 }

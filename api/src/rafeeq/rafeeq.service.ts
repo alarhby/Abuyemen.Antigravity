@@ -22,7 +22,7 @@ export class RafeeqService {
           seatsAvailable: Number(data.seatsAvailable),
           notes: data.notes,
           vehicleId: data.vehicleId, // precise linking
-        }
+        },
       });
     } catch (error) {
       console.error('Error creating rafeeq trip:', error);
@@ -32,21 +32,23 @@ export class RafeeqService {
 
   async findAllTrips(query: any) {
     const where: any = { status: 'ACTIVE' };
-    
-    if (query.fromCity) where.fromCity = { contains: query.fromCity, mode: 'insensitive' };
-    if (query.toCity) where.toCity = { contains: query.toCity, mode: 'insensitive' };
+
+    if (query.fromCity)
+      where.fromCity = { contains: query.fromCity, mode: 'insensitive' };
+    if (query.toCity)
+      where.toCity = { contains: query.toCity, mode: 'insensitive' };
     if (query.date) {
-        // Simple date matching or range? For now exact or >=
-        where.date = { gte: new Date(query.date) };
+      // Simple date matching or range? For now exact or >=
+      where.date = { gte: new Date(query.date) };
     }
 
     return this.prisma.rafeeqTrip.findMany({
       where,
-      include: { 
+      include: {
         driver: { select: { id: true, name: true, phone: true } }, // Minimal user info
-        vehicle: true 
+        vehicle: true,
       },
-      orderBy: { date: 'asc' }
+      orderBy: { date: 'asc' },
     });
   }
 
@@ -54,7 +56,7 @@ export class RafeeqService {
     return this.prisma.rafeeqTrip.findMany({
       where: { driverId },
       include: { bookings: true },
-      orderBy: { createdAt: 'desc' }
+      orderBy: { createdAt: 'desc' },
     });
   }
 
@@ -69,14 +71,14 @@ export class RafeeqService {
         plateNumber: data.plateNumber,
         photos: data.photos || {},
         documents: data.documents || {},
-      }
+      },
     });
   }
 
   async getMyVehicles(userId: string) {
-      return this.prisma.rafeeqVehicle.findMany({
-          where: { driverId: userId }
-      });
+    return this.prisma.rafeeqVehicle.findMany({
+      where: { driverId: userId },
+    });
   }
 
   // --- SHIPMENTS ---
@@ -99,50 +101,52 @@ export class RafeeqService {
         description: data.description,
         images: data.images || [],
         senderAddress: data.senderAddress,
-      }
+      },
     });
   }
 
   async findAllShipments(query: any) {
-      const where: any = { status: 'PENDING' };
-      if (query.fromCity) where.fromCity = { contains: query.fromCity, mode: 'insensitive' };
-      if (query.toCity) where.toCity = { contains: query.toCity, mode: 'insensitive' };
+    const where: any = { status: 'PENDING' };
+    if (query.fromCity)
+      where.fromCity = { contains: query.fromCity, mode: 'insensitive' };
+    if (query.toCity)
+      where.toCity = { contains: query.toCity, mode: 'insensitive' };
 
-      return this.prisma.rafeeqShipment.findMany({
-          where,
-          include: { 
-              user: { select: { id: true, name: true } },
-              offers: true
-          },
-          orderBy: { createdAt: 'desc' }
-      });
+    return this.prisma.rafeeqShipment.findMany({
+      where,
+      include: {
+        user: { select: { id: true, name: true } },
+        offers: true,
+      },
+      orderBy: { createdAt: 'desc' },
+    });
   }
 
   async getMyShipments(userId: string) {
-      return this.prisma.rafeeqShipment.findMany({
-          where: { userId },
-          include: { offers: true },
-          orderBy: { createdAt: 'desc' }
-      });
+    return this.prisma.rafeeqShipment.findMany({
+      where: { userId },
+      include: { offers: true },
+      orderBy: { createdAt: 'desc' },
+    });
   }
 
   // --- OFFERS ---
   async createOffer(driverId: string, shipmentId: string, data: any) {
-      return this.prisma.rafeeqOffer.create({
-          data: {
-              driverId,
-              shipmentId,
-              price: Number(data.price),
-              currency: data.currency || 'SAR',
-              status: 'PENDING'
-          }
-      });
+    return this.prisma.rafeeqOffer.create({
+      data: {
+        driverId,
+        shipmentId,
+        price: Number(data.price),
+        currency: data.currency || 'SAR',
+        status: 'PENDING',
+      },
+    });
   }
 
   async getOffersForShipment(shipmentId: string) {
-      return this.prisma.rafeeqOffer.findMany({
-          where: { shipmentId },
-          include: { driver: { select: { id: true, name: true, phone: true } } }
-      });
+    return this.prisma.rafeeqOffer.findMany({
+      where: { shipmentId },
+      include: { driver: { select: { id: true, name: true, phone: true } } },
+    });
   }
 }

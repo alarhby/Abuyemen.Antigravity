@@ -1,4 +1,3 @@
-
 import { Injectable } from '@nestjs/common';
 import { PrismaService } from '../../prisma/prisma.service';
 import { Role, Prisma } from '@prisma/client';
@@ -19,7 +18,9 @@ export class RolesService {
     });
   }
 
-  async create(data: Prisma.RoleCreateInput & { modules?: string[] }): Promise<Role> {
+  async create(
+    data: Prisma.RoleCreateInput & { modules?: string[] },
+  ): Promise<Role> {
     return this.prisma.role.create({
       data,
     });
@@ -27,7 +28,7 @@ export class RolesService {
 
   async update(
     id: string,
-    data: Prisma.RoleUpdateInput & { modules?: string[] }
+    data: Prisma.RoleUpdateInput & { modules?: string[] },
   ): Promise<Role> {
     const { modules, ...rest } = data as Prisma.RoleUpdateInput & {
       modules?: string[];

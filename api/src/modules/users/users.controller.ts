@@ -1,5 +1,14 @@
-
-import { Controller, Get, Post, Patch, Delete, Body, Param, Query, UseGuards } from '@nestjs/common';
+import {
+  Controller,
+  Get,
+  Post,
+  Patch,
+  Delete,
+  Body,
+  Param,
+  Query,
+  UseGuards,
+} from '@nestjs/common';
 import { UsersService } from './users.service';
 import { User } from '@prisma/client';
 import { ModuleAccess } from '../../common/decorators/module-access.decorator';
@@ -34,10 +43,7 @@ export class UsersController {
   }
 
   @Patch(':id')
-  async update(
-    @Param('id') id: string,
-    @Body() data: any,
-  ): Promise<User> {
+  async update(@Param('id') id: string, @Body() data: any): Promise<User> {
     return this.usersService.updateUser({
       where: { id },
       data,

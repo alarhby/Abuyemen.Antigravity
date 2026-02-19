@@ -7,6 +7,6 @@ import { ModuleAccessGuard } from '../common/guards/module-access.guard';
 @Module({
   imports: [PrismaModule],
   controllers: [ContentController],
-  providers: [ContentService, ModuleAccessGuard]
+  providers: [ContentService, ModuleAccessGuard],
 })
 export class ContentModule {}

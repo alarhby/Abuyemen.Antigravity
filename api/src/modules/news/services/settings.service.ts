@@ -44,7 +44,7 @@ export class SettingsService {
     nightInterval?: number;
   }) {
     const updateData: any = { ...data };
-    
+
     if (data.breakingKeywords) {
       updateData.breakingKeywords = JSON.stringify(data.breakingKeywords);
     }
@@ -54,7 +54,9 @@ export class SettingsService {
       update: updateData,
       create: {
         id: 'main',
-        breakingKeywords: JSON.stringify(data.breakingKeywords || ['عاجل', 'هام', 'خطير', 'طارئ']),
+        breakingKeywords: JSON.stringify(
+          data.breakingKeywords || ['عاجل', 'هام', 'خطير', 'طارئ'],
+        ),
         breakingTimeWindow: data.breakingTimeWindow || 30,
         maxBreakingNews: data.maxBreakingNews || 5,
         autoFetchInterval: data.autoFetchInterval || 15,

@@ -13,13 +13,13 @@ import { MODULE_ACCESS_KEY } from '../decorators/module-access.decorator';
 export class ModuleAccessGuard implements CanActivate {
   constructor(
     private readonly reflector: Reflector,
-    private readonly prisma: PrismaService
+    private readonly prisma: PrismaService,
   ) {}
 
   async canActivate(context: ExecutionContext): Promise<boolean> {
     const requiredModules = this.reflector.getAllAndOverride<string[]>(
       MODULE_ACCESS_KEY,
-      [context.getHandler(), context.getClass()]
+      [context.getHandler(), context.getClass()],
     );
 
     if (!requiredModules || requiredModules.length === 0) {
@@ -51,7 +51,7 @@ export class ModuleAccessGuard implements CanActivate {
 
     const modules = (user.roleData as any)?.modules || [];
     const hasAccess = requiredModules.some((moduleKey: string) =>
-      modules.includes(moduleKey)
+      modules.includes(moduleKey),
     );
 
     if (!hasAccess) {

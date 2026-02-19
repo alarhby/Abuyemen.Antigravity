@@ -1,4 +1,13 @@
-import { Controller, Get, Post, Body, Param, Delete, Put, UseGuards } from '@nestjs/common';
+import {
+  Controller,
+  Get,
+  Post,
+  Body,
+  Param,
+  Delete,
+  Put,
+  UseGuards,
+} from '@nestjs/common';
 import { SourcesService } from '../services/sources.service';
 import { FetcherService } from '../services/fetcher.service';
 import { Prisma } from '@prisma/client';
@@ -11,7 +20,7 @@ import { ModuleAccessGuard } from '../../../common/guards/module-access.guard';
 export class SourcesController {
   constructor(
     private readonly sourcesService: SourcesService,
-    private readonly fetcherService: FetcherService
+    private readonly fetcherService: FetcherService,
   ) {}
 
   @Post()
@@ -36,7 +45,10 @@ export class SourcesController {
   }
 
   @Put(':id')
-  update(@Param('id') id: string, @Body() updateSourceDto: Prisma.NewsSourceUpdateInput) {
+  update(
+    @Param('id') id: string,
+    @Body() updateSourceDto: Prisma.NewsSourceUpdateInput,
+  ) {
     return this.sourcesService.update(id, updateSourceDto);
   }
 

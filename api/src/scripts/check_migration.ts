@@ -1,4 +1,3 @@
-
 import { PrismaClient } from '@prisma/client';
 
 const prisma = new PrismaClient();
@@ -9,7 +8,7 @@ async function check() {
   const users = await prisma.user.count();
   const tags = await prisma.tag.count();
   const subs = await prisma.pushSubscription.count();
-  
+
   console.log(`Sources: ${sources}`);
   console.log(`News: ${news}`);
   console.log(`Users: ${users}`);

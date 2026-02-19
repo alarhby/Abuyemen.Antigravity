@@ -20,15 +20,14 @@ export class UsersService {
     // Check if user already exists
     const existingUser = await this.prisma.user.findFirst({
       where: {
-        OR: [
-          { email: dto.email },
-          { phone: dto.phone }
-        ]
-      }
+        OR: [{ email: dto.email }, { phone: dto.phone }],
+      },
     });
 
     if (existingUser) {
-      throw new ConflictException('User with this email or phone already exists');
+      throw new ConflictException(
+        'User with this email or phone already exists',
+      );
     }
 
     // Create user (password is just placeholder for OTP users)
@@ -38,12 +37,15 @@ export class UsersService {
         phone: dto.phone,
         password: dto.password, // Store as-is since OTP handles auth
         name: dto.name,
-        role: dto.role || 'USER'
-      }
+        role: dto.role || 'USER',
+      },
     });
   }
 
-  async findAll(filters?: { role?: string; isMoaqeb?: boolean }): Promise<UserWithoutPassword[]> {
+  async findAll(filters?: {
+    role?: string;
+    isMoaqeb?: boolean;
+  }): Promise<UserWithoutPassword[]> {
     const where: any = {};
     if (filters?.role) where.role = filters.role;
     if (filters?.isMoaqeb !== undefined) where.isMoaqeb = filters.isMoaqeb;
@@ -59,7 +61,7 @@ export class UsersService {
         createdAt: true,
         updatedAt: true,
         isMoaqeb: true,
-      }
+      },
     });
   }
 
@@ -75,8 +77,8 @@ export class UsersService {
         createdAt: true,
         updatedAt: true,
         isMoaqeb: true,
-        password: false
-      }
+        password: false,
+      },
     });
   }
 
@@ -92,8 +94,8 @@ export class UsersService {
         createdAt: true,
         updatedAt: true,
         isMoaqeb: true,
-        password: false
-      }
+        password: false,
+      },
     });
   }
 }

@@ -1,4 +1,10 @@
-import { Controller, Post, Body, Headers, UnauthorizedException } from '@nestjs/common';
+import {
+  Controller,
+  Post,
+  Body,
+  Headers,
+  UnauthorizedException,
+} from '@nestjs/common';
 import { WebhooksService } from './webhooks.service';
 
 @Controller('webhooks')
@@ -12,7 +18,7 @@ export class WebhooksController {
   ) {
     // Verify webhook secret for security
     const expectedSecret = process.env.WEBHOOK_SECRET || 'your-webhook-secret';
-    
+
     if (secret !== expectedSecret) {
       throw new UnauthorizedException('Invalid webhook secret');
     }

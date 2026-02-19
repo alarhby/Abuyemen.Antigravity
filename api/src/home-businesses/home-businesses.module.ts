@@ -4,6 +4,6 @@ import { HomeBusinessesService } from './home-businesses.service';
 
 @Module({
   controllers: [HomeBusinessesController],
-  providers: [HomeBusinessesService]
+  providers: [HomeBusinessesService],
 })
 export class HomeBusinessesModule {}

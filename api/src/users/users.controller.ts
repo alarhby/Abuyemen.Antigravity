@@ -21,7 +21,8 @@ export class UsersController {
     }
     return this.usersService.findAll({
       role,
-      isMoaqeb: isMoaqeb === 'true' ? true : isMoaqeb === 'false' ? false : undefined,
+      isMoaqeb:
+        isMoaqeb === 'true' ? true : isMoaqeb === 'false' ? false : undefined,
     });
   }
 

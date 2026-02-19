@@ -1,13 +1,25 @@
-import { Controller, Get, Post, Body, Patch, Param, Delete, Query, Put, Logger, UseGuards } from '@nestjs/common';
+import {
+  Controller,
+  Get,
+  Post,
+  Body,
+  Patch,
+  Param,
+  Delete,
+  Query,
+  Put,
+  Logger,
+  UseGuards,
+} from '@nestjs/common';
 import { SandrylaService } from './sandryla.service';
-import { 
-  CreateSandrylaProductDto, 
-  UpdateSandrylaProductDto, 
-  CreateSandrylaOrderDto, 
-  UpdateSandrylaOrderStatusDto, 
+import {
+  CreateSandrylaProductDto,
+  UpdateSandrylaProductDto,
+  CreateSandrylaOrderDto,
+  UpdateSandrylaOrderStatusDto,
   UpdateSandrylaSettingsDto,
   CreateSandrylaCategoryDto,
-  UpdateSandrylaCategoryDto
+  UpdateSandrylaCategoryDto,
 } from './dto/sandryla.dto';
 import { ModuleAccess } from '../common/decorators/module-access.decorator';
 import { ModuleAccessGuard } from '../common/guards/module-access.guard';
@@ -15,7 +27,7 @@ import { ModuleAccessGuard } from '../common/guards/module-access.guard';
 @Controller('sandryla')
 export class SandrylaController {
   private readonly logger = new Logger(SandrylaController.name);
-  
+
   constructor(private readonly sandrylaService: SandrylaService) {}
 
   // --- PUBLIC/USER PRODUCT ENDPOINTS ---
@@ -47,7 +59,7 @@ export class SandrylaController {
   getOrder(@Param('id') id: string) {
     return this.sandrylaService.getOrderById(id);
   }
-  
+
   @Patch('orders/:id/payment-proof')
   uploadPaymentProof(@Param('id') id: string, @Body() body: { url: string }) {
     return this.sandrylaService.uploadPaymentProof(id, body.url);
@@ -93,7 +105,10 @@ export class SandrylaController {
   @UseGuards(ModuleAccessGuard)
   @ModuleAccess('SANDRYLA')
   @Put('admin/products/:id')
-  updateProduct(@Param('id') id: string, @Body() dto: UpdateSandrylaProductDto) {
+  updateProduct(
+    @Param('id') id: string,
+    @Body() dto: UpdateSandrylaProductDto,
+  ) {
     return this.sandrylaService.updateProduct(id, dto);
   }
 
@@ -114,7 +129,10 @@ export class SandrylaController {
   @UseGuards(ModuleAccessGuard)
   @ModuleAccess('SANDRYLA')
   @Patch('admin/orders/:id/status')
-  updateOrderStatus(@Param('id') id: string, @Body() dto: UpdateSandrylaOrderStatusDto) {
+  updateOrderStatus(
+    @Param('id') id: string,
+    @Body() dto: UpdateSandrylaOrderStatusDto,
+  ) {
     return this.sandrylaService.updateOrderStatus(id, dto);
   }
 
@@ -137,7 +155,10 @@ export class SandrylaController {
   @UseGuards(ModuleAccessGuard)
   @ModuleAccess('SANDRYLA')
   @Put('admin/categories/:id')
-  updateCategory(@Param('id') id: string, @Body() dto: UpdateSandrylaCategoryDto) {
+  updateCategory(
+    @Param('id') id: string,
+    @Body() dto: UpdateSandrylaCategoryDto,
+  ) {
     return this.sandrylaService.updateCategory(id, dto);
   }
 

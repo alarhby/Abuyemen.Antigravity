@@ -20,11 +20,16 @@ export class SupabaseService {
         });
         console.log('✅ Supabase client initialized successfully');
       } catch (error) {
-        console.error('❌ Failed to initialize Supabase client:', error.message);
+        console.error(
+          '❌ Failed to initialize Supabase client:',
+          error.message,
+        );
         this.client = null;
       }
     } else {
-      console.warn('⚠️ Supabase not configured - SUPABASE_URL or SUPABASE_SERVICE_ROLE_KEY missing');
+      console.warn(
+        '⚠️ Supabase not configured - SUPABASE_URL or SUPABASE_SERVICE_ROLE_KEY missing',
+      );
     }
   }
 
@@ -32,7 +37,11 @@ export class SupabaseService {
     return !!this.client;
   }
 
-  async uploadImage(file: { originalname: string; mimetype: string; buffer: Buffer }) {
+  async uploadImage(file: {
+    originalname: string;
+    mimetype: string;
+    buffer: Buffer;
+  }) {
     if (!this.client) {
       throw new Error('Supabase is not configured');
     }

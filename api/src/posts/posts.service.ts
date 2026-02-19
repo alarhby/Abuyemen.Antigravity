@@ -25,7 +25,7 @@ export class PostsService {
   private async managePromotion(post: any) {
     if (post.isFeatured) {
       const link = `post:${post.internalSlug}`;
-      
+
       const existingPromotion = await this.prisma.promotion.findFirst({
         where: { link },
       });
@@ -33,7 +33,9 @@ export class PostsService {
       const promotionData = {
         title: post.title,
         imageUrl: post.thumbnailUrl || '',
-        description: post.content ? post.content.replace(/[#*_`]/g, '').substring(0, 150) : '',
+        description: post.content
+          ? post.content.replace(/[#*_`]/g, '').substring(0, 150)
+          : '',
         isActive: true,
       };
 
@@ -55,7 +57,14 @@ export class PostsService {
   }
 
   async create(createPostDto: CreatePostDto) {
-    let { thumbnail_url, internal_slug, event_date, is_featured, title, ...rest } = createPostDto;
+    let {
+      thumbnail_url,
+      internal_slug,
+      event_date,
+      is_featured,
+      title,
+      ...rest
+    } = createPostDto;
 
     if (!internal_slug) {
       // Auto-generate slug (ASCII only to avoid encoding issues)
@@ -66,12 +75,12 @@ export class PostsService {
         .replace(/\s+/g, '-')
         .substring(0, 40)
         .replace(/^-+|-+$/g, '');
-      
+
       // Fallback if title is purely non-ASCII
       if (slugBase.length < 2) {
         slugBase = 'post';
       }
-      
+
       internal_slug = `${slugBase}-${Date.now().toString().slice(-6)}`;
     }
 
@@ -99,11 +108,11 @@ export class PostsService {
     }
 
     if (featured !== undefined) {
-        if (typeof featured === 'string') {
-             where.isFeatured = featured === 'true';
-        } else {
-             where.isFeatured = featured;
-        }
+      if (typeof featured === 'string') {
+        where.isFeatured = featured === 'true';
+      } else {
+        where.isFeatured = featured;
+      }
     }
 
     if (q) {
@@ -120,7 +129,7 @@ export class PostsService {
       },
     });
 
-    return posts.map(post => this.transformPost(post));
+    return posts.map((post) => this.transformPost(post));
   }
 
   async findOne(id: string) {
@@ -148,17 +157,21 @@ export class PostsService {
   }
 
   async update(id: string, updatePostDto: UpdatePostDto) {
-    const { thumbnail_url, internal_slug, event_date, is_featured, ...rest } = updatePostDto;
+    const { thumbnail_url, internal_slug, event_date, is_featured, ...rest } =
+      updatePostDto;
 
     const data: any = { ...rest };
-    
+
     if (thumbnail_url !== undefined) data.thumbnailUrl = thumbnail_url;
     if (internal_slug !== undefined) data.internalSlug = internal_slug;
-    if (event_date !== undefined) data.eventDate = event_date ? new Date(event_date) : null;
+    if (event_date !== undefined)
+      data.eventDate = event_date ? new Date(event_date) : null;
     if (is_featured !== undefined) data.isFeatured = is_featured;
 
     // Remove undefined values
-    Object.keys(data).forEach(key => data[key] === undefined && delete data[key]);
+    Object.keys(data).forEach(
+      (key) => data[key] === undefined && delete data[key],
+    );
 
     try {
       const post = await this.prisma.post.update({

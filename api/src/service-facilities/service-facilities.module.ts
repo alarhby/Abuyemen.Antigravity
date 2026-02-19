@@ -4,6 +4,6 @@ import { ServiceFacilitiesService } from './service-facilities.service';
 
 @Module({
   controllers: [ServiceFacilitiesController],
-  providers: [ServiceFacilitiesService]
+  providers: [ServiceFacilitiesService],
 })
 export class ServiceFacilitiesModule {}

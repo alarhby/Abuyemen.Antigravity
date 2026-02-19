@@ -25,25 +25,25 @@ export class RafeeqController {
   // --- VEHICLES ---
   @Post('vehicles')
   createVehicle(@Body() body: any) {
-      const { userId, ...data } = body;
-      return this.rafeeqService.createVehicle(userId, data);
+    const { userId, ...data } = body;
+    return this.rafeeqService.createVehicle(userId, data);
   }
 
   @Get('vehicles')
   getMyVehicles(@Query('userId') userId: string) {
-      return this.rafeeqService.getMyVehicles(userId);
+    return this.rafeeqService.getMyVehicles(userId);
   }
 
   // --- SHIPMENTS ---
   @Post('shipments')
   createShipment(@Body() body: any) {
-      const { userId, ...data } = body;
-      return this.rafeeqService.createShipment(userId, data);
+    const { userId, ...data } = body;
+    return this.rafeeqService.createShipment(userId, data);
   }
 
   @Get('shipments')
   findAllShipments(@Query() query: any) {
-      return this.rafeeqService.findAllShipments(query);
+    return this.rafeeqService.findAllShipments(query);
   }
 
   @Get('my-shipments')
@@ -54,12 +54,12 @@ export class RafeeqController {
   // --- OFFERS ---
   @Post('offers')
   createOffer(@Body() body: any) {
-      const { driverId, shipmentId, ...data } = body;
-      return this.rafeeqService.createOffer(driverId, shipmentId, data);
+    const { driverId, shipmentId, ...data } = body;
+    return this.rafeeqService.createOffer(driverId, shipmentId, data);
   }
 
   @Get('shipments/:id/offers')
   getOffers(@Param('id') id: string) {
-      return this.rafeeqService.getOffersForShipment(id);
+    return this.rafeeqService.getOffersForShipment(id);
   }
 }
