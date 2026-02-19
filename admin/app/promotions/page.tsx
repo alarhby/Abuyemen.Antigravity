@@ -62,11 +62,11 @@ const itemVariants = {
 
 const promotionSchema = z.object({
   title: z.string().min(2, "العنوان يجب أن يكون حرفين على الأقل"),
-  description: z.string().optional().or(z.literal("")),
+  description: z.string().optional(),
   imageUrl: z.string().url("رابط الصورة يجب أن يكون صحيحاً"),
   link: z.string().min(1, "الرابط أو معرف الشاشة مطلوب"),
   isActive: z.boolean(),
-  order: z.number().int().default(0),
+  order: z.number().int(),
 });
 
 type PromotionFormValues = z.infer<typeof promotionSchema>;

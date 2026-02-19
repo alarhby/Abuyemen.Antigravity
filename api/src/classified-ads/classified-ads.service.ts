@@ -445,9 +445,9 @@ export class ClassifiedAdsService {
   async addToFavorites(adId: string, userId: string) {
     // 1. Check existence and status
     const ad = await this.prisma.classifiedAd.findUnique({
-      where: { id: adId }
+      where: { id: adId },
     });
-    
+
     if (!ad || ad.status !== AdStatus.ACTIVE) {
       throw new NotFoundException('Ad not found or not active');
     }
@@ -455,12 +455,12 @@ export class ClassifiedAdsService {
     try {
       return await this.prisma.$transaction(async (tx) => {
         const fav = await tx.adFavorite.create({
-          data: { adId, userId }
+          data: { adId, userId },
         });
 
         await tx.classifiedAd.update({
           where: { id: adId },
-          data: { favoriteCount: { increment: 1 } }
+          data: { favoriteCount: { increment: 1 } },
         });
 
         // Attach the ad manually to avoid an extra join in the create operation
@@ -468,7 +468,10 @@ export class ClassifiedAdsService {
       });
     } catch (error) {
       // Only swallow if it's a unique constraint violation (P2002)
-      if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2002') {
+      if (
+        error instanceof Prisma.PrismaClientKnownRequestError &&
+        error.code === 'P2002'
+      ) {
         return null;
       }
       // Re-throw everything else (DB connection, FK violations, etc.)
