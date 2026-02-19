@@ -310,8 +310,11 @@ export class ClassifiedAdsService {
       contactWhatsApp: data.contactWhatsApp,
       showPhone: data.showPhone,
       showWhatsApp: data.showWhatsApp,
-      category: data.categoryId ? { connect: { id: data.categoryId } } : undefined
     };
+
+    if (data.categoryId) {
+      updateData.category = { connect: { id: data.categoryId } };
+    }
 
     return this.prisma.$transaction(async (tx) => {
       // Handle images update
