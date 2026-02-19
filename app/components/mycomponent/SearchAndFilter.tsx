@@ -21,6 +21,7 @@ interface SearchAndFilterProps {
   onReset: () => void;
   onApply: () => void;
   children: React.ReactNode;
+  additionalAction?: React.ReactNode;
 }
 
 export const SearchAndFilter: React.FC<SearchAndFilterProps> = ({
@@ -32,12 +33,14 @@ export const SearchAndFilter: React.FC<SearchAndFilterProps> = ({
   setFilterVisible,
   onReset,
   onApply,
-  children
+  children,
+  additionalAction
 }) => {
   return (
     <>
       {/* Search Bar & Filter Button */}
       <View style={styles.searchContainer}>
+        {additionalAction}
         <TouchableOpacity style={styles.filterButton} onPress={() => {
             setFilterVisible(true);
             Keyboard.dismiss();

@@ -135,7 +135,7 @@ export default function SouqAlmalahCartPage() {
         <TouchableOpacity onPress={() => router.back()}>
           <Ionicons name="arrow-forward" size={24} color="#374151" />
         </TouchableOpacity>
-        <Text style={styles.headerTitle}>سلة التسوق ({cart.length})</Text>
+        <Text style={styles.headerTitle}>سلة التسوق ({cart.length}) منتجات</Text>
         <TouchableOpacity onPress={() => {
           if (Platform.OS === 'web') {
             if (window.confirm('هل أنت متأكد من حذف جميع المنتجات؟')) {
@@ -161,10 +161,10 @@ export default function SouqAlmalahCartPage() {
             <Image source={{ uri: item.image }} style={styles.itemImage} />
             <View style={styles.itemInfo}>
               <View style={styles.itemHeader}>
+                <Text style={styles.itemName} numberOfLines={1}>{item.name}</Text>
                 <TouchableOpacity onPress={() => handleRemove(item.productId)}>
                   <Ionicons name="trash-outline" size={20} color="#EF4444" />
                 </TouchableOpacity>
-                <Text style={styles.itemName} numberOfLines={1}>{item.name}</Text>
               </View>
               <Text style={styles.itemSize}>المقاس: {item.size}</Text>
               

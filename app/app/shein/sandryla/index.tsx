@@ -10,7 +10,8 @@ import {
   SafeAreaView, 
   Dimensions,
   TextInput,
-  FlatList
+  FlatList,
+  Switch
 } from 'react-native';
 import { useRouter, useFocusEffect } from 'expo-router';
 import { Ionicons, MaterialCommunityIcons } from '@expo/vector-icons';
@@ -18,6 +19,7 @@ import { sandrylaService, SandrylaProduct } from '../../../src/services/sandryla
 import { cartStore } from './CartStore';
 import { authService } from '../../../src/services/auth';
 import { BottomNav } from '../../../components/mycomponent/BottomNav';
+import { SearchAndFilter } from '../../../components/mycomponent/SearchAndFilter';
 
 const { width } = Dimensions.get('window');
 const COLUMN_WIDTH = (width - 48) / 2;
@@ -30,6 +32,16 @@ export default function SandrylaCatalogPage() {
   const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
   const [totalCartQuantity, setTotalCartQuantity] = useState(0);
   const [isLoggedIn, setIsLoggedIn] = useState(false);
+
+  // Filter states
+  const [filterVisible, setFilterVisible] = useState(false);
+  const [minPrice, setMinPrice] = useState('');
+  const [maxPrice, setMaxPrice] = useState('');
+  const [onlyInStock, setOnlyInStock] = useState(false);
+  const [tempMinPrice, setTempMinPrice] = useState('');
+  const [tempMaxPrice, setTempMaxPrice] = useState('');
+  const [tempOnlyInStock, setTempOnlyInStock] = useState(false);
+  const [tempCategory, setTempCategory] = useState<string | null>(null);
 
   useEffect(() => {
     fetchProducts();
@@ -67,11 +79,36 @@ export default function SandrylaCatalogPage() {
 
   const categories = ['الكل', ...new Set(products.map(p => p.category))];
 
+  const handleResetFilters = () => {
+    setTempMinPrice('');
+    setTempMaxPrice('');
+    setTempOnlyInStock(false);
+    setTempCategory(null);
+  };
+
+  const handleApplyFilters = () => {
+    setMinPrice(tempMinPrice);
+    setMaxPrice(tempMaxPrice);
+    setOnlyInStock(tempOnlyInStock);
+    setSelectedCategory(tempCategory);
+    setFilterVisible(false);
+  };
+
   const filteredProducts = products.filter(p => {
     const matchesSearch = p.name.toLowerCase().includes(searchQuery.toLowerCase()) || 
                          p.description?.toLowerCase().includes(searchQuery.toLowerCase());
     const matchesCategory = !selectedCategory || selectedCategory === 'الكل' || p.category === selectedCategory;
-    return matchesSearch && matchesCategory;
+    
+    // Price filter
+    const price = Number(p.price);
+    const min = minPrice ? Number(minPrice) : 0;
+    const max = maxPrice ? Number(maxPrice) : Infinity;
+    const matchesPrice = price >= min && price <= max;
+
+    // Stock filter
+    const matchesStock = !onlyInStock || p.quantity > 0;
+
+    return matchesSearch && matchesCategory && matchesPrice && matchesStock;
   });
 
   const renderProduct = ({ item }: { item: SandrylaProduct }) => (
@@ -106,35 +143,88 @@ export default function SandrylaCatalogPage() {
 
   return (
     <SafeAreaView style={styles.container}>
-      {/* Header */}
-      <View style={styles.header}>
-        <TouchableOpacity style={styles.backButton} onPress={() => router.back()}>
-          <Ionicons name="arrow-forward" size={24} color="#374151" />
-        </TouchableOpacity>
-        <Text style={styles.headerTitle}>متجر Sandryla</Text>
-        <TouchableOpacity style={styles.cartButton} onPress={() => router.push('/shein/sandryla/cart')}>
-          <Ionicons name="cart-outline" size={26} color="#374151" />
-          {totalCartQuantity > 0 && (
-            <View style={styles.cartBadge}>
-              <Text style={styles.cartBadgeText}>{totalCartQuantity}</Text>
-            </View>
-          )}
-        </TouchableOpacity>
-      </View>
-
-      {/* Search Bar */}
-      <View style={styles.searchContainer}>
-        <View style={styles.searchBox}>
-          <Ionicons name="search-outline" size={20} color="#9CA3AF" />
-          <TextInput
-            style={styles.searchInput}
-            placeholder="ابحث عن ملابس، أحذية..."
-            value={searchQuery}
-            onChangeText={setSearchQuery}
-            textAlign="right"
-          />
+      {/* Search and Filters */}
+      <SearchAndFilter
+        searchQuery={searchQuery}
+        onSearchChange={setSearchQuery}
+        onSearchSubmit={() => {}} // Search is live
+        placeholder="ابحث عن ملابس، أحذية..."
+        filterVisible={filterVisible}
+        setFilterVisible={setFilterVisible}
+        onReset={handleResetFilters}
+        onApply={handleApplyFilters}
+        additionalAction={
+          <TouchableOpacity 
+            style={styles.cartCircleButton} 
+            onPress={() => router.push('/shein/sandryla/cart')}
+          >
+            <Ionicons name="cart-outline" size={26} color="#fff" />
+            {totalCartQuantity > 0 && (
+              <View style={styles.cartCircleBadge}>
+                <Text style={styles.cartBadgeText}>{totalCartQuantity}</Text>
+              </View>
+            )}
+          </TouchableOpacity>
+        }
+      >
+        <View style={styles.filterSection}>
+          <Text style={styles.filterLabel}>التصنيفات</Text>
+          <View style={styles.filterGrid}>
+            {categories.map(cat => (
+              <TouchableOpacity 
+                key={cat} 
+                style={[
+                  styles.filterGridItem, 
+                  tempCategory === cat && styles.activeFilterGridItem
+                ]}
+                onPress={() => setTempCategory(cat)}
+              >
+                <Text style={[
+                  styles.filterGridText, 
+                  tempCategory === cat && styles.activeFilterGridText
+                ]}>
+                  {cat}
+                </Text>
+              </TouchableOpacity>
+            ))}
+          </View>
         </View>
-      </View>
+
+        <View style={styles.filterSection}>
+          <Text style={styles.filterLabel}>نطاق السعر</Text>
+          <View style={styles.priceInputsRow}>
+            <TextInput
+              style={styles.priceInput}
+              placeholder="إلى"
+              keyboardType="numeric"
+              value={tempMaxPrice}
+              onChangeText={setTempMaxPrice}
+              textAlign="right"
+            />
+            <View style={styles.priceDash} />
+            <TextInput
+              style={styles.priceInput}
+              placeholder="من"
+              keyboardType="numeric"
+              value={tempMinPrice}
+              onChangeText={setTempMinPrice}
+              textAlign="right"
+            />
+          </View>
+        </View>
+
+        <View style={styles.filterSection}>
+          <View style={styles.switchRow}>
+            <Switch
+              value={tempOnlyInStock}
+              onValueChange={setTempOnlyInStock}
+              trackColor={{ false: "#D1D5DB", true: "#D1FAE5" }}
+              thumbColor={tempOnlyInStock ? "#10B981" : "#F3F4F6"}
+            />
+            <Text style={styles.filterLabel}>المتوفر في المخزن فقط</Text>
+          </View>
+        </View>
+      </SearchAndFilter>
 
       {/* Categories */}
       <View style={styles.categoriesContainer}>
@@ -191,22 +281,25 @@ export default function SandrylaCatalogPage() {
 
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: '#fff' },
-  header: {
-    flexDirection: 'row-reverse',
-    justifyContent: 'space-between',
+  
+  cartCircleButton: {
+    width: 56,
+    height: 56,
+    borderRadius: 28,
+    backgroundColor: '#374151',
+    justifyContent: 'center',
     alignItems: 'center',
-    paddingHorizontal: 16,
-    height: 60,
-    borderBottomWidth: 1,
-    borderBottomColor: '#F3F4F6',
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.1,
+    shadowRadius: 4,
+    elevation: 2,
+    position: 'relative',
   },
-  backButton: { padding: 4 },
-  headerTitle: { fontSize: 18, fontWeight: 'bold', color: '#111827' },
-  cartButton: { padding: 4, position: 'relative' },
-  cartBadge: {
+  cartCircleBadge: {
     position: 'absolute',
-    top: -2,
-    right: -2,
+    top: 10,
+    right: 10,
     backgroundColor: '#EF4444',
     borderRadius: 10,
     minWidth: 18,
@@ -214,23 +307,76 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
     paddingHorizontal: 4,
+    borderWidth: 2,
+    borderColor: '#374151',
   },
   cartBadgeText: {
     color: '#fff',
-    fontSize: 10,
+    fontSize: 9,
     fontWeight: 'bold',
   },
   
-  searchContainer: { padding: 16 },
-  searchBox: {
-    flexDirection: 'row-reverse',
-    alignItems: 'center',
-    backgroundColor: '#F3F4F6',
-    borderRadius: 12,
-    paddingHorizontal: 12,
-    height: 45,
+  searchContainer: { padding: 0 },
+
+  filterSection: { marginBottom: 24 },
+  filterLabel: {
+    fontSize: 16,
+    fontWeight: 'bold',
+    color: '#374151',
+    marginBottom: 12,
+    textAlign: 'right',
   },
-  searchInput: { flex: 1, marginRight: 8, fontSize: 14, color: '#111827' },
+  filterGrid: {
+    flexDirection: 'row-reverse',
+    flexWrap: 'wrap',
+    gap: 8,
+  },
+  filterGridItem: {
+    paddingHorizontal: 16,
+    paddingVertical: 8,
+    borderRadius: 12,
+    backgroundColor: '#F3F4F6',
+    borderWidth: 1,
+    borderColor: '#E5E7EB',
+  },
+  activeFilterGridItem: {
+    backgroundColor: '#D1FAE5',
+    borderColor: '#10B981',
+  },
+  filterGridText: {
+    fontSize: 14,
+    color: '#4B5563',
+  },
+  activeFilterGridText: {
+    color: '#10B981',
+    fontWeight: 'bold',
+  },
+  priceInputsRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+  },
+  priceInput: {
+    flex: 1,
+    height: 48,
+    backgroundColor: '#F9FAFB',
+    borderRadius: 12,
+    borderWidth: 1,
+    borderColor: '#E5E7EB',
+    paddingHorizontal: 16,
+    fontSize: 14,
+    color: '#111827',
+  },
+  priceDash: {
+    width: 12,
+    height: 1,
+    backgroundColor: '#9CA3AF',
+  },
+  switchRow: {
+    flexDirection: 'row-reverse',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+  },
 
   categoriesContainer: { paddingBottom: 8 },
   categoriesScroll: { paddingHorizontal: 16 },

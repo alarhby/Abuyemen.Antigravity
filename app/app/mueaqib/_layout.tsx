@@ -5,15 +5,7 @@ export default function MueaqibLayout() {
   return (
     <Stack
       screenOptions={{
-        headerStyle: {
-          backgroundColor: theme.colors.primary,
-        },
-        headerTintColor: '#fff',
-        headerTitleStyle: {
-          fontWeight: 'bold',
-          fontFamily: 'Cairo-Bold', // Assuming Cairo font is used
-        },
-        headerTitleAlign: 'center',
+        headerShown: false,
         contentStyle: {
           backgroundColor: '#f3f4f6', // gray-100
         },

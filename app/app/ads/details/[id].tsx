@@ -361,15 +361,17 @@ ${appUrl}
       <View style={styles.bottomBar}>
         <View style={styles.actionButtons}>
           <TouchableOpacity 
-            style={styles.whatsappButton}
+            style={[styles.whatsappButton, !ad.contactWhatsApp && styles.disabledButton]}
             onPress={() => handleContact('whatsapp')}
+            disabled={!ad.contactWhatsApp}
           >
             <Ionicons name="logo-whatsapp" size={28} color="#fff" />
           </TouchableOpacity>
 
           <TouchableOpacity 
-            style={styles.callButton}
+            style={[styles.callButton, !ad.contactPhone && styles.disabledButton]}
             onPress={() => handleContact('phone')}
+            disabled={!ad.contactPhone}
           >
             <Ionicons name="call" size={20} color="#fff" />
             <Text style={styles.callButtonText}>اتصال</Text>
@@ -480,7 +482,7 @@ const styles = StyleSheet.create({
   },
   paginationContainer: {
     position: 'absolute',
-    bottom: 20,
+    bottom: 40,
     left: 0,
     right: 0,
     flexDirection: 'row',
@@ -829,6 +831,11 @@ const styles = StyleSheet.create({
     fontSize: 16,
     fontWeight: 'bold',
     color: '#fff',
+  },
+  disabledButton: {
+    backgroundColor: '#9CA3AF',
+    shadowOpacity: 0,
+    elevation: 0,
   },
   // Mobile Design Styles
   mobileGridContainer: {
