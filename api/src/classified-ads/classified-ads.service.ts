@@ -443,28 +443,37 @@ export class ClassifiedAdsService {
   // ==================== FAVORITES ====================
 
   async addToFavorites(adId: string, userId: string) {
-    // Verify ad exists and is active
-    const ad = await this.prisma.classifiedAd.findFirst({
-      where: { id: adId, status: AdStatus.ACTIVE },
+    // 1. Check existence and status
+    const ad = await this.prisma.classifiedAd.findUnique({
+      where: { id: adId }
     });
-    if (!ad) throw new NotFoundException('Ad not found or not active');
+    
+    if (!ad || ad.status !== AdStatus.ACTIVE) {
+      throw new NotFoundException('Ad not found or not active');
+    }
 
-    return this.prisma.$transaction(async (tx) => {
-      const fav = await tx.adFavorite.create({
-        data: { adId, userId },
-        include: { ad: true },
+    try {
+      return await this.prisma.$transaction(async (tx) => {
+        const fav = await tx.adFavorite.create({
+          data: { adId, userId }
+        });
+
+        await tx.classifiedAd.update({
+          where: { id: adId },
+          data: { favoriteCount: { increment: 1 } }
+        });
+
+        // Attach the ad manually to avoid an extra join in the create operation
+        return { ...fav, ad };
       });
-
-      await tx.classifiedAd.update({
-        where: { id: adId },
-        data: { favoriteCount: { increment: 1 } },
-      });
-
-      return fav;
-    }).catch(() => {
-      // Already favorited
-      return null;
-    });
+    } catch (error) {
+      // Only swallow if it's a unique constraint violation (P2002)
+      if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2002') {
+        return null;
+      }
+      // Re-throw everything else (DB connection, FK violations, etc.)
+      throw error;
+    }
   }
 
   async removeFromFavorites(adId: string, userId: string) {
