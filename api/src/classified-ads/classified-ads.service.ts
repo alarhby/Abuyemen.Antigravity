@@ -140,7 +140,7 @@ export class ClassifiedAdsService {
             take: 1
           },
           _count: {
-            select: { favorites: true }
+            select: { favorites: true, comments: true }
           }
         },
         orderBy: [
@@ -183,7 +183,7 @@ export class ClassifiedAdsService {
           orderBy: { order: 'asc' }
         },
         _count: {
-          select: { favorites: true }
+          select: { favorites: true, comments: true }
         }
       }
     });

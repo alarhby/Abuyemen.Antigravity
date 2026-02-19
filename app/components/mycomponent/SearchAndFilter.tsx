@@ -173,6 +173,7 @@ const styles = StyleSheet.create({
     fontSize: 20,
     fontWeight: 'bold',
     color: '#1F2937',
+    textAlign: 'center',
   },
   modalBody: {
     flex: 1,

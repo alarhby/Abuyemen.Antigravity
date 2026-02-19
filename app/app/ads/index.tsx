@@ -286,6 +286,10 @@ export default function AdsPage() {
             <Ionicons name="eye-outline" size={12} color="#6B7280" />
             <Text style={styles.adViewsText}>{item.viewCount}</Text>
           </View>
+          <View style={styles.adComments}>
+            <Ionicons name="chatbubble-outline" size={12} color="#6B7280" />
+            <Text style={styles.adCommentsText}>{item._count?.comments || 0}</Text>
+          </View>
         </View>
       </View>
     </TouchableOpacity>
@@ -332,6 +336,10 @@ export default function AdsPage() {
           <View style={styles.adListStats}>
             <Ionicons name="eye-outline" size={14} color="#6B7280" />
             <Text style={styles.adListStatsText}>{item.viewCount}</Text>
+          </View>
+          <View style={styles.adListStats}>
+            <Ionicons name="chatbubble-outline" size={14} color="#6B7280" />
+            <Text style={styles.adListStatsText}>{item._count?.comments || 0}</Text>
           </View>
         </View>
       </View>
@@ -391,31 +399,12 @@ export default function AdsPage() {
 
   return (
     <SafeAreaView style={styles.container} edges={['top']}>
-      {/* Header */}
-      <View style={styles.header}>
-        <TouchableOpacity onPress={() => router.back()} style={styles.backButton}>
-          <Ionicons name="chevron-forward" size={28} color="#1F2937" />
-        </TouchableOpacity>
-        <Text style={styles.headerTitle}>السوق المبوب</Text>
-        <TouchableOpacity 
-          style={styles.myAdsButton}
-          onPress={() => {
-            if (user) {
-              router.push('/ads/my-ads');
-            } else {
-              router.push('/signin');
-            }
-          }}
-        >
-          <Ionicons name="list" size={24} color="#10B981" />
-        </TouchableOpacity>
-      </View>
 
       <SearchAndFilter
         searchQuery={searchQuery}
         onSearchChange={setSearchQuery}
         onSearchSubmit={handleSearch}
-        placeholder="ابحث عن سيارات، عقارات، إلكترونيات..."
+        placeholder="ابحث عن اي شي..."
         filterVisible={showFilter}
         setFilterVisible={setShowFilter}
         onReset={handleResetFilters}
@@ -748,6 +737,16 @@ const styles = StyleSheet.create({
     color: '#6B7280',
     marginLeft: 4,
   },
+  adComments: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginLeft: 8,
+  },
+  adCommentsText: {
+    fontSize: 11,
+    color: '#6B7280',
+    marginLeft: 4,
+  },
   // List View Styles
   adListItem: {
     flexDirection: 'row',
@@ -882,7 +881,7 @@ const styles = StyleSheet.create({
     color: '#374151',
     marginBottom: 12,
     marginTop: 8,
-    textAlign: 'right',
+    textAlign: 'center',
   },
   citiesFilterList: {
     gap: 8,

@@ -11,6 +11,13 @@ interface OTPInputProps {
 export const OTPInput: React.FC<OTPInputProps> = ({ length, value, onChange, error }) => {
   const inputRef = useRef<TextInput>(null);
   const [isFocused, setIsFocused] = useState(false);
+  
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      inputRef.current?.focus();
+    }, 100);
+    return () => clearTimeout(timer);
+  }, []);
 
   const handlePress = () => {
     inputRef.current?.focus();
@@ -20,6 +27,7 @@ export const OTPInput: React.FC<OTPInputProps> = ({ length, value, onChange, err
     <View style={styles.container}>
       <TextInput
         ref={inputRef}
+        autoFocus={true}
         style={styles.hiddenInput}
         value={value}
         onChangeText={(text) => {

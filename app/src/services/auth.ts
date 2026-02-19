@@ -207,7 +207,8 @@ class AuthService {
       const response = await fetch(`${API_URL}/users?phone=${encodeURIComponent(formattedPhone)}`);
       if (response.ok) {
         const users = await response.json();
-        return users && users.length > 0;
+        // Strict check: Ensure one of the returned users has the EXACT phone number
+        return Array.isArray(users) && users.some((u: any) => this.formatPhoneNumber(u.phone) === formattedPhone);
       }
       return false;
     } catch (error) {
@@ -240,23 +241,28 @@ class AuthService {
         if (response.ok) {
           const users = await response.json();
           
-          if (users && users.length > 0) {
-            const dbUser = users[0];
-            const country = this.detectCountry(phone);
+          if (users && Array.isArray(users)) {
+            // STRICT FILTER (Client-side fix for potential API broad search)
+            // Find the user that actually matches the phone number
+            const dbUser = users.find((u: any) => this.formatPhoneNumber(u.phone) === formattedPhone);
             
-            const user: User = {
-              id: dbUser.id,
-              name: dbUser.name,
-              phone: dbUser.phone,
-              country: country || 'saudi',
-              createdAt: dbUser.createdAt,
-            };
-            
-            await AsyncStorage.setItem('user', JSON.stringify(user));
-            await AsyncStorage.setItem('isAuthenticated', 'true');
-            this.currentUser = user;
-            
-            return { success: true, user };
+            if (dbUser) {
+              const country = this.detectCountry(phone);
+              
+              const user: User = {
+                id: dbUser.id,
+                name: dbUser.name,
+                phone: dbUser.phone,
+                country: country || 'saudi',
+                createdAt: dbUser.createdAt,
+              };
+              
+              await AsyncStorage.setItem('user', JSON.stringify(user));
+              await AsyncStorage.setItem('isAuthenticated', 'true');
+              this.currentUser = user;
+              
+              return { success: true, user };
+            }
           }
         }
       } catch (error) {
@@ -270,7 +276,7 @@ class AuthService {
         const user: User = JSON.parse(storedUser);
         
         // Check if phone matches
-        if (user.phone === formattedPhone) {
+        if (this.formatPhoneNumber(user.phone) === formattedPhone) {
           await AsyncStorage.setItem('isAuthenticated', 'true');
           this.currentUser = user;
           return { success: true, user };

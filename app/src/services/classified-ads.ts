@@ -52,7 +52,7 @@ export interface ClassifiedAd {
     phone: string | null;
   };
   images: AdImage[];
-  _count?: { favorites: number };
+  _count?: { favorites: number; comments: number };
 }
 
 export interface CreateAdData {
