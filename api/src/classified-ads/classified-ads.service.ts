@@ -1,4 +1,8 @@
-import { Injectable, NotFoundException, BadRequestException } from '@nestjs/common';
+import {
+  Injectable,
+  NotFoundException,
+  BadRequestException,
+} from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 import { AdStatus, ReportStatus, Prisma } from '@prisma/client';
 
@@ -14,10 +18,10 @@ export class ClassifiedAdsService {
       where,
       include: {
         _count: {
-          select: { ads: { where: { status: AdStatus.ACTIVE } } }
-        }
+          select: { ads: { where: { status: AdStatus.ACTIVE } } },
+        },
       },
-      orderBy: { order: 'asc' }
+      orderBy: { order: 'asc' },
     });
   }
 
@@ -27,9 +31,9 @@ export class ClassifiedAdsService {
       include: {
         children: true,
         _count: {
-          select: { ads: { where: { status: AdStatus.ACTIVE } } }
-        }
-      }
+          select: { ads: { where: { status: AdStatus.ACTIVE } } },
+        },
+      },
     });
     if (!category) throw new NotFoundException('Category not found');
     return category;
@@ -46,25 +50,28 @@ export class ClassifiedAdsService {
     return this.prisma.adCategory.create({ data });
   }
 
-  async updateCategory(id: string, data: Partial<{
-    nameAr: string;
-    nameEn: string;
-    icon: string;
-    color: string;
-    order: number;
-    isActive: boolean;
-    parentId: string;
-  }>) {
+  async updateCategory(
+    id: string,
+    data: Partial<{
+      nameAr: string;
+      nameEn: string;
+      icon: string;
+      color: string;
+      order: number;
+      isActive: boolean;
+      parentId: string;
+    }>,
+  ) {
     return this.prisma.adCategory.update({
       where: { id },
-      data
+      data,
     });
   }
 
   async deleteCategory(id: string) {
     // Check if category has ads
     const adsCount = await this.prisma.classifiedAd.count({
-      where: { categoryId: id }
+      where: { categoryId: id },
     });
     if (adsCount > 0) {
       throw new BadRequestException('Cannot delete category with existing ads');
@@ -87,7 +94,8 @@ export class ClassifiedAdsService {
     limit?: number;
   }) {
     const { page = 1, limit = 20, ...filterData } = filters;
-    const skip = (page - 1) * limit;
+    const page_num = Math.max(1, page);
+    const skip = (page_num - 1) * limit;
 
     const where: Prisma.ClassifiedAdWhereInput = {};
 
@@ -109,19 +117,23 @@ export class ClassifiedAdsService {
     if (filterData.isFeatured !== undefined) {
       where.isFeatured = filterData.isFeatured;
     }
-    if (filterData.minPrice !== undefined || filterData.maxPrice !== undefined) {
-      where.price = {};
+    if (
+      filterData.minPrice !== undefined ||
+      filterData.maxPrice !== undefined
+    ) {
+      const priceFilter: Prisma.FloatNullableFilter = {};
       if (filterData.minPrice !== undefined) {
-        where.price.gte = filterData.minPrice;
+        priceFilter.gte = filterData.minPrice;
       }
       if (filterData.maxPrice !== undefined) {
-        where.price.lte = filterData.maxPrice;
+        priceFilter.lte = filterData.maxPrice;
       }
+      where.price = priceFilter;
     }
     if (filterData.search) {
       where.OR = [
         { title: { contains: filterData.search, mode: 'insensitive' } },
-        { description: { contains: filterData.search, mode: 'insensitive' } }
+        { description: { contains: filterData.search, mode: 'insensitive' } },
       ];
     }
 
@@ -130,37 +142,34 @@ export class ClassifiedAdsService {
         where,
         include: {
           category: {
-            select: { id: true, nameAr: true, nameEn: true, icon: true }
+            select: { id: true, nameAr: true, nameEn: true, icon: true },
           },
           user: {
-            select: { id: true, name: true, phone: true }
+            select: { id: true, name: true, phone: true },
           },
           images: {
             orderBy: { order: 'asc' },
-            take: 1
+            take: 1,
           },
           _count: {
-            select: { favorites: true, comments: true }
-          }
+            select: { favorites: true, comments: true },
+          },
         },
-        orderBy: [
-          { isFeatured: 'desc' },
-          { createdAt: 'desc' }
-        ],
+        orderBy: [{ isFeatured: 'desc' }, { createdAt: 'desc' }],
         skip,
-        take: limit
+        take: limit,
       }),
-      this.prisma.classifiedAd.count({ where })
+      this.prisma.classifiedAd.count({ where }),
     ]);
 
     return {
       ads,
       pagination: {
-        page,
+        page: page_num,
         limit,
         total,
-        totalPages: Math.ceil(total / limit)
-      }
+        totalPages: Math.ceil(total / limit),
+      },
     };
   }
 
@@ -168,7 +177,7 @@ export class ClassifiedAdsService {
     if (incrementView) {
       await this.prisma.classifiedAd.update({
         where: { id },
-        data: { viewCount: { increment: 1 } }
+        data: { viewCount: { increment: 1 } },
       });
     }
 
@@ -177,39 +186,42 @@ export class ClassifiedAdsService {
       include: {
         category: true,
         user: {
-          select: { id: true, name: true, phone: true, createdAt: true }
+          select: { id: true, name: true, phone: true, createdAt: true },
         },
         images: {
-          orderBy: { order: 'asc' }
+          orderBy: { order: 'asc' },
         },
         _count: {
-          select: { favorites: true, comments: true }
-        }
-      }
+          select: { favorites: true, comments: true },
+        },
+      },
     });
 
     if (!ad) throw new NotFoundException('Ad not found');
     return ad;
   }
 
-  async createAd(userId: string, data: {
-    categoryId: string;
-    title: string;
-    description: string;
-    price?: number;
-    currency?: string;
-    isNegotiable?: boolean;
-    city: string;
-    district?: string;
-    contactPhone?: string;
-    contactWhatsApp?: string;
-    showPhone?: boolean;
-    showWhatsApp?: boolean;
-    images?: string[];
-  }) {
+  async createAd(
+    userId: string,
+    data: {
+      categoryId: string;
+      title: string;
+      description: string;
+      price?: number;
+      currency?: string;
+      isNegotiable?: boolean;
+      city: string;
+      district?: string;
+      contactPhone?: string;
+      contactWhatsApp?: string;
+      showPhone?: boolean;
+      showWhatsApp?: boolean;
+      images?: string[];
+    },
+  ) {
     // Verify category exists
     const category = await this.prisma.adCategory.findUnique({
-      where: { id: data.categoryId }
+      where: { id: data.categoryId },
     });
     if (!category) throw new NotFoundException('Category not found');
 
@@ -223,7 +235,7 @@ export class ClassifiedAdsService {
         password: 'temp_password',
         name: 'مستخدم جديد',
         phone: data.contactPhone || null,
-      }
+      },
     });
 
     const ad = await this.prisma.classifiedAd.create({
@@ -243,36 +255,43 @@ export class ClassifiedAdsService {
         showWhatsApp: data.showWhatsApp ?? true,
         status: AdStatus.ACTIVE,
         images: {
-          create: data.images?.map((url, index) => ({
-            url,
-            order: index
-          })) || []
-        }
+          create:
+            data.images?.map((url, index) => ({
+              url,
+              order: index,
+            })) || [],
+        },
       },
       include: {
         category: true,
-        images: true
-      }
+        images: true,
+      },
     });
 
     return ad;
   }
 
-  async updateAd(adId: string, userId: string, data: Partial<{
-    title: string;
-    description: string;
-    price: number;
-    isNegotiable: boolean;
-    city: string;
-    district: string;
-    contactPhone: string;
-    contactWhatsApp: string;
-    showPhone: boolean;
-    showWhatsApp: boolean;
-    images: string[];
-  }>, isAdmin = false) {
+  async updateAd(
+    adId: string,
+    userId: string,
+    data: Partial<{
+      title: string;
+      description: string;
+      price: number;
+      isNegotiable: boolean;
+      city: string;
+      district: string;
+      contactPhone: string;
+      contactWhatsApp: string;
+      showPhone: boolean;
+      showWhatsApp: boolean;
+      images: string[];
+      categoryId: string;
+    }>,
+    isAdmin = false,
+  ) {
     const ad = await this.prisma.classifiedAd.findUnique({
-      where: { id: adId }
+      where: { id: adId },
     });
 
     if (!ad) throw new NotFoundException('Ad not found');
@@ -291,36 +310,39 @@ export class ClassifiedAdsService {
       contactWhatsApp: data.contactWhatsApp,
       showPhone: data.showPhone,
       showWhatsApp: data.showWhatsApp,
+      category: data.categoryId ? { connect: { id: data.categoryId } } : undefined
     };
 
-    // Handle images update
-    if (data.images) {
-      // Delete old images
-      await this.prisma.adImage.deleteMany({
-        where: { adId }
-      });
-      // Create new images
-      updateData.images = {
-        create: data.images.map((url, index) => ({
-          url,
-          order: index
-        }))
-      };
-    }
-
-    return this.prisma.classifiedAd.update({
-      where: { id: adId },
-      data: updateData,
-      include: {
-        category: true,
-        images: true
+    return this.prisma.$transaction(async (tx) => {
+      // Handle images update
+      if (data.images) {
+        // Delete old images
+        await tx.adImage.deleteMany({
+          where: { adId },
+        });
+        // Create new images
+        updateData.images = {
+          create: data.images.map((url, index) => ({
+            url,
+            order: index,
+          })),
+        };
       }
+
+      return tx.classifiedAd.update({
+        where: { id: adId },
+        data: updateData,
+        include: {
+          category: true,
+          images: true,
+        },
+      });
     });
   }
 
   async deleteAd(adId: string, userId: string, isAdmin = false) {
     const ad = await this.prisma.classifiedAd.findUnique({
-      where: { id: adId }
+      where: { id: adId },
     });
 
     if (!ad) throw new NotFoundException('Ad not found');
@@ -329,13 +351,13 @@ export class ClassifiedAdsService {
     }
 
     return this.prisma.classifiedAd.delete({
-      where: { id: adId }
+      where: { id: adId },
     });
   }
 
   async markAsSold(adId: string, userId: string) {
     const ad = await this.prisma.classifiedAd.findUnique({
-      where: { id: adId }
+      where: { id: adId },
     });
 
     if (!ad) throw new NotFoundException('Ad not found');
@@ -345,7 +367,7 @@ export class ClassifiedAdsService {
 
     return this.prisma.classifiedAd.update({
       where: { id: adId },
-      data: { status: AdStatus.SOLD }
+      data: { status: AdStatus.SOLD },
     });
   }
 
@@ -355,19 +377,23 @@ export class ClassifiedAdsService {
     const statusMap = {
       approve: AdStatus.ACTIVE,
       reject: AdStatus.REJECTED,
-      hide: AdStatus.HIDDEN
+      hide: AdStatus.HIDDEN,
     };
+
+    if (!statusMap[action]) {
+      throw new BadRequestException('Invalid moderation action');
+    }
 
     return this.prisma.classifiedAd.update({
       where: { id: adId },
-      data: { status: statusMap[action] }
+      data: { status: statusMap[action] },
     });
   }
 
   async featureAd(adId: string, isFeatured: boolean) {
     return this.prisma.classifiedAd.update({
       where: { id: adId },
-      data: { isFeatured }
+      data: { isFeatured },
     });
   }
 
@@ -379,8 +405,8 @@ export class ClassifiedAdsService {
       where: { id: adId },
       data: {
         isPromoted: true,
-        promotionExpiry
-      }
+        promotionExpiry,
+      },
     });
   }
 
@@ -391,14 +417,14 @@ export class ClassifiedAdsService {
       activeAds,
       soldAds,
       totalViews,
-      totalCategories
+      totalCategories,
     ] = await Promise.all([
       this.prisma.classifiedAd.count(),
       this.prisma.classifiedAd.count({ where: { status: AdStatus.PENDING } }),
       this.prisma.classifiedAd.count({ where: { status: AdStatus.ACTIVE } }),
       this.prisma.classifiedAd.count({ where: { status: AdStatus.SOLD } }),
       this.prisma.classifiedAd.aggregate({ _sum: { viewCount: true } }),
-      this.prisma.adCategory.count()
+      this.prisma.adCategory.count(),
     ]);
 
     return {
@@ -407,7 +433,7 @@ export class ClassifiedAdsService {
       activeAds,
       soldAds,
       totalViews: totalViews._sum.viewCount || 0,
-      totalCategories
+      totalCategories,
     };
   }
 
@@ -416,13 +442,22 @@ export class ClassifiedAdsService {
   async addToFavorites(adId: string, userId: string) {
     // Verify ad exists and is active
     const ad = await this.prisma.classifiedAd.findFirst({
-      where: { id: adId, status: AdStatus.ACTIVE }
+      where: { id: adId, status: AdStatus.ACTIVE },
     });
     if (!ad) throw new NotFoundException('Ad not found or not active');
 
-    return this.prisma.adFavorite.create({
-      data: { adId, userId },
-      include: { ad: true }
+    return this.prisma.$transaction(async (tx) => {
+      const fav = await tx.adFavorite.create({
+        data: { adId, userId },
+        include: { ad: true },
+      });
+
+      await tx.classifiedAd.update({
+        where: { id: adId },
+        data: { favoriteCount: { increment: 1 } },
+      });
+
+      return fav;
     }).catch(() => {
       // Already favorited
       return null;
@@ -430,8 +465,19 @@ export class ClassifiedAdsService {
   }
 
   async removeFromFavorites(adId: string, userId: string) {
-    return this.prisma.adFavorite.deleteMany({
-      where: { adId, userId }
+    return this.prisma.$transaction(async (tx) => {
+      const result = await tx.adFavorite.deleteMany({
+        where: { adId, userId },
+      });
+
+      if (result.count > 0) {
+        await tx.classifiedAd.update({
+          where: { id: adId },
+          data: { favoriteCount: { decrement: 1 } },
+        });
+      }
+
+      return result;
     });
   }
 
@@ -442,38 +488,42 @@ export class ClassifiedAdsService {
         ad: {
           include: {
             category: {
-              select: { id: true, nameAr: true, nameEn: true }
+              select: { id: true, nameAr: true, nameEn: true },
             },
             images: {
               orderBy: { order: 'asc' },
-              take: 1
+              take: 1,
             },
             _count: {
-              select: { favorites: true }
-            }
-          }
-        }
+              select: { favorites: true },
+            },
+          },
+        },
       },
-      orderBy: { createdAt: 'desc' }
+      orderBy: { createdAt: 'desc' },
     });
   }
 
   async checkIsFavorite(adId: string, userId: string) {
     const favorite = await this.prisma.adFavorite.findUnique({
-      where: { adId_userId: { adId, userId } }
+      where: { adId_userId: { adId, userId } },
     });
     return !!favorite;
   }
 
   // ==================== REPORTS ====================
 
-  async reportAd(adId: string, reporterId: string, data: {
-    reason: string;
-    details?: string;
-  }) {
+  async reportAd(
+    adId: string,
+    reporterId: string,
+    data: {
+      reason: string;
+      details?: string;
+    },
+  ) {
     // Verify ad exists
     const ad = await this.prisma.classifiedAd.findUnique({
-      where: { id: adId }
+      where: { id: adId },
     });
     if (!ad) throw new NotFoundException('Ad not found');
 
@@ -488,8 +538,8 @@ export class ClassifiedAdsService {
         reporterId,
         reason: data.reason,
         details: data.details,
-        status: ReportStatus.PENDING
-      }
+        status: ReportStatus.PENDING,
+      },
     });
   }
 
@@ -500,34 +550,39 @@ export class ClassifiedAdsService {
       include: {
         ad: {
           include: {
-            user: { select: { id: true, name: true } }
-          }
-        }
+            user: { select: { id: true, name: true } },
+          },
+        },
       },
-      orderBy: { createdAt: 'desc' }
+      orderBy: { createdAt: 'desc' },
     });
   }
 
-  async resolveReport(reportId: string, resolvedBy: string, action: 'dismiss' | 'remove_ad') {
+  async resolveReport(
+    reportId: string,
+    resolvedBy: string,
+    action: 'dismiss' | 'remove_ad',
+  ) {
     const report = await this.prisma.adReport.findUnique({
-      where: { id: reportId }
+      where: { id: reportId },
     });
     if (!report) throw new NotFoundException('Report not found');
 
     if (action === 'remove_ad') {
       await this.prisma.classifiedAd.update({
         where: { id: report.adId },
-        data: { status: AdStatus.HIDDEN }
+        data: { status: AdStatus.HIDDEN },
       });
     }
 
     return this.prisma.adReport.update({
       where: { id: reportId },
       data: {
-        status: action === 'dismiss' ? ReportStatus.DISMISSED : ReportStatus.RESOLVED,
+        status:
+          action === 'dismiss' ? ReportStatus.DISMISSED : ReportStatus.RESOLVED,
         resolvedAt: new Date(),
-        resolvedBy
-      }
+        resolvedBy,
+      },
     });
   }
 
@@ -538,33 +593,38 @@ export class ClassifiedAdsService {
       where: { adId, parentId: null },
       include: {
         user: {
-          select: { id: true, name: true }
+          select: { id: true, name: true },
         },
         children: {
           include: {
             user: {
-              select: { id: true, name: true }
-            }
+              select: { id: true, name: true },
+            },
           },
-          orderBy: { createdAt: 'asc' }
-        }
+          orderBy: { createdAt: 'asc' },
+        },
       },
-      orderBy: { createdAt: 'desc' }
+      orderBy: { createdAt: 'desc' },
     });
     return comments;
   }
 
-  async addComment(adId: string, userId: string, content: string, parentId?: string) {
+  async addComment(
+    adId: string,
+    userId: string,
+    content: string,
+    parentId?: string,
+  ) {
     // Verify ad exists
     const ad = await this.prisma.classifiedAd.findUnique({
-      where: { id: adId }
+      where: { id: adId },
     });
     if (!ad) throw new NotFoundException('Ad not found');
 
     // If replying, verify parent comment exists
     if (parentId) {
       const parent = await this.prisma.adComment.findUnique({
-        where: { id: parentId }
+        where: { id: parentId },
       });
       if (!parent) throw new NotFoundException('Parent comment not found');
     }
@@ -574,20 +634,20 @@ export class ClassifiedAdsService {
         adId,
         userId,
         content,
-        parentId
+        parentId,
       },
       include: {
         user: {
-          select: { id: true, name: true }
-        }
-      }
+          select: { id: true, name: true },
+        },
+      },
     });
   }
 
   async deleteComment(commentId: string, userId: string, isAdmin = false) {
     const comment = await this.prisma.adComment.findUnique({
       where: { id: commentId },
-      include: { ad: true }
+      include: { ad: true },
     });
 
     if (!comment) throw new NotFoundException('Comment not found');
@@ -597,11 +657,13 @@ export class ClassifiedAdsService {
     // 2. User is the ad owner
     // 3. User is an admin
     if (!isAdmin && comment.userId !== userId && comment.ad.userId !== userId) {
-      throw new BadRequestException('You do not have permission to delete this comment');
+      throw new BadRequestException(
+        'You do not have permission to delete this comment',
+      );
     }
 
     return this.prisma.adComment.delete({
-      where: { id: commentId }
+      where: { id: commentId },
     });
   }
 
@@ -609,28 +671,123 @@ export class ClassifiedAdsService {
 
   async seedCategories() {
     const categories = [
-      { nameAr: 'سيارات ومركبات', nameEn: 'Vehicles', icon: 'car', color: '#EF4444', order: 1 },
-      { nameAr: 'عقارات', nameEn: 'Real Estate', icon: 'home-city', color: '#3B82F6', order: 2 },
-      { nameAr: 'جوالات وإكسسوارات', nameEn: 'Mobiles', icon: 'cellphone', color: '#10B981', order: 3 },
-      { nameAr: 'إلكترونيات وأجهزة', nameEn: 'Electronics', icon: 'monitor', color: '#6366F1', order: 4 },
-      { nameAr: 'أثاث وديكور', nameEn: 'Furniture', icon: 'sofa', color: '#F59E0B', order: 5 },
-      { nameAr: 'وظائف', nameEn: 'Jobs', icon: 'briefcase', color: '#06B6D4', order: 6 },
-      { nameAr: 'خدمات', nameEn: 'Services', icon: 'tools', color: '#EC4899', order: 7 },
-      { nameAr: 'حيوانات أليفة', nameEn: 'Pets', icon: 'paw', color: '#84CC16', order: 8 },
-      { nameAr: 'أزياء وملابس', nameEn: 'Fashion', icon: 'tshirt-crew', color: '#8B5CF6', order: 9 },
-      { nameAr: 'مستلزمات أطفال', nameEn: 'Baby & Kids', icon: 'baby-carriage', color: '#F472B6', order: 10 },
-      { nameAr: 'أطعمة ومكملات', nameEn: 'Food', icon: 'food-apple', color: '#F97316', order: 11 },
-      { nameAr: 'كتب وهوايات', nameEn: 'Hobbies', icon: 'book-open-page-variant', color: '#14B8A6', order: 12 },
-      { nameAr: 'معدات ثقيلة', nameEn: 'Heavy Equipment', icon: 'excavator', color: '#78350F', order: 13 },
-      { nameAr: 'مقاولات', nameEn: 'Contracting', icon: 'hard-hat', color: '#0F172A', order: 14 },
-      { nameAr: 'أخرى', nameEn: 'Others', icon: 'dots-horizontal', color: '#6B7280', order: 15 },
+      {
+        nameAr: 'سيارات ومركبات',
+        nameEn: 'Vehicles',
+        icon: 'car',
+        color: '#EF4444',
+        order: 1,
+      },
+      {
+        nameAr: 'عقارات',
+        nameEn: 'Real Estate',
+        icon: 'home-city',
+        color: '#3B82F6',
+        order: 2,
+      },
+      {
+        nameAr: 'جوالات وإكسسوارات',
+        nameEn: 'Mobiles',
+        icon: 'cellphone',
+        color: '#10B981',
+        order: 3,
+      },
+      {
+        nameAr: 'إلكترونيات وأجهزة',
+        nameEn: 'Electronics',
+        icon: 'monitor',
+        color: '#6366F1',
+        order: 4,
+      },
+      {
+        nameAr: 'أثاث وديكور',
+        nameEn: 'Furniture',
+        icon: 'sofa',
+        color: '#F59E0B',
+        order: 5,
+      },
+      {
+        nameAr: 'وظائف',
+        nameEn: 'Jobs',
+        icon: 'briefcase',
+        color: '#06B6D4',
+        order: 6,
+      },
+      {
+        nameAr: 'خدمات',
+        nameEn: 'Services',
+        icon: 'tools',
+        color: '#EC4899',
+        order: 7,
+      },
+      {
+        nameAr: 'حيوانات أليفة',
+        nameEn: 'Pets',
+        icon: 'paw',
+        color: '#84CC16',
+        order: 8,
+      },
+      {
+        nameAr: 'أزياء وملابس',
+        nameEn: 'Fashion',
+        icon: 'tshirt-crew',
+        color: '#8B5CF6',
+        order: 9,
+      },
+      {
+        nameAr: 'مستلزمات أطفال',
+        nameEn: 'Baby & Kids',
+        icon: 'baby-carriage',
+        color: '#F472B6',
+        order: 10,
+      },
+      {
+        nameAr: 'أطعمة ومكملات',
+        nameEn: 'Food',
+        icon: 'food-apple',
+        color: '#F97316',
+        order: 11,
+      },
+      {
+        nameAr: 'كتب وهوايات',
+        nameEn: 'Hobbies',
+        icon: 'book-open-page-variant',
+        color: '#14B8A6',
+        order: 12,
+      },
+      {
+        nameAr: 'معدات ثقيلة',
+        nameEn: 'Heavy Equipment',
+        icon: 'excavator',
+        color: '#78350F',
+        order: 13,
+      },
+      {
+        nameAr: 'مقاولات',
+        nameEn: 'Contracting',
+        icon: 'hard-hat',
+        color: '#0F172A',
+        order: 14,
+      },
+      {
+        nameAr: 'أخرى',
+        nameEn: 'Others',
+        icon: 'dots-horizontal',
+        color: '#6B7280',
+        order: 15,
+      },
     ];
 
     for (const cat of categories) {
       await this.prisma.adCategory.upsert({
-        where: { id: cat.nameEn.toLowerCase().replace(/ /g, '-').replace('&', 'and') },
+        where: {
+          id: cat.nameEn.toLowerCase().replace(/ /g, '-').replace('&', 'and'),
+        },
         update: cat,
-        create: { id: cat.nameEn.toLowerCase().replace(/ /g, '-').replace('&', 'and'), ...cat }
+        create: {
+          id: cat.nameEn.toLowerCase().replace(/ /g, '-').replace('&', 'and'),
+          ...cat,
+        },
       });
     }
 

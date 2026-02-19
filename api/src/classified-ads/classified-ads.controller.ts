@@ -11,7 +11,7 @@ import {
   Request,
   UseGuards,
   HttpException,
-  HttpStatus
+  HttpStatus,
 } from '@nestjs/common';
 import { ClassifiedAdsService } from './classified-ads.service';
 import { AdStatus, ReportStatus } from '@prisma/client';
@@ -66,28 +66,35 @@ export class ClassifiedAdsController {
   }
 
   @Get(':id')
-  async getAdById(@Param('id') id: string, @Query('incrementView') incrementView?: string) {
+  async getAdById(
+    @Param('id') id: string,
+    @Query('incrementView') incrementView?: string,
+  ) {
     return this.adsService.getAdById(id, incrementView === 'true');
   }
 
   // ==================== USER ENDPOINTS ====================
 
   @Post()
-  async createAd(@Request() req, @Body() body: {
-    categoryId: string;
-    title: string;
-    description: string;
-    price?: number;
-    currency?: string;
-    isNegotiable?: boolean;
-    city: string;
-    district?: string;
-    contactPhone?: string;
-    contactWhatsApp?: string;
-    showPhone?: boolean;
-    showWhatsApp?: boolean;
-    images?: string[];
-  }) {
+  async createAd(
+    @Request() req,
+    @Body()
+    body: {
+      categoryId: string;
+      title: string;
+      description: string;
+      price?: number;
+      currency?: string;
+      isNegotiable?: boolean;
+      city: string;
+      district?: string;
+      contactPhone?: string;
+      contactWhatsApp?: string;
+      showPhone?: boolean;
+      showWhatsApp?: boolean;
+      images?: string[];
+    },
+  ) {
     const userId = extractUserId(req);
     if (!userId) {
       throw new HttpException('User ID required', HttpStatus.UNAUTHORIZED);
@@ -99,7 +106,8 @@ export class ClassifiedAdsController {
   async updateAd(
     @Request() req,
     @Param('id') id: string,
-    @Body() body: Partial<{
+    @Body()
+    body: Partial<{
       title: string;
       description: string;
       price: number;
@@ -111,7 +119,8 @@ export class ClassifiedAdsController {
       showPhone: boolean;
       showWhatsApp: boolean;
       images: string[];
-    }>
+      categoryId: string;
+    }>,
   ) {
     const userId = extractUserId(req);
     if (!userId) {
@@ -143,7 +152,7 @@ export class ClassifiedAdsController {
     @Request() req,
     @Query('status') status?: AdStatus,
     @Query('page') page?: string,
-    @Query('limit') limit?: string
+    @Query('limit') limit?: string,
   ) {
     const userId = extractUserId(req);
     if (!userId) {
@@ -202,7 +211,7 @@ export class ClassifiedAdsController {
   async reportAd(
     @Request() req,
     @Param('id') adId: string,
-    @Body() body: { reason: string; details?: string }
+    @Body() body: { reason: string; details?: string },
   ) {
     const userId = extractUserId(req);
     if (!userId) {
@@ -222,13 +231,18 @@ export class ClassifiedAdsController {
   async addComment(
     @Request() req,
     @Param('id') adId: string,
-    @Body() body: { content: string; parentId?: string }
+    @Body() body: { content: string; parentId?: string },
   ) {
     const userId = extractUserId(req);
     if (!userId) {
       throw new HttpException('User ID required', HttpStatus.UNAUTHORIZED);
     }
-    return this.adsService.addComment(adId, userId, body.content, body.parentId);
+    return this.adsService.addComment(
+      adId,
+      userId,
+      body.content,
+      body.parentId,
+    );
   }
 
   @Delete('comments/:commentId')
@@ -262,7 +276,7 @@ export class ClassifiedAdsController {
   async getAllAdsForAdmin(
     @Query('status') status?: AdStatus,
     @Query('page') page?: string,
-    @Query('limit') limit?: string
+    @Query('limit') limit?: string,
   ) {
     return this.adsService.getAds({
       status: status || undefined,
@@ -276,7 +290,7 @@ export class ClassifiedAdsController {
   @Patch('admin/:id/moderate')
   async moderateAd(
     @Param('id') id: string,
-    @Body('action') action: 'approve' | 'reject' | 'hide'
+    @Body('action') action: 'approve' | 'reject' | 'hide',
   ) {
     return this.adsService.moderateAd(id, action);
   }
@@ -286,7 +300,7 @@ export class ClassifiedAdsController {
   @Patch('admin/:id/feature')
   async featureAd(
     @Param('id') id: string,
-    @Body('isFeatured') isFeatured: boolean
+    @Body('isFeatured') isFeatured: boolean,
   ) {
     return this.adsService.featureAd(id, isFeatured);
   }
@@ -294,24 +308,24 @@ export class ClassifiedAdsController {
   @UseGuards(ModuleAccessGuard)
   @ModuleAccess('CLASSIFIED_ADS')
   @Patch('admin/:id/promote')
-  async promoteAd(
-    @Param('id') id: string,
-    @Body('days') days: number
-  ) {
+  async promoteAd(@Param('id') id: string, @Body('days') days: number) {
     return this.adsService.promoteAd(id, days);
   }
 
   @UseGuards(ModuleAccessGuard)
   @ModuleAccess('CLASSIFIED_ADS')
   @Post('admin/categories')
-  async createCategory(@Body() body: {
-    nameAr: string;
-    nameEn: string;
-    icon?: string;
-    color?: string;
-    order?: number;
-    parentId?: string;
-  }) {
+  async createCategory(
+    @Body()
+    body: {
+      nameAr: string;
+      nameEn: string;
+      icon?: string;
+      color?: string;
+      order?: number;
+      parentId?: string;
+    },
+  ) {
     return this.adsService.createCategory(body);
   }
 
@@ -320,7 +334,8 @@ export class ClassifiedAdsController {
   @Put('admin/categories/:id')
   async updateCategory(
     @Param('id') id: string,
-    @Body() body: Partial<{
+    @Body()
+    body: Partial<{
       nameAr: string;
       nameEn: string;
       icon: string;
@@ -328,7 +343,7 @@ export class ClassifiedAdsController {
       order: number;
       isActive: boolean;
       parentId: string;
-    }>
+    }>,
   ) {
     return this.adsService.updateCategory(id, body);
   }
@@ -355,7 +370,7 @@ export class ClassifiedAdsController {
   async resolveReport(
     @Request() req,
     @Param('id') reportId: string,
-    @Body('action') action: 'dismiss' | 'remove_ad'
+    @Body('action') action: 'dismiss' | 'remove_ad',
   ) {
     const adminId = extractUserId(req) || 'admin';
     return this.adsService.resolveReport(reportId, adminId, action);
