@@ -1,14 +1,12 @@
 import { useEffect, useState } from 'react';
-import { View, Text, StyleSheet, TouchableOpacity, ScrollView, TextInput, Image } from 'react-native';
+import { View, Text, StyleSheet, TouchableOpacity, ScrollView, Image, Alert } from 'react-native';
 import { authService, User } from '../src/services/auth';
-import { theme } from '../theme';
 import { useRouter } from 'expo-router';
-import { FontAwesome5, Ionicons, MaterialCommunityIcons } from '@expo/vector-icons';
+import { Ionicons, MaterialCommunityIcons } from '@expo/vector-icons';
 import { StatusBar } from 'expo-status-bar';
-import { LatestNewsCarousel } from '../components/mycomponent/LatestNewsCarousel';
 import { BottomNav } from '../components/mycomponent/BottomNav';
 import { PromotionBanner } from '../components/mycomponent/PromotionBanner';
-import { fixImageUrl } from '../src/services/api';
+import { LatestNewslist } from '../components/mycomponent/LatestNewslist';
 
 export default function Home() {
   const router = useRouter();
@@ -22,18 +20,6 @@ export default function Home() {
     fetchUser();
   }, []);
 
-  const services = [
-    { id: 'shein', title: 'شي ان', icon: 'shopping', color: '#000000', library: 'MaterialCommunityIcons', imageUrl: 'https://img.ltwebstatic.com/images3_pi/2021/03/17/1615967980590a36a7751c1676f1c4293910542387.png', hid: 'N' },
-    { id: 'souq-almalah', title: 'سوق الملح', icon: 'store', color: '#F59E0B', library: 'MaterialCommunityIcons', hid: 'N' },
-    { id: 'transport', title: 'النقل', icon: 'truck', color: '#F97316', library: 'MaterialCommunityIcons', hid: 'Y' },
-    { id: 'embassy', title: 'السفارة', icon: 'bank', color: '#802f29ff', library: 'MaterialCommunityIcons', imageSource: require('../src/images/Emblem_of_Yemen_png.png'), hid: 'N' },
-    { id: 'mueaqib', title: 'معقب', icon: 'gavel', color: '#D97706', library: 'MaterialCommunityIcons', hid: 'N' },
-    { id: 'logistics', title: 'لوجستيك', icon: 'package-variant', color: '#06B6D4', library: 'MaterialCommunityIcons', hid: 'Y' },
-    { id: 'health', title: 'الصحة', icon: 'medical-bag', color: '#EF4444', library: 'MaterialCommunityIcons', hid: 'Y' },
-    { id: 'ads', title: 'إعلانات', icon: 'bullhorn', color: '#EF4444', library: 'MaterialCommunityIcons', hid: 'N' },
-    { id: 'news', title: 'أخبار', icon: 'newspaper', color: '#1E40AF', library: 'MaterialCommunityIcons', hid: 'N' },
-  ];
-
   const renderIcon = (iconName: string, library: string, size: number, color: string) => {
     if (library === 'MaterialCommunityIcons') {
       return <MaterialCommunityIcons name={iconName as any} size={size} color={color} />;
@@ -45,74 +31,80 @@ export default function Home() {
     <View style={styles.container}>
       <StatusBar style="dark" />
       
-      {/* Header */}
-      <View style={styles.header}>
-        <TouchableOpacity style={styles.notificationBtn}>
-          <Ionicons name="notifications-outline" size={24} color="#1F2937" />
-        </TouchableOpacity>
-        
-        <View style={styles.headerCenter}>
-          <Text style={styles.headerSubtitle}>{user ? 'مرحباً بك' : 'مرحباً بك في أبو يمن'}</Text>
-          <Text style={styles.headerTitle}>{user ? user.name : 'ضيفنا العزيز'}</Text>
-        </View>
-        
-        <TouchableOpacity style={styles.avatar}>
-          <Ionicons name="person" size={24} color="#F59E0B" />
-        </TouchableOpacity>
-      </View>
-
+      {/* Hero Background Image */}
+      <Image 
+          source={require('../src/images/abuyemen-png.png')} 
+        style={styles.heroBg} 
+      />
       <ScrollView style={styles.scrollView} showsVerticalScrollIndicator={false}>
-        
-        {/* Internal Promotions Banner */}
-        <PromotionBanner />
+        {/* Header (now inside scrollable area) */}
+        <View style={styles.header}>
+          <TouchableOpacity style={styles.notificationBtn}>
+            <Ionicons name="notifications" size={20} color="#374151" />
+            <View style={styles.notifDot} />
+          </TouchableOpacity>
+          
+          <View style={styles.headerRight}>
+            <View style={styles.headerText}>
+              <Text style={styles.headerSubtitle}>أهلاً بك مجدداً</Text>
+              <Text style={styles.headerTitle}>{user ? user.name : 'ضيفنا العزيز'}</Text>
+            </View>
+            <View style={styles.avatarContainer}>
+              <View style={styles.avatar}>
+                <Image 
+                  source={require('../src/images/Emblem_of_Yemen_png.png')} 
+                  style={{ width: 32, height: 32 }} 
+                  resizeMode="contain"
+                />
+              </View>
+              <View style={styles.statusDot} />
+            </View>
+          </View>
+        </View>
 
+  {/* Internal Promotions Banner */}
+       <View style={styles.container}>
+        <PromotionBanner />
         {/* Services Section */}
         <View style={styles.servicesSection}>
-          <View style={styles.sectionHeader}>
-            <TouchableOpacity>
-              <Text style={styles.viewAllText}>عرض الكل</Text>
-            </TouchableOpacity>
-            <Text style={styles.sectionTitle}>الخدمات الرئيسية</Text>
-          </View>
-          
           <View style={styles.servicesGrid}>
-            {services.filter(s => s.hid !== 'Y').map((service) => (
+            {[
+              { id: 'souq-almalah', title: 'سوق الملح', icon: 'storefront', lib: 'MaterialCommunityIcons' },
+              { id: 'embassy', title: 'السفارة', icon: 'bank', lib: 'MaterialCommunityIcons' },
+              { id: 'ads', title: 'الإعلانات', icon: 'bullhorn', lib: 'MaterialCommunityIcons' },
+              { id: 'news', title: 'الأخبار', icon: 'newspaper-variant', lib: 'MaterialCommunityIcons' },
+              { id: 'mueaqib', title: 'معقب', icon: 'gavel', lib: 'MaterialCommunityIcons' },
+              { id: 'shein', title: 'شي إن', icon: 'shopping', lib: 'MaterialCommunityIcons' },
+              { id: 'support', title: 'التعليم', icon: 'school', lib: 'MaterialCommunityIcons', disabled: true },
+              { id: 'transport', title: 'الشحن', icon: 'truck-delivery', lib: 'MaterialCommunityIcons',disabled: true },
+
+            ].filter((s: any) => !s.hidden).map((service: any) => (
               <TouchableOpacity 
                 key={service.id} 
-                style={styles.serviceCard}
+                style={[styles.serviceCard, service.disabled && { opacity: 0.6 }]}
                 onPress={() => {
-                  if (service.id === 'embassy') {
-                    router.push('/embassy');
-                  } else if (service.id === 'shein') {
-                    router.push('/shein');
-                  } else if (service.id === 'ads') {
-                    router.push('/ads');
-                  } else if (service.id === 'sandryla') {
-                    router.push('/shein/sandryla');
-                  } else if (service.id === 'souq-almalah') {
-                    router.push('/shein/souq-almalah');
-                  } else if (service.id === 'mueaqib') {
-                    router.push('/mueaqib');
-                  } else if (service.id === 'transport' || service.id === 'logistics') {
-                    router.push('/rafeeq');
-                      } else if (service.id === 'news') {
-                    router.push('/news');
+                  if (service.disabled) {
+                    Alert.alert('تنبيه', 'هذه الخدمة قيد التطوير وستتوفر قريباً');
+                    return;
                   }
+                  if (service.id === 'embassy') router.push('/embassy');
+                  else if (service.id === 'shein') router.push('/shein');
+                  else if (service.id === 'ads') router.push('/ads');
+                  else if (service.id === 'souq-almalah') router.push('/shein/souq-almalah');
+                  else if (service.id === 'news') router.push('/news');
+                  else if (service.id === 'transport') router.push('/rafeeq');
+                  else if (service.id === 'mueaqib') router.push('/mueaqib');
+
                 }}
               >
-                <View style={[styles.serviceIcon, { backgroundColor: service.color + '15' }]}>
-                  {service.imageSource ? (
-                    <Image source={service.imageSource} style={{ width: 32, height: 32 }} resizeMode="contain" />
-                  ) : (
-                    renderIcon(service.icon, service.library, 28, service.color)
-                  )}
+                <View style={styles.serviceIconWrap}>
+                  {renderIcon(service.icon, service.lib, 28, '#10B981')}
                 </View>
                 <Text style={styles.serviceTitle}>{service.title}</Text>
               </TouchableOpacity>
             ))}
           </View>
         </View>
-
         {/* News Section */}
         <View style={styles.newsSection}>
           <View style={[styles.sectionHeader, { paddingHorizontal: 20 }]}>
@@ -122,10 +114,12 @@ export default function Home() {
             <Text style={styles.sectionTitle}>آخر الأخبار والمستجدات</Text>
           </View>
           
-          <LatestNewsCarousel />
+          <LatestNewslist />
         </View>
 
-        <View style={{ height: 100 }} />
+        <View style={{ height: 10 }} />
+      </View>
+
       </ScrollView>
 
       {/* Unified Bottom Navigation */}
@@ -135,271 +129,198 @@ export default function Home() {
 }
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: '#F9FAFB',
+  container: { flex: 1, backgroundColor: '#F9FAFB' },
+  heroBg: {
+    position: 'absolute',
+    top: 0,
+    width: '100%',
+    height: 320,
+    
   },
   header: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
     paddingHorizontal: 20,
-    paddingTop: 50,
-    paddingBottom: 20,
-    backgroundColor: '#fff',
+    paddingTop: 30,
+    paddingBottom: 24,
+    backgroundColor: '#F9FAFB',
+    borderTopLeftRadius: 32,
+    borderTopRightRadius: 32,
+    zIndex: 10,
   },
   notificationBtn: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
-    backgroundColor: '#F3F4F6',
+    width: 48,
+    height: 48,
+    borderRadius: 16,
+    backgroundColor: 'rgba(255,255,255,0.9)',
     justifyContent: 'center',
     alignItems: 'center',
+    position: 'relative',
   },
-  headerCenter: {
+  notifDot: {
+    position: 'absolute',
+    top: 12,
+    right: 12,
+    width: 10,
+    height: 10,
+    borderRadius: 5,
+    backgroundColor: '#10B981',
+    borderWidth: 2,
+    borderColor: '#fff',
+  },
+  headerRight: {
+    flexDirection: 'row',
     alignItems: 'center',
+  },
+  headerText: {
+    alignItems: 'flex-end',
+    marginRight: 12,
+    opacity: 0.7,
+      borderRadius: 16,
+    backgroundColor: 'rgba(255,255,255,0.9)',
+    justifyContent: 'center',
+    position: 'relative',
+
   },
   headerSubtitle: {
-    fontSize: 12,
-    color: '#6B7280',
+    fontSize: 14,
+    color: '#374151',
+    fontWeight: '500',
   },
   headerTitle: {
-    fontSize: 18,
+    fontSize: 20,
     fontWeight: 'bold',
-    color: '#1F2937',
-    marginTop: 2,
+    color: '#111827',
+  },
+  avatarContainer: {
+    position: 'relative',
   },
   avatar: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
-    backgroundColor: '#FEF3C7',
+    width: 48,
+    height: 48,
+    borderRadius: 24,
+    backgroundColor: '#FFD1D1',
     justifyContent: 'center',
     alignItems: 'center',
+    overflow: 'hidden',
   },
-  scrollView: {
+  statusDot: {
+    position: 'absolute',
+    bottom: 0,
+    right: 0,
+    width: 14,
+    height: 14,
+    borderRadius: 7,
+    backgroundColor: '#10B981',
+    borderWidth: 2,
+    borderColor: '#fff',
+  },
+  scrollView: { 
     flex: 1,
+    marginTop: 240,
+    
   },
-  searchContainer: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: '#fff',
+
+  heroCard: {
     marginHorizontal: 20,
-    marginTop: 20,
-    marginBottom: 16,
-    paddingHorizontal: 16,
-    paddingVertical: 12,
-    borderRadius: 12,
-    borderWidth: 1,
-    borderColor: '#E5E7EB',
-  },
-  searchIcon: {
-    marginLeft: 8,
-  },
-  searchInput: {
-    flex: 1,
-    fontSize: 14,
-    color: '#1F2937',
-  },
-  featuredCard: {
-    backgroundColor: '#fff',
-    marginHorizontal: 20,
-    marginBottom: 24,
-    borderRadius: 16,
-    padding: 16,
+    height: 240,
+    borderRadius: 30,
+    overflow: 'hidden',
+    marginBottom: 32,
+    backgroundColor: '#000',
+    elevation: 8,
     shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.05,
-    shadowRadius: 8,
-    elevation: 2,
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.2,
+    shadowRadius: 12,
   },
-  featuredHeader: {
-    flexDirection: 'row',
-    justifyContent: 'flex-end',
-    marginBottom: 12,
+  heroCardImage: {
+    width: '100%',
+    height: '100%',
+    opacity: 0.7,
   },
-  liveIndicator: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: '#D1FAE5',
-    paddingHorizontal: 10,
-    paddingVertical: 4,
-    borderRadius: 12,
-  },
-  liveDot: {
-    width: 6,
-    height: 6,
-    borderRadius: 3,
-    backgroundColor: '#10B981',
-    marginLeft: 6,
-  },
-  liveText: {
-    fontSize: 12,
-    color: '#059669',
-    fontWeight: '600',
-  },
-  featuredContent: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    marginBottom: 16,
-  },
-  featuredIcon: {
-    width: 56,
-    height: 56,
-    borderRadius: 12,
-    backgroundColor: '#D1FAE5',
-    justifyContent: 'center',
-    alignItems: 'center',
-    marginLeft: 12,
-  },
-  featuredInfo: {
-    flex: 1,
+  heroOverlay: {
+    position: 'absolute',
+    bottom: 0,
+    left: 0,
+    right: 0,
+    padding: 24,
     alignItems: 'flex-end',
+    backgroundColor: 'rgba(0,0,0,0.3)',
   },
-  featuredTitle: {
-    fontSize: 18,
-    fontWeight: 'bold',
-    color: '#1F2937',
-    marginBottom: 4,
+  badge: {
+    backgroundColor: 'rgba(16, 185, 129, 0.25)',
+    paddingHorizontal: 12,
+    paddingVertical: 6,
+    borderRadius: 12,
+    marginBottom: 8,
   },
-  featuredSubtitle: {
-    fontSize: 14,
+  badgeText: {
     color: '#10B981',
-    marginBottom: 6,
+    fontSize: 13,
+    fontWeight: 'bold',
   },
-  updateInfo: {
-    flexDirection: 'row',
-    alignItems: 'center',
+  heroTitle: {
+    color: '#fff',
+    fontSize: 30,
+    fontWeight: 'bold',
+    marginBottom: 20,
   },
-  updateText: {
-    fontSize: 12,
-    color: '#6B7280',
-    marginRight: 4,
-  },
-  viewDetailsBtn: {
+  heroBtn: {
     flexDirection: 'row',
     backgroundColor: '#10B981',
-    paddingVertical: 12,
-    paddingHorizontal: 16,
-    borderRadius: 10,
-    justifyContent: 'center',
+    paddingHorizontal: 24,
+    paddingVertical: 14,
+    borderRadius: 18,
     alignItems: 'center',
+    gap: 10,
   },
-  viewDetailsText: {
+  heroBtnText: {
     color: '#fff',
-    fontSize: 14,
-    fontWeight: '600',
-    marginRight: 8,
+    fontSize: 16,
+    fontWeight: 'bold',
   },
-  servicesSection: {
-    marginBottom: 24,
-  },
+
+  servicesSection: { marginBottom: 32 },
   sectionHeader: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
     paddingHorizontal: 20,
-    marginBottom: 16,
+    marginBottom: 24,
+
   },
-  sectionTitle: {
-    fontSize: 18,
-    fontWeight: 'bold',
-    color: '#1F2937',
-  },
-  viewAllText: {
-    fontSize: 14,
-    color: '#10B981',
-  },
+  sectionTitle: { fontSize: 20, fontWeight: 'bold', color: '#111827' },
+  viewAllText: { fontSize: 14, color: '#10B981', fontWeight: '500' },
+  
   servicesGrid: {
     flexDirection: 'row',
     flexWrap: 'wrap',
-    paddingHorizontal: 12,
+    paddingHorizontal: 10,
   },
   serviceCard: {
     width: '25%',
     alignItems: 'center',
-    marginBottom: 20,
+    marginBottom: 24,
   },
-  serviceIcon: {
-    width: 56,
-    height: 56,
-    borderRadius: 14,
-    justifyContent: 'center',
-    alignItems: 'center',
-    marginBottom: 8,
-  },
-  serviceTitle: {
-    fontSize: 12,
-    color: '#1F2937',
-    textAlign: 'center',
-  },
-  newsSection: {
-    paddingHorizontal: 0,
-    marginVertical: 20,
-  },
-  newsCard: {
+  serviceIconWrap: {
+    width: 68,
+    height: 68,
+    borderRadius: 22,
     backgroundColor: '#fff',
-    borderRadius: 16,
-    overflow: 'hidden',
-    marginBottom: 16,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.05,
-    shadowRadius: 8,
-    elevation: 2,
-  },
-  newsImagePlaceholder: {
-    height: 160,
-    backgroundColor: '#D1D5DB',
     justifyContent: 'center',
     alignItems: 'center',
+    marginBottom: 10,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.08,
+    shadowRadius: 12,
+    elevation: 3,
+    borderWidth: 1,
+    borderColor: '#F3F4F6',
   },
-  newsImageText: {
-    fontSize: 24,
-    color: '#9CA3AF',
-    fontWeight: 'bold',
-  },
-  newsContent: {
-    padding: 16,
-    position: 'relative',
-  },
-  newsTag: {
-    position: 'absolute',
-    top: -20,
-    left: 16,
-    backgroundColor: '#3B82F6',
-    paddingHorizontal: 12,
-    paddingVertical: 6,
-    borderRadius: 8,
-  },
-  newsTagText: {
-    color: '#fff',
-    fontSize: 12,
-    fontWeight: '600',
-  },
-  newsTag2: {
-    position: 'absolute',
-    top: 16,
-    right: 16,
-    backgroundColor: '#10B981',
-    paddingHorizontal: 12,
-    paddingVertical: 6,
-    borderRadius: 8,
-  },
-  newsTag2Text: {
-    color: '#fff',
-    fontSize: 12,
-    fontWeight: '600',
-  },
-  newsTitle: {
-    fontSize: 14,
-    color: '#1F2937',
-    lineHeight: 20,
-    marginTop: 8,
-    textAlign: 'right',
-  },
-  navTextActive: {
-    color: '#10B981',
-    fontWeight: '600',
-  },
+  serviceTitle: { fontSize: 13, color: '#374151', textAlign: 'center', fontWeight: '500' },
+
+  newsSection: { marginBottom: 40 },
 });

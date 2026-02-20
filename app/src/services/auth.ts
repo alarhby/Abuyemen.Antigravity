@@ -168,8 +168,12 @@ class AuthService {
         });
 
         if (!response.ok) {
-          console.error('Failed to create user in database');
-          return { success: false, error: 'فشل إنشاء الحساب في قاعدة البيانات' };
+          const errorData = await response.json().catch(() => ({}));
+          console.error('Failed to create user in database', { status: response.status, errorData });
+          return { 
+            success: false, 
+            error: errorData.message || 'فشل إنشاء الحساب في قاعدة البيانات' 
+          };
         }
 
         const dbUser = await response.json();

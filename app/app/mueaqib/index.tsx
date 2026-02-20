@@ -121,6 +121,39 @@ export default function MueaqibHome() {
   return (
     <View style={styles.container}>
       <StatusBar style="dark" />
+      {/* Services Explanation - Now at the very top */}
+      <View style={{ paddingHorizontal: 16, paddingTop: 10 }}>
+        <View style={styles.explanationSection}>
+          <View style={styles.explanationHeader}>
+            <Ionicons name="information-circle-outline" size={24} color={theme.colors.primary} />
+            <Text style={styles.explanationTitle}>خدمات التعقيب المتميزة</Text>
+          </View>
+          <Text style={styles.explanationText}>
+            نحن نوفر لك أفضل المعقبين المحترفين لتنفيذ كافة معاملاتك الحكومية (الجوازات، المرور، مكتب العمل، وغيرها) بسرعة وكفاءة عالية، لنغنيك عن عناء الانتظار والمتابعة.
+          </Text>
+          <View style={styles.featuresRow}>
+            <View style={styles.featureItem}>
+              <View style={styles.featureIconContainer}>
+                <Ionicons name="rocket-outline" size={16} color={theme.colors.primary} />
+              </View>
+              <Text style={styles.featureText}>سرعة الإنجاز</Text>
+            </View>
+            <View style={styles.featureItem}>
+              <View style={styles.featureIconContainer}>
+                <Ionicons name="shield-checkmark-outline" size={16} color={theme.colors.primary} />
+              </View>
+              <Text style={styles.featureText}>أمان وموثوقية</Text>
+            </View>
+            <View style={styles.featureItem}>
+              <View style={styles.featureIconContainer}>
+                <Ionicons name="navigate-outline" size={16} color={theme.colors.primary} />
+              </View>
+              <Text style={styles.featureText}>تغطية شاملة</Text>
+            </View>
+          </View>
+        </View>
+      </View>
+
       {/* Header Tabs */}
       <View style={styles.tabsContainer}>
         <TouchableOpacity 
@@ -327,5 +360,65 @@ const styles = StyleSheet.create({
     color: '#9CA3AF',
     marginTop: 8,
     textAlign: 'right',
+  },
+  // Explanation Section Styles
+  explanationSection: {
+    backgroundColor: '#fff',
+    padding: 20,
+    borderRadius: 20,
+    marginBottom: 24,
+    marginTop: 10,
+    borderWidth: 1,
+    borderColor: '#F3F4F6',
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.05,
+    shadowRadius: 10,
+    elevation: 3,
+  },
+  explanationHeader: {
+    flexDirection: 'row-reverse',
+    alignItems: 'center',
+    marginBottom: 12,
+    gap: 10,
+  },
+  explanationTitle: {
+    fontSize: 18,
+    fontWeight: 'bold',
+    color: '#111827',
+    textAlign: 'right',
+  },
+  explanationText: {
+    fontSize: 14,
+    color: '#4B5563',
+    textAlign: 'right',
+    lineHeight: 22,
+    marginBottom: 20,
+  },
+  featuresRow: {
+    flexDirection: 'row-reverse',
+    justifyContent: 'space-between',
+    paddingTop: 16,
+    borderTopWidth: 1,
+    borderTopColor: '#F3F4F6',
+  },
+  featureItem: {
+    alignItems: 'center',
+    gap: 8,
+    flex: 1,
+  },
+  featureIconContainer: {
+    width: 36,
+    height: 36,
+    borderRadius: 18,
+    backgroundColor: '#F0FDF4',
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  featureText: {
+    fontSize: 11,
+    fontWeight: '600',
+    color: '#10B981',
+    textAlign: 'center',
   },
 });

@@ -10,7 +10,7 @@ import {
   UseGuards,
 } from '@nestjs/common';
 import { UsersService } from './users.service';
-import { User } from '@prisma/client';
+import { User, Prisma } from '@prisma/client';
 import { ModuleAccess } from '../../common/decorators/module-access.decorator';
 import { ModuleAccessGuard } from '../../common/guards/module-access.guard';
 
@@ -24,10 +24,12 @@ export class UsersController {
   async findAll(
     @Query('skip') skip?: string,
     @Query('take') take?: string,
+    @Query('phone') phone?: string,
   ): Promise<User[]> {
     return this.usersService.findAll({
       skip: Number(skip) || 0,
       take: Number(take) || 20,
+      where: phone ? { phone } : undefined,
       orderBy: { createdAt: 'desc' },
     });
   }
@@ -38,12 +40,15 @@ export class UsersController {
   }
 
   @Post()
-  async create(@Body() data: any): Promise<User> {
+  async create(@Body() data: Prisma.UserCreateInput): Promise<User> {
     return this.usersService.createUser(data);
   }
 
   @Patch(':id')
-  async update(@Param('id') id: string, @Body() data: any): Promise<User> {
+  async update(
+    @Param('id') id: string,
+    @Body() data: Prisma.UserUpdateInput,
+  ): Promise<User> {
     return this.usersService.updateUser({
       where: { id },
       data,

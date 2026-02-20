@@ -4,6 +4,7 @@ import { useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { authService } from '../src/services/auth';
 import { StatusBar } from 'expo-status-bar';
+import { OTPInput } from '../components/mycomponent/OTPInput';
 
 export default function RegisterScreen() {
   const router = useRouter();
@@ -249,21 +250,16 @@ export default function RegisterScreen() {
               </View>
             </View>
 
-            <Text style={styles.label}>رمز التحقق <Text style={styles.requiredMark}>*</Text></Text>
-            <View style={[styles.phoneInputWrapper, errors.otp ? styles.inputError : null]}>
-              <Ionicons name="lock-closed-outline" size={20} color={errors.otp ? "#EF4444" : "#10B981"} style={styles.inputIcon} />
-              <TextInput
-                style={styles.input}
-                placeholder="أدخل رمز التحقق"
-                placeholderTextColor="#9CA3AF"
+            <Text style={styles.label}>رمز التحقق</Text>
+            <View style={styles.otpWrapper}>
+              <OTPInput
+                length={4}
                 value={otp}
-                onChangeText={(text) => {
-                  setOtp(text);
+                onChange={(val) => {
+                  setOtp(val);
                   if (errors.otp) setErrors(prev => ({ ...prev, otp: '' }));
                 }}
-                keyboardType="number-pad"
-                textAlign="center"
-                maxLength={6}
+                error={!!errors.otp}
               />
             </View>
             {errors.otp ? <Text style={styles.errorText}>{errors.otp}</Text> : null}
@@ -415,6 +411,11 @@ const styles = StyleSheet.create({
   stepLineActive: {
     backgroundColor: '#10B981',
   },
+  otpWrapper: {
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginBottom: 8,
+  },
   inputContainer: {
     marginBottom: 20,
   },
@@ -442,6 +443,7 @@ const styles = StyleSheet.create({
     paddingVertical: 16,
     fontSize: 16,
     color: '#1F2937',
+    textAlign: 'center',
   },
   hint: {
     fontSize: 12,
