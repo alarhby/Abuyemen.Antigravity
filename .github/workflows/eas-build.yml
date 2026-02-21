@@ -1,0 +1,37 @@
+name: Build Apps with EAS
+
+# This tells GitHub to run this workflow every time you push to the 'main' branch
+on:
+  push:
+    branches:
+      - main 
+
+jobs:
+  build:
+    name: EAS Build for iOS and Android
+    runs-on: ubuntu-latest # We use Ubuntu to trigger the build on Expo's servers
+
+    steps:
+      - name: 🏗 Setup repo
+        uses: actions/checkout@v4
+
+      - name: 🏗 Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 18.x # Change this to match your project's Node version
+          cache: npm
+
+      - name: 🏗 Setup Expo and EAS
+        uses: expo/expo-github-action@v8
+        with:
+          expo-version: latest
+          eas-version: latest
+          token: ${{ secrets.EXPO_TOKEN }}
+
+      - name: 📦 Install dependencies
+        run: npm install
+
+      # This triggers the build on Expo's servers. 
+      # --non-interactive ensures the build doesn't get stuck asking for yes/no inputs
+      - name: 🚀 Build on EAS
+        run: eas build --platform all --profile preview --non-interactive
