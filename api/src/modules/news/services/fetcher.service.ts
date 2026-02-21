@@ -279,9 +279,12 @@ export class FetcherService {
       const node = result.singleNodeValue as Element;
 
       if (node) {
+        this.logger.log(`Successfully extracted content via XPath for ${url}`);
         const rawContent = node.innerHTML.trim();
         // Clean the content before returning
         return this.cleanHtmlContent(rawContent);
+      } else {
+        this.logger.warn(`No node found for XPath "${xpath}" on ${url}`);
       }
       return null;
     } catch (e) {
@@ -359,9 +362,7 @@ export class FetcherService {
         }
 
         let fullContent: string | null = null;
-        const textLength = this.stripHtml(rssContent).length;
-
-        if (source.contentXPath && textLength < 300) {
+        if (source.contentXPath) {
           try {
             fullContent = await this.fetchFullContent(
               link,
