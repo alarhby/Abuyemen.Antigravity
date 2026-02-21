@@ -121,6 +121,7 @@ export default function MueaqibHome() {
   return (
     <View style={styles.container}>
       <StatusBar style="dark" />
+      <View style={{ height: 40 }} />
       {/* Services Explanation - Now at the very top */}
       <View style={{ paddingHorizontal: 16, paddingTop: 10 }}>
         <View style={styles.explanationSection}>

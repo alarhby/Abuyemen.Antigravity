@@ -4,6 +4,9 @@ import RenderHTML from 'react-native-render-html';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { theme } from '../../theme';
 import { API_URL, fixImageUrl } from '../../src/services/api';
+import { StatusBar } from 'expo-status-bar';
+import { BottomNav } from '../../components/mycomponent/BottomNav';
+
 
 const sanitizeHtml = (html: string) => {
   if (!html) return '';
@@ -105,15 +108,9 @@ export default function NewsDetailScreen() {
 
   return (
     <View style={styles.mainContainer}>
-      {/* Header */}
-      <View style={styles.header}>
-        <Text style={styles.headerTitle}>تفاصيل الخبر</Text>
-        <TouchableOpacity onPress={() => router.back()} style={styles.iconButton}>
-          <Text style={styles.backIcon}>←</Text>
-        </TouchableOpacity>
-      </View>
-
-      <ScrollView 
+      <StatusBar style="dark" />
+      <View style={{ height: 40 }} />
+           <ScrollView 
         style={styles.scrollView} 
         contentContainerStyle={styles.scrollContent}
         showsVerticalScrollIndicator={false}
@@ -168,6 +165,7 @@ export default function NewsDetailScreen() {
           </View>
         </View>
       </ScrollView>
+      <BottomNav />
     </View>
   );
 }

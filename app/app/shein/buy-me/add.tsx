@@ -5,7 +5,9 @@ import { useRouter } from 'expo-router';
 import { Ionicons, MaterialCommunityIcons, Feather } from '@expo/vector-icons';
 import { authService } from '../../../src/services/auth';
 import { sheinService } from '../../../src/services/shein';
+import { StatusBar } from 'expo-status-bar';
 import { theme } from '../../../theme';
+
 
 export default function AddSheinOrderPage() {
   const router = useRouter();
@@ -60,6 +62,9 @@ export default function AddSheinOrderPage() {
 
   return (
     <SafeAreaView style={styles.container}>
+      <StatusBar style="dark" />
+      <View style={{ height: 40 }} />
+
       {/* Header */}
       <View style={styles.header}>
         <TouchableOpacity onPress={() => router.back()} style={styles.backButton}>

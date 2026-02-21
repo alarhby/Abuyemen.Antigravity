@@ -13,6 +13,8 @@ import {
 } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { Ionicons, FontAwesome } from '@expo/vector-icons';
+import { StatusBar } from 'expo-status-bar';
+
 import * as ImagePicker from 'expo-image-picker';
 import { sandrylaService, SandrylaSettings } from '../../../src/services/sandryla';
 import { mueaqibService } from '../../../src/services/mueaqib';
@@ -115,6 +117,9 @@ export default function SandrylaPaymentProofPage() {
 
   return (
     <SafeAreaView style={styles.container}>
+      <StatusBar style="dark" />
+      <View style={{ height: 40 }} />
+
       <View style={styles.header}>
         <TouchableOpacity onPress={() => router.back()} style={styles.backButton}>
           <Ionicons name="arrow-forward" size={24} color="#374151" />

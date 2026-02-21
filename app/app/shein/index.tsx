@@ -26,6 +26,7 @@ export default function SheinPortalPage() {
   return (
     <SafeAreaView style={styles.container}>
       <StatusBar style="dark" />
+      <View style={{ height: 40 }} />
       
       {/* Header */}
       <View style={styles.header}>

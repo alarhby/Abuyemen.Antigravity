@@ -16,6 +16,8 @@ import { BottomNav } from '../../../components/mycomponent/BottomNav';
 import { useRouter } from 'expo-router';
 import { Ionicons, MaterialCommunityIcons } from '@expo/vector-icons';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { StatusBar } from 'expo-status-bar';
+
 import { classifiedAdsService, ClassifiedAd } from '../../../src/services/classified-ads';
 import { authService } from '../../../src/services/auth';
 
@@ -290,6 +292,8 @@ export default function MyAdsPage() {
 
   return (
     <SafeAreaView style={styles.container} edges={['top']}>
+      <StatusBar style="dark" />
+      <View style={{ height: 40 }} />
       {/* Header */}
       <View style={styles.header}>
         <TouchableOpacity onPress={() => router.back()} style={styles.backButton}>

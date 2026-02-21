@@ -20,6 +20,8 @@ import { souqAlmalahCartStore as cartStore } from './CartStore';
 import { authService } from '../../../src/services/auth';
 import { BottomNav } from '../../../components/mycomponent/BottomNav';
 import { SearchAndFilter } from '../../../components/mycomponent/SearchAndFilter';
+import { StatusBar } from 'expo-status-bar';
+
 
 const { width } = Dimensions.get('window');
 const COLUMN_WIDTH = (width - 48) / 2;
@@ -146,12 +148,15 @@ export default function SouqAlmalahCatalogPage() {
 
   return (
     <SafeAreaView style={styles.container}>
+      <StatusBar style="dark" />
+      <View style={{ height: 40 }} />
+
       {/* Search and Filters */}
       <SearchAndFilter
         searchQuery={searchQuery}
         onSearchChange={setSearchQuery}
         onSearchSubmit={() => {}} // Search is live
-        placeholder="ابحث عن منتجات سوق الملح..."
+        placeholder=""
         filterVisible={filterVisible}
         setFilterVisible={setFilterVisible}
         onReset={handleResetFilters}

@@ -30,7 +30,8 @@ import {
 import { Badge } from '@/components/ui/badge';
 import { Switch } from '@/components/ui/switch';
 import { toast } from 'sonner';
-import { Pencil, Trash2, Plus, Eye } from 'lucide-react';
+import { Pencil, Trash2, Plus, Eye, Upload, Loader2 } from 'lucide-react';
+import { apiService } from '@/lib/api';
 
 interface Post {
   id: string;
@@ -50,6 +51,7 @@ export default function PostsPage() {
   const [loading, setLoading] = useState(true);
   const [showForm, setShowForm] = useState(false);
   const [editingPost, setEditingPost] = useState<Post | null>(null);
+  const [uploading, setUploading] = useState(false);
 
   const [formData, setFormData] = useState({
     category: 'مقالات',
@@ -123,6 +125,29 @@ export default function PostsPage() {
     } catch (error) {
       console.error('Error saving post:', error);
       toast.error('فشل في حفظ المنشور');
+    }
+  };
+
+  const handleImageUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    // Validate file type
+    if (!file.type.startsWith('image/')) {
+      toast.error('يرجى اختيار ملف صورة صالح');
+      return;
+    }
+
+    setUploading(true);
+    try {
+      const result = await apiService.uploadImage(file);
+      setFormData((prev) => ({ ...prev, thumbnail_url: result.url }));
+      toast.success('تم رفع الصورة بنجاح');
+    } catch (error) {
+      console.error('Upload error:', error);
+      toast.error('فشل في رفع الصورة');
+    } finally {
+      setUploading(false);
     }
   };
 
@@ -266,18 +291,72 @@ export default function PostsPage() {
               </div>
 
 
-              <div>
-                <Label htmlFor="thumbnail_url">رابط الصورة</Label>
-                <Input
-                  id="thumbnail_url"
-                  type="url"
-                  value={formData.thumbnail_url}
-                  onChange={(e) =>
-                    setFormData({ ...formData, thumbnail_url: e.target.value })
-                  }
-                  placeholder="https://..."
-                />
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                  <Label htmlFor="thumbnail_url">رابط الصورة</Label>
+                  <div className="flex gap-2">
+                    <Input
+                      id="thumbnail_url"
+                      type="url"
+                      value={formData.thumbnail_url}
+                      onChange={(e) =>
+                        setFormData({ ...formData, thumbnail_url: e.target.value })
+                      }
+                      placeholder="https://..."
+                      className="flex-1"
+                    />
+                  </div>
+                </div>
+
+                <div>
+                  <Label>رفع صورة</Label>
+                  <div className="flex items-center gap-2">
+                    <Input
+                      type="file"
+                      accept="image/*"
+                      onChange={handleImageUpload}
+                      disabled={uploading}
+                      className="hidden"
+                      id="image-upload"
+                    />
+                    <Button
+                      type="button"
+                      variant="outline"
+                      className="w-full"
+                      asChild
+                      disabled={uploading}
+                    >
+                      <label htmlFor="image-upload" className="cursor-pointer">
+                        {uploading ? (
+                          <Loader2 className="ml-2 h-4 w-4 animate-spin" />
+                        ) : (
+                          <Upload className="ml-2 h-4 w-4" />
+                        )}
+                        {uploading ? 'جاري الرفع...' : 'اختر صورة'}
+                      </label>
+                    </Button>
+                  </div>
+                </div>
               </div>
+
+              {formData.thumbnail_url && (
+                <div className="mt-2 relative w-40 h-24 rounded-lg overflow-hidden border">
+                  <img 
+                    src={formData.thumbnail_url} 
+                    alt="Preview" 
+                    className="w-full h-full object-cover"
+                  />
+                  <Button
+                    type="button"
+                    variant="destructive"
+                    size="icon"
+                    className="absolute top-1 right-1 h-6 w-6"
+                    onClick={() => setFormData({ ...formData, thumbnail_url: '' })}
+                  >
+                    <Trash2 className="h-3 w-3" />
+                  </Button>
+                </div>
+              )}
 
               <div>
                 <Label htmlFor="content">

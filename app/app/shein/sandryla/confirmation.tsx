@@ -12,6 +12,8 @@ import {
 } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { Ionicons, FontAwesome } from '@expo/vector-icons';
+import { StatusBar } from 'expo-status-bar';
+
 import { sandrylaService, SandrylaSettings, SandrylaOrder } from '../../../src/services/sandryla';
 
 export default function SandrylaConfirmationPage() {
@@ -56,6 +58,9 @@ export default function SandrylaConfirmationPage() {
 
   return (
     <SafeAreaView style={styles.container}>
+      <StatusBar style="dark" />
+      <View style={{ height: 40 }} />
+
       <ScrollView contentContainerStyle={styles.scrollContent}>
         <View style={styles.content}>
           <View style={styles.successIcon}>

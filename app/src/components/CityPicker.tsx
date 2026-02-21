@@ -32,6 +32,8 @@ interface CityPickerProps {
   primaryColor?: string;
   label?: string;
   required?: boolean;
+  containerStyle?: any;
+  triggerStyle?: any;
 }
 
 export default function CityPicker({ 
@@ -39,7 +41,9 @@ export default function CityPicker({
   onSelect, 
   primaryColor = '#F59E0B', 
   label = 'المدينة',
-  required = false
+  required = false,
+  containerStyle,
+  triggerStyle
 }: CityPickerProps) {
   const [modalVisible, setModalVisible] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
@@ -72,7 +76,7 @@ export default function CityPicker({
   };
 
   return (
-    <View style={styles.container}>
+    <View style={[styles.container, containerStyle]}>
       {label ? (
         <Text style={styles.label}>
           {label} {required && <Text style={{ color: '#EF4444' }}>*</Text>}
@@ -80,7 +84,7 @@ export default function CityPicker({
       ) : null}
       
       <TouchableOpacity 
-        style={styles.inputTrigger}
+        style={[styles.inputTrigger, triggerStyle]}
         onPress={() => {
           setSearchQuery(value);
           setModalVisible(true);
@@ -182,7 +186,7 @@ const styles = StyleSheet.create({
     borderColor: '#E5E7EB',
     borderRadius: 12,
     paddingHorizontal: 16,
-    height: 50,
+    height: 45,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',

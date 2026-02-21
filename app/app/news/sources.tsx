@@ -3,6 +3,8 @@ import { View, Text, FlatList, StyleSheet, TouchableOpacity, Image, ActivityIndi
 import { useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { API_URL } from '../../src/services/api';
+import { StatusBar } from 'expo-status-bar';
+
 
 interface NewsSource {
   id: string;
@@ -85,6 +87,8 @@ export default function NewsSourcesScreen() {
 
   return (
     <View style={styles.container}>
+      <StatusBar style="dark" />
+      <View style={{ height: 40 }} />
       {/* Header */}
       <View style={styles.header}>
         <TouchableOpacity 

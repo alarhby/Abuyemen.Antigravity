@@ -5,6 +5,9 @@ import { Ionicons } from '@expo/vector-icons';
 import { authService } from '../src/services/auth';
 import { StatusBar } from 'expo-status-bar';
 import { OTPInput } from '../components/mycomponent/OTPInput';
+import { BottomNav } from '../components/mycomponent/BottomNav';
+import CityPicker from '../src/components/CityPicker';
+import DateTimePicker from '@react-native-community/datetimepicker';
 
 export default function RegisterScreen() {
   const router = useRouter();
@@ -14,7 +17,13 @@ export default function RegisterScreen() {
   const [step, setStep] = useState<'details' | 'otp'>('details');
   const [loading, setLoading] = useState(false);
   const [countdown, setCountdown] = useState(0);
-  const [errors, setErrors] = useState({ name: '', phone: '', otp: '', general: '' });
+  const [errors, setErrors] = useState({ name: '', phone: '', otp: '', general: '', city: '', gender: '', birthday: '' });
+
+  // New fields
+  const [gender, setGender] = useState<'male' | 'female' | ''>('');
+  const [birthday, setBirthday] = useState(new Date());
+  const [showDatePicker, setShowDatePicker] = useState(false);
+  const [city, setCity] = useState('');
 
   // Start countdown timer
   const startCountdown = () => {
@@ -33,9 +42,9 @@ export default function RegisterScreen() {
   // Send OTP
   const handleSendOTP = async () => {
     // Reset errors
-    setErrors({ name: '', phone: '', otp: '', general: '' });
+    setErrors({ name: '', phone: '', otp: '', general: '', city: '', gender: '', birthday: '' });
     let isValid = true;
-    const newErrors = { name: '', phone: '', otp: '', general: '' };
+    const newErrors = { name: '', phone: '', otp: '', general: '', city: '', gender: '', birthday: '' };
 
     if (!name || name.trim().length < 2) {
       newErrors.name = 'يرجى إدخال اسمك الكامل';
@@ -47,8 +56,28 @@ export default function RegisterScreen() {
       isValid = false;
     }
 
+    if (!gender) {
+      newErrors.gender = 'يرجى اختيار الجنس';
+      isValid = false;
+    }
+
+    // Optional: Check if birthday is at least 5 years ago to ensure a valid selection 
+    // (or just check existence if it's null, but it defaults to new Date())
+    const today = new Date();
+    const ageLimit = new Date();
+    ageLimit.setFullYear(today.getFullYear() - 1); // Simple check
+    if (birthday > ageLimit) {
+      newErrors.birthday = 'يرجى اختيار تاريخ ميلاد صحيح';
+      isValid = false;
+    }
+
+    if (!city) {
+      newErrors.city = 'يرجى اختيار المدينة';
+      isValid = false;
+    }
+
     if (!isValid) {
-      setErrors(newErrors);
+      setErrors(newErrors as any);
       return;
     }
 
@@ -59,9 +88,7 @@ export default function RegisterScreen() {
     if (result.success) {
       setStep('otp');
       startCountdown();
-      // Only show success alert or toast if needed, but moving to next step is usually feedback enough
       if (Platform.OS !== 'web') {
-        // Optional: Keep success alert or use a temporary success message
          Alert.alert('نجح', result.message || 'تم إرسال رمز التحقق');
       }
     } else {
@@ -87,7 +114,7 @@ export default function RegisterScreen() {
 
   // Complete Registration
   const handleRegister = async () => {
-    setErrors({ name: '', phone: '', otp: '', general: '' });
+    setErrors({ name: '', phone: '', otp: '', general: '', city: '', gender: '', birthday: '' });
     
     if (!otp || otp.length < 4) {
       setErrors(prev => ({ ...prev, otp: 'يرجى إدخال رمز التحقق' }));
@@ -95,12 +122,15 @@ export default function RegisterScreen() {
     }
 
     setLoading(true);
-    const result = await authService.register(name, phone, otp);
+    const result = await authService.register(name, phone, otp, {
+      gender,
+      birthday: birthday.toISOString().split('T')[0],
+      city
+    });
     setLoading(false);
 
     if (result.success) {
       if (Platform.OS === 'web') {
-        // window.alert('تم إنشاء حسابك بنجاح');
         router.replace('/');
       } else {
         Alert.alert('نجح', 'تم إنشاء حسابك بنجاح', [
@@ -129,15 +159,6 @@ export default function RegisterScreen() {
       behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
     >
       <StatusBar style="dark" />
-      
-      {/* Header */}
-      <View style={styles.header}>
-        <TouchableOpacity onPress={() => router.back()} style={styles.backButton}>
-          <Ionicons name="arrow-forward" size={24} color="#1F2937" />
-        </TouchableOpacity>
-        <Text style={styles.headerTitle}>إنشاء حساب جديد</Text>
-        <View style={{ width: 40 }} />
-      </View>
 
       <ScrollView 
         style={styles.scrollView} 
@@ -188,53 +209,162 @@ export default function RegisterScreen() {
 
         {/* Details Form */}
         {step === 'details' && (
-          <>
-            <View style={styles.inputContainer}>
-              <Text style={styles.label}>الاسم الكامل <Text style={styles.requiredMark}>*</Text></Text>
-              <View style={[styles.phoneInputWrapper, errors.name ? styles.inputError : null]}>
-                <Ionicons name="person-outline" size={20} color={errors.name ? "#EF4444" : "#10B981"} style={styles.inputIcon} />
-                <TextInput
-                  style={styles.input}
-                  placeholder="أدخل اسمك الكامل"
-                  placeholderTextColor="#9CA3AF"
-                  value={name}
-                  onChangeText={(text) => {
-                    setName(text);
-                    if (errors.name) setErrors(prev => ({ ...prev, name: '' }));
-                  }}
-                  textAlign="right"
-                />
+          <View style={styles.formCard}>
+            {/* Full Name */}
+            <View style={styles.inputRow}>
+              <Text style={styles.rowLabel}>
+                الاسم <Text style={styles.requiredMark}>*</Text>
+              </Text>
+              <View style={styles.rowInputWrapper}>
+                <View style={[styles.phoneInputWrapper, errors.name ? styles.inputError : null]}>
+                  <Ionicons name="person-outline" size={18} color="#10B981" style={styles.inputIcon} />
+                  <TextInput
+                    style={styles.compactInput}
+                    placeholder="محمد صالح احمد "
+                    placeholderTextColor="#9CA3AF"
+                    value={name}
+                    onChangeText={(text) => {
+                      setName(text);
+                      if (errors.name) setErrors(prev => ({ ...prev, name: '' }));
+                    }}
+                    textAlign="right"
+                  />
+                </View>
+                {errors.name ? <Text style={styles.errorText}>{errors.name}</Text> : null}
               </View>
-              {errors.name ? <Text style={styles.errorText}>{errors.name}</Text> : null}
             </View>
 
-            <View style={styles.inputContainer}>
-              <Text style={styles.label}>رقم الهاتف {getCountryFlag()} <Text style={styles.requiredMark}>*</Text></Text>
-              <View style={[styles.phoneInputWrapper, errors.phone ? styles.inputError : null]}>
-                <Ionicons name="call-outline" size={20} color={errors.phone ? "#EF4444" : "#10B981"} style={styles.inputIcon} />
-                <TextInput
-                  style={styles.input}
-                  placeholder=""
-                  placeholderTextColor="#9CA3AF"
-                  value={phone}
-                  onChangeText={(text) => {
-                    setPhone(text);
-                    if (errors.phone) setErrors(prev => ({ ...prev, phone: '' }));
-                  }}
-                  keyboardType="phone-pad"
-                  textAlign="right"
-                  maxLength={10}
-                />
+            {/* Phone Number */}
+            <View style={styles.inputRow}>
+              <Text style={styles.rowLabel}>
+                الهاتف <Text style={styles.requiredMark}>*</Text> {getCountryFlag()}
+              </Text>
+              <View style={styles.rowInputWrapper}>
+                <View style={[styles.phoneInputWrapper, errors.phone ? styles.inputError : null]}>
+                  <Ionicons name="call-outline" size={18} color="#10B981" style={styles.inputIcon} />
+                  <TextInput
+                    style={styles.compactInput}
+                    placeholder="05XXXXXXXX"
+                    placeholderTextColor="#9CA3AF"
+                    value={phone}
+                    onChangeText={(text) => {
+                      setPhone(text);
+                      if (errors.phone) setErrors(prev => ({ ...prev, phone: '' }));
+                    }}
+                    keyboardType="phone-pad"
+                    textAlign="right"
+                    maxLength={10}
+                  />
+                </View>
+                {errors.phone ? <Text style={styles.errorText}>{errors.phone}</Text> : null}
               </View>
-              {errors.phone ? (
-                <Text style={styles.errorText}>{errors.phone}</Text>
-              ) : (
-                <Text style={styles.hint}>
-                  أدخل رقم هاتف سعودي (05XXXXXXXX) أو يمني (07XXXXXXXX)
-                </Text>
-              )}
             </View>
-          </>
+
+            {/* Gender Selection */}
+            <View style={styles.inputRow}>
+              <Text style={styles.rowLabel}>الجنس <Text style={styles.requiredMark}>*</Text></Text>
+              <View style={styles.rowInputWrapper}>
+                <View style={styles.genderContainer}>
+                  <TouchableOpacity 
+                    style={[styles.genderButton, gender === 'male' && styles.genderButtonActive, errors.gender ? styles.inputError : null]}
+                    onPress={() => {
+                      setGender('male');
+                      if (errors.gender) setErrors(prev => ({ ...prev, gender: '' }));
+                    }}
+                  >
+                    <Ionicons name="male" size={16} color={gender === 'male' ? "#fff" : "#10B981"} />
+                    <Text style={[styles.genderButtonText, gender === 'male' && styles.genderButtonTextActive]}>ذكر</Text>
+                  </TouchableOpacity>
+                  <TouchableOpacity 
+                    style={[styles.genderButton, gender === 'female' && styles.genderButtonActive, errors.gender ? styles.inputError : null]}
+                    onPress={() => {
+                      setGender('female');
+                      if (errors.gender) setErrors(prev => ({ ...prev, gender: '' }));
+                    }}
+                  >
+                    <Ionicons name="female" size={16} color={gender === 'female' ? "#fff" : "#10B981"} />
+                    <Text style={[styles.genderButtonText, gender === 'female' && styles.genderButtonTextActive]}>أنثى</Text>
+                  </TouchableOpacity>
+                </View>
+                {errors.gender ? <Text style={styles.errorText}>{errors.gender}</Text> : null}
+              </View>
+            </View>
+
+            {/* Birthday Picker */}
+            <View style={styles.inputRow}>
+              <Text style={styles.rowLabel}>الميلاد <Text style={styles.requiredMark}>*</Text></Text>
+              <View style={styles.rowInputWrapper}>
+                {Platform.OS === 'web' ? (
+                  <View style={[styles.phoneInputWrapper, errors.birthday ? styles.inputError : null]}>
+                    <Ionicons name="calendar-outline" size={18} color="#10B981" style={styles.inputIcon} />
+                    <TextInput
+                      style={[styles.compactInput, { textAlign: 'right' }]}
+                      // @ts-ignore - Web only
+                      type="date"
+                      value={birthday.toISOString().split('T')[0]}
+                      onChangeText={(text) => {
+                        if (text) {
+                          const newDate = new Date(text);
+                          setBirthday(newDate);
+                          if (errors.birthday) setErrors(prev => ({ ...prev, birthday: '' }));
+                        }
+                      }}
+                    />
+                  </View>
+                ) : (
+                  <>
+                    <TouchableOpacity 
+                      style={[styles.phoneInputWrapper, errors.birthday ? styles.inputError : null]}
+                      onPress={() => setShowDatePicker(true)}
+                    >
+                      <Ionicons name="calendar-outline" size={18} color="#10B981" style={styles.inputIcon} />
+                      <View style={[styles.compactInput, { justifyContent: 'center' }]}>
+                        <Text style={{ textAlign: 'center', color: '#1F2937', fontSize: 14 }}>
+                          {birthday.toLocaleDateString('ar-SA')}
+                        </Text>
+                      </View>
+                    </TouchableOpacity>
+                    {showDatePicker && (
+                      <DateTimePicker
+                        value={birthday}
+                        mode="date"
+                        display="default"
+                        maximumDate={new Date()}
+                        onChange={(event, selectedDate) => {
+                          setShowDatePicker(Platform.OS === 'ios');
+                          if (selectedDate) {
+                            setBirthday(selectedDate);
+                            if (errors.birthday) setErrors(prev => ({ ...prev, birthday: '' }));
+                          }
+                        }}
+                      />
+                    )}
+                  </>
+                )}
+                {errors.birthday ? <Text style={styles.errorText}>{errors.birthday}</Text> : null}
+              </View>
+            </View>
+
+            {/* City Picker */}
+            <View style={styles.inputRow}>
+              <Text style={styles.rowLabel}>المدينة <Text style={styles.requiredMark}>*</Text></Text>
+              <View style={styles.rowInputWrapper}>
+                <CityPicker
+                  label=""
+                  required={false}
+                  value={city}
+                  onSelect={(val) => {
+                    setCity(val);
+                    if (errors.city) setErrors(prev => ({ ...prev, city: '' }));
+                  }}
+                  primaryColor="#10B981"
+                  containerStyle={{ marginBottom: 0 }}
+                  triggerStyle={{ backgroundColor: '#fff', height: 45 }}
+                />
+                {errors.city ? <Text style={styles.errorText}>{errors.city}</Text> : null}
+              </View>
+            </View>
+          </View>
         )}
 
         {/* OTP Input */}
@@ -302,6 +432,7 @@ export default function RegisterScreen() {
           <Text style={styles.registerText}>لديك حساب بالفعل؟ </Text>
         </View>
       </ScrollView>
+      <BottomNav />
     </KeyboardAvoidingView>
   );
 }
@@ -310,30 +441,6 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: '#F9FAFB',
-  },
-  header: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    paddingHorizontal: 20,
-    paddingTop: 50,
-    paddingBottom: 20,
-    backgroundColor: '#fff',
-    borderBottomWidth: 1,
-    borderBottomColor: '#E5E7EB',
-  },
-  backButton: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
-    backgroundColor: '#F3F4F6',
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  headerTitle: {
-    fontSize: 18,
-    fontWeight: '700',
-    color: '#1F2937',
   },
   scrollView: {
     flex: 1,
@@ -436,14 +543,14 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
   },
   inputIcon: {
-    marginLeft: 12,
+    marginLeft: 10,
   },
   input: {
     flex: 1,
     paddingVertical: 16,
     fontSize: 16,
     color: '#1F2937',
-    textAlign: 'center',
+    textAlign: 'right',
   },
   hint: {
     fontSize: 12,
@@ -512,6 +619,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
     marginTop: 24,
+    marginBottom: 100,
   },
   registerText: {
     fontSize: 14,
@@ -521,14 +629,15 @@ const styles = StyleSheet.create({
     fontSize: 14,
     color: '#10B981',
     fontWeight: '600',
+    marginRight: 4,
   },
   inputError: {
     borderColor: '#EF4444',
   },
   errorText: {
-    fontSize: 12,
+    fontSize: 11,
     color: '#EF4444',
-    marginTop: 4,
+    marginTop: 2,
     textAlign: 'right',
   },
   requiredMark: {
@@ -551,5 +660,67 @@ const styles = StyleSheet.create({
     marginLeft: 8,
     textAlign: 'right',
     flex: 1,
+  },
+  genderContainer: {
+    flexDirection: 'row-reverse',
+    gap: 10,
+  },
+  genderButton: {
+    flex: 1,
+    flexDirection: 'row-reverse',
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingVertical: 12,
+    borderRadius: 12,
+    borderWidth: 1,
+    borderColor: '#E5E7EB',
+    backgroundColor: '#fff',
+    gap: 6,
+  },
+  genderButtonActive: {
+    backgroundColor: '#10B981',
+    borderColor: '#10B981',
+  },
+  genderButtonText: {
+    fontSize: 14,
+    fontWeight: '600',
+    color: '#6B7280',
+  },
+  genderButtonTextActive: {
+    color: '#fff',
+  },
+  formCard: {
+    backgroundColor: '#fff',
+    borderRadius: 16,
+    padding: 16,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.05,
+    shadowRadius: 10,
+    elevation: 2,
+    marginBottom: 24,
+  },
+  inputRow: {
+    flexDirection: 'row-reverse',
+    alignItems: 'center',
+    marginBottom: 12,
+    gap: 10,
+  },
+  rowLabel: {
+    width: 75,
+    fontSize: 14,
+    fontWeight: '700',
+    color: '#374151',
+    textAlign: 'right',
+  },
+  rowInputWrapper: {
+    flex: 1,
+  },
+  compactInput: {
+    flex: 1,
+    paddingVertical: 10,
+    fontSize: 14,
+    color: '#1F2937',
+    textAlign: 'right',
   },
 });

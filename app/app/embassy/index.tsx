@@ -88,6 +88,7 @@ export default function EmbassyHome() {
   return (
     <View style={styles.container}>
       <StatusBar style="dark" />
+      <View style={{ height: 40 }} />
       
       <CustomHeader 
         path={['الرئيسية', 'دليل الخدمات القنصلية']}

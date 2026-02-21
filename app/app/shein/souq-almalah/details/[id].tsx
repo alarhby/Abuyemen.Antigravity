@@ -14,6 +14,8 @@ import {
 } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { Ionicons, MaterialCommunityIcons } from '@expo/vector-icons';
+import { StatusBar } from 'expo-status-bar';
+
 import { souqAlmalahService, SouqAlmalahProduct } from '../../../../src/services/souq-almalah';
 import { souqAlmalahCartStore as cartStore } from '../CartStore';
 
@@ -116,6 +118,9 @@ export default function SouqAlmalahProductDetailsPage() {
 
   return (
     <SafeAreaView style={styles.container}>
+      <StatusBar style="dark" />
+      <View style={{ height: 40 }} />
+
       <View style={styles.headerOverlay}>
         <TouchableOpacity style={styles.overlayButton} onPress={() => router.back()}>
           <Ionicons name="arrow-forward" size={24} color="#374151" />
@@ -266,7 +271,7 @@ const styles = StyleSheet.create({
   
   headerOverlay: {
     position: 'absolute',
-    top: 40,
+    top: 80,
     left: 0,
     right: 0,
     zIndex: 10,

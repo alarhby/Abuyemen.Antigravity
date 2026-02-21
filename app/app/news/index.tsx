@@ -8,6 +8,8 @@ import { BreakingNewsBanner } from '../../components/mycomponent/BreakingNewsBan
 import { BottomNav } from '../../components/mycomponent/BottomNav';
 import { SearchAndFilter } from '../../components/mycomponent/SearchAndFilter';
 import { Ionicons } from '@expo/vector-icons';
+import { StatusBar } from 'expo-status-bar';
+
 
 interface NewsSource {
   id: string;
@@ -183,6 +185,8 @@ export default function NewsFeedScreen() {
 
   return (
     <View style={styles.container}>
+      <StatusBar style="dark" />
+      <View style={{ height: 40 }} />
       {/* Search Bar - STICKY */}
       {/* Search Bar & Filter Button */}
       <SearchAndFilter

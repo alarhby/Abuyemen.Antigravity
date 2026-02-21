@@ -18,7 +18,9 @@ import { useRouter } from 'expo-router';
 import { Ionicons, MaterialCommunityIcons } from '@expo/vector-icons';
 import { SearchAndFilter } from '../../components/mycomponent/SearchAndFilter';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { StatusBar } from 'expo-status-bar';
 import { classifiedAdsService, AdCategory, ClassifiedAd } from '../../src/services/classified-ads';
+
 import { authService } from '../../src/services/auth';
 
 const CITIES = [
@@ -399,6 +401,9 @@ export default function AdsPage() {
 
   return (
     <SafeAreaView style={styles.container} edges={['top']}>
+      <StatusBar style="dark" />
+      <View style={{ height: 40 }} />
+
 
       <SearchAndFilter
         searchQuery={searchQuery}

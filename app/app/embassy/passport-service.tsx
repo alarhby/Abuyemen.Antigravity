@@ -80,6 +80,7 @@ export default function PassportServicesList() {
   return (
     <View style={styles.container}>
       <StatusBar style="dark" />
+      <View style={{ height: 40 }} />
       
       <CustomHeader 
         path={['الرئيسية', 'الخدمات القنصلية', 'خدمات الجوازات']}

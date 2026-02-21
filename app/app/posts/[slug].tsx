@@ -12,6 +12,8 @@ import {
   useColorScheme,
 } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
+import { StatusBar } from 'expo-status-bar';
+
 import Markdown from 'react-native-markdown-display';
 import { Ionicons } from '@expo/vector-icons';
 import * as Calendar from 'expo-calendar';
@@ -252,7 +254,10 @@ export default function PostDetails() {
   if (loading) {
     return (
       <View style={styles.container}>
+        <StatusBar style={isDark ? "light" : "dark"} />
+        <View style={{ height: 40 }} />
         <View style={styles.header}>
+
           <TouchableOpacity
             style={styles.backButton}
             onPress={() => router.back()}
@@ -275,7 +280,10 @@ export default function PostDetails() {
   if (!post) {
     return (
       <View style={styles.container}>
+        <StatusBar style={isDark ? "light" : "dark"} />
+        <View style={{ height: 40 }} />
         <View style={styles.header}>
+
           <TouchableOpacity
             style={styles.backButton}
             onPress={() => router.back()}
@@ -297,7 +305,10 @@ export default function PostDetails() {
 
   return (
     <View style={styles.container}>
+      <StatusBar style={isDark ? "light" : "dark"} />
+      <View style={{ height: 40 }} />
       <View style={styles.header}>
+
         <TouchableOpacity
           style={styles.backButton}
           onPress={() => router.back()}

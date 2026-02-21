@@ -106,6 +106,7 @@ export default function CivilServices() {
   return (
     <View style={styles.container}>
       <StatusBar style="dark" />
+      <View style={{ height: 40 }} />
       
       <CustomHeader 
         path={['الرئيسية', 'الخدمات القنصلية', 'الأحوال المدنية']}

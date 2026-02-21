@@ -103,7 +103,8 @@ export default function AccountScreen() {
   return (
     <View style={styles.container}>
       <StatusBar style="dark" />
-      
+            <View style={{ height: 40 }} />
+
       {/* Header */}
       <View style={styles.header}>
         <TouchableOpacity onPress={() => router.back()} style={styles.backButton}>

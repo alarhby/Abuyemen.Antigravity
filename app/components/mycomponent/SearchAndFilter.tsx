@@ -101,7 +101,7 @@ export const SearchAndFilter: React.FC<SearchAndFilterProps> = ({
 const styles = StyleSheet.create({
   searchContainer: {
     paddingHorizontal: 16,
-    paddingVertical: 16,
+    paddingVertical: 5,
     backgroundColor: '#fff', // Or transparent/background color passed via props? Usually connects to header.
     // In Ads it was 'white' header then 'searchContainer' below. 
     // In Ads styles: searchContainer bg: '#f6f8f6' or '#F9FAFB' (container bg) ?

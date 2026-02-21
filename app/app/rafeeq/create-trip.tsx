@@ -4,6 +4,8 @@ import { useRouter } from 'expo-router';
 import { Ionicons, MaterialCommunityIcons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
 import DateTimePicker from '@react-native-community/datetimepicker';
+import { StatusBar } from 'expo-status-bar';
+
 import { authService } from '../../src/services/auth';
 import { api } from '../../src/services/api';
 
@@ -454,6 +456,9 @@ export default function CreateTrip() {
 
   return (
     <View style={styles.container}>
+      <StatusBar style="dark" />
+      <View style={{ height: 40 }} />
+
       {/* ProgressBar */}
       {step < 8 && (
         <View style={styles.header}>
@@ -476,7 +481,7 @@ export default function CreateTrip() {
 
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: '#fff' },
-  header: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 20, paddingTop: 60, paddingBottom: 20, gap: 15 },
+  header: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 20, paddingTop: 10, paddingBottom: 20, gap: 15 },
   backBtn: { padding: 8, backgroundColor: '#F3F4F6', borderRadius: 20 },
   progressContainer: { flex: 1, height: 8, backgroundColor: '#F3F4F6', borderRadius: 4, overflow: 'hidden' },
   progressBar: { height: '100%', backgroundColor: '#3B82F6' },

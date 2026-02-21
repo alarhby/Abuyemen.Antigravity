@@ -6,6 +6,7 @@ import { authService } from '../src/services/auth';
 
 import { StatusBar } from 'expo-status-bar';
 import { OTPInput } from '../components/mycomponent/OTPInput';
+import { BottomNav } from '../components/mycomponent/BottomNav';
 
 export default function SignInScreen() {
   const router = useRouter();
@@ -137,12 +138,10 @@ export default function SignInScreen() {
       behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
     >
       <StatusBar style="dark" />
+      <View style={{ height: 40 }} />
       
       {/* Header */}
       <View style={styles.header}>
-        <TouchableOpacity onPress={() => router.back()} style={styles.backButton}>
-          <Ionicons name="arrow-forward" size={24} color="#1F2937" />
-        </TouchableOpacity>
         <Text style={styles.headerTitle}>تسجيل الدخول</Text>
         <View style={{ width: 40 }} />
       </View>
@@ -266,6 +265,7 @@ export default function SignInScreen() {
           </TouchableOpacity>
         </View>
       </ScrollView>
+      <BottomNav />
     </KeyboardAvoidingView>
   );
 }
@@ -298,6 +298,7 @@ const styles = StyleSheet.create({
     fontSize: 18,
     fontWeight: '700',
     color: '#1F2937',
+    textAlign: 'center',
   },
   scrollView: {
     flex: 1,

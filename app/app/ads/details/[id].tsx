@@ -19,6 +19,8 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { classifiedAdsService, ClassifiedAd } from '../../../src/services/classified-ads';
 import { authService } from '../../../src/services/auth';
 import { AdComments } from '../../../src/components/classified-ads/AdComments';
+import { StatusBar } from 'expo-status-bar';
+
 
 const { width } = Dimensions.get('window');
 
@@ -176,6 +178,9 @@ ${appUrl}
 
   return (
     <View style={styles.container}>
+      <StatusBar style="dark" />
+      <View style={{ height: 40 }} />
+
       <ScrollView 
         style={styles.scrollView}
         showsVerticalScrollIndicator={false}

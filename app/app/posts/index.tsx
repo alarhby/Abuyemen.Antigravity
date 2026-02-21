@@ -12,6 +12,8 @@ import {
   TextInput,
 } from 'react-native';
 import { useRouter } from 'expo-router';
+import { StatusBar } from 'expo-status-bar';
+
 import { Ionicons } from '@expo/vector-icons';
 import { postsService, Post } from '../../src/services/posts';
 
@@ -314,7 +316,10 @@ export default function PostsIndex() {
 
   return (
     <View style={styles.container}>
+      <StatusBar style={isDark ? "light" : "dark"} />
+      <View style={{ height: 40 }} />
       <View style={styles.header}>
+
         <TouchableOpacity
           style={styles.backButton}
           onPress={() => router.back()}

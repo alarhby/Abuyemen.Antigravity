@@ -14,6 +14,8 @@ import {
 } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { Ionicons, MaterialCommunityIcons } from '@expo/vector-icons';
+import { StatusBar } from 'expo-status-bar';
+
 import { sandrylaService, SandrylaProduct } from '../../../../src/services/sandryla';
 import { cartStore } from '../CartStore';
 
@@ -126,6 +128,9 @@ export default function SandrylaProductDetailsPage() {
 
   return (
     <SafeAreaView style={styles.container}>
+      <StatusBar style="dark" />
+      <View style={{ height: 40 }} />
+
       {/* Header Overlay */}
       <View style={styles.headerOverlay}>
         <TouchableOpacity style={styles.overlayButton} onPress={() => router.back()}>
@@ -275,7 +280,7 @@ const styles = StyleSheet.create({
   
   headerOverlay: {
     position: 'absolute',
-    top: 40,
+    top: 80,
     left: 0,
     right: 0,
     zIndex: 10,

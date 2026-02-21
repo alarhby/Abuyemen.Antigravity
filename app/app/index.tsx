@@ -31,12 +31,17 @@ export default function Home() {
     <View style={styles.container}>
       <StatusBar style="dark" />
       
-      {/* Hero Background Image */}
-      <Image 
-          source={require('../src/images/abuyemen-png.png')} 
-        style={styles.heroBg} 
-      />
+      <View style={{ height: 40 }} />
       <ScrollView style={styles.scrollView} showsVerticalScrollIndicator={false}>
+
+        {/* Hero Background Image */}
+        <Image 
+            source={require('../src/images/abuyemen-png.png')} 
+          style={styles.heroBg} 
+        />
+
+        <View style={{ height: 210 }} />
+
         {/* Header (now inside scrollable area) */}
         <View style={styles.header}>
           <TouchableOpacity style={styles.notificationBtn}>
@@ -134,7 +139,7 @@ const styles = StyleSheet.create({
     position: 'absolute',
     top: 0,
     width: '100%',
-    height: 320,
+    height: 240,
     
   },
   header: {
@@ -218,8 +223,7 @@ const styles = StyleSheet.create({
   },
   scrollView: { 
     flex: 1,
-    marginTop: 240,
-    
+    marginTop: 0,
   },
 
   heroCard: {

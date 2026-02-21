@@ -26,6 +26,7 @@ export default function PassportServiceDetails() {
   return (
     <View style={styles.container}>
       <StatusBar style="dark" />
+      <View style={{ height: 40 }} />
       
       <CustomHeader 
         path={['الخدمات القنصلية', 'خدمات الجوازات','فصل الأبناء من الجواز']}

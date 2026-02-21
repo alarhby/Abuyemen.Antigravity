@@ -5,6 +5,8 @@ import { useRouter } from 'expo-router';
 import { Ionicons, MaterialCommunityIcons, Feather } from '@expo/vector-icons';
 import { authService, User } from '../../../src/services/auth';
 import { sheinService, SheinOrder } from '../../../src/services/shein';
+import { StatusBar } from 'expo-status-bar';
+
 
 const TABS = [
   { id: 'ALL', label: 'الكل' },
@@ -85,6 +87,9 @@ export default function SheinOrdersPage() {
 
   return (
     <SafeAreaView style={styles.container}>
+      <StatusBar style="dark" />
+      <View style={{ height: 40 }} />
+
       {/* Header */}
       <View style={styles.header}>
         <TouchableOpacity style={styles.profileButton}>

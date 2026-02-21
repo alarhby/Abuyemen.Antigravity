@@ -16,6 +16,8 @@ import * as ImagePicker from 'expo-image-picker';
 import { useRouter } from 'expo-router';
 import { Ionicons, MaterialCommunityIcons } from '@expo/vector-icons';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { StatusBar } from 'expo-status-bar';
+
 import { classifiedAdsService, AdCategory, CreateAdData } from '../../../src/services/classified-ads';
 import { authService } from '../../../src/services/auth';
 
@@ -602,6 +604,8 @@ export default function CreateAdPage() {
 
   return (
     <SafeAreaView style={styles.container} edges={['top']}>
+      <StatusBar style="dark" />
+      <View style={{ height: 40 }} />
       {/* Header */}
       <View style={styles.header}>
         <TouchableOpacity onPress={handleBack} style={styles.backButton}>

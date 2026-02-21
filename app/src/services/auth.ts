@@ -136,7 +136,7 @@ class AuthService {
   }
 
   // Register new user
-  async register(name: string, phone: string, otp: string): Promise<{ success: boolean; user?: User; error?: string }> {
+  async register(name: string, phone: string, otp: string, extraData?: any): Promise<{ success: boolean; user?: User; error?: string }> {
     try {
       // First verify OTP
       const verifyResult = await this.verifyOTP(phone, otp);
@@ -163,7 +163,8 @@ class AuthService {
             phone: formattedPhone,
             password: 'oauth-user', // Placeholder since we use OTP
             name,
-            role: 'USER'
+            role: 'USER',
+            ...extraData
           })
         });
 

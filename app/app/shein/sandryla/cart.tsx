@@ -13,6 +13,8 @@ import {
 } from 'react-native';
 import { useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
+import { StatusBar } from 'expo-status-bar';
+
 import { sandrylaService } from '../../../src/services/sandryla';
 import { authService } from '../../../src/services/auth';
 import { cartStore, CartItem } from './CartStore';
@@ -82,6 +84,9 @@ export default function SandrylaCartPage() {
   if (cart.length === 0 && !loading) {
     return (
       <SafeAreaView style={styles.emptyContainer}>
+        <StatusBar style="dark" />
+        <View style={{ height: 40 }} />
+
         <View style={styles.header}>
           <TouchableOpacity onPress={() => router.back()}>
             <Ionicons name="arrow-forward" size={24} color="#374151" />
@@ -131,6 +136,9 @@ export default function SandrylaCartPage() {
 
   return (
     <SafeAreaView style={styles.container}>
+      <StatusBar style="dark" />
+      <View style={{ height: 40 }} />
+
       <View style={styles.header}>
         <TouchableOpacity onPress={() => router.back()}>
           <Ionicons name="arrow-forward" size={24} color="#374151" />
