@@ -160,7 +160,6 @@ export default function NewsDetailScreen() {
               onPress={handleShare} 
               style={styles.shareButton}
             >
-              <Text style={styles.shareIcon}>↗</Text>
             </TouchableOpacity>
           </View>
         </View>

@@ -15,7 +15,6 @@ import { ModuleAccess } from '../../../common/decorators/module-access.decorator
 import { ModuleAccessGuard } from '../../../common/guards/module-access.guard';
 
 @UseGuards(ModuleAccessGuard)
-@ModuleAccess('NEWS')
 @Controller('sources')
 export class SourcesController {
   constructor(
@@ -23,6 +22,7 @@ export class SourcesController {
     private readonly fetcherService: FetcherService,
   ) {}
 
+  @ModuleAccess('NEWS')
   @Post()
   create(@Body() createSourceDto: Prisma.NewsSourceCreateInput) {
     return this.sourcesService.create(createSourceDto);
@@ -34,7 +34,6 @@ export class SourcesController {
       return await this.sourcesService.findAll();
     } catch (error) {
       console.error('Error in findAll sources controller:', error);
-      // Return empty array instead of throwing to prevent 500 error
       return [];
     }
   }
@@ -44,6 +43,7 @@ export class SourcesController {
     return this.sourcesService.findOne(id);
   }
 
+  @ModuleAccess('NEWS')
   @Put(':id')
   update(
     @Param('id') id: string,
@@ -52,11 +52,13 @@ export class SourcesController {
     return this.sourcesService.update(id, updateSourceDto);
   }
 
+  @ModuleAccess('NEWS')
   @Delete(':id')
   remove(@Param('id') id: string) {
     return this.sourcesService.remove(id);
   }
 
+  @ModuleAccess('NEWS')
   @Post(':id/fetch')
   async triggerFetch(@Param('id') id: string) {
     const source = await this.sourcesService.findOne(id);
@@ -64,11 +66,13 @@ export class SourcesController {
     return this.fetcherService.fetchSource(source);
   }
 
+  @ModuleAccess('NEWS')
   @Post('fetch-all')
   async triggerFetchAll() {
     return this.fetcherService.runFetcher();
   }
 
+  @ModuleAccess('NEWS')
   @Delete(':id/news')
   async clearNews(@Param('id') id: string) {
     return this.sourcesService.clearNews(id);
