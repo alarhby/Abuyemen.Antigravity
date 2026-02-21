@@ -8,6 +8,8 @@ import { StatusBar } from 'expo-status-bar';
 import { BottomNav } from '../../components/mycomponent/BottomNav';
 
 
+import { Ionicons } from '@expo/vector-icons';
+
 const sanitizeHtml = (html: string) => {
   if (!html) return '';
   return html
@@ -160,6 +162,7 @@ export default function NewsDetailScreen() {
               onPress={handleShare} 
               style={styles.shareButton}
             >
+              <Ionicons name="share-social-outline" size={24} color="#fff" />
             </TouchableOpacity>
           </View>
         </View>

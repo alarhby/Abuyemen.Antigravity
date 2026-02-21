@@ -88,7 +88,7 @@ const styles = StyleSheet.create({
   slotsContainer: {
     flexDirection: 'row',
     gap: 8,
-    direction: 'ltr', // Ensure LTR for numbers
+    writingDirection: 'ltr', // Ensure LTR for numbers
   },
   slot: {
     width: 48,

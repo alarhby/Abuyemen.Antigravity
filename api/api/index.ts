@@ -37,7 +37,7 @@ async function createNestApp() {
         );
         res.setHeader(
           'Access-Control-Allow-Headers',
-          'Content-Type,Accept,Authorization,X-User-Id'
+          'Content-Type,Accept,Authorization,X-User-Id,x-user-id,Origin,X-Requested-With'
         );
       }
 
@@ -60,16 +60,17 @@ async function createNestApp() {
     );
 
     app.enableCors({
-      origin: (origin, callback) => {
-        if (!origin) return callback(null, true);
-        if (allowedOrigins.includes(origin)) {
-          callback(null, true);
-        } else {
-          callback(new Error('Not allowed by CORS'));
-        }
-      },
+      origin: allowedOrigins,
       methods: ['GET', 'HEAD', 'PUT', 'PATCH', 'POST', 'DELETE', 'OPTIONS'],
-      allowedHeaders: ['Content-Type', 'Accept', 'Authorization', 'X-User-Id'],
+      allowedHeaders: [
+        'Content-Type',
+        'Accept',
+        'Authorization',
+        'X-User-Id',
+        'x-user-id',
+        'Origin',
+        'X-Requested-With',
+      ],
       credentials: true,
       preflightContinue: false,
       optionsSuccessStatus: 204,
