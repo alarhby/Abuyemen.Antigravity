@@ -16,11 +16,11 @@ import { ModuleAccess } from '../../common/decorators/module-access.decorator';
 import { ModuleAccessGuard } from '../../common/guards/module-access.guard';
 
 @UseGuards(ModuleAccessGuard)
-@ModuleAccess('USERS')
 @Controller('users')
 export class UsersController {
   constructor(private readonly usersService: UsersService) {}
 
+  @ModuleAccess('USERS')
   @Get()
   async findAll(
     @Query('skip') skip?: string,
@@ -35,16 +35,19 @@ export class UsersController {
     });
   }
 
+  @ModuleAccess('USERS')
   @Get(':id')
   async findOne(@Param('id') id: string): Promise<User | null> {
     return this.usersService.findOne({ id });
   }
 
+  @ModuleAccess('USERS')
   @Post()
   async create(@Body() data: Prisma.UserCreateInput): Promise<User> {
     return this.usersService.createUser(data);
   }
 
+  @ModuleAccess('USERS')
   @Patch(':id')
   async update(
     @Param('id') id: string,
@@ -70,6 +73,7 @@ export class UsersController {
     throw new UnauthorizedException('Invalid credentials');
   }
 
+  @ModuleAccess('USERS')
   @Delete(':id')
   async remove(@Param('id') id: string): Promise<User> {
     return this.usersService.deleteUser({ id });
