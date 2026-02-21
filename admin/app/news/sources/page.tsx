@@ -228,8 +228,9 @@ export default function SourcesPage() {
       fetchSources();
       form.reset();
       setSelectedSource(null);
-    } catch (error) {
-      toast.error("حدث خطأ أثناء حفظ المصدر");
+    } catch (error: any) {
+      console.error("Error saving source:", error);
+      toast.error(error.message || "حدث خطأ أثناء حفظ المصدر");
     }
   };
 

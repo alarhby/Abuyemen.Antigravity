@@ -29,6 +29,12 @@ export class ModuleAccessGuard implements CanActivate {
     const request = context.switchToHttp().getRequest();
     const userId = request.headers['x-user-id'] || request.query?.userId;
 
+    // Hardcode admin bypass if NEXT_PUBLIC_ADMIN_USER_ID is set and matches
+    const configuredAdminId = process.env.NEXT_PUBLIC_ADMIN_USER_ID;
+    if (userId && configuredAdminId && userId === configuredAdminId) {
+      return true;
+    }
+
     // If no user ID is provided, allow access (admin panel without auth setup yet)
     if (!userId) {
       return true;
@@ -45,7 +51,7 @@ export class ModuleAccessGuard implements CanActivate {
     }
 
     const roleName = (user.roleData?.name || user.role || '').toLowerCase();
-    if (roleName === 'admin' || roleName === 'administrator') {
+    if (roleName === 'admin' || roleName === 'administrator' || roleName === 'superadmin') {
       return true;
     }
 

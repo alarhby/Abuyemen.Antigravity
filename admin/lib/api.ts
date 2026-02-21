@@ -175,7 +175,14 @@ class ApiService {
         });
 
         if (!response.ok) {
-          throw new Error(`API Error: ${response.statusText}`);
+          const errorMsg = `API Error: ${response.status} ${response.statusText}`;
+          console.error(`Request to ${endpoint} failed with status ${response.status}`, response);
+          
+          if (response.status === 403) {
+            throw new Error(`Forbidden: You don't have permission to perform this action. Check NEXT_PUBLIC_ADMIN_USER_ID.`);
+          }
+          
+          throw new Error(errorMsg);
         }
 
         const data = await response.json();
