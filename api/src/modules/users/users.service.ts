@@ -80,6 +80,21 @@ export class UsersService {
     });
   }
 
+  async login(email: string, password: string): Promise<User | null> {
+    const user = await this.prisma.user.findUnique({
+      where: { email },
+      include: {
+        roleData: true,
+      },
+    });
+
+    if (user && user.password === password) {
+      return user;
+    }
+
+    return null;
+  }
+
   async deleteUser(where: Prisma.UserWhereUniqueInput): Promise<User> {
     return this.prisma.user.delete({
       where,

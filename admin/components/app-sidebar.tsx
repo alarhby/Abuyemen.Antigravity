@@ -197,7 +197,17 @@ const data = {
   ],
 }
 
+import { useRouter } from "next/navigation"
+import { apiService } from "@/lib/api"
+
 export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
+  const router = useRouter();
+
+  const handleLogout = async () => {
+    await apiService.logout();
+    router.push("/login");
+  };
+
   return (
     <Sidebar side="right" collapsible="icon" className="border-border/50" {...props}>
       <SidebarHeader className="flex flex-col py-4 border-b border-border/50 bg-background/50 backdrop-blur-md">
@@ -273,6 +283,7 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
             <SidebarMenuButton 
               tooltip="تسجيل الخروج"
               className="h-11 px-4 rounded-xl hover:bg-destructive/10 hover:text-destructive transition-all duration-200 group"
+              onClick={handleLogout}
             >
               <LogOut className="w-5 h-5 transition-transform duration-200 group-hover:scale-110" />
               <span className="font-semibold text-sm mr-2">تسجيل الخروج</span>

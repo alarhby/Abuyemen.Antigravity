@@ -132,6 +132,14 @@ class ApiService {
     });
   }
 
+  private getAuthUserId(): string | null {
+    if (typeof window !== 'undefined') {
+      const storedId = localStorage.getItem('admin_user_id');
+      if (storedId) return storedId;
+    }
+    return ADMIN_USER_ID || null;
+  }
+
   public clearCache(pattern?: string): void {
     if (pattern) {
       const keys = Array.from(this.cache.keys());
@@ -165,11 +173,12 @@ class ApiService {
     const fetchPromise = (async () => {
       try {
         const url = `${API_BASE_URL}${endpoint.startsWith('/') ? endpoint : '/' + endpoint}`;
+        const authUserId = this.getAuthUserId();
         const response = await fetch(url, {
           ...options,
           headers: {
             'Content-Type': 'application/json',
-            ...(ADMIN_USER_ID ? { 'X-User-Id': ADMIN_USER_ID } : {}),
+            ...(authUserId ? { 'X-User-Id': authUserId } : {}),
             ...(options?.headers || {}),
           },
         });
@@ -212,6 +221,29 @@ class ApiService {
     }
 
     return fetchPromise;
+  }
+
+  async login(email: string, password: string): Promise<User> {
+    const user: User = await this.fetchApi('/users/login', {
+      method: 'POST',
+      body: JSON.stringify({ email, password }),
+    });
+
+    if (user && user.id && typeof window !== 'undefined') {
+      localStorage.setItem('admin_user_id', user.id);
+      localStorage.setItem('admin_user', JSON.stringify(user));
+      this.clearCache();
+    }
+
+    return user;
+  }
+
+  async logout(): Promise<void> {
+    if (typeof window !== 'undefined') {
+      localStorage.removeItem('admin_user_id');
+      localStorage.removeItem('admin_user');
+      this.clearCache();
+    }
   }
 
   async getDashboardStats(): Promise<DashboardStats> {

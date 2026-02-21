@@ -8,6 +8,7 @@ import {
   Param,
   Query,
   UseGuards,
+  UnauthorizedException,
 } from '@nestjs/common';
 import { UsersService } from './users.service';
 import { User, Prisma } from '@prisma/client';
@@ -53,6 +54,20 @@ export class UsersController {
       where: { id },
       data,
     });
+  }
+
+  @Post('login')
+  async login(
+    @Body() credentials: { email?: string; password?: string },
+  ): Promise<User | null> {
+    const { email, password } = credentials;
+
+    if (email && password) {
+      const user = await this.usersService.login(email, password);
+      if (user) return user;
+    }
+
+    throw new UnauthorizedException('Invalid credentials');
   }
 
   @Delete(':id')
