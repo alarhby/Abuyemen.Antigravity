@@ -55,4 +55,8 @@ export class SourcesService {
       where: { sourceId },
     });
   }
+
+  async clearAllNews() {
+    return this.prisma.newsItem.deleteMany();
+  }
 }

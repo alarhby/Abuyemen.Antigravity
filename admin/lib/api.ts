@@ -472,6 +472,12 @@ class ApiService {
     });
   }
 
+  async clearAllNews(): Promise<any> {
+    return this.fetchApi('/sources/news/all', {
+      method: 'DELETE',
+    });
+  }
+
   // ==================== CLASSIFIED ADS ====================
 
   async getClassifiedAdsStats(): Promise<any> {

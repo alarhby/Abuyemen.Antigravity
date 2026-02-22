@@ -209,6 +209,34 @@ export class FetcherService {
     return finalKeywords.some((kw) => title.includes(kw));
   }
 
+  /**
+   * Normalize a news title for duplicate detection.
+   * Strips common Arabic news prefixes, diacritics, punctuation, and extra whitespace.
+   */
+  private normalizeTitle(title: string): string {
+    if (!title) return '';
+    let normalized = title.trim();
+    // Remove common Arabic news prefixes
+    const prefixes = [
+      /^عاجل\s*[:\-–|]/i,
+      /^هام\s*[:\-–|]/i,
+      /^خبر\s*عاجل\s*[:\-–|]/i,
+      /^أخبار\s*[:\-–|]/i,
+      /^تقرير\s*[:\-–|]/i,
+      /^بيان\s*[:\-–|]/i,
+    ];
+    for (const prefix of prefixes) {
+      normalized = normalized.replace(prefix, '');
+    }
+    // Remove Arabic diacritics (tashkeel)
+    normalized = normalized.replace(/[\u064B-\u065F\u0670]/g, '');
+    // Remove extra punctuation and symbols
+    normalized = normalized.replace(/["'""«»()[\]{}…]/g, '');
+    // Normalize whitespace
+    normalized = normalized.replace(/\s+/g, ' ').trim();
+    return normalized;
+  }
+
   private safeParseDate(dateStr: string): Date {
     if (!dateStr) return new Date();
     try {
@@ -326,8 +354,22 @@ export class FetcherService {
       });
       const existingUrlMap = new Map(existingItems.map((i) => [i.url, i]));
 
+      // Build a set of normalized titles from existing items for duplicate detection
+      const feedTitles = feed.items
+        .map((item) => item.title?.trim())
+        .filter(Boolean) as string[];
+
+      const existingByTitle = await this.prisma.newsItem.findMany({
+        where: { title: { in: feedTitles } },
+        select: { title: true },
+      });
+      const existingTitleSet = new Set(
+        existingByTitle.map((i) => this.normalizeTitle(i.title)),
+      );
+
       const itemsToSave: Prisma.NewsItemUncheckedCreateInput[] = [];
       const itemsToUpdateSource: string[] = [];
+      let duplicateTitleCount = 0;
 
       for (const item of feed.items) {
         if (signal?.aborted) throw new Error('Aborted');
@@ -344,6 +386,17 @@ export class FetcherService {
             itemsToUpdateSource.push(existing.id);
           }
           continue;
+        }
+
+        // Check for duplicate title across all sources
+        const normalizedTitle = this.normalizeTitle(title);
+        if (normalizedTitle && existingTitleSet.has(normalizedTitle)) {
+          duplicateTitleCount++;
+          continue;
+        }
+        // Add to set so we don't save duplicates within the same batch
+        if (normalizedTitle) {
+          existingTitleSet.add(normalizedTitle);
         }
 
         let rssContent =
@@ -393,6 +446,13 @@ export class FetcherService {
           isBreaking: this.isBreakingNews(title, breakingKeywords),
           viewCount: 0,
         });
+      }
+
+      // Log duplicate titles skipped
+      if (duplicateTitleCount > 0) {
+        this.logger.log(
+          `Skipped ${duplicateTitleCount} duplicate title(s) for ${source.name}`,
+        );
       }
 
       // Update source IDs for existing items if they changed

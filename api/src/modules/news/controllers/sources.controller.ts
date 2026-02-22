@@ -38,6 +38,12 @@ export class SourcesController {
     }
   }
 
+  @ModuleAccess('NEWS')
+  @Delete('news/all')
+  async clearAllNews() {
+    return this.sourcesService.clearAllNews();
+  }
+
   @Get(':id')
   findOne(@Param('id') id: string) {
     return this.sourcesService.findOne(id);

@@ -25,9 +25,9 @@ import {
   Eraser,
   Eye,
   EyeOff,
-  Power
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { Switch } from "@/components/ui/switch";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
@@ -57,7 +57,6 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { Switch } from "@/components/ui/switch";
 import { motion, AnimatePresence } from "framer-motion";
 import { toast } from "sonner";
 import { apiService, NewsSource } from "@/lib/api";
@@ -104,6 +103,9 @@ export default function SourcesPage() {
   const [isCleaning, setIsCleaning] = useState(false);
   const [isFetchingAll, setIsFetchingAll] = useState(false);
   const [fetchingSources, setFetchingSources] = useState<Record<string, boolean>>({});
+  const [isClearingAll, setIsClearingAll] = useState(false);
+  const [clearAllDialogOpen, setClearAllDialogOpen] = useState(false);
+  const [clearAllConfirmText, setClearAllConfirmText] = useState("");
 
   const form = useForm<SourceFormValues>({
     resolver: zodResolver(sourceSchema),
@@ -215,6 +217,21 @@ export default function SourcesPage() {
     }
   };
 
+  const handleClearAllNews = async () => {
+    setIsClearingAll(true);
+    try {
+        await apiService.clearAllNews();
+        toast.success("تم مسح جميع الأخبار من جميع المصادر بنجاح");
+        fetchSources();
+        setClearAllDialogOpen(false);
+        setClearAllConfirmText("");
+    } catch (error) {
+        toast.error("فشل في مسح الأخبار");
+    } finally {
+        setIsClearingAll(false);
+    }
+  };
+
   const onSubmit = async (values: SourceFormValues) => {
     try {
       if (selectedSource) {
@@ -288,6 +305,51 @@ export default function SourcesPage() {
             <RefreshCw className={cn("h-5 w-5", isFetchingAll && "animate-spin")} />
             جلب الكل
           </Button>
+          <Dialog open={clearAllDialogOpen} onOpenChange={(open) => {
+            setClearAllDialogOpen(open);
+            if (!open) setClearAllConfirmText("");
+          }}>
+            <DialogTrigger asChild>
+              <Button 
+                variant="outline"
+                className="h-12 rounded-xl border-red-500/20 bg-red-500/5 hover:bg-red-500/10 text-red-600 flex items-center gap-2"
+              >
+                <Trash2 className="h-5 w-5" />
+                مسح الكل
+              </Button>
+            </DialogTrigger>
+            <DialogContent className="sm:max-w-md">
+              <DialogHeader>
+                <DialogTitle className="text-red-500 flex items-center gap-2">
+                  <AlertTriangle size={20} />
+                  تأكيد مسح جميع الأخبار
+                </DialogTitle>
+                <DialogDescription className="text-right pt-4 space-y-3">
+                  <span className="block">هذا الإجراء سيحذف <span className="font-bold text-red-500">جميع الأخبار</span> من <span className="font-bold text-red-500">جميع المصادر</span> بشكل نهائي ولا يمكن التراجع عنه.</span>
+                  <span className="block">للتأكيد، اكتب <span className="font-bold text-foreground">"متاكد"</span> في الحقل أدناه:</span>
+                </DialogDescription>
+              </DialogHeader>
+              <Input
+                className="text-right h-11"
+                placeholder='اكتب "متاكد" للتأكيد'
+                value={clearAllConfirmText}
+                onChange={(e) => setClearAllConfirmText(e.target.value)}
+              />
+              <DialogFooter className="gap-2 sm:justify-start">
+                <Button 
+                  variant="destructive" 
+                  onClick={handleClearAllNews}
+                  disabled={isClearingAll || clearAllConfirmText !== "متاكد"}
+                >
+                  {isClearingAll ? "جاري المسح..." : "نعم، امسح جميع الأخبار"}
+                </Button>
+                <Button variant="ghost" onClick={() => {
+                  setClearAllDialogOpen(false);
+                  setClearAllConfirmText("");
+                }}>إلغاء</Button>
+              </DialogFooter>
+            </DialogContent>
+          </Dialog>
           <Dialog open={isModalOpen} onOpenChange={(open) => {
             setIsModalOpen(open);
             if (!open) {
@@ -615,19 +677,15 @@ export default function SourcesPage() {
                             </div>
                         </TableCell>
                         <TableCell className="py-4 px-6 text-left">
-                          <div className="flex items-center justify-end gap-1 opacity-100 md:opacity-0 md:group-hover:opacity-100 transition-opacity">
-                            <Button 
-                                variant="ghost" 
-                                size="icon" 
-                                className={cn(
-                                    "h-9 w-9 rounded-lg transition-colors",
-                                    source.isActive ? "hover:bg-red-500/10 hover:text-red-500" : "hover:bg-green-500/10 hover:text-green-500 text-muted-foreground"
-                                )} 
-                                onClick={() => handleToggleActive(source)}
+                          <div className="flex items-center justify-end gap-2">
+                            <Switch
+                                checked={source.isActive}
+                                onCheckedChange={() => handleToggleActive(source)}
                                 title={source.isActive ? "تعطيل المصدر" : "تفعيل المصدر"}
-                            >
-                              <Power size={16} className={cn(!source.isActive && "rotate-180")} />
-                            </Button>
+                                className={cn(
+                                    source.isActive ? "data-[state=checked]:bg-green-500" : ""
+                                )}
+                            />
                             <Button 
                                 variant="ghost" 
                                 size="icon" 
