@@ -72,7 +72,6 @@ const containerVariants = {
     transition: { duration: 0.5, staggerChildren: 0.1 }
   }
 };
-
 const itemVariants = {
   hidden: { opacity: 0, scale: 0.95 },
   visible: { opacity: 1, scale: 1 }
@@ -168,11 +167,15 @@ export default function SourcesPage() {
   const handleFetch = async (id: string, name: string) => {
     setFetchingSources(prev => ({ ...prev, [id]: true }));
     try {
-      await apiService.fetchNewsFromSource(id);
-      toast.success(`بدأ جلب الأخبار من ${name}`);
+      const result = await apiService.fetchNewsFromSource(id);
+      if (result && result.success) {
+        toast.success(`تم جلب ${result.count} خبر من ${name}`);
+      } else {
+        toast.error(`فشل جلب الأخبار من ${name}: ${result?.error || 'خطأ غير معروف'}`);
+      }
       fetchSources();
-    } catch (e) {
-      toast.error(`فشل جلب الأخبار من ${name}`);
+    } catch (e: any) {
+      toast.error(`فشل جلب الأخبار من ${name}: ${e.message || 'خطأ في الاتصال'}`);
     } finally {
       setFetchingSources(prev => ({ ...prev, [id]: false }));
     }
@@ -181,11 +184,15 @@ export default function SourcesPage() {
   const handleFetchAll = async () => {
     setIsFetchingAll(true);
     try {
-      await apiService.fetchAllNewsSources();
-      toast.success("بدأ جلب الأخبار من جميع المصادر");
+      const result = await apiService.fetchAllNewsSources();
+      if (result && result.total !== undefined) {
+        toast.success(`اكتمل جلب الكل: تم جلب ${result.total} خبر جديد`);
+      } else {
+        toast.success("بدأ جلب الأخبار من جميع المصادر");
+      }
       fetchSources();
-    } catch (e) {
-      toast.error("فشل في بدء جلب الأخبار الجماعي");
+    } catch (e: any) {
+      toast.error(`فشل في جلب الأخبار الجماعي: ${e.message || 'خطأ في الاتصال'}`);
     } finally {
       setIsFetchingAll(false);
     }

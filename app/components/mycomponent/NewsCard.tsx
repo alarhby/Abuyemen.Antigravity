@@ -25,55 +25,45 @@ interface NewsCardProps {
 export const NewsCard: React.FC<NewsCardProps> = ({ item }) => {
   const router = useRouter();
 
-  // Format time ago in Arabic
   const getTimeAgo = (dateString: string) => {
+    const date = new Date(dateString);
     const now = new Date();
-    const published = new Date(dateString);
-    const diffInMinutes = Math.floor((now.getTime() - published.getTime()) / (1000 * 60));
+    const diffInMinutes = Math.floor((now.getTime() - date.getTime()) / 60000);
     
-    if (diffInMinutes < 60) {
-      return `منذ ${diffInMinutes} دقيقة`;
-    } else if (diffInMinutes < 1440) {
-      const hours = Math.floor(diffInMinutes / 60);
-      return `منذ ${hours} ساعة${hours > 1 ? 'ات' : ''}`;
-    } else {
-      const days = Math.floor(diffInMinutes / 1440);
-      return `منذ ${days} يوم${days > 1 ? ' واحد' : ''}`;
-    }
+    if (diffInMinutes < 1) return 'الآن';
+    if (diffInMinutes < 60) return `منذ ${diffInMinutes} دقيقة`;
+    const hours = Math.floor(diffInMinutes / 60);
+    if (hours < 24) return `منذ ${hours} ساعة`;
+    const days = Math.floor(hours / 24);
+    return `منذ ${days} يوم`;
   };
 
   return (
     <TouchableOpacity 
-      activeOpacity={0.7}
+      style={styles.card} 
+      activeOpacity={0.8}
       onPress={() => router.push(`/news/${item.id}`)}
-      style={styles.card}
     >
-      {/* Thumbnail */}
-      <View style={styles.imageContainer}>
-        {item.imageUrl ? (
-          <Image 
-            source={{ uri: fixImageUrl(item.imageUrl) }} 
-            style={styles.image} 
-            resizeMode="cover" 
-          />
-        ) : (
-          <View style={[styles.image, styles.placeholderImage]}>
-            <Text style={styles.placeholderIcon}>📰</Text>
-          </View>
-        )}
-      </View>
-
-      {/* Content */}
       <View style={styles.content}>
-        <Text style={styles.title} numberOfLines={2}>
+        <Text style={styles.title} numberOfLines={3}>
           {item.title}
         </Text>
         
         <View style={styles.footer}>
-          <Text style={styles.time}>{getTimeAgo(item.publishedAt)}</Text>
-          <Text style={styles.separator}>•</Text>
-          <Text style={styles.source}>{item.source?.name}</Text>
+          <Text style={styles.sourceText}>{item.source?.name}</Text>
+          <View style={styles.dot} />
+          <Text style={styles.timeText}>{getTimeAgo(item.publishedAt)}</Text>
         </View>
+      </View>
+
+      <View style={styles.imageContainer}>
+        {item.imageUrl ? (
+          <Image source={{ uri: fixImageUrl(item.imageUrl) }} style={styles.image} />
+        ) : (
+          <View style={styles.placeholderImage}>
+            <Text style={styles.placeholderText}>أبو يمن</Text>
+          </View>
+        )}
       </View>
     </TouchableOpacity>
   );
@@ -83,63 +73,74 @@ const styles = StyleSheet.create({
   card: {
     flexDirection: 'row',
     backgroundColor: '#fff',
-    borderRadius: 12,
+    borderRadius: 16,
     padding: 12,
-    marginBottom: 12,
+    alignItems: 'center',
     shadowColor: '#000',
-    shadowOffset: { width: 0, height: 1 },
+    shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.05,
-    shadowRadius: 4,
+    shadowRadius: 8,
     elevation: 2,
+    borderWidth: 1,
+    borderColor: '#F3F4F6',
+    marginBottom: 8,
   },
   imageContainer: {
-    width: 100,
-    height: 100,
+    width: 90,
+    height: 90,
     borderRadius: 12,
     overflow: 'hidden',
+    backgroundColor: '#F3F4F6',
     marginLeft: 12,
   },
   image: {
     width: '100%',
     height: '100%',
+    resizeMode: 'cover',
   },
   placeholderImage: {
-    backgroundColor: '#f0f0f0',
+    width: '100%',
+    height: '100%',
+    backgroundColor: '#E5E7EB',
     justifyContent: 'center',
     alignItems: 'center',
   },
-  placeholderIcon: {
-    fontSize: 32,
+  placeholderText: {
+    fontSize: 12,
+    color: '#9CA3AF',
+    fontWeight: 'bold',
   },
   content: {
     flex: 1,
     justifyContent: 'space-between',
+    height: 90,
+    paddingVertical: 4,
   },
   title: {
     fontSize: 15,
-    fontWeight: '600',
-    color: '#333',
+    fontWeight: 'bold',
+    color: '#1F2937',
     textAlign: 'right',
     lineHeight: 22,
-    marginBottom: 8,
   },
   footer: {
-    flexDirection: 'row',
+    flexDirection: 'row-reverse',
     alignItems: 'center',
-    justifyContent: 'flex-end',
+    gap: 8,
   },
-  source: {
+  sourceText: {
+    fontSize: 13,
+    color: '#10B981',
+    fontWeight: '600',
+  },
+  timeText: {
     fontSize: 12,
-    color: '#4CAF50',
-    fontWeight: '500',
+    color: '#9CA3AF',
   },
-  separator: {
-    fontSize: 12,
-    color: '#999',
-    marginHorizontal: 6,
-  },
-  time: {
-    fontSize: 11,
-    color: '#999',
+  dot: {
+    width: 4,
+    height: 4,
+    borderRadius: 2,
+    backgroundColor: '#D1D5DB',
   },
 });

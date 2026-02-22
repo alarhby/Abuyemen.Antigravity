@@ -10,6 +10,7 @@ import { SettingsService } from './settings.service';
 interface NewsItemFromFeed {
   title?: string;
   link?: string;
+  guid?: string;
   pubDate?: string;
   isoDate?: string;
   summary?: string;
@@ -29,14 +30,10 @@ interface NewsItemFromFeed {
   }>;
 }
 
-interface NewsFeed {
-  items: NewsItemFromFeed[];
-}
-
 @Injectable()
 export class FetcherService {
   private readonly logger = new Logger(FetcherService.name);
-  private parser: Parser<NewsFeed, NewsItemFromFeed>;
+  private parser: Parser<object, NewsItemFromFeed>;
 
   constructor(
     private prisma: PrismaService,
@@ -375,9 +372,38 @@ export class FetcherService {
       this.logger.log(
         `Found ${feed.items?.length || 0} items in feed for ${source.name}`,
       );
-      const urls = feed.items
-        .map((item) => item.link || source.url)
-        .filter(Boolean);
+
+      if (!feed.items || feed.items.length === 0) {
+        this.logger.warn(
+          `No items found for ${source.name}. XML length: ${xml.length}`,
+        );
+        return { success: true, count: 0 };
+      }
+      // Pre-compute normalized links for existing check
+      const feedItemsWithLinks = feed.items.map((item) => {
+        const title = item.title || 'No Title';
+        let link = item.link || item.guid;
+
+        // Fallback for missing link: generate a source-specific unique URL from title hash
+        if (!link) {
+          const titleHash = this.generateId(title);
+          link = `${source.url}#item-${titleHash}`;
+        }
+
+        // Normalize relative URLs
+        if (link.startsWith('/')) {
+          try {
+            const baseUrl = new URL(source.url);
+            link = `${baseUrl.origin}${link}`;
+          } catch {
+            // fallback if source.url is invalid (unlikely)
+            link = source.url + link;
+          }
+        }
+        return { item, title, link };
+      });
+
+      const urls = feedItemsWithLinks.map((i) => i.link);
 
       const existingItems = await this.prisma.newsItem.findMany({
         where: { url: { in: urls } },
@@ -386,9 +412,9 @@ export class FetcherService {
       const existingUrlMap = new Map(existingItems.map((i) => [i.url, i]));
 
       // Build a set of normalized titles from existing items for duplicate detection
-      const feedTitles = feed.items
-        .map((item) => item.title?.trim())
-        .filter(Boolean) as string[];
+      const feedTitles = feedItemsWithLinks
+        .map((i) => i.title.trim())
+        .filter(Boolean);
 
       const existingByTitle = await this.prisma.newsItem.findMany({
         where: { title: { in: feedTitles } },
@@ -402,13 +428,8 @@ export class FetcherService {
       const itemsToUpdateSource: string[] = [];
       let duplicateTitleCount = 0;
 
-      for (const item of feed.items) {
+      for (const { item, title, link } of feedItemsWithLinks) {
         if (signal?.aborted) throw new Error('Aborted');
-
-        const title = item.title || 'No Title';
-        const link = item.link || source.url;
-
-        if (!link) continue;
 
         const existing = existingUrlMap.get(link);
         if (existing) {
@@ -611,5 +632,6 @@ export class FetcherService {
       },
     });
     this.logger.log(`Fetch complete. Total new: ${totalNew}`);
+    return { total: totalNew, sources: sourceStats };
   }
 }
