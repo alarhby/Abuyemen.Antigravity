@@ -236,12 +236,14 @@ model NewsItem {
   imageUrl    String?
   publishedAt DateTime
   isBreaking  Boolean    @default(false)
+  isHidden    Boolean    @default(false)
   viewCount   Int        @default(0)
   createdAt   DateTime   @default(now())
   updatedAt   DateTime   @updatedAt
 
   @@index([publishedAt])
   @@index([sourceId])
+  @@index([title])
 }
 
 model CronLog {

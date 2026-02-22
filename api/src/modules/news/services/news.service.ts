@@ -150,6 +150,7 @@ export class NewsService {
             { createdAt: { gte: timeThreshold } },
             { OR: keywordConditions },
             { sourceId: { in: activeSourceIds } },
+            { isHidden: false },
           ],
         },
         orderBy: { createdAt: 'desc' },
@@ -168,5 +169,55 @@ export class NewsService {
     return this.prisma.newsItem.delete({
       where: { id },
     });
+  }
+
+  async batchDelete(ids: string[]) {
+    return this.prisma.newsItem.deleteMany({
+      where: { id: { in: ids } },
+    });
+  }
+
+  /**
+   * Find duplicate news items by identical titles.
+   * Groups items by title and returns groups with more than one item.
+   */
+  async findDuplicates() {
+    // Find titles that appear more than once
+    const duplicateTitles = await this.prisma.$queryRaw<
+      { title: string; count: bigint }[]
+    >`
+      SELECT title, COUNT(*) as count
+      FROM "NewsItem"
+      GROUP BY title
+      HAVING COUNT(*) > 1
+      ORDER BY count DESC
+      LIMIT 100
+    `;
+
+    if (duplicateTitles.length === 0) return [];
+
+    const titles = duplicateTitles.map((d) => d.title);
+
+    // Fetch all items for those titles
+    const items = await this.prisma.newsItem.findMany({
+      where: { title: { in: titles } },
+      include: { source: { select: { name: true, logoUrl: true } } },
+      orderBy: [{ title: 'asc' }, { publishedAt: 'desc' }],
+    });
+
+    // Group by title
+    const groups: Record<
+      string,
+      { title: string; count: number; items: typeof items }
+    > = {};
+    for (const item of items) {
+      if (!groups[item.title]) {
+        groups[item.title] = { title: item.title, count: 0, items: [] };
+      }
+      groups[item.title].items.push(item);
+      groups[item.title].count = groups[item.title].items.length;
+    }
+
+    return Object.values(groups).sort((a, b) => b.count - a.count);
   }
 }

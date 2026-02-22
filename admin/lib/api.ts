@@ -478,6 +478,37 @@ class ApiService {
     });
   }
 
+  async deleteNewsItem(id: string): Promise<any> {
+    return this.fetchApi(`/news/${id}`, {
+      method: 'DELETE',
+    });
+  }
+
+  async updateNewsItem(id: string, data: any): Promise<any> {
+    return this.fetchApi(`/news/${id}`, {
+      method: 'PUT',
+      body: JSON.stringify(data),
+    });
+  }
+
+  async toggleNewsVisibility(id: string, isHidden: boolean): Promise<any> {
+    return this.fetchApi(`/news/${id}/visibility`, {
+      method: 'PATCH',
+      body: JSON.stringify({ isHidden }),
+    });
+  }
+
+  async findDuplicateNews(): Promise<any> {
+    return this.fetchApi('/news/duplicates');
+  }
+
+  async batchDeleteNews(ids: string[]): Promise<any> {
+    return this.fetchApi('/news/batch/delete', {
+      method: 'DELETE',
+      body: JSON.stringify({ ids }),
+    });
+  }
+
   // ==================== CLASSIFIED ADS ====================
 
   async getClassifiedAdsStats(): Promise<any> {

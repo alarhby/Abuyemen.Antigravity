@@ -1,6 +1,19 @@
-import { Controller, Get, Param, Query } from '@nestjs/common';
+import {
+  Controller,
+  Get,
+  Param,
+  Query,
+  Delete,
+  Put,
+  Patch,
+  Body,
+  UseGuards,
+} from '@nestjs/common';
 import { NewsService } from '../services/news.service';
+import { ModuleAccess } from '../../../common/decorators/module-access.decorator';
+import { ModuleAccessGuard } from '../../../common/guards/module-access.guard';
 
+@UseGuards(ModuleAccessGuard)
 @Controller('news')
 export class NewsController {
   constructor(private readonly newsService: NewsService) {}
@@ -33,7 +46,16 @@ export class NewsController {
       return await this.newsService.getBreakingNews();
     } catch (error) {
       console.error('Error in getBreakingNews controller:', error);
-      // Return empty array instead of throwing to prevent 500 error
+      return [];
+    }
+  }
+
+  @Get('duplicates')
+  async findDuplicates() {
+    try {
+      return await this.newsService.findDuplicates();
+    } catch (error) {
+      console.error('Error in findDuplicates controller:', error);
       return [];
     }
   }
@@ -43,7 +65,30 @@ export class NewsController {
     return this.newsService.findOne(id);
   }
 
-  // Admin endpoints (could be protected)
-  // @UseGuards(AdminGuard)
-  // ... delete, update endpoints if needed for manual curation
+  @ModuleAccess('NEWS')
+  @Put(':id')
+  update(@Param('id') id: string, @Body() data: any) {
+    return this.newsService.update(id, data);
+  }
+
+  @ModuleAccess('NEWS')
+  @Patch(':id/visibility')
+  toggleVisibility(
+    @Param('id') id: string,
+    @Body('isHidden') isHidden: boolean,
+  ) {
+    return this.newsService.update(id, { isHidden });
+  }
+
+  @ModuleAccess('NEWS')
+  @Delete(':id')
+  remove(@Param('id') id: string) {
+    return this.newsService.remove(id);
+  }
+
+  @ModuleAccess('NEWS')
+  @Delete('batch/delete')
+  async batchDelete(@Body('ids') ids: string[]) {
+    return this.newsService.batchDelete(ids);
+  }
 }
