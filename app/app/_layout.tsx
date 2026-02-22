@@ -1,7 +1,15 @@
 import 'react-native-url-polyfill/auto';
 import "../global.css";
 import { Stack } from 'expo-router';
-import { theme } from '../theme';
+import { I18nManager } from 'react-native';
+
+// Force Right-to-Left format across the entire application directly
+try {
+  I18nManager.allowRTL(true);
+  I18nManager.forceRTL(true);
+} catch (e) {
+  console.log('Error forcing RTL: ', e);
+}
 
 export default function Layout() {
   return (

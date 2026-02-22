@@ -284,7 +284,7 @@ const styles = StyleSheet.create({
     left: 0,
     right: 0,
     zIndex: 10,
-    flexDirection: 'row-reverse',
+    flexDirection: 'row',
     justifyContent: 'space-between',
     paddingHorizontal: 16,
   },
@@ -318,7 +318,7 @@ const styles = StyleSheet.create({
     fontWeight: 'bold',
   },
   quantitySelector: {
-    flexDirection: 'row-reverse',
+    flexDirection: 'row',
     alignItems: 'center',
     backgroundColor: '#F3F4F6',
     borderRadius: 16,
@@ -359,15 +359,15 @@ const styles = StyleSheet.create({
   activeDot: { backgroundColor: '#fff', width: 20 },
 
   content: { padding: 20, alignItems: 'flex-end' },
-  priceSection: { flexDirection: 'row-reverse', justifyContent: 'space-between', width: '100%', alignItems: 'center', marginBottom: 12 },
+  priceSection: { flexDirection: 'row', justifyContent: 'space-between', width: '100%', alignItems: 'center', marginBottom: 12 },
   price: { fontSize: 28, fontWeight: 'bold', color: '#10B981' },
   statusBadge: { backgroundColor: '#ECFDF5', paddingHorizontal: 12, paddingVertical: 6, borderRadius: 10 },
   statusText: { color: '#059669', fontSize: 13, fontWeight: 'bold' },
   
   productName: { fontSize: 20, fontWeight: 'bold', color: '#111827', textAlign: 'right', marginBottom: 16 },
   
-  infoRow: { flexDirection: 'row-reverse', gap: 20, marginBottom: 20 },
-  infoItem: { flexDirection: 'row-reverse', alignItems: 'center', gap: 6 },
+  infoRow: { flexDirection: 'row', gap: 20, marginBottom: 20 },
+  infoItem: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   infoText: { fontSize: 14, color: '#6B7280' },
   
   divider: { height: 1, backgroundColor: '#F3F4F6', width: '100%', marginVertical: 20 },
@@ -376,7 +376,7 @@ const styles = StyleSheet.create({
   description: { fontSize: 15, color: '#4B5563', lineHeight: 24, textAlign: 'right' },
   
   shippingBox: {
-    flexDirection: 'row-reverse',
+    flexDirection: 'row',
     alignItems: 'center',
     backgroundColor: '#F9FAFB',
     padding: 16,
@@ -389,7 +389,7 @@ const styles = StyleSheet.create({
   shippingValue: { fontSize: 16, fontWeight: 'bold', color: '#10B981' },
 
   sheinLinkButton: {
-    flexDirection: 'row-reverse',
+    flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
     backgroundColor: '#fff',
@@ -411,7 +411,7 @@ const styles = StyleSheet.create({
     backgroundColor: '#fff',
     padding: 20,
     paddingBottom: 34,
-    flexDirection: 'row-reverse',
+    flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
     borderTopWidth: 1,
@@ -423,7 +423,7 @@ const styles = StyleSheet.create({
   
   addToCartButton: {
     backgroundColor: '#10B981',
-    flexDirection: 'row-reverse',
+    flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
     paddingHorizontal: 30,

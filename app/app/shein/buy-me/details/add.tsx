@@ -158,7 +158,7 @@ const styles = StyleSheet.create({
   subtitle: { textAlign: 'center', color: '#6B7280', fontSize: 14, marginBottom: 30, paddingHorizontal: 20 },
   
   stepCard: {
-    flexDirection: 'row-reverse',
+    flexDirection: 'row',
     backgroundColor: '#fff',
     borderRadius: 16,
     padding: 16,

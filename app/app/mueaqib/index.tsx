@@ -281,7 +281,7 @@ const styles = StyleSheet.create({
     shadowOpacity: 0.05,
     shadowRadius: 2,
     elevation: 2,
-    flexDirection: 'row-reverse', // Align items for RTL
+    flexDirection: 'row', // Align items for RTL
     alignItems: 'center',
   },
   iconContainer: {
@@ -378,7 +378,7 @@ const styles = StyleSheet.create({
     elevation: 3,
   },
   explanationHeader: {
-    flexDirection: 'row-reverse',
+    flexDirection: 'row',
     alignItems: 'center',
     marginBottom: 12,
     gap: 10,
@@ -397,7 +397,7 @@ const styles = StyleSheet.create({
     marginBottom: 20,
   },
   featuresRow: {
-    flexDirection: 'row-reverse',
+    flexDirection: 'row',
     justifyContent: 'space-between',
     paddingTop: 16,
     borderTopWidth: 1,

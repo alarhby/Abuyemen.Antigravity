@@ -576,7 +576,7 @@ const styles = StyleSheet.create({
     textAlign: 'right',
   },
   metadataRow: {
-    flexDirection: 'row-reverse',
+    flexDirection: 'row',
     alignItems: 'center',
     flexWrap: 'wrap',
     gap: 8,
@@ -584,7 +584,7 @@ const styles = StyleSheet.create({
     marginBottom: 16,
   },
   metadataItem: {
-    flexDirection: 'row-reverse',
+    flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
   },
@@ -597,14 +597,14 @@ const styles = StyleSheet.create({
     fontSize: 12,
   },
   badgesContainer: {
-    flexDirection: 'row-reverse',
+    flexDirection: 'row',
     flexWrap: 'wrap',
     justifyContent: 'flex-end',
     gap: 8,
     marginBottom: 32,
   },
   badge: {
-    flexDirection: 'row-reverse',
+    flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
     backgroundColor: '#eef3f0',
@@ -860,7 +860,7 @@ const styles = StyleSheet.create({
     elevation: 2,
   },
   mobileSellerRow: {
-    flexDirection: 'row-reverse',
+    flexDirection: 'row',
     alignItems: 'center',
     gap: 12,
   },
@@ -906,7 +906,7 @@ const styles = StyleSheet.create({
     marginBottom: 4,
   },
   mobileRatingRow: {
-    flexDirection: 'row-reverse',
+    flexDirection: 'row',
     alignItems: 'center',
     gap: 4,
   },
@@ -935,7 +935,7 @@ const styles = StyleSheet.create({
   
   // Stats Row
   mobileStatsRow: {
-    flexDirection: 'row-reverse',
+    flexDirection: 'row',
     justifyContent: 'space-between',
     backgroundColor: '#fff',
     borderRadius: 16,
@@ -976,12 +976,12 @@ const styles = StyleSheet.create({
 
   // Tags
   mobileTagsContainer: {
-    flexDirection: 'row-reverse',
+    flexDirection: 'row',
     flexWrap: 'wrap',
     gap: 8,
   },
   mobileTag: {
-    flexDirection: 'row-reverse',
+    flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
     paddingHorizontal: 12,

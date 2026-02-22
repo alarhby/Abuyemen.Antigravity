@@ -177,7 +177,7 @@ export default function SandrylaPaymentProofPage() {
           {submitting ? (
             <ActivityIndicator color="#fff" />
           ) : (
-            <View style={{ flexDirection: 'row-reverse', alignItems: 'center', gap: 12 }}>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
               <Ionicons name="cloud-upload" size={24} color="#fff" />
               <Text style={styles.submitButtonText}>إرسال الإثبات</Text>
             </View>
@@ -191,7 +191,7 @@ export default function SandrylaPaymentProofPage() {
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: '#fff' },
   header: {
-    flexDirection: 'row-reverse',
+    flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
     paddingHorizontal: 16,
@@ -203,7 +203,7 @@ const styles = StyleSheet.create({
   backButton: { padding: 8 },
   
   scrollContent: { padding: 24 },
-  orderInfo: { flexDirection: 'row-reverse', justifyContent: 'space-between', marginBottom: 12 },
+  orderInfo: { flexDirection: 'row', justifyContent: 'space-between', marginBottom: 12 },
   orderLabel: { fontSize: 16, color: '#6B7280' },
   orderValue: { fontSize: 16, fontWeight: 'bold', color: '#111827' },
   orderAmount: { fontSize: 20, fontWeight: 'bold', color: '#10B981' },
@@ -220,7 +220,7 @@ const styles = StyleSheet.create({
     borderColor: '#F3F4F6',
   },
   bankTitle: { fontSize: 16, fontWeight: 'bold', color: '#111827', marginBottom: 16, textAlign: 'right' },
-  bankDetail: { flexDirection: 'row-reverse', justifyContent: 'space-between', marginBottom: 12 },
+  bankDetail: { flexDirection: 'row', justifyContent: 'space-between', marginBottom: 12 },
   bankLabel: { fontSize: 14, color: '#6B7280' },
   bankValue: { fontSize: 14, fontWeight: 'bold', color: '#111827', textAlign: 'left' },
   
@@ -245,7 +245,7 @@ const styles = StyleSheet.create({
   
   submitButton: {
     backgroundColor: '#10B981',
-    flexDirection: 'row-reverse',
+    flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
     paddingVertical: 16,

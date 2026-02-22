@@ -99,7 +99,7 @@ export default function SouqAlmalahConfirmationPage() {
           </Text>
 
           <TouchableOpacity style={styles.whatsappButton} onPress={handleWhatsAppConfirm}>
-            <View style={{ flexDirection: 'row-reverse', alignItems: 'center', gap: 12 }}>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
               <FontAwesome name="whatsapp" size={24} color="#fff" />
               <Text style={styles.whatsappButtonText}>تأكيد الطلب عبر الواتساب</Text>
             </View>
@@ -112,7 +112,7 @@ export default function SouqAlmalahConfirmationPage() {
               params: { orderId: orderId, total: total }
             })}
           >
-            <View style={{ flexDirection: 'row-reverse', alignItems: 'center', gap: 12 }}>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
               <Ionicons name="card-outline" size={24} color="#fff" />
               <Text style={styles.paymentProofButtonText}>إرفاق إثبات الدفع</Text>
             </View>
@@ -160,7 +160,7 @@ const styles = StyleSheet.create({
   productsSection: { width: '100%', marginBottom: 20 },
   productsTitle: { fontSize: 16, fontWeight: 'bold', color: '#374151', marginBottom: 12, textAlign: 'right' },
   productRow: { 
-    flexDirection: 'row-reverse', 
+    flexDirection: 'row', 
     alignItems: 'center', 
     backgroundColor: '#F9FAFB', 
     padding: 12, 
@@ -178,7 +178,7 @@ const styles = StyleSheet.create({
   
   whatsappButton: {
     backgroundColor: '#25D366',
-    flexDirection: 'row-reverse',
+    flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
     paddingVertical: 16,
@@ -191,7 +191,7 @@ const styles = StyleSheet.create({
   whatsappButtonText: { color: '#fff', fontSize: 18, fontWeight: 'bold' },
   paymentProofButton: {
     backgroundColor: '#F59E0B',
-    flexDirection: 'row-reverse',
+    flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
     paddingVertical: 16,
@@ -213,7 +213,7 @@ const styles = StyleSheet.create({
     borderColor: '#F3F4F6',
   },
   bankTitle: { fontSize: 16, fontWeight: 'bold', color: '#111827', marginBottom: 12, textAlign: 'right' },
-  bankDetail: { flexDirection: 'row-reverse', justifyContent: 'space-between', marginBottom: 8 },
+  bankDetail: { flexDirection: 'row', justifyContent: 'space-between', marginBottom: 8 },
   bankLabel: { fontSize: 14, color: '#6B7280' },
   bankValue: { fontSize: 14, fontWeight: 'bold', color: '#111827' },
 

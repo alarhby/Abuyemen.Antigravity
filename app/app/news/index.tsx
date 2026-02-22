@@ -276,7 +276,7 @@ export default function NewsFeedScreen() {
               
               {/* Sources Strip */}
               <View style={styles.sourcesSection}>
-                <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.sourcesList} style={{flexDirection: 'row-reverse'}}>
+                <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.sourcesList} style={{flexDirection: 'row'}}>
                   {/* All Sources Option */}
                   <TouchableOpacity
                     style={styles.sourceItem}
@@ -403,7 +403,7 @@ const styles = StyleSheet.create({
   filterScrollList: {
     gap: 8,
     paddingBottom: 24,
-    flexDirection: 'row-reverse',
+    flexDirection: 'row',
   },
   filterChip: {
     paddingHorizontal: 16,
@@ -428,7 +428,7 @@ const styles = StyleSheet.create({
     fontWeight: 'bold',
   },
   toggleRow: {
-    flexDirection: 'row-reverse',
+    flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
     marginBottom: 20,
@@ -455,7 +455,7 @@ const styles = StyleSheet.create({
   sourcesList: {
     paddingHorizontal: 16,
     gap: 20,
-    flexDirection: 'row-reverse',
+    flexDirection: 'row',
   },
   sourceItem: {
     alignItems: 'center',

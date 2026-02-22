@@ -822,7 +822,7 @@ const styles = StyleSheet.create({
     right: 20,
     padding: 16,
     borderRadius: 12,
-    flexDirection: 'row-reverse',
+    flexDirection: 'row',
     alignItems: 'center',
     gap: 12,
     shadowColor: '#000',

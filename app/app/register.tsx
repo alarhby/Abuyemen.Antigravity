@@ -662,12 +662,12 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   genderContainer: {
-    flexDirection: 'row-reverse',
+    flexDirection: 'row',
     gap: 10,
   },
   genderButton: {
     flex: 1,
-    flexDirection: 'row-reverse',
+    flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
     paddingVertical: 12,
@@ -701,7 +701,7 @@ const styles = StyleSheet.create({
     marginBottom: 24,
   },
   inputRow: {
-    flexDirection: 'row-reverse',
+    flexDirection: 'row',
     alignItems: 'center',
     marginBottom: 12,
     gap: 10,

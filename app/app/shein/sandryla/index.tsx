@@ -332,7 +332,7 @@ const styles = StyleSheet.create({
     textAlign: 'right',
   },
   filterGrid: {
-    flexDirection: 'row-reverse',
+    flexDirection: 'row',
     flexWrap: 'wrap',
     gap: 8,
   },
@@ -378,7 +378,7 @@ const styles = StyleSheet.create({
     backgroundColor: '#9CA3AF',
   },
   switchRow: {
-    flexDirection: 'row-reverse',
+    flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
   },
@@ -424,7 +424,7 @@ const styles = StyleSheet.create({
   productInfo: { padding: 12, alignItems: 'flex-end' },
   productName: { fontSize: 14, fontWeight: 'bold', color: '#111827', marginBottom: 4 },
   productSize: { fontSize: 11, color: '#6B7280', marginBottom: 8 },
-  priceRow: { flexDirection: 'row-reverse', justifyContent: 'space-between', width: '100%', alignItems: 'center' },
+  priceRow: { flexDirection: 'row', justifyContent: 'space-between', width: '100%', alignItems: 'center' },
   productPrice: { fontSize: 15, fontWeight: 'bold', color: '#10B981' },
   lowStockText: { fontSize: 10, color: '#EF4444', fontWeight: 'bold' },
 
@@ -442,7 +442,7 @@ const styles = StyleSheet.create({
     borderTopColor: '#F3F4F6',
   },
   myOrdersButton: {
-    flexDirection: 'row-reverse',
+    flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
     backgroundColor: '#ECFDF5',

@@ -234,7 +234,7 @@ const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: '#F9FAFB' },
   emptyContainer: { flex: 1, backgroundColor: '#fff' },
   header: {
-    flexDirection: 'row-reverse',
+    flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
     paddingHorizontal: 16,
@@ -247,7 +247,7 @@ const styles = StyleSheet.create({
   
   scrollContent: { padding: 16 },
   cartItem: {
-    flexDirection: 'row-reverse',
+    flexDirection: 'row',
     backgroundColor: '#fff',
     borderRadius: 16,
     padding: 12,
@@ -257,15 +257,15 @@ const styles = StyleSheet.create({
   },
   itemImage: { width: 80, height: 100, borderRadius: 8, backgroundColor: '#F9FAFB' },
   itemInfo: { flex: 1, marginRight: 12, justifyContent: 'space-between' },
-  itemHeader: { flexDirection: 'row-reverse', justifyContent: 'space-between', alignItems: 'center' },
+  itemHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   itemName: { fontSize: 15, fontWeight: 'bold', color: '#111827', flex: 1, textAlign: 'right', marginLeft: 8 },
   itemSize: { fontSize: 12, color: '#6B7280', textAlign: 'right', marginTop: 4 },
   
-  itemFooter: { flexDirection: 'row-reverse', justifyContent: 'space-between', alignItems: 'center', marginTop: 12 },
+  itemFooter: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginTop: 12 },
   itemPrice: { fontSize: 16, fontWeight: 'bold', color: '#F59E0B' },
   
   quantityContainer: {
-    flexDirection: 'row-reverse',
+    flexDirection: 'row',
     alignItems: 'center',
     backgroundColor: '#F3F4F6',
     borderRadius: 8,
@@ -283,7 +283,7 @@ const styles = StyleSheet.create({
     borderColor: '#F3F4F6',
   },
   summaryTitle: { fontSize: 16, fontWeight: 'bold', color: '#111827', marginBottom: 16, textAlign: 'right' },
-  summaryRow: { flexDirection: 'row-reverse', justifyContent: 'space-between', marginBottom: 12 },
+  summaryRow: { flexDirection: 'row', justifyContent: 'space-between', marginBottom: 12 },
   summaryLabel: { fontSize: 14, color: '#6B7280' },
   summaryValue: { fontSize: 14, color: '#111827', fontWeight: '500' },
   divider: { height: 1, backgroundColor: '#F3F4F6', marginVertical: 12 },
@@ -299,7 +299,7 @@ const styles = StyleSheet.create({
   },
   checkoutButton: {
     backgroundColor: '#F59E0B',
-    flexDirection: 'row-reverse',
+    flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
     paddingVertical: 16,

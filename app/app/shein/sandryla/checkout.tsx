@@ -275,7 +275,7 @@ export default function SandrylaCheckoutPage() {
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: '#F9FAFB' },
   header: {
-    flexDirection: 'row-reverse',
+    flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
     paddingHorizontal: 16,
@@ -303,10 +303,10 @@ const styles = StyleSheet.create({
     fontSize: 14,
     color: '#111827',
   },
-  row: { flexDirection: 'row-reverse' },
+  row: { flexDirection: 'row' },
 
   paymentOption: {
-    flexDirection: 'row-reverse',
+    flexDirection: 'row',
     alignItems: 'center',
     padding: 16,
     borderRadius: 16,
@@ -329,7 +329,7 @@ const styles = StyleSheet.create({
     paddingBottom: 34,
     borderTopWidth: 1,
     borderTopColor: '#F3F4F6',
-    flexDirection: 'row-reverse',
+    flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
   },

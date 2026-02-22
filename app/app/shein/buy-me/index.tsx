@@ -214,7 +214,7 @@ export default function SheinOrdersPage() {
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: '#F9FAFB' },
   header: {
-    flexDirection: 'row-reverse',
+    flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
     paddingHorizontal: 20,
@@ -222,7 +222,7 @@ const styles = StyleSheet.create({
     backgroundColor: '#fff',
   },
   headerTitle: { fontSize: 20, fontWeight: 'bold', color: '#111827' },
-  headerActions: { flexDirection: 'row-reverse', alignItems: 'center' },
+  headerActions: { flexDirection: 'row', alignItems: 'center' },
   iconButton: { padding: 8, marginLeft: 4 },
   notifDot: {
       position: 'absolute',
@@ -283,7 +283,7 @@ const styles = StyleSheet.create({
       shadowRadius: 10,
       elevation: 2,
   },
-  cardMain: { flexDirection: 'row-reverse' },
+  cardMain: { flexDirection: 'row' },
   orderImagePlaceholder: {
       width: 90,
       height: 90,
@@ -293,7 +293,7 @@ const styles = StyleSheet.create({
       alignItems: 'center',
   },
   orderInfo: { flex: 1, marginRight: 16, alignItems: 'flex-end' },
-  statusRow: { flexDirection: 'row-reverse', alignItems: 'center', marginBottom: 6 },
+  statusRow: { flexDirection: 'row', alignItems: 'center', marginBottom: 6 },
   statusBadge: {
       paddingHorizontal: 8,
       paddingVertical: 2,
@@ -306,7 +306,7 @@ const styles = StyleSheet.create({
   orderDate: { fontSize: 11, color: '#9CA3AF' },
 
   cardFooter: {
-      flexDirection: 'row-reverse',
+      flexDirection: 'row',
       justifyContent: 'space-between',
       alignItems: 'center',
       marginTop: 16,

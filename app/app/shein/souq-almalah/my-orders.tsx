@@ -169,7 +169,7 @@ export default function SouqAlmalahMyOrdersPage() {
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: '#F9FAFB' },
   header: {
-    flexDirection: 'row-reverse',
+    flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
     paddingHorizontal: 16,
@@ -189,20 +189,20 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: '#F3F4F6',
   },
-  orderHeader: { flexDirection: 'row-reverse', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 },
+  orderHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 },
   orderId: { fontSize: 15, fontWeight: 'bold', color: '#111827' },
   statusBadge: { paddingHorizontal: 10, paddingVertical: 4, borderRadius: 8 },
   statusText: { fontSize: 12, fontWeight: 'bold' },
 
   divider: { height: 1, backgroundColor: '#F3F4F6', marginVertical: 12 },
 
-  itemRow: { flexDirection: 'row-reverse', alignItems: 'center', marginBottom: 12 },
+  itemRow: { flexDirection: 'row', alignItems: 'center', marginBottom: 12 },
   itemImage: { width: 50, height: 60, borderRadius: 8, backgroundColor: '#F9FAFB' },
   itemInfo: { flex: 1, marginRight: 12, alignItems: 'flex-end' },
   itemName: { fontSize: 13, fontWeight: 'bold', color: '#374151' },
   itemDetails: { fontSize: 11, color: '#9CA3AF', marginTop: 2 },
 
-  orderFooter: { flexDirection: 'row-reverse', justifyContent: 'space-between', alignItems: 'center' },
+  orderFooter: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   totalBlock: { alignItems: 'flex-end' },
   totalLabel: { fontSize: 11, color: '#9CA3AF' },
   totalValue: { fontSize: 16, fontWeight: 'bold', color: '#F59E0B' },
@@ -219,7 +219,7 @@ const styles = StyleSheet.create({
   },
   browseButtonText: { color: '#92400E', fontWeight: 'bold', fontSize: 16 },
   confirmPaymentButton: {
-    flexDirection: 'row-reverse',
+    flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
     backgroundColor: '#FEF3C7',
@@ -236,7 +236,7 @@ const styles = StyleSheet.create({
     fontSize: 14,
   },
   proofSentBadge: {
-    flexDirection: 'row-reverse',
+    flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
     backgroundColor: '#F3F4F6',

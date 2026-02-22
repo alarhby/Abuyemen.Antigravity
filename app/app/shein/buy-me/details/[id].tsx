@@ -235,7 +235,7 @@ const styles = StyleSheet.create({
   loadingContainer: { flex: 1, justifyContent: 'center', alignItems: 'center' },
   emptyContainer: { flex: 1, justifyContent: 'center', alignItems: 'center' },
   header: {
-    flexDirection: 'row-reverse',
+    flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
     paddingHorizontal: 16,
@@ -257,7 +257,7 @@ const styles = StyleSheet.create({
       borderWidth: 1,
       borderColor: '#F3F4F6',
   },
-  statusHeader: { flexDirection: 'row-reverse', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 },
+  statusHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 },
   orderId: { fontSize: 16, fontWeight: 'bold', color: '#111827' },
   statusBadge: { paddingHorizontal: 10, paddingVertical: 4, borderRadius: 8 },
   statusText: { fontSize: 12, fontWeight: '600', color: '#4B5563' },
@@ -285,7 +285,7 @@ const styles = StyleSheet.create({
   timelineDesc: { fontSize: 12, color: '#6B7280' },
 
   linkCard: {
-      flexDirection: 'row-reverse',
+      flexDirection: 'row',
       backgroundColor: '#fff',
       padding: 16,
       borderRadius: 12,
@@ -303,7 +303,7 @@ const styles = StyleSheet.create({
       borderWidth: 1,
       borderColor: '#F3F4F6',
   },
-  priceRow: { flexDirection: 'row-reverse', justifyContent: 'space-between', marginBottom: 12 },
+  priceRow: { flexDirection: 'row', justifyContent: 'space-between', marginBottom: 12 },
   priceLabel: { color: '#6B7280', fontSize: 14 },
   priceValue: { fontWeight: 'bold', color: '#111827' },
   totalRow: { borderTopWidth: 1, borderTopColor: '#F3F4F6', paddingTop: 12, marginTop: 4 },
@@ -332,6 +332,6 @@ const styles = StyleSheet.create({
       borderColor: '#DBEAFE',
   },
   infoTitle: { fontSize: 14, fontWeight: 'bold', color: '#1E40AF', marginBottom: 12, textAlign: 'right' },
-  infoRow: { flexDirection: 'row-reverse', alignItems: 'center', marginBottom: 8 },
+  infoRow: { flexDirection: 'row', alignItems: 'center', marginBottom: 8 },
   infoText: { marginRight: 8, color: '#1F2937', fontSize: 14 },
 });
