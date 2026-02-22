@@ -8,7 +8,7 @@ import {
   ActivityIndicator
 } from 'react-native';
 import { useRouter } from 'expo-router';
-import { API_URL } from '../../src/services/api';
+import { API_URL, fixImageUrl } from '../../src/services/api';
 
 interface NewsSource {
   name: string;
@@ -99,7 +99,7 @@ export function LatestNewslist() {
 
           <View style={styles.imageContainer}>
             {item.imageUrl ? (
-              <Image source={{ uri: item.imageUrl }} style={styles.image} />
+              <Image source={{ uri: fixImageUrl(item.imageUrl) }} style={styles.image} />
             ) : (
               <View style={styles.placeholderImage}>
                 <Text style={styles.placeholderText}>أبو يمن</Text>

@@ -3,14 +3,40 @@ import { PrismaService } from '../../../prisma/prisma.service';
 import Parser from 'rss-parser';
 import { JSDOM } from 'jsdom';
 import * as crypto from 'crypto';
-import { CronLog, NewsSource, Prisma } from '@prisma/client';
+import { NewsSource, Prisma } from '@prisma/client';
 import { NewsService } from './news.service';
 import { SettingsService } from './settings.service';
+
+interface NewsItemFromFeed {
+  title?: string;
+  link?: string;
+  pubDate?: string;
+  isoDate?: string;
+  summary?: string;
+  content?: string;
+  contentEncoded?: string;
+  contentSnippet?: string;
+  enclosure?: {
+    url?: string;
+    type?: string;
+  };
+  mediaContent?: Array<{
+    $: {
+      url?: string;
+      type?: string;
+      medium?: string;
+    };
+  }>;
+}
+
+interface NewsFeed {
+  items: NewsItemFromFeed[];
+}
 
 @Injectable()
 export class FetcherService {
   private readonly logger = new Logger(FetcherService.name);
-  private parser: Parser;
+  private parser: Parser<NewsFeed, NewsItemFromFeed>;
 
   constructor(
     private prisma: PrismaService,
@@ -63,7 +89,7 @@ export class FetcherService {
     try {
       const decoder = new TextDecoder(charset);
       return decoder.decode(buffer);
-    } catch (e) {
+    } catch {
       // Fallback to utf-8 if the charset is invalid
       return new TextDecoder('utf-8').decode(buffer);
     }
@@ -187,7 +213,8 @@ export class FetcherService {
 
       return cleanedHtml;
     } catch (e) {
-      this.logger.warn(`Error cleaning HTML content: ${e.message}`);
+      const errorMsg = e instanceof Error ? e.message : String(e);
+      this.logger.warn(`Error cleaning HTML content: ${errorMsg}`);
       // Fallback: basic regex-based cleaning
       return html
         .replace(/<script\b[^<]*(?:(?!<\/script>)<[^<]*)*<\/script>/gi, '')
@@ -247,7 +274,7 @@ export class FetcherService {
     }
   }
 
-  private extractImage(item: any): string | null {
+  private extractImage(item: NewsItemFromFeed): string | null {
     if (
       item.enclosure &&
       item.enclosure.url &&
@@ -259,12 +286,11 @@ export class FetcherService {
     if (item.mediaContent) {
       for (const media of item.mediaContent) {
         if (
-          media['$'] &&
-          media['$'].url &&
-          (media['$'].type?.startsWith('image') ||
-            media['$'].medium === 'image')
+          media.$ &&
+          media.$.url &&
+          (media.$.type?.startsWith('image') || media.$.medium === 'image')
         ) {
-          return media['$'].url;
+          return media.$.url;
         }
       }
     }
@@ -279,8 +305,9 @@ export class FetcherService {
         if (img && img.src) {
           return img.src;
         }
-      } catch (e) {
-        this.logger.warn(`Error extracting image: ${e.message}`);
+      } catch {
+        // We already have errorMsg from the outer context if needed, but here we just log a generic warning or skip
+        this.logger.warn('Error extracting image from HTML content');
       }
     }
     return null;
@@ -316,9 +343,13 @@ export class FetcherService {
       }
       return null;
     } catch (e) {
-      if (e.name !== 'AbortError') {
+      if (e instanceof Error && e.name !== 'AbortError') {
         this.logger.error(
           `Error fetching full content from ${url}: ${e.message}`,
+        );
+      } else if (!(e instanceof Error)) {
+        this.logger.error(
+          `Error fetching full content from ${url}: ${String(e)}`,
         );
       } else {
         throw e;
@@ -402,10 +433,13 @@ export class FetcherService {
         let rssContent =
           item.contentEncoded || item.content || item.summary || '';
 
-        // Clean image tags from content to avoid duplication
-        const imgRegex = /<img[^>]+src="?([^"\s]+)"?[^>]*>/i;
+        // Extract image from inline HTML content (e.g. Mareb Press embeds <img> in <description>)
+        let inlineImageUrl: string | null = null;
+        const imgRegex = /<img[^>]+src=["']?([^"'\s>]+)["']?[^>]*\/?>/i;
         const imgMatch = rssContent.match(imgRegex);
         if (imgMatch) {
+          inlineImageUrl = imgMatch[1] || null;
+          // Remove the image tag from content to avoid duplication
           rssContent = rssContent.replace(imgMatch[0], '').trim();
         }
 
@@ -423,8 +457,9 @@ export class FetcherService {
               signal,
             );
           } catch (e) {
+            const errorMsg = e instanceof Error ? e.message : String(e);
             this.logger.warn(
-              `Failed to fetch full content for ${link}: ${e.message}`,
+              `Failed to fetch full content for ${link}: ${errorMsg}`,
             );
           }
         }
@@ -433,13 +468,17 @@ export class FetcherService {
         const summary =
           item.contentSnippet || this.stripHtml(rssContent).substring(0, 200);
 
+        // Priority: extractImage (enclosure/media) > inline image from description > source logo
+        const imageUrl =
+          this.extractImage(item) || inlineImageUrl || source.logoUrl;
+
         itemsToSave.push({
           sourceId: source.id,
           title: title.trim(),
           summary: summary || title,
           content: content || summary || title,
           url: link,
-          imageUrl: this.extractImage(item) || source.logoUrl,
+          imageUrl,
           publishedAt: this.safeParseDate(
             (item.pubDate || item.isoDate) as string,
           ),
@@ -477,8 +516,9 @@ export class FetcherService {
             await this.newsService.create(item);
             count++;
           } catch (e) {
+            const errorMsg = e instanceof Error ? e.message : String(e);
             this.logger.error(
-              `Failed to save item "${item.title}" from ${source.name}: ${e.message}`,
+              `Failed to save item "${item.title}" from ${source.name}: ${errorMsg}`,
             );
           }
         }
@@ -499,8 +539,13 @@ export class FetcherService {
 
       return { success: true, count: totalProcessed };
     } catch (e) {
-      if (e.name !== 'AbortError' && e.message !== 'Aborted') {
-        this.logger.error(`Error fetching ${source.name}: ${e.message}`);
+      const errorMsg = e instanceof Error ? e.message : String(e);
+      const isAbort =
+        e instanceof Error &&
+        (e.name === 'AbortError' || e.message === 'Aborted');
+
+      if (!isAbort) {
+        this.logger.error(`Error fetching ${source.name}: ${errorMsg}`);
         await this.prisma.newsSource.update({
           where: { id: source.id },
           data: {
@@ -509,7 +554,7 @@ export class FetcherService {
           },
         });
       }
-      return { success: false, count: 0, error: e.message };
+      return { success: false, count: 0, error: errorMsg };
     }
   }
 
@@ -536,10 +581,13 @@ export class FetcherService {
 
     // Get settings from DB
     const settings = await this.settingsService.getSettings();
-    const breakingKeywords = settings.breakingKeywords;
+    const breakingKeywords = settings.breakingKeywords as string[];
 
     let totalNew = 0;
-    const sourceStats = {};
+    const sourceStats: Record<
+      string,
+      { count: number; success: boolean; error?: string }
+    > = {};
 
     // Simple sequential or limited concurrency
     for (const source of sources) {

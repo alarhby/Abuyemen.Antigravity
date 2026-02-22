@@ -92,7 +92,7 @@ export default function NewsFeedScreen() {
       const queryParams = new URLSearchParams({
         page: pageToFetch.toString(),
         limit: '20',
-        sortBy: popular ? 'views' : 'latest',
+        sortBy: popular ? 'popular' : 'latest',
       });
       
       if (search) queryParams.append('q', search);

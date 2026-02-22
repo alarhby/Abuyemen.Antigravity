@@ -34,6 +34,7 @@ export class NewsService {
 
       const where: Prisma.NewsItemWhereInput = {
         sourceId: { in: activeSourceIds },
+        isHidden: false,
       };
 
       if (sourceId) {
