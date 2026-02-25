@@ -44,11 +44,6 @@ export default function Home() {
 
         {/* Header (now inside scrollable area) */}
         <View style={styles.header}>
-          <TouchableOpacity style={styles.notificationBtn}>
-            <Ionicons name="notifications" size={20} color="#374151" />
-            <View style={styles.notifDot} />
-          </TouchableOpacity>
-          
           <View style={styles.headerRight}>
             <View style={styles.headerText}>
               <Text style={styles.headerSubtitle}>أهلاً بك مجدداً</Text>
@@ -112,11 +107,11 @@ export default function Home() {
         </View>
         {/* News Section */}
         <View style={styles.newsSection}>
-          <View style={[styles.sectionHeader, { paddingHorizontal: 20 }]}>
+          <View style={[styles.sectionHeader, { paddingHorizontal: 20, direction: 'rtl' }]}>
+            <Text style={styles.sectionTitle}>آخر الأخبار والمستجدات</Text>
             <TouchableOpacity onPress={() => router.push('/news')}>
               <Text style={styles.viewAllText}>المزيد</Text>
             </TouchableOpacity>
-            <Text style={styles.sectionTitle}>آخر الأخبار والمستجدات</Text>
           </View>
           
           <LatestNewslist />
@@ -175,7 +170,7 @@ const styles = StyleSheet.create({
     borderColor: '#fff',
   },
   headerRight: {
-    flexDirection: 'row',
+    flexDirection: 'row-reverse',
     alignItems: 'center',
   },
   headerText: {
@@ -192,11 +187,13 @@ const styles = StyleSheet.create({
     fontSize: 14,
     color: '#374151',
     fontWeight: '500',
+    textAlign: 'right',
   },
   headerTitle: {
     fontSize: 20,
     fontWeight: 'bold',
     color: '#111827',
+    textAlign: 'right',
   },
   avatarContainer: {
     position: 'relative',

@@ -2,8 +2,7 @@ import React, { useEffect, useState, useCallback } from 'react';
 import { View, Text, FlatList, StyleSheet, ActivityIndicator, RefreshControl, Platform, useWindowDimensions, Modal, ScrollView, TextInput, TouchableOpacity, Switch, Image } from 'react-native';
 import { useRouter, useLocalSearchParams } from 'expo-router';
 import { theme } from '../../theme';
-import { API_URL } from '../../src/services/api';
-import { NewsCard } from '../../components/mycomponent/NewsCard';
+import { API_URL, fixImageUrl } from '../../src/services/api';
 import { BreakingNewsBanner } from '../../components/mycomponent/BreakingNewsBanner';
 import { BottomNav } from '../../components/mycomponent/BottomNav';
 import { SearchAndFilter } from '../../components/mycomponent/SearchAndFilter';
@@ -177,10 +176,45 @@ export default function NewsFeedScreen() {
     fetchNews(true, searchQuery, selectedSource);
   };
 
+  const getTimeAgo = (dateString: string) => {
+    const date = new Date(dateString);
+    const now = new Date();
+    const diffInMinutes = Math.floor((now.getTime() - date.getTime()) / 60000);
+    if (diffInMinutes < 1) return 'الآن';
+    if (diffInMinutes < 60) return `منذ ${diffInMinutes} دقيقة`;
+    const hours = Math.floor(diffInMinutes / 60);
+    if (hours < 24) return `منذ ${hours} ساعة`;
+    const days = Math.floor(hours / 24);
+    return `منذ ${days} يوم`;
+  };
+
   const renderItem = ({ item }: { item: NewsItem }) => (
-    <View style={[styles.cardWrapper, isWeb && { width: `${100 / numColumns}%` }]}>
-      <NewsCard item={item} />
-    </View>
+    <TouchableOpacity
+      style={[styles.card, isWeb && { width: `${100 / numColumns}%` }]}
+      activeOpacity={0.8}
+      onPress={() => router.push(`/news/${item.id}`)}
+    >
+      {/* Text content — appears on RIGHT in RTL */}
+      <View style={styles.cardContent}>
+        <Text style={styles.cardTitle} numberOfLines={3}>{item.title}</Text>
+        <View style={styles.cardFooter}>
+          <Text style={styles.cardSource}>{item.source?.name}</Text>
+          <View style={styles.cardDot} />
+          <Text style={styles.cardTime}>{getTimeAgo(item.publishedAt)}</Text>
+        </View>
+      </View>
+
+      {/* Image — appears on LEFT in RTL (via row-reverse) */}
+      <View style={styles.cardImageBox}>
+        {item.imageUrl ? (
+          <Image source={{ uri: fixImageUrl(item.imageUrl) }} style={styles.cardImage} />
+        ) : (
+          <View style={styles.cardImagePlaceholder}>
+            <Ionicons name="newspaper-outline" size={28} color="#D1D5DB" />
+          </View>
+        )}
+      </View>
+    </TouchableOpacity>
   );
 
   return (
@@ -192,70 +226,114 @@ export default function NewsFeedScreen() {
       <SearchAndFilter
         searchQuery={searchQuery}
         onSearchChange={setSearchQuery}
-        onSearchSubmit={() => {}} // Search triggers via useEffectDebounce
+        onSearchSubmit={() => {}}
         placeholder="ابحث عن الأخبار..."
         filterVisible={showFilter}
         setFilterVisible={setShowFilter}
         onReset={handleResetFilters}
         onApply={handleApplyFilters}
       >
-        {/* Time Filter */}
-        <Text style={styles.filterLabel}>الوقت</Text>
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.filterScrollList}>
-          {TIME_OPTIONS.map((time) => (
-            <TouchableOpacity
-              key={time}
-              style={[styles.filterChip, tempSelectedTime === time && styles.filterChipActive]}
-              onPress={() => setTempSelectedTime(time)}
-            >
-              <Text style={[styles.filterChipText, tempSelectedTime === time && styles.filterChipTextActive]}>
-                {time}
-              </Text>
-            </TouchableOpacity>
-          ))}
-        </ScrollView>
-
-        {/* Source Filter */}
-        <Text style={styles.filterLabel}>المصدر</Text>
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.filterScrollList}>
-          <TouchableOpacity
-            style={[styles.filterChip, tempSelectedSource === null && styles.filterChipActive]}
-            onPress={() => setTempSelectedSource(null)}
-          >
-            <Text style={[styles.filterChipText, tempSelectedSource === null && styles.filterChipTextActive]}>
-              الكل
-            </Text>
-          </TouchableOpacity>
-          {sources.map((source) => (
-            <TouchableOpacity
-              key={source.id}
-              style={[styles.filterChip, tempSelectedSource === source.id && styles.filterChipActive]}
-              onPress={() => setTempSelectedSource(source.id)}
-            >
-              <Text style={[styles.filterChipText, tempSelectedSource === source.id && styles.filterChipTextActive]}>
-                {source.name}
-              </Text>
-            </TouchableOpacity>
-          ))}
-        </ScrollView>
-
-        {/* Toggles */}
-        <View style={styles.toggleRow}>
-          <Text style={styles.toggleLabel}>أخبار عاجلة فقط</Text>
-          <Switch 
-            value={tempIsBreaking} 
-            onValueChange={setTempIsBreaking}
-            trackColor={{ false: "#D1D5DB", true: "#10B981" }}
-          />
+        {/* ── Time Filter ── */}
+        <View style={styles.filterSection}>
+          <View style={styles.filterLabelRow}>
+            <Ionicons name="time-outline" size={18} color="#10B981" />
+            <Text style={styles.filterLabel}>الوقت</Text>
+          </View>
+          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.filterScrollList}>
+            {TIME_OPTIONS.map((time) => (
+              <TouchableOpacity
+                key={time}
+                style={[styles.filterChip, tempSelectedTime === time && styles.filterChipActive]}
+                onPress={() => setTempSelectedTime(time)}
+              >
+                {tempSelectedTime === time && (
+                  <Ionicons name="checkmark-circle" size={14} color="#10B981" style={{ marginLeft: 4 }} />
+                )}
+                <Text style={[styles.filterChipText, tempSelectedTime === time && styles.filterChipTextActive]}>
+                  {time}
+                </Text>
+              </TouchableOpacity>
+            ))}
+          </ScrollView>
         </View>
 
-        <View style={styles.toggleRow}>
-          <Text style={styles.toggleLabel}>الأكثر مشاهدة</Text>
-          <Switch 
-            value={tempMostWatched} 
-            onValueChange={setTempMostWatched}
-            trackColor={{ false: "#D1D5DB", true: "#10B981" }}
-          />
+        <View style={styles.filterDivider} />
+
+        {/* ── Source Filter ── */}
+        <View style={styles.filterSection}>
+          <View style={styles.filterLabelRow}>
+            <Ionicons name="newspaper-outline" size={18} color="#10B981" />
+            <Text style={styles.filterLabel}>المصدر</Text>
+          </View>
+          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.filterScrollList}>
+            <TouchableOpacity
+              style={[styles.filterChip, tempSelectedSource === null && styles.filterChipActive]}
+              onPress={() => setTempSelectedSource(null)}
+            >
+              {tempSelectedSource === null && (
+                <Ionicons name="checkmark-circle" size={14} color="#10B981" style={{ marginLeft: 4 }} />
+              )}
+              <Text style={[styles.filterChipText, tempSelectedSource === null && styles.filterChipTextActive]}>
+                الكل
+              </Text>
+            </TouchableOpacity>
+            {sources.map((source) => (
+              <TouchableOpacity
+                key={source.id}
+                style={[styles.filterChip, tempSelectedSource === source.id && styles.filterChipActive]}
+                onPress={() => setTempSelectedSource(source.id)}
+              >
+                {tempSelectedSource === source.id && (
+                  <Ionicons name="checkmark-circle" size={14} color="#10B981" style={{ marginLeft: 4 }} />
+                )}
+                <Text style={[styles.filterChipText, tempSelectedSource === source.id && styles.filterChipTextActive]}>
+                  {source.name}
+                </Text>
+              </TouchableOpacity>
+            ))}
+          </ScrollView>
+        </View>
+
+        <View style={styles.filterDivider} />
+
+        {/* ── Toggles ── */}
+        <View style={styles.filterSection}>
+          <View style={styles.filterLabelRow}>
+            <Ionicons name="options-outline" size={18} color="#10B981" />
+            <Text style={styles.filterLabel}>خيارات إضافية</Text>
+          </View>
+
+          <View style={styles.toggleRow}>
+            <Switch
+              value={tempIsBreaking}
+              onValueChange={setTempIsBreaking}
+              trackColor={{ false: '#D1D5DB', true: '#10B981' }}
+              thumbColor={tempIsBreaking ? '#fff' : '#f4f4f4'}
+            />
+            <View style={styles.toggleTextGroup}>
+              <Text style={styles.toggleLabel}>أخبار عاجلة فقط</Text>
+              <Text style={styles.toggleSubLabel}>عرض الأخبار العاجلة والمستجدة</Text>
+            </View>
+            <View style={styles.toggleIconBox}>
+              <Ionicons name="flash" size={20} color={tempIsBreaking ? '#10B981' : '#9CA3AF'} />
+            </View>
+          </View>
+
+          <View style={styles.toggleRow}>
+            <Switch
+              value={tempMostWatched}
+              onValueChange={setTempMostWatched}
+              trackColor={{ false: '#D1D5DB', true: '#10B981' }}
+              thumbColor={tempMostWatched ? '#fff' : '#f4f4f4'}
+            />
+            <View style={styles.toggleTextGroup}>
+              <Text style={styles.toggleLabel}>الأكثر مشاهدة</Text>
+              <Text style={styles.toggleSubLabel}>ترتيب حسب عدد المشاهدات</Text>
+            </View>
+            <View style={styles.toggleIconBox}>
+              <Ionicons name="eye" size={20} color={tempMostWatched ? '#10B981' : '#9CA3AF'} />
+            </View>
+          </View>
         </View>
       </SearchAndFilter>
 
@@ -376,6 +454,78 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     marginBottom: 8,
   },
+  // Inline news card (LatestNewslist style)
+  card: {
+    flexDirection: 'row-reverse',
+    backgroundColor: '#fff',
+    borderRadius: 16,
+    padding: 12,
+    marginHorizontal: 16,
+    marginBottom: 10,
+    alignItems: 'center',
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.05,
+    shadowRadius: 8,
+    elevation: 2,
+    borderWidth: 1,
+    borderColor: '#F3F4F6',
+  },
+  cardContent: {
+    flex: 1,
+    justifyContent: 'space-between',
+    height: 90,
+    paddingVertical: 4,
+    alignItems: 'stretch',
+  },
+  cardTitle: {
+    fontSize: 15,
+    fontWeight: 'bold',
+    color: '#1F2937',
+    lineHeight: 22,
+    //textAlign: 'right',
+  },
+  cardFooter: {
+    flexDirection: 'row',
+    direction: 'rtl',
+    alignItems: 'center',
+    gap: 6,
+  },
+  cardSource: {
+    fontSize: 13,
+    color: '#10B981',
+    fontWeight: '600',
+  },
+  cardTime: {
+    fontSize: 12,
+    color: '#9CA3AF',
+  },
+  cardDot: {
+    width: 4,
+    height: 4,
+    borderRadius: 2,
+    backgroundColor: '#D1D5DB',
+  },
+  cardImageBox: {
+    width: 90,
+    height: 90,
+    borderRadius: 12,
+    overflow: 'hidden',
+    backgroundColor: '#F3F4F6',
+    marginRight: 12,
+  },
+  cardImage: {
+    width: '100%',
+    height: '100%',
+    resizeMode: 'cover',
+  },
+  cardImagePlaceholder: {
+    width: '100%',
+    height: '100%',
+    backgroundColor: '#F9FAFB',
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
   emptyText: {
     textAlign: 'center',
     marginTop: 50,
@@ -392,27 +542,42 @@ const styles = StyleSheet.create({
   },
   // Removed internal Search/Modal Styles
   // Keeping Content Styles
+  filterSection: {
+    direction: 'rtl',
+    marginBottom: 8,
+  },
+  filterLabelRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    marginBottom: 12,
+    direction: 'rtl',
+  },
   filterLabel: {
     fontSize: 16,
     fontWeight: 'bold',
-    color: '#374151',
-    marginBottom: 12,
-    textAlign: 'right',
-    paddingBottom: 12,
+    color: '#111827',
+  },
+  filterDivider: {
+    height: 1,
+    backgroundColor: '#F3F4F6',
+    marginVertical: 16,
   },
   filterScrollList: {
     gap: 8,
-    paddingBottom: 24,
-    flexDirection: 'row',
+    paddingBottom: 8,
+    paddingHorizontal: 2,
   },
   filterChip: {
+    flexDirection: 'row',
+    alignItems: 'center',
     paddingHorizontal: 16,
-    paddingVertical: 8,
-    borderRadius: 20,
-    backgroundColor: '#F3F4F6',
-    borderWidth: 1,
+    paddingVertical: 9,
+    borderRadius: 24,
+    backgroundColor: '#F9FAFB',
+    borderWidth: 1.5,
     borderColor: '#E5E7EB',
-    marginLeft: 8,
+    gap: 4,
   },
   filterChipActive: {
     backgroundColor: '#ECFDF5',
@@ -424,20 +589,47 @@ const styles = StyleSheet.create({
     fontWeight: '500',
   },
   filterChipTextActive: {
-    color: '#10B981',
-    fontWeight: 'bold',
+    color: '#059669',
+    fontWeight: '700',
   },
   toggleRow: {
-    flexDirection: 'row',
+    flexDirection: 'row-reverse',
     justifyContent: 'space-between',
     alignItems: 'center',
-    marginBottom: 20,
-    paddingVertical: 8,
+    marginBottom: 12,
+    paddingVertical: 12,
+    paddingHorizontal: 14,
+    backgroundColor: '#F9FAFB',
+    borderRadius: 14,
+    borderWidth: 1,
+    borderColor: '#E5E7EB',
+    gap: 10,
+  },
+  toggleIconBox: {
+    width: 36,
+    height: 36,
+    borderRadius: 10,
+    backgroundColor: '#fff',
+    justifyContent: 'center',
+    alignItems: 'center',
+    borderWidth: 1,
+    borderColor: '#E5E7EB',
+  },
+  toggleTextGroup: {
+    flex: 1,
+    alignItems: 'flex-end',
+    gap: 2,
   },
   toggleLabel: {
-    fontSize: 16,
-    fontWeight: '500',
-    color: '#374151',
+    fontSize: 15,
+    fontWeight: '600',
+    color: '#111827',
+    textAlign: 'right',
+  },
+  toggleSubLabel: {
+    fontSize: 12,
+    color: '#9CA3AF',
+    textAlign: 'right',
   },
   applyButtonText: {
     fontSize: 16,
@@ -455,7 +647,7 @@ const styles = StyleSheet.create({
   sourcesList: {
     paddingHorizontal: 16,
     gap: 20,
-    flexDirection: 'row',
+    flexDirection: 'row-reverse',
   },
   sourceItem: {
     alignItems: 'center',

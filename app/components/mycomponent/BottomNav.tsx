@@ -8,11 +8,11 @@ export const BottomNav = () => {
   const pathname = usePathname();
 
   const navItems = [
-    { id: 'account', label: 'حسابي', icon: 'person-outline', route: '/account' },
-    { id: 'orders', label: 'سوق الملح', icon: 'storefront-outline', route: '/shein/souq-almalah' },
-    { id: 'services', label: 'إعلانات', icon: 'megaphone-outline', route: '/ads' },
-    { id: 'news', label: 'الأخبار', icon: 'newspaper-outline', route: '/news' },
     { id: 'home', label: 'الرئيسية', icon: 'home', route: '/' },
+    { id: 'news', label: 'الأخبار', icon: 'newspaper-outline', route: '/news' },
+    { id: 'services', label: 'إعلانات', icon: 'megaphone-outline', route: '/ads' },
+    { id: 'orders', label: 'سوق الملح', icon: 'storefront-outline', route: '/shein/souq-almalah' },
+    { id: 'account', label: 'حسابي', icon: 'person-outline', route: '/account' },
   ];
 
   const isActive = (route: string) => {

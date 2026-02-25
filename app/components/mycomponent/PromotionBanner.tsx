@@ -77,7 +77,7 @@ export const PromotionBanner = () => {
           <View style={styles.content}>
             <Text style={styles.title}>{item.title}</Text>
             {item.description && (
-              <Text style={styles.description}>{item.description}</Text>
+              <Text style={styles.description} numberOfLines={3}>{item.description}</Text>
             )}
           </View>
           <TouchableOpacity style={styles.actionBtn} onPress={handlePress}>
@@ -140,6 +140,7 @@ const styles = StyleSheet.create({
     shadowOpacity: 0.1,
     shadowRadius: 8,
     elevation: 3,
+    direction: 'rtl',
   },
   bannerImage: {
     width: '100%',
@@ -159,7 +160,7 @@ const styles = StyleSheet.create({
     color: '#fff',
     fontSize: 22,
     fontWeight: 'bold',
-    textAlign: 'right',
+    //textAlign: 'right',
     textShadowColor: 'rgba(0, 0, 0, 0.75)',
     textShadowOffset: { width: -1, height: 1 },
     textShadowRadius: 10,
@@ -168,7 +169,7 @@ const styles = StyleSheet.create({
     color: '#fff',
     fontSize: 14,
     marginTop: 4,
-    textAlign: 'right',
+    //textAlign: 'right',
     textShadowColor: 'rgba(0, 0, 0, 0.75)',
     textShadowOffset: { width: -1, height: 1 },
     textShadowRadius: 10,
@@ -180,7 +181,7 @@ const styles = StyleSheet.create({
     paddingVertical: 8,
     borderRadius: 20,
     alignItems: 'center',
-    alignSelf: 'flex-start',
+    alignSelf: 'flex-end',
   },
   actionText: {
     color: '#fff',

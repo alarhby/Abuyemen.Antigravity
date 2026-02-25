@@ -182,7 +182,7 @@ const styles = StyleSheet.create({
     gap: 12,
   },
   searchContainer: {
-    flexDirection: 'row',
+    flexDirection: 'row-reverse',
     alignItems: 'center',
     backgroundColor: '#f5f5f5',
     borderRadius: 8,
@@ -190,7 +190,7 @@ const styles = StyleSheet.create({
     height: 44,
   },
   searchIcon: {
-    marginLeft: 8,
+    marginRight: 8,
   },
   searchInput: {
     flex: 1,

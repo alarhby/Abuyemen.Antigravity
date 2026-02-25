@@ -63,7 +63,18 @@ export class NewsService {
           orderBy,
           skip,
           take: limit,
-          include: { source: { select: { name: true, logoUrl: true } } },
+          select: {
+            id: true,
+            title: true,
+            summary: true,
+            imageUrl: true,
+            publishedAt: true,
+            isBreaking: true,
+            url: true,
+            viewCount: true,
+            sourceId: true,
+            source: { select: { name: true, logoUrl: true } },
+          },
         }),
         this.prisma.newsItem.count({ where }),
       ]);
@@ -156,7 +167,18 @@ export class NewsService {
         },
         orderBy: { createdAt: 'desc' },
         take: maxCount,
-        include: { source: { select: { name: true, logoUrl: true } } },
+        select: {
+          id: true,
+          title: true,
+          summary: true,
+          imageUrl: true,
+          publishedAt: true,
+          isBreaking: true,
+          url: true,
+          viewCount: true,
+          sourceId: true,
+          source: { select: { name: true, logoUrl: true } },
+        },
       });
 
       return breakingNews;

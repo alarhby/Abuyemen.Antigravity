@@ -21,13 +21,11 @@ const sanitizeHtml = (html: string) => {
 const tagsStyles: any = {
   body: {
     color: '#333',
-    textAlign: 'right',
     fontSize: 16,
     lineHeight: 28,
   },
   p: {
     marginBottom: 10,
-    textAlign: 'right',
   },
   b: {
     fontWeight: '700',
@@ -109,9 +107,16 @@ export default function NewsDetailScreen() {
   }
 
   return (
-    <View style={styles.mainContainer}>
+    <View style={[styles.mainContainer]}>
       <StatusBar style="dark" />
       <View style={{ height: 40 }} />
+      <View style={styles.header}>
+        <TouchableOpacity onPress={() => router.back()} style={styles.backButton}>
+          <Ionicons name="arrow-back" size={24} color="#1F2937" />
+        </TouchableOpacity>
+        <Text style={styles.headerTitle}>تفاصيل الخبر</Text>
+        <View style={{ width: 40 }} />
+      </View>
            <ScrollView 
         style={styles.scrollView} 
         contentContainerStyle={styles.scrollContent}
@@ -131,9 +136,9 @@ export default function NewsDetailScreen() {
 
           {/* Meta Info */}
           <View style={styles.metaRow}>
-            <Text style={styles.timeText}>{getTimeAgo(item.publishedAt)}</Text>
-            <Text style={styles.separator}>•</Text>
             <Text style={styles.sourceText}>{item.source?.name}</Text>
+            <Text style={styles.separator}>•</Text>
+            <Text style={styles.timeText}>{getTimeAgo(item.publishedAt)}</Text>
           </View>
 
           {/* Divider */}
@@ -153,8 +158,8 @@ export default function NewsDetailScreen() {
               onPress={() => Linking.openURL(item.url)} 
               style={styles.readMoreButton}
             >
+              <Ionicons name="open-outline" size={20} color="#4CAF50" style={{ marginLeft: 8 }} />
               <Text style={styles.readMoreText}>اقرأ من المصدر</Text>
-              <Text style={styles.arrowIcon}>←</Text>
             </TouchableOpacity>
 
             {/* Share Button */}
@@ -176,6 +181,8 @@ const styles = StyleSheet.create({
   mainContainer: {
     flex: 1,
     backgroundColor: '#f8f9fa',
+    direction: 'rtl',
+    textAlign: 'right',
   },
   center: {
     flex: 1,
@@ -189,7 +196,7 @@ const styles = StyleSheet.create({
     textAlign: 'center',
   },
   header: {
-    flexDirection: 'row',
+    flexDirection: 'row-reverse',
     alignItems: 'center',
     justifyContent: 'space-between',
     paddingHorizontal: 16,
@@ -198,11 +205,19 @@ const styles = StyleSheet.create({
     borderBottomWidth: 1,
     borderBottomColor: '#f0f0f0',
   },
+  backButton: {
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    backgroundColor: '#F3F4F6',
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
   headerTitle: {
     fontSize: 18,
     fontWeight: '700',
     color: '#1a1a1a',
-    textAlign: 'center',
+    textAlign: 'right',
   },
   iconButton: {
     width: 40,
@@ -248,15 +263,15 @@ const styles = StyleSheet.create({
     fontSize: 22,
     fontWeight: '700',
     color: '#1a1a1a',
-    textAlign: 'right',
     lineHeight: 34,
     marginBottom: 12,
   },
   metaRow: {
-    flexDirection: 'row',
+    flexDirection: 'row-reverse',
     alignItems: 'center',
     justifyContent: 'flex-end',
     marginBottom: 16,
+    gap: 0,
   },
   sourceText: {
     fontSize: 13,
@@ -281,17 +296,17 @@ const styles = StyleSheet.create({
     fontSize: 16,
     color: '#333',
     lineHeight: 28,
-    textAlign: 'right',
     marginBottom: 24,
   },
   actionButtonsContainer: {
-    flexDirection: 'row',
+    flexDirection: 'row-reverse',
     gap: 12,
     alignItems: 'center',
+    marginTop: 20,
   },
   readMoreButton: {
     flex: 1,
-    flexDirection: 'row',
+    flexDirection: 'row-reverse',
     alignItems: 'center',
     justifyContent: 'center',
     backgroundColor: '#f8f9fa',
@@ -305,7 +320,6 @@ const styles = StyleSheet.create({
     fontSize: 15,
     color: '#4CAF50',
     fontWeight: '600',
-    marginLeft: 8,
   },
   arrowIcon: {
     fontSize: 16,

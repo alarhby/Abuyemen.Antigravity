@@ -71,7 +71,7 @@ export const NewsCard: React.FC<NewsCardProps> = ({ item }) => {
 
 const styles = StyleSheet.create({
   card: {
-    flexDirection: 'row',
+    flexDirection: 'row-reverse',
     backgroundColor: '#fff',
     borderRadius: 16,
     padding: 12,
@@ -91,7 +91,7 @@ const styles = StyleSheet.create({
     borderRadius: 12,
     overflow: 'hidden',
     backgroundColor: '#F3F4F6',
-    marginLeft: 12,
+    marginRight: 12,
   },
   image: {
     width: '100%',
@@ -115,6 +115,7 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     height: 90,
     paddingVertical: 4,
+    //alignItems: 'stretch',
   },
   title: {
     fontSize: 15,
@@ -124,7 +125,8 @@ const styles = StyleSheet.create({
     lineHeight: 22,
   },
   footer: {
-    flexDirection: 'row-reverse',
+    flexDirection: 'row',
+    direction: 'rtl',
     alignItems: 'center',
     gap: 8,
   },

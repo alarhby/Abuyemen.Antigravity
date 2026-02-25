@@ -105,13 +105,12 @@ export default function AccountScreen() {
       <StatusBar style="dark" />
       <View style={{ height: 40 }} />
 
-      {/* Header */}
       <View style={styles.header}>
-        <TouchableOpacity onPress={() => router.back()} style={styles.backButton}>
-          <Ionicons name="arrow-forward" size={24} color="#1F2937" />
-        </TouchableOpacity>
-        <Text style={styles.headerTitle}>حسابي</Text>
         <View style={{ width: 40 }} />
+        <Text style={styles.headerTitle}>حسابي</Text>
+        <TouchableOpacity onPress={() => router.back()} style={styles.backButton}>
+          <Ionicons name="arrow-back" size={24} color="#1F2937" />
+        </TouchableOpacity>
       </View>
 
       <ScrollView style={styles.scrollView} showsVerticalScrollIndicator={false}>
@@ -549,7 +548,7 @@ const styles = StyleSheet.create({
     backgroundColor: '#F9FAFB',
   },
   header: {
-    flexDirection: 'row',
+    flexDirection: 'row-reverse',
     alignItems: 'center',
     justifyContent: 'space-between',
     paddingHorizontal: 20,
@@ -655,7 +654,7 @@ const styles = StyleSheet.create({
     elevation: 2,
   },
   infoItem: {
-    flexDirection: 'row',
+    flexDirection: 'row-reverse',
     alignItems: 'center',
     paddingVertical: 12,
   },
@@ -690,7 +689,7 @@ const styles = StyleSheet.create({
     backgroundColor: '#F3F4F6',
   },
   actionButton: {
-    flexDirection: 'row',
+    flexDirection: 'row-reverse',
     alignItems: 'center',
     backgroundColor: '#fff',
     padding: 16,
@@ -719,7 +718,7 @@ const styles = StyleSheet.create({
     textAlign: 'right',
   },
   signOutButton: {
-    flexDirection: 'row',
+    flexDirection: 'row-reverse',
     alignItems: 'center',
     justifyContent: 'center',
     backgroundColor: '#fff',
@@ -733,7 +732,7 @@ const styles = StyleSheet.create({
     fontSize: 16,
     fontWeight: '700',
     color: '#EF4444',
-    marginRight: 8,
+    marginLeft: 8,
   },
   modalOverlay: {
     flex: 1,
@@ -748,7 +747,7 @@ const styles = StyleSheet.create({
     minHeight: 400,
   },
   modalHeader: {
-    flexDirection: 'row',
+    flexDirection: 'row-reverse',
     alignItems: 'center',
     justifyContent: 'space-between',
     marginBottom: 20,
@@ -768,6 +767,7 @@ const styles = StyleSheet.create({
     fontSize: 14,
     color: '#374151',
     marginBottom: 8,
+    textAlign: 'right',
   },
   input: {
     backgroundColor: '#F9FAFB',

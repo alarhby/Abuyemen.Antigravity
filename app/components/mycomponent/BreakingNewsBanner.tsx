@@ -186,7 +186,7 @@ const styles = StyleSheet.create({
     paddingBottom: 8,
   },
   topRow: {
-    flexDirection: 'row',
+    flexDirection: 'row-reverse',
     alignItems: 'center',
   },
   badge: {
@@ -195,17 +195,17 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     paddingHorizontal: 16,
     paddingVertical: 8,
-    borderTopLeftRadius: 8,
-    borderBottomLeftRadius: 8,
-    marginRight: 16,
+    borderTopRightRadius: 8,
+    borderBottomRightRadius: 8,
+    marginLeft: 16,
     gap: 6,
     shadowColor: '#000',
-    shadowOffset: { width: -2, height: 0 },
+    shadowOffset: { width: 2, height: 0 },
     shadowOpacity: 0.3,
     shadowRadius: 4,
     elevation: 3,
-    borderRightWidth: 3,
-    borderRightColor: '#DC2626',
+    borderLeftWidth: 3,
+    borderLeftColor: '#DC2626',
   },
   badgeIcon: {
     marginLeft: 2,
@@ -227,7 +227,7 @@ const styles = StyleSheet.create({
   textContainer: {
     flex: 1,
     overflow: 'hidden',
-    paddingRight: 16,
+    paddingLeft: 16,
   },
   newsText: {
     color: '#fff',

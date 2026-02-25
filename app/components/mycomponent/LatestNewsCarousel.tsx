@@ -116,13 +116,13 @@ export function LatestNewsCarousel() {
         
         <View style={styles.footer}>
           <View style={styles.footerItem}>
-            <Ionicons name="time-outline" size={16} color="#6B7280" />
-            <Text style={styles.footerText}>{getTimeAgo(item.publishedAt)}</Text>
-          </View>
-          
-          <View style={styles.footerItem}>
             <Text style={styles.footerTextSource}>{item.source.name}</Text>
             <MaterialCommunityIcons name="rss" size={16} color="#6B7280" />
+          </View>
+
+          <View style={styles.footerItem}>
+            <Text style={styles.footerText}>{getTimeAgo(item.publishedAt)}</Text>
+            <Ionicons name="time-outline" size={16} color="#6B7280" />
           </View>
         </View>
       </View>
@@ -253,7 +253,7 @@ const styles = StyleSheet.create({
     marginBottom: 12,
   },
   footer: {
-    flexDirection: 'row',
+    flexDirection: 'row-reverse',
     justifyContent: 'space-between',
     alignItems: 'center',
     borderTopWidth: 1,
@@ -261,7 +261,7 @@ const styles = StyleSheet.create({
     paddingTop: 12,
   },
   footerItem: {
-    flexDirection: 'row',
+    flexDirection: 'row-reverse',
     alignItems: 'center',
     gap: 4,
   },

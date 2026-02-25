@@ -84,11 +84,11 @@ export const SearchAndFilter: React.FC<SearchAndFilterProps> = ({
             </ScrollView>
 
             <View style={styles.modalFooter}>
-              <TouchableOpacity style={styles.resetButton} onPress={onReset}>
-                <Text style={styles.resetButtonText}>إعادة تعيين</Text>
-              </TouchableOpacity>
               <TouchableOpacity style={styles.applyButton} onPress={onApply}>
                 <Text style={styles.applyButtonText}>تطبيق الفلتر</Text>
+              </TouchableOpacity>
+              <TouchableOpacity style={styles.resetButton} onPress={onReset}>
+                <Text style={styles.resetButtonText}>إعادة تعيين</Text>
               </TouchableOpacity>
             </View>
           </View>
@@ -102,12 +102,8 @@ const styles = StyleSheet.create({
   searchContainer: {
     paddingHorizontal: 16,
     paddingVertical: 5,
-    backgroundColor: '#fff', // Or transparent/background color passed via props? Usually connects to header.
-    // In Ads it was 'white' header then 'searchContainer' below. 
-    // In Ads styles: searchContainer bg: '#f6f8f6' or '#F9FAFB' (container bg) ?
-    // Let's use inherit or transparent effectively.
-    // The previous implementation had bg '#f6f8f6' in Ads.
-    flexDirection: 'row',
+    backgroundColor: '#fff',
+    flexDirection: 'row-reverse',
     alignItems: 'center',
     gap: 12,
   },
@@ -129,7 +125,7 @@ const styles = StyleSheet.create({
   },
   searchIconButton: {
     padding: 8,
-    marginRight: 8,
+    marginLeft: 8,
   },
   searchInput: {
     flex: 1,
@@ -137,8 +133,7 @@ const styles = StyleSheet.create({
     color: '#1F2937',
     paddingVertical: 0,
     height: '100%',
-    textAlign: 'center',
-    
+    textAlign: 'right',
   },
   filterButton: {
     width: 56,
@@ -167,7 +162,7 @@ const styles = StyleSheet.create({
     padding: 24,
   },
   modalHeader: {
-    flexDirection: 'row',
+    flexDirection: 'row-reverse',
     justifyContent: 'space-between',
     alignItems: 'center',
     marginBottom: 24,
@@ -176,13 +171,13 @@ const styles = StyleSheet.create({
     fontSize: 20,
     fontWeight: 'bold',
     color: '#1F2937',
-    textAlign: 'center',
+    textAlign: 'right',
   },
   modalBody: {
     flex: 1,
   },
   modalFooter: {
-    flexDirection: 'row',
+    flexDirection: 'row-reverse',
     gap: 12,
     marginTop: 24,
     paddingTop: 16,

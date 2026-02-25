@@ -241,9 +241,11 @@ model NewsItem {
   createdAt   DateTime   @default(now())
   updatedAt   DateTime   @updatedAt
 
-  @@index([publishedAt])
+  @@index([publishedAt(sort: Desc)])
   @@index([sourceId])
   @@index([title])
+  @@index([isHidden, publishedAt(sort: Desc)])
+  @@index([sourceId, isHidden, publishedAt(sort: Desc)])
 }
 
 model CronLog {
