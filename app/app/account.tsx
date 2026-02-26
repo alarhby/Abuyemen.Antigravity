@@ -68,12 +68,12 @@ export default function AccountScreen() {
   };
 
 
-  const handleUpdateProfile = async (name: string, phone: string) => {
+  const handleUpdateProfile = async (updates: Partial<User>) => {
     if (!user) return;
 
     try {
       setLoading(true);
-      const result = await authService.updateProfile(user.id, { name, phone });
+      const result = await authService.updateProfile(user.id, updates);
 
       if (result.success && result.user) {
         setUser(result.user);
@@ -155,6 +155,42 @@ export default function AccountScreen() {
               </View>
               <View style={styles.infoIcon}>
                 <Ionicons name="call-outline" size={24} color="#10B981" />
+              </View>
+            </View>
+
+            <View style={styles.divider} />
+
+            <View style={styles.infoItem}>
+              <View style={styles.infoContent}>
+                <Text style={styles.infoLabel}>الجنس</Text>
+                <Text style={styles.infoValue}>{user.gender === 'female' ? 'أنثى' : user.gender === 'male' ? 'ذكر' : 'غير محدد'}</Text>
+              </View>
+              <View style={styles.infoIcon}>
+                <Ionicons name={user.gender === 'female' ? "woman-outline" : "man-outline"} size={24} color="#10B981" />
+              </View>
+            </View>
+
+            <View style={styles.divider} />
+
+            <View style={styles.infoItem}>
+              <View style={styles.infoContent}>
+                <Text style={styles.infoLabel}>تاريخ الميلاد</Text>
+                <Text style={styles.infoValue}>{user.birthDate || 'غير محدد'}</Text>
+              </View>
+              <View style={styles.infoIcon}>
+                <Ionicons name="calendar-number-outline" size={24} color="#10B981" />
+              </View>
+            </View>
+
+            <View style={styles.divider} />
+
+            <View style={styles.infoItem}>
+              <View style={styles.infoContent}>
+                <Text style={styles.infoLabel}>العمر</Text>
+                <Text style={styles.infoValue}>{user.age ? `${user.age} سنة` : 'غير محدد'}</Text>
+              </View>
+              <View style={styles.infoIcon}>
+                <Ionicons name="time-outline" size={24} color="#10B981" />
               </View>
             </View>
 
@@ -286,8 +322,8 @@ export default function AccountScreen() {
   
                 <EditProfileForm 
                     user={user} 
-                    onSubmit={(name, phone) => {
-                      handleUpdateProfile(name, phone);
+                    onSubmit={(updates) => {
+                      handleUpdateProfile(updates);
                     }} 
                 />
               </View>
@@ -317,9 +353,12 @@ export default function AccountScreen() {
 }
 
 // Internal Edit Profile Form with its own Toast handling
-const EditProfileForm = ({ user, onSubmit }: { user: User, onSubmit: (name: string, phone: string) => void }) => {
+const EditProfileForm = ({ user, onSubmit }: { user: User, onSubmit: (updates: Partial<User>) => void }) => {
   const [name, setName] = useState(user.name);
   const [phone, setPhone] = useState(user.phone);
+  const [gender, setGender] = useState<'male' | 'female'>(user.gender || 'male');
+  const [birthDate, setBirthDate] = useState(user.birthDate || '');
+  const [age, setAge] = useState(user.age?.toString() || '');
   const [otp, setOtp] = useState('');
   const [verifyMode, setVerifyMode] = useState(false);
   const [loading, setLoading] = useState(false);
@@ -340,8 +379,16 @@ const EditProfileForm = ({ user, onSubmit }: { user: User, onSubmit: (name: stri
   };
 
   const handleSave = async () => {
+    const updates: Partial<User> = {
+      name,
+      phone,
+      gender,
+      birthDate,
+      age: age ? parseInt(age) : undefined,
+    };
+
     if (phone === user.phone) {
-      onSubmit(name, phone);
+      onSubmit(updates);
       return;
     }
 
@@ -369,7 +416,7 @@ const EditProfileForm = ({ user, onSubmit }: { user: User, onSubmit: (name: stri
     setLoading(false);
 
     if (verifyResult.success) {
-      onSubmit(name, phone);
+      onSubmit(updates);
     } else {
       showLocalToast(verifyResult.error || 'رمز التحقق غير صحيح', 'error');
     }
@@ -398,6 +445,49 @@ const EditProfileForm = ({ user, onSubmit }: { user: User, onSubmit: (name: stri
               onChangeText={setPhone}
               placeholder="أدخل رقم هاتفك"
               keyboardType="phone-pad"
+              textAlign="right"
+            />
+          </View>
+
+          <View style={styles.inputGroup}>
+            <Text style={styles.inputLabel}>الجنس</Text>
+            <View style={styles.genderContainer}>
+              <TouchableOpacity 
+                style={[styles.genderButton, gender === 'male' && styles.genderButtonActive]}
+                onPress={() => setGender('male')}
+              >
+                <Text style={[styles.genderButtonText, gender === 'male' && styles.genderButtonTextActive]}>ذكر</Text>
+                <Ionicons name="man-outline" size={20} color={gender === 'male' ? '#10B981' : '#6B7280'} />
+              </TouchableOpacity>
+              <TouchableOpacity 
+                style={[styles.genderButton, gender === 'female' && styles.genderButtonActive]}
+                onPress={() => setGender('female')}
+              >
+                <Text style={[styles.genderButtonText, gender === 'female' && styles.genderButtonTextActive]}>أنثى</Text>
+                <Ionicons name="woman-outline" size={20} color={gender === 'female' ? '#10B981' : '#6B7280'} />
+              </TouchableOpacity>
+            </View>
+          </View>
+
+          <View style={styles.inputGroup}>
+            <Text style={styles.inputLabel}>تاريخ الميلاد</Text>
+            <TextInput
+              style={styles.input}
+              value={birthDate}
+              onChangeText={setBirthDate}
+              placeholder="DD/MM/YYYY"
+              textAlign="right"
+            />
+          </View>
+
+          <View style={styles.inputGroup}>
+            <Text style={styles.inputLabel}>العمر</Text>
+            <TextInput
+              style={styles.input}
+              value={age}
+              onChangeText={setAge}
+              placeholder="مثال: 25"
+              keyboardType="number-pad"
               textAlign="right"
             />
           </View>
@@ -801,6 +891,34 @@ const styles = StyleSheet.create({
   },
   disabledButton: {
     opacity: 0.7,
+  },
+  genderContainer: {
+    flexDirection: 'row-reverse',
+    gap: 12,
+  },
+  genderButton: {
+    flex: 1,
+    flexDirection: 'row-reverse',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 8,
+    borderWidth: 1,
+    borderColor: '#E5E7EB',
+    borderRadius: 8,
+    paddingVertical: 12,
+  },
+  genderButtonActive: {
+    borderColor: '#10B981',
+    backgroundColor: '#ECFDF5',
+  },
+  genderButtonText: {
+    fontSize: 15,
+    color: '#6B7280',
+    fontWeight: '500',
+  },
+  genderButtonTextActive: {
+    color: '#10B981',
+    fontWeight: 'bold',
   },
   helperText: {
     fontSize: 12,

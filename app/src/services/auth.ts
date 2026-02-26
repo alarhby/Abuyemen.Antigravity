@@ -10,6 +10,9 @@ export interface User {
   name: string;
   phone: string;
   country: 'yemen' | 'saudi';
+  gender?: 'male' | 'female';
+  birthDate?: string;
+  age?: number;
   createdAt: string;
 }
 
@@ -184,6 +187,9 @@ class AuthService {
           name: dbUser.name,
           phone: dbUser.phone,
           country,
+          gender: dbUser.gender,
+          birthDate: dbUser.birthDate,
+          age: dbUser.age,
           createdAt: dbUser.createdAt,
         };
 
@@ -259,6 +265,9 @@ class AuthService {
                 name: dbUser.name,
                 phone: dbUser.phone,
                 country: country || 'saudi',
+                gender: dbUser.gender,
+                birthDate: dbUser.birthDate,
+                age: dbUser.age,
                 createdAt: dbUser.createdAt,
               };
               
@@ -356,6 +365,9 @@ class AuthService {
           name: updatedUser.name,
           phone: updatedUser.phone,
           country: this.detectCountry(updatedUser.phone) || 'saudi', // Re-detect country in case phone changed
+          gender: updatedUser.gender,
+          birthDate: updatedUser.birthDate,
+          age: updatedUser.age,
           createdAt: updatedUser.createdAt,
         };
 
