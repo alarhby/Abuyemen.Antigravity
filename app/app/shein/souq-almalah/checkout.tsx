@@ -10,6 +10,7 @@ import {
   ActivityIndicator,
   Alert
 } from 'react-native';
+import { KeyboardAvoidingWrapper } from '../../../components/mycomponent/KeyboardAvoidingWrapper';
 import { useRouter } from 'expo-router';
 import { Ionicons, FontAwesome5 } from '@expo/vector-icons';
 import { StatusBar } from 'expo-status-bar';
@@ -148,126 +149,128 @@ export default function SouqAlmalahCheckoutPage() {
   return (
     <SafeAreaView style={styles.container}>
       <StatusBar style="dark" />
-      <View style={{ height: 40 }} />
+      <KeyboardAvoidingWrapper>
+        <View style={{ height: 40 }} />
 
-      <View style={styles.header}>
-        <TouchableOpacity onPress={() => router.back()}>
-          <Ionicons name="arrow-forward" size={24} color="#374151" />
-        </TouchableOpacity>
-        <Text style={styles.headerTitle}>إتمام الطلب</Text>
-        <View style={{ width: 24 }} />
-      </View>
-
-      <ScrollView contentContainerStyle={styles.scrollContent}>
-        {/* Customer Info Section */}
-        <View style={styles.section}>
-          <Text style={styles.sectionTitle}>بيانات التواصل</Text>
-          <View style={styles.inputGroup}>
-            <Text style={styles.label}>الاسم بالكامل <Text style={styles.required}>*</Text></Text>
-            <TextInput
-              style={styles.input}
-              value={formData.customerName}
-              onChangeText={(text) => setFormData({ ...formData, customerName: text })}
-              textAlign="right"
-            />
-          </View>
-          <View style={styles.inputGroup}>
-            <Text style={styles.label}>رقم الجوال <Text style={styles.required}>*</Text></Text>
-            <TextInput
-              style={styles.input}
-              value={formData.customerPhone}
-              onChangeText={(text) => setFormData({ ...formData, customerPhone: text })}
-              keyboardType="phone-pad"
-              textAlign="right"
-            />
-          </View>
-        </View>
-
-        {/* Address Section */}
-        <View style={styles.section}>
-          <Text style={styles.sectionTitle}>بيانات التوصيل</Text>
-          <CityPicker
-            value={formData.city}
-            onSelect={(city) => setFormData({ ...formData, city })}
-            primaryColor="#F59E0B"
-            label="المدينة"
-            required
-          />
-          <View style={styles.row}>
-            <View style={[styles.inputGroup, { flex: 1 }]}>
-                <Text style={styles.label}>الشارع <Text style={styles.required}>*</Text></Text>
-                <TextInput
-                style={styles.input}
-                placeholder="مثال: شارع الملك فهد"
-                value={formData.street}
-                onChangeText={(text) => setFormData({ ...formData, street: text })}
-                textAlign="right"
-                />
-            </View>
-            <View style={[styles.inputGroup, { flex: 1, marginLeft: 12 }]}>
-                <Text style={styles.label}>الحي <Text style={styles.required}>*</Text></Text>
-                <TextInput
-                style={styles.input}
-                placeholder="مثال: حي العليا"
-                value={formData.district}
-                onChangeText={(text) => setFormData({ ...formData, district: text })}
-                textAlign="right"
-                />
-            </View>
-          </View>
-          <View style={styles.inputGroup}>
-            <Text style={styles.label}>رقم المنزل / الشقة (اختياري)</Text>
-            <TextInput
-              style={styles.input}
-              placeholder="مثال: فيلا 12 أو شقة 5"
-              value={formData.houseNumber}
-              onChangeText={(text) => setFormData({ ...formData, houseNumber: text })}
-              textAlign="right"
-            />
-          </View>
-        </View>
-
-        {/* Payment Method Section */}
-        <View style={styles.section}>
-          <Text style={styles.sectionTitle}>طريقة الدفع</Text>
-          <TouchableOpacity 
-            style={[styles.paymentOption, paymentMethod === 'CASH_ON_DELIVERY' && styles.activePayment]}
-            onPress={() => setPaymentMethod('CASH_ON_DELIVERY')}
-          >
-            <Ionicons 
-                name={paymentMethod === 'CASH_ON_DELIVERY' ? "radio-button-on" : "radio-button-off"} 
-                size={22} 
-                color={paymentMethod === 'CASH_ON_DELIVERY' ? "#F59E0B" : "#D1D5DB"} 
-            />
-            <View style={styles.paymentInfo}>
-                <Text style={styles.paymentTitle}>الدفع عند الاستلام (كاش)</Text>
-                <Text style={styles.paymentDesc}>ادفع نقداً عند استلام شحنتك</Text>
-            </View>
-            <FontAwesome5 name="money-bill-wave" size={20} color="#6B7280" />
+        <View style={styles.header}>
+          <TouchableOpacity onPress={() => router.back()}>
+            <Ionicons name="arrow-forward" size={24} color="#374151" />
           </TouchableOpacity>
-
+          <Text style={styles.headerTitle}>إتمام الطلب</Text>
+          <View style={{ width: 24 }} />
         </View>
 
-        <View style={{ height: 120 }} />
-      </ScrollView>
+        <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
+          {/* Customer Info Section */}
+          <View style={styles.section}>
+            <Text style={styles.sectionTitle}>بيانات التواصل</Text>
+            <View style={styles.inputGroup}>
+              <Text style={styles.label}>الاسم بالكامل <Text style={styles.required}>*</Text></Text>
+              <TextInput
+                style={styles.input}
+                value={formData.customerName}
+                onChangeText={(text) => setFormData({ ...formData, customerName: text })}
+                textAlign="right"
+              />
+            </View>
+            <View style={styles.inputGroup}>
+              <Text style={styles.label}>رقم الجوال <Text style={styles.required}>*</Text></Text>
+              <TextInput
+                style={styles.input}
+                value={formData.customerPhone}
+                onChangeText={(text) => setFormData({ ...formData, customerPhone: text })}
+                keyboardType="phone-pad"
+                textAlign="right"
+              />
+            </View>
+          </View>
 
-      <View style={styles.bottomBar}>
-        <View style={styles.totalRow}>
-          <Text style={styles.totalValue}>{total} ر.س</Text>
-          <Text style={styles.totalLabel}>المجموع الإجمالي</Text>
+          {/* Address Section */}
+          <View style={styles.section}>
+            <Text style={styles.sectionTitle}>بيانات التوصيل</Text>
+            <CityPicker
+              value={formData.city}
+              onSelect={(city) => setFormData({ ...formData, city })}
+              primaryColor="#F59E0B"
+              label="المدينة"
+              required
+            />
+            <View style={styles.row}>
+              <View style={[styles.inputGroup, { flex: 1 }]}>
+                  <Text style={styles.label}>الشارع <Text style={styles.required}>*</Text></Text>
+                  <TextInput
+                  style={styles.input}
+                  placeholder="مثال: شارع الملك فهد"
+                  value={formData.street}
+                  onChangeText={(text) => setFormData({ ...formData, street: text })}
+                  textAlign="right"
+                  />
+              </View>
+              <View style={[styles.inputGroup, { flex: 1, marginLeft: 12 }]}>
+                  <Text style={styles.label}>الحي <Text style={styles.required}>*</Text></Text>
+                  <TextInput
+                  style={styles.input}
+                  placeholder="مثال: حي العليا"
+                  value={formData.district}
+                  onChangeText={(text) => setFormData({ ...formData, district: text })}
+                  textAlign="right"
+                  />
+              </View>
+            </View>
+            <View style={styles.inputGroup}>
+              <Text style={styles.label}>رقم المنزل / الشقة (اختياري)</Text>
+              <TextInput
+                style={styles.input}
+                placeholder="مثال: فيلا 12 أو شقة 5"
+                value={formData.houseNumber}
+                onChangeText={(text) => setFormData({ ...formData, houseNumber: text })}
+                textAlign="right"
+              />
+            </View>
+          </View>
+
+          {/* Payment Method Section */}
+          <View style={styles.section}>
+            <Text style={styles.sectionTitle}>طريقة الدفع</Text>
+            <TouchableOpacity 
+              style={[styles.paymentOption, paymentMethod === 'CASH_ON_DELIVERY' && styles.activePayment]}
+              onPress={() => setPaymentMethod('CASH_ON_DELIVERY')}
+            >
+              <Ionicons 
+                  name={paymentMethod === 'CASH_ON_DELIVERY' ? "radio-button-on" : "radio-button-off"} 
+                  size={22} 
+                  color={paymentMethod === 'CASH_ON_DELIVERY' ? "#F59E0B" : "#D1D5DB"} 
+              />
+              <View style={styles.paymentInfo}>
+                  <Text style={styles.paymentTitle}>الدفع عند الاستلام (كاش)</Text>
+                  <Text style={styles.paymentDesc}>ادفع نقداً عند استلام شحنتك</Text>
+              </View>
+              <FontAwesome5 name="money-bill-wave" size={20} color="#6B7280" />
+            </TouchableOpacity>
+
+          </View>
+
+          <View style={{ height: 120 }} />
+        </ScrollView>
+
+        <View style={styles.bottomBar}>
+          <View style={styles.totalRow}>
+            <Text style={styles.totalValue}>{total} ر.س</Text>
+            <Text style={styles.totalLabel}>المجموع الإجمالي</Text>
+          </View>
+          <TouchableOpacity 
+            style={styles.orderButton}
+            onPress={handlePlaceOrder}
+            disabled={submitting}
+          >
+            {submitting ? (
+              <ActivityIndicator color="#fff" />
+            ) : (
+              <Text style={styles.orderButtonText}>تأكيد الطلب</Text>
+            )}
+          </TouchableOpacity>
         </View>
-        <TouchableOpacity 
-          style={styles.orderButton}
-          onPress={handlePlaceOrder}
-          disabled={submitting}
-        >
-          {submitting ? (
-            <ActivityIndicator color="#fff" />
-          ) : (
-            <Text style={styles.orderButtonText}>تأكيد الطلب</Text>
-          )}
-        </TouchableOpacity>
-      </View>
+      </KeyboardAvoidingWrapper>
     </SafeAreaView>
   );
 }

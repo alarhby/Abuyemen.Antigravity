@@ -12,6 +12,7 @@ import {
   Image,
   Platform,
 } from 'react-native';
+import { KeyboardAvoidingWrapper } from '../../../components/mycomponent/KeyboardAvoidingWrapper';
 import * as ImagePicker from 'expo-image-picker';
 import { useRouter, useLocalSearchParams } from 'expo-router';
 import { Ionicons, MaterialCommunityIcons } from '@expo/vector-icons';
@@ -577,56 +578,58 @@ export default function EditAdPage() {
   return (
     <SafeAreaView style={styles.container} edges={['top']}>
       <StatusBar style="dark" />
-      <View style={{ height: 40 }} />
-      {/* Header */}
-      <View style={styles.header}>
-        <TouchableOpacity onPress={handleBack} style={styles.backButton}>
-          <Ionicons name="chevron-forward" size={28} color="#1F2937" />
-        </TouchableOpacity>
-        <Text style={styles.headerTitle}>تعديل الإعلان</Text>
-        <View style={{ width: 40 }} />
-      </View>
-
-      {/* Progress */}
-      <View style={styles.progressContainer}>
-        <View style={styles.progressBar}>
-          <View style={[styles.progressFill, { width: `${(currentStep / 3) * 100}%` }]} />
+      <KeyboardAvoidingWrapper offset={Platform.OS === 'ios' ? 0 : 0}>
+        <View style={{ height: 40 }} />
+        {/* Header */}
+        <View style={styles.header}>
+          <TouchableOpacity onPress={handleBack} style={styles.backButton}>
+            <Ionicons name="chevron-forward" size={28} color="#1F2937" />
+          </TouchableOpacity>
+          <Text style={styles.headerTitle}>تعديل الإعلان</Text>
+          <View style={{ width: 40 }} />
         </View>
-        <Text style={styles.progressText}>الخطوة {currentStep} من 3</Text>
-      </View>
 
-      <ScrollView style={styles.scrollView} showsVerticalScrollIndicator={false}>
-        {currentStep === 1 && renderStep1()}
-        {currentStep === 2 && renderStep2()}
-        {currentStep === 3 && renderStep3()}
-        
-        <View style={{ height: 100 }} />
-      </ScrollView>
+        {/* Progress */}
+        <View style={styles.progressContainer}>
+          <View style={styles.progressBar}>
+            <View style={[styles.progressFill, { width: `${(currentStep / 3) * 100}%` }]} />
+          </View>
+          <Text style={styles.progressText}>الخطوة {currentStep} من 3</Text>
+        </View>
 
-      {/* Bottom Actions */}
-      <View style={styles.bottomBar}>
-        {currentStep < 3 ? (
-          <TouchableOpacity style={styles.nextButton} onPress={handleNext}>
-            <Text style={styles.nextButtonText}>التالي</Text>
-            <Ionicons name="chevron-back" size={20} color="#fff" />
-          </TouchableOpacity>
-        ) : (
-          <TouchableOpacity 
-            style={[styles.nextButton, loading && styles.nextButtonDisabled]} 
-            onPress={handleSubmit}
-            disabled={loading}
-          >
-            {loading ? (
-              <ActivityIndicator color="#fff" />
-            ) : (
-              <>
-                <Text style={styles.nextButtonText}>حفظ التغييرات</Text>
-                <Ionicons name="checkmark" size={20} color="#fff" />
-              </>
-            )}
-          </TouchableOpacity>
-        )}
-      </View>
+        <ScrollView style={styles.scrollView} showsVerticalScrollIndicator={false}>
+          {currentStep === 1 && renderStep1()}
+          {currentStep === 2 && renderStep2()}
+          {currentStep === 3 && renderStep3()}
+          
+          <View style={{ height: 100 }} />
+        </ScrollView>
+
+        {/* Bottom Actions */}
+        <View style={styles.bottomBar}>
+          {currentStep < 3 ? (
+            <TouchableOpacity style={styles.nextButton} onPress={handleNext}>
+              <Text style={styles.nextButtonText}>التالي</Text>
+              <Ionicons name="chevron-back" size={20} color="#fff" />
+            </TouchableOpacity>
+          ) : (
+            <TouchableOpacity 
+              style={[styles.nextButton, loading && styles.nextButtonDisabled]} 
+              onPress={handleSubmit}
+              disabled={loading}
+            >
+              {loading ? (
+                <ActivityIndicator color="#fff" />
+              ) : (
+                <>
+                  <Text style={styles.nextButtonText}>حفظ التغييرات</Text>
+                  <Ionicons name="checkmark" size={20} color="#fff" />
+                </>
+              )}
+            </TouchableOpacity>
+          )}
+        </View>
+      </KeyboardAvoidingWrapper>
     </SafeAreaView>
   );
 }

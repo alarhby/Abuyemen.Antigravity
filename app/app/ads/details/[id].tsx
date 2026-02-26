@@ -20,6 +20,8 @@ import { classifiedAdsService, ClassifiedAd } from '../../../src/services/classi
 import { authService } from '../../../src/services/auth';
 import { AdComments } from '../../../src/components/classified-ads/AdComments';
 import { StatusBar } from 'expo-status-bar';
+import { KeyboardAvoidingWrapper } from '../../../components/mycomponent/KeyboardAvoidingWrapper';
+import { BottomNav } from '../../../components/mycomponent/BottomNav';
 
 
 const { width } = Dimensions.get('window');
@@ -177,7 +179,7 @@ ${appUrl}
   }
 
   return (
-    <View style={styles.container}>
+    <KeyboardAvoidingWrapper offset={0}>
       <StatusBar style="dark" />
       <View style={{ height: 40 }} />
 
@@ -213,7 +215,6 @@ ${appUrl}
                 {ad.images.map((image, index) => (
                   <View key={index} style={styles.imageWrapper}>
                     <Image source={{ uri: image.url }} style={styles.heroImage} />
-                    <View style={styles.imageGradient} />
                   </View>
                 ))}
               </ScrollView>
@@ -360,6 +361,35 @@ ${appUrl}
 
           <AdComments adId={id as string} ownerId={ad.userId} />
         </View>
+
+        {/* Bottom Action Bar moved inside ScrollView */}
+        <View style={[styles.bottomBar, { marginTop: -16, borderTopWidth: 0 }]}>
+          <View style={styles.actionButtons}>
+            <TouchableOpacity 
+              style={[styles.whatsappButton, !ad.contactWhatsApp && styles.disabledButton]}
+              onPress={() => handleContact('whatsapp')}
+              disabled={!ad.contactWhatsApp}
+            >
+              <Ionicons name="logo-whatsapp" size={28} color="#fff" />
+            </TouchableOpacity>
+
+            <TouchableOpacity 
+              style={[styles.callButton, !ad.contactPhone && styles.disabledButton]}
+              onPress={() => handleContact('phone')}
+              disabled={!ad.contactPhone}
+            >
+              <Ionicons name="call" size={20} color="#fff" />
+              <Text style={styles.callButtonText}>اتصال</Text>
+            </TouchableOpacity>
+            
+            <TouchableOpacity 
+              style={styles.shareButton}
+              onPress={handleShare}
+            >
+              <Ionicons name="share-social" size={24} color="#fff" />
+            </TouchableOpacity>
+          </View>
+        </View>
       </ScrollView>
 
       {/* Bottom Action Bar */}
@@ -391,7 +421,8 @@ ${appUrl}
 
         </View>
       </View>
-    </View>
+      <BottomNav />
+    </KeyboardAvoidingWrapper>
   );
 }
 
@@ -442,7 +473,7 @@ const styles = StyleSheet.create({
     left: 0,
     right: 0,
     zIndex: 10,
-    flexDirection: 'row',
+    flexDirection: 'row-reverse',
     justifyContent: 'space-between',
     alignItems: 'center',
     padding: 16,
@@ -528,7 +559,7 @@ const styles = StyleSheet.create({
     borderTopRightRadius: 0,
   },
   cardHeaderRow: {
-    flexDirection: 'row',
+    flexDirection: 'row-reverse',
     justifyContent: 'space-between',
     alignItems: 'center',
     marginBottom: 4,
@@ -573,10 +604,9 @@ const styles = StyleSheet.create({
     fontWeight: 'bold',
     color: '#111827',
     marginBottom: 8,
-    textAlign: 'right',
   },
   metadataRow: {
-    flexDirection: 'row',
+    flexDirection: 'row-reverse',
     alignItems: 'center',
     flexWrap: 'wrap',
     gap: 8,
@@ -666,7 +696,6 @@ const styles = StyleSheet.create({
     fontSize: 14,
     color: '#6B7280',
     lineHeight: 22,
-    textAlign: 'right',
   },
   sellerSection: {
     marginBottom: 24,
@@ -778,20 +807,15 @@ const styles = StyleSheet.create({
     textAlign: 'right',
   },
   bottomBar: {
-    position: 'absolute',
-    bottom: 0,
-    left: 0,
-    right: 0,
-    backgroundColor: 'rgba(255, 255, 255, 0.9)',
+    backgroundColor: '#fff',
     borderTopWidth: 1,
     borderTopColor: '#E5E7EB',
     paddingHorizontal: 16,
-    paddingTop: 16,
-    paddingBottom: 32,
+    paddingVertical: 16,
     zIndex: 50,
   },
   actionButtons: {
-    flexDirection: 'row',
+    flexDirection: 'row-reverse',
     gap: 8,
   },
   whatsappButton: {
@@ -860,7 +884,7 @@ const styles = StyleSheet.create({
     elevation: 2,
   },
   mobileSellerRow: {
-    flexDirection: 'row',
+    flexDirection: 'row-reverse',
     alignItems: 'center',
     gap: 12,
   },
@@ -906,7 +930,7 @@ const styles = StyleSheet.create({
     marginBottom: 4,
   },
   mobileRatingRow: {
-    flexDirection: 'row',
+    flexDirection: 'row-reverse',
     alignItems: 'center',
     gap: 4,
   },
@@ -976,12 +1000,12 @@ const styles = StyleSheet.create({
 
   // Tags
   mobileTagsContainer: {
-    flexDirection: 'row',
+    flexDirection: 'row-reverse',
     flexWrap: 'wrap',
     gap: 8,
   },
   mobileTag: {
-    flexDirection: 'row',
+    flexDirection: 'row-reverse',
     alignItems: 'center',
     gap: 6,
     paddingHorizontal: 12,

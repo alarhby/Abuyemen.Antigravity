@@ -8,6 +8,8 @@ import { StatusBar } from 'expo-status-bar';
 
 import { authService } from '../../src/services/auth';
 import { api } from '../../src/services/api';
+import { KeyboardAvoidingWrapper } from '../../components/mycomponent/KeyboardAvoidingWrapper';
+import { SafeAreaView } from 'react-native-safe-area-context';
 
 const COUNTRIES = ['المملكة العربية السعودية', 'الجمهورية اليمنية'];
 
@@ -455,27 +457,29 @@ export default function CreateTrip() {
   };
 
   return (
-    <View style={styles.container}>
-      <StatusBar style="dark" />
-      <View style={{ height: 40 }} />
-
-      {/* ProgressBar */}
-      {step < 8 && (
-        <View style={styles.header}>
-          <TouchableOpacity onPress={prevStep} style={styles.backBtn}>
-            <Ionicons name="arrow-forward" size={24} color="#333" />
-          </TouchableOpacity>
-          <View style={styles.progressContainer}>
-            <View style={[styles.progressBar, { width: `${(step / totalSteps) * 100}%` }]} />
+    <SafeAreaView style={styles.container} edges={['top']}>
+      <KeyboardAvoidingWrapper>
+        <StatusBar style="dark" />
+        <View style={{ height: 40 }} />
+  
+        {/* ProgressBar */}
+        {step < 8 && (
+          <View style={styles.header}>
+            <TouchableOpacity onPress={prevStep} style={styles.backBtn}>
+              <Ionicons name="arrow-forward" size={24} color="#333" />
+            </TouchableOpacity>
+            <View style={styles.progressContainer}>
+              <View style={[styles.progressBar, { width: `${(step / totalSteps) * 100}%` }]} />
+            </View>
+            <Text style={styles.stepCounter}>{step}/{totalSteps}</Text>
           </View>
-          <Text style={styles.stepCounter}>{step}/{totalSteps}</Text>
-        </View>
-      )}
-
-      <ScrollView contentContainerStyle={styles.scrollContent}>
-        {renderStep()}
-      </ScrollView>
-    </View>
+        )}
+  
+        <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
+          {renderStep()}
+        </ScrollView>
+      </KeyboardAvoidingWrapper>
+    </SafeAreaView>
   );
 }
 

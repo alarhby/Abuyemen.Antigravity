@@ -1,6 +1,7 @@
 
 import React, { useState } from 'react';
 import { View, Text, StyleSheet, ScrollView, TextInput, TouchableOpacity, ActivityIndicator, Alert, SafeAreaView, Platform } from 'react-native';
+import { KeyboardAvoidingWrapper } from '../../../components/mycomponent/KeyboardAvoidingWrapper';
 import { useRouter } from 'expo-router';
 import { Ionicons, MaterialCommunityIcons, Feather } from '@expo/vector-icons';
 import { authService } from '../../../src/services/auth';
@@ -63,100 +64,104 @@ export default function AddSheinOrderPage() {
   return (
     <SafeAreaView style={styles.container}>
       <StatusBar style="dark" />
-      <View style={{ height: 40 }} />
+      <KeyboardAvoidingWrapper>
+        <View style={{ height: 40 }} />
 
-      {/* Header */}
-      <View style={styles.header}>
-        <TouchableOpacity onPress={() => router.back()} style={styles.backButton}>
-          <Ionicons name="chevron-forward" size={28} color="#000" />
-        </TouchableOpacity>
-        <Text style={styles.headerTitle}>إضافة سلة جديدة</Text>
-        <View style={{ width: 40 }} />
-      </View>
-
-      <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
-        <Text style={styles.mainTitle}>خطوات إضافة السلة</Text>
-        <Text style={styles.subtitle}>اتبع الخطوات البسيطة التالية لجلب منتجاتك من تطبيق التسوق</Text>
-
-        {/* Steps */}
-        <View style={styles.stepCard}>
-           <View style={styles.stepIconContainer}>
-               <MaterialCommunityIcons name="storefront-outline" size={24} color="#10B981" />
-           </View>
-           <View style={styles.stepTextContainer}>
-               <Text style={styles.stepTitle}>افتح تطبيق التسوق</Text>
-               <Text style={styles.stepDesc}>اذهب إلى سلة التسوق الخاصة بك في التطبيق</Text>
-           </View>
+        {/* Header */}
+        <View style={styles.header}>
+          <TouchableOpacity onPress={() => router.back()} style={styles.backButton}>
+            <Ionicons name="chevron-forward" size={28} color="#000" />
+          </TouchableOpacity>
+          <Text style={styles.headerTitle}>إضافة سلة جديدة</Text>
+          <View style={{ width: 40 }} />
         </View>
 
-        <View style={styles.stepCard}>
-           <View style={styles.stepIconContainer}>
-               <Feather name="share" size={24} color="#10B981" />
-           </View>
-           <View style={styles.stepTextContainer}>
-               <Text style={styles.stepTitle}>شارك السلة</Text>
-               <Text style={styles.stepDesc}>اضغط على أيقونة المشاركة في الزاوية العلوية</Text>
-           </View>
-        </View>
+        <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
+          <Text style={styles.mainTitle}>خطوات إضافة السلة</Text>
+          <Text style={styles.subtitle}>اتبع الخطوات البسيطة التالية لجلب منتجاتك من تطبيق التسوق</Text>
 
-        <View style={styles.stepCard}>
-           <View style={styles.stepIconContainer}>
-               <Ionicons name="copy-outline" size={24} color="#10B981" />
-           </View>
-           <View style={styles.stepTextContainer}>
-               <Text style={styles.stepTitle}>انسخ الرابط</Text>
-               <Text style={styles.stepDesc}>اختر "نسخ الرابط" من قائمة الخيارات</Text>
-           </View>
-        </View>
+          {/* Steps */}
+          <View style={styles.stepCard}>
+             <View style={styles.stepIconContainer}>
+                 <MaterialCommunityIcons name="storefront-outline" size={24} color="#10B981" />
+             </View>
+             <View style={styles.stepTextContainer}>
+                 <Text style={styles.stepTitle}>افتح تطبيق التسوق</Text>
+                 <Text style={styles.stepDesc}>اذهب إلى سلة التسوق الخاصة بك في التطبيق</Text>
+             </View>
+          </View>
 
-        {/* Form */}
-        <View style={styles.formSection}>
-            <View style={styles.inputHeader}>
-                <View style={styles.optionalBadge}>
-                    <Text style={styles.optionalText}>اختياري</Text>
-                </View>
-                <Text style={styles.inputLabel}>وصف السلة</Text>
-            </View>
-            <TextInput 
-                style={styles.textArea}
-                placeholder="مثلاً: ملابس أطفال للعيد أو مجموعة إكسسوارات"
-                value={description}
-                onChangeText={setDescription}
-                multiline
-                numberOfLines={2}
-            />
+          <View style={styles.stepCard}>
+             <View style={styles.stepIconContainer}>
+                 <Feather name="share" size={24} color="#10B981" />
+             </View>
+             <View style={styles.stepTextContainer}>
+                 <Text style={styles.stepTitle}>شارك السلة</Text>
+                 <Text style={styles.stepDesc}>اضغط على أيقونة المشاركة في الزاوية العلوية</Text>
+             </View>
+          </View>
 
-            <View style={styles.inputHeader}>
-                <View style={[styles.optionalBadge, { backgroundColor: '#FEE2E2' }]}>
-                    <Text style={[styles.optionalText, { color: '#EF4444' }]}>مطلوب</Text>
-                </View>
-                <Text style={styles.inputLabel}>رابط مشاركة سلة شي إن</Text>
-            </View>
-            <TextInput 
-                style={styles.textArea}
-                placeholder="الصق الرابط هنا (مثال: https://shein.top/...)"
-                value={cartLink}
-                onChangeText={setCartLink}
-                autoCapitalize="none"
-                numberOfLines={2}
-            />
+          <View style={styles.stepCard}>
+             <View style={styles.stepIconContainer}>
+                 <Ionicons name="copy-outline" size={24} color="#10B981" />
+             </View>
+             <View style={styles.stepTextContainer}>
+                 <Text style={styles.stepTitle}>انسخ الرابط</Text>
+                 <Text style={styles.stepDesc}>اختر "نسخ الرابط" من قائمة الخيارات</Text>
+             </View>
+          </View>
 
-            <TouchableOpacity 
-                style={styles.submitButton} 
-                onPress={handleAddOrder}
-                disabled={submitting}
-            >
-                {submitting ? (
-                    <ActivityIndicator color="#fff" />
-                ) : (
-                    <>
-                        <Ionicons name="send" size={20} color="#fff" style={{ marginLeft: 8 }} />
-                        <Text style={styles.submitButtonText}>إرسال الطلب للمراجعة</Text>
-                    </>
-                )}
-            </TouchableOpacity>
-        </View>
-      </ScrollView>
+          {/* Form */}
+          <View style={styles.formSection}>
+              <View style={styles.inputHeader}>
+                  <View style={styles.optionalBadge}>
+                      <Text style={styles.optionalText}>اختياري</Text>
+                  </View>
+                  <Text style={styles.inputLabel}>وصف السلة</Text>
+              </View>
+              <TextInput 
+                  style={styles.textArea}
+                  placeholder="مثلاً: ملابس أطفال للعيد أو مجموعة إكسسوارات"
+                  value={description}
+                  onChangeText={setDescription}
+                  multiline
+                  numberOfLines={2}
+                  textAlign="right"
+              />
+
+              <View style={styles.inputHeader}>
+                  <View style={[styles.optionalBadge, { backgroundColor: '#FEE2E2' }]}>
+                      <Text style={[styles.optionalText, { color: '#EF4444' }]}>مطلوب</Text>
+                  </View>
+                  <Text style={styles.inputLabel}>رابط مشاركة سلة شي إن</Text>
+              </View>
+              <TextInput 
+                  style={styles.textArea}
+                  placeholder="الصق الرابط هنا (مثال: https://shein.top/...)"
+                  value={cartLink}
+                  onChangeText={setCartLink}
+                  autoCapitalize="none"
+                  numberOfLines={2}
+                  textAlign="right"
+              />
+
+              <TouchableOpacity 
+                  style={styles.submitButton} 
+                  onPress={handleAddOrder}
+                  disabled={submitting}
+              >
+                  {submitting ? (
+                      <ActivityIndicator color="#fff" />
+                  ) : (
+                      <>
+                          <Ionicons name="send" size={20} color="#fff" style={{ marginLeft: 8 }} />
+                          <Text style={styles.submitButtonText}>إرسال الطلب للمراجعة</Text>
+                      </>
+                  )}
+              </TouchableOpacity>
+          </View>
+        </ScrollView>
+      </KeyboardAvoidingWrapper>
     </SafeAreaView>
   );
 }

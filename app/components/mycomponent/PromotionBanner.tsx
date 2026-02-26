@@ -80,10 +80,7 @@ export const PromotionBanner = () => {
               <Text style={styles.description} numberOfLines={3}>{item.description}</Text>
             )}
           </View>
-          <TouchableOpacity style={styles.actionBtn} onPress={handlePress}>
-             <Text style={styles.actionText}>اكتشف الآن</Text>
-             <Ionicons name="arrow-back" size={16} color="#fff" />
-          </TouchableOpacity>
+          
         </View>
       </TouchableOpacity>
     );

@@ -289,7 +289,6 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     alignItems: 'center',
     paddingHorizontal: 20,
-    marginBottom: 24,
 
   },
   sectionTitle: { fontSize: 20, fontWeight: 'bold', color: '#111827' },

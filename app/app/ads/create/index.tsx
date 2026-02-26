@@ -11,7 +11,9 @@ import {
   Switch,
   Image,
   Platform,
+  Modal,
 } from 'react-native';
+import { KeyboardAvoidingWrapper } from '../../../components/mycomponent/KeyboardAvoidingWrapper';
 import * as ImagePicker from 'expo-image-picker';
 import { useRouter } from 'expo-router';
 import { Ionicons, MaterialCommunityIcons } from '@expo/vector-icons';
@@ -77,6 +79,7 @@ export default function CreateAdPage() {
   const [currentStep, setCurrentStep] = useState(1);
   const [addingImage, setAddingImage] = useState(false); // Can keep or remove, used for loading indicator on button
   const [uploading, setUploading] = useState(false);
+  const [isCategoryModalOpen, setIsCategoryModalOpen] = useState(false);
 
   useEffect(() => {
     checkAuth();
@@ -365,39 +368,92 @@ export default function CreateAdPage() {
     <View style={styles.stepContent}>
       <Text style={styles.stepTitle}>معلومات الإعلان الأساسية</Text>
       
-      {/* Category Selection */}
+      {/* Category Selection Dropdown */}
       <Text style={styles.label}>التصنيف *</Text>
       {loadingCategories ? (
         <ActivityIndicator color="#10B981" />
       ) : (
-        <ScrollView 
-          horizontal 
-          showsHorizontalScrollIndicator={false}
-          contentContainerStyle={styles.categoriesContainer}
-        >
-          {categories.map((cat) => (
-            <TouchableOpacity
-              key={cat.id}
-              style={[
-                styles.categoryCard,
-                selectedCategory === cat.id && styles.categoryCardActive,
-                // Removed dynamic borderColor
-              ]}
-              onPress={() => setSelectedCategory(cat.id)}
+        <>
+          <TouchableOpacity 
+            style={styles.dropdownTrigger} 
+            onPress={() => setIsCategoryModalOpen(true)}
+          >
+            <Ionicons name="chevron-down" size={20} color="#6B7280" />
+            <View style={styles.selectedCategoryContainer}>
+              {selectedCategory ? (
+                <>
+                  <Text style={styles.selectedCategoryName}>
+                    {categories.find(c => c.id === selectedCategory)?.nameAr}
+                  </Text>
+                  <View style={[styles.miniIcon, { backgroundColor: categories.find(c => c.id === selectedCategory)?.color + '20' }]}>
+                    <MaterialCommunityIcons 
+                      name={getCategoryIcon(categories.find(c => c.id === selectedCategory)?.icon || null) as any} 
+                      size={18} 
+                      color={categories.find(c => c.id === selectedCategory)?.color} 
+                    />
+                  </View>
+                </>
+              ) : (
+                <Text style={styles.placeholderText}>اختر التصنيف</Text>
+              )}
+            </View>
+          </TouchableOpacity>
+
+          <Modal
+            visible={isCategoryModalOpen}
+            transparent={true}
+            animationType="slide"
+            onRequestClose={() => setIsCategoryModalOpen(false)}
+          >
+            <TouchableOpacity 
+              style={styles.modalOverlay} 
+              activeOpacity={1} 
+              onPress={() => setIsCategoryModalOpen(false)}
             >
-              <View style={[styles.categoryIcon, { backgroundColor: cat.color + '20' }]}>
-                <MaterialCommunityIcons 
-                  name={getCategoryIcon(cat.icon) as any} 
-                  size={24} 
-                  color={cat.color} 
-                />
+              <View style={styles.modalContent}>
+                <View style={styles.modalHeader}>
+                  <Text style={styles.modalTitle}>اختر التصنيف</Text>
+                  <TouchableOpacity onPress={() => setIsCategoryModalOpen(false)}>
+                    <Ionicons name="close" size={24} color="#1F2937" />
+                  </TouchableOpacity>
+                </View>
+                <ScrollView contentContainerStyle={styles.modalScroll}>
+                  {categories.map((cat) => (
+                    <TouchableOpacity
+                      key={cat.id}
+                      style={[
+                        styles.dropdownItem,
+                        selectedCategory === cat.id && styles.dropdownItemActive
+                      ]}
+                      onPress={() => {
+                        setSelectedCategory(cat.id);
+                        setIsCategoryModalOpen(false);
+                      }}
+                    >
+                      <Ionicons 
+                        name={selectedCategory === cat.id ? "radio-button-on" : "radio-button-off"} 
+                        size={20} 
+                        color={selectedCategory === cat.id ? "#10B981" : "#D1D5DB"} 
+                      />
+                      <View style={styles.dropdownItemContent}>
+                        <Text style={[styles.dropdownItemText, selectedCategory === cat.id && styles.dropdownItemTextActive]}>
+                          {cat.nameAr}
+                        </Text>
+                        <View style={[styles.itemIcon, { backgroundColor: cat.color + '15' }]}>
+                          <MaterialCommunityIcons 
+                            name={getCategoryIcon(cat.icon) as any} 
+                            size={18} 
+                            color={cat.color} 
+                          />
+                        </View>
+                      </View>
+                    </TouchableOpacity>
+                  ))}
+                </ScrollView>
               </View>
-              <Text style={[styles.categoryName, selectedCategory === cat.id && styles.categoryNameActive]}>
-                {cat.nameAr}
-              </Text>
             </TouchableOpacity>
-          ))}
-        </ScrollView>
+          </Modal>
+        </>
       )}
 
       {/* Title */}
@@ -427,9 +483,9 @@ export default function CreateAdPage() {
       <Text style={styles.charCount}>{description.length} حرف</Text>
 
       {/* Price */}
-      <Text style={styles.label}>السعر</Text>
       <View style={styles.priceContainer}>
-        <TextInput
+              <Text style={styles.label}>السعر</Text>
+<TextInput
           style={[styles.input, styles.priceInput]}
           placeholder="0.00"
           value={price}
@@ -499,7 +555,7 @@ export default function CreateAdPage() {
         onChangeText={setContactPhone}
         keyboardType="phone-pad"
         textAlign="right"
-        maxLength={10}
+        //maxLength={10}
       />
 
       {/* Show Phone */}
@@ -522,7 +578,7 @@ export default function CreateAdPage() {
         onChangeText={setContactWhatsApp}
         keyboardType="phone-pad"
         textAlign="right"
-        maxLength={10}
+        //maxLength={10}
       />
 
       {/* Show WhatsApp */}
@@ -605,59 +661,63 @@ export default function CreateAdPage() {
   return (
     <SafeAreaView style={styles.container} edges={['top']}>
       <StatusBar style="dark" />
-      <View style={{ height: 40 }} />
-      {/* Header */}
-      <View style={styles.header}>
-        <TouchableOpacity onPress={handleBack} style={styles.backButton}>
-          <Ionicons name="chevron-forward" size={28} color="#1F2937" />
-        </TouchableOpacity>
-        <Text style={styles.headerTitle}>نشر إعلان جديد</Text>
-        <View style={{ width: 40 }} />
-      </View>
-
-      {/* Progress */}
-      <View style={styles.progressContainer}>
-        <View style={styles.progressBar}>
-          <View style={[styles.progressFill, { width: `${(currentStep / 3) * 100}%` }]} />
+      <KeyboardAvoidingWrapper 
+        offset={Platform.OS === 'ios' ? 0 : 0}
+      >
+        <View style={{ height: 40 }} />
+        {/* Header */}
+        <View style={styles.header}>
+          <TouchableOpacity onPress={handleBack} style={styles.backButton}>
+            <Ionicons name="chevron-forward" size={28} color="#1F2937" />
+          </TouchableOpacity>
+          <Text style={styles.headerTitle}>نشر إعلان جديد</Text>
+          <View style={{ width: 40 }} />
         </View>
-        <Text style={styles.progressText}>الخطوة {currentStep} من 3</Text>
-      </View>
 
-      <ScrollView style={styles.scrollView} showsVerticalScrollIndicator={false}>
-        {currentStep === 1 && renderStep1()}
-        {currentStep === 2 && renderStep2()}
-        {currentStep === 3 && renderStep3()}
-        
-        <View style={{ height: 100 }} />
-      </ScrollView>
+        {/* Progress */}
+        <View style={styles.progressContainer}>
+          <View style={styles.progressBar}>
+            <View style={[styles.progressFill, { width: `${(currentStep / 3) * 100}%` }]} />
+          </View>
+          <Text style={styles.progressText}>الخطوة {currentStep} من 3</Text>
+        </View>
 
-      {/* Bottom Actions */}
-      <View style={styles.bottomBar}>
-        {currentStep < 3 ? (
-          <TouchableOpacity style={styles.nextButton} onPress={handleNext}>
-            <Text style={styles.nextButtonText}>التالي</Text>
-            <Ionicons name="chevron-back" size={20} color="#fff" />
-          </TouchableOpacity>
-        ) : (
-          <TouchableOpacity 
-            style={[styles.nextButton, loading && styles.nextButtonDisabled]} 
-            onPress={() => {
-              console.log('Publish button clicked!');
-              handleSubmit();
-            }}
-            disabled={loading}
-          >
-            {loading ? (
-              <ActivityIndicator color="#fff" />
-            ) : (
-              <>
-                <Text style={styles.nextButtonText}>نشر الإعلان</Text>
-                <Ionicons name="checkmark" size={20} color="#fff" />
-              </>
-            )}
-          </TouchableOpacity>
-        )}
-      </View>
+        <ScrollView style={styles.scrollView} showsVerticalScrollIndicator={false}>
+          {currentStep === 1 && renderStep1()}
+          {currentStep === 2 && renderStep2()}
+          {currentStep === 3 && renderStep3()}
+          
+          <View style={{ height: 100 }} />
+        </ScrollView>
+
+        {/* Bottom Actions */}
+        <View style={styles.bottomBar}>
+          {currentStep < 3 ? (
+            <TouchableOpacity style={styles.nextButton} onPress={handleNext}>
+              <Text style={styles.nextButtonText}>التالي</Text>
+              <Ionicons name="chevron-back" size={20} color="#fff" />
+            </TouchableOpacity>
+          ) : (
+            <TouchableOpacity 
+              style={[styles.nextButton, loading && styles.nextButtonDisabled]} 
+              onPress={() => {
+                console.log('Publish button clicked!');
+                handleSubmit();
+              }}
+              disabled={loading}
+            >
+              {loading ? (
+                <ActivityIndicator color="#fff" />
+              ) : (
+                <>
+                  <Text style={styles.nextButtonText}>نشر الإعلان</Text>
+                  <Ionicons name="checkmark" size={20} color="#fff" />
+                </>
+              )}
+            </TouchableOpacity>
+          )}
+        </View>
+      </KeyboardAvoidingWrapper>
     </SafeAreaView>
   );
 }
@@ -718,14 +778,14 @@ const styles = StyleSheet.create({
     fontWeight: 'bold',
     color: '#1F2937',
     marginBottom: 20,
-    textAlign: 'right',
+    //textAlign: 'right',
   },
   label: {
     fontSize: 14,
     fontWeight: '600',
     color: '#374151',
-    marginBottom: 8,
-    textAlign: 'right',
+    //marginBottom: 8,
+    //textAlign: 'right',
   },
   hint: {
     fontSize: 12,
@@ -789,6 +849,100 @@ const styles = StyleSheet.create({
   categoryNameActive: {
     color: '#10B981',
     fontWeight: 'bold',
+  },
+  dropdownTrigger: {
+    flexDirection: 'row-reverse',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    backgroundColor: '#fff',
+    borderWidth: 1,
+    borderColor: '#E5E7EB',
+    borderRadius: 12,
+    paddingHorizontal: 16,
+    paddingVertical: 12,
+    marginBottom: 20,
+  },
+  selectedCategoryContainer: {
+    flexDirection: 'row-reverse',
+    alignItems: 'center',
+    gap: 8,
+  },
+  selectedCategoryName: {
+    fontSize: 15,
+    color: '#1F2937',
+    fontWeight: '500',
+  },
+  miniIcon: {
+    width: 28,
+    height: 28,
+    borderRadius: 14,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  placeholderText: {
+    fontSize: 15,
+    color: '#9CA3AF',
+  },
+  modalOverlay: {
+    flex: 1,
+    backgroundColor: 'rgba(0, 0, 0, 0.5)',
+    justifyContent: 'flex-end',
+  },
+  modalContent: {
+    backgroundColor: '#fff',
+    borderTopLeftRadius: 24,
+    borderTopRightRadius: 24,
+    maxHeight: '70%',
+    paddingBottom: 40,
+  },
+  modalHeader: {
+    flexDirection: 'row-reverse',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    padding: 20,
+    borderBottomWidth: 1,
+    borderBottomColor: '#F3F4F6',
+  },
+  modalTitle: {
+    fontSize: 18,
+    fontWeight: 'bold',
+    color: '#1F2937',
+    textAlign: 'right',
+  },
+  modalScroll: {
+    padding: 16,
+  },
+  dropdownItem: {
+    flexDirection: 'row-reverse',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    paddingVertical: 14,
+    paddingHorizontal: 12,
+    borderRadius: 12,
+    marginBottom: 8,
+  },
+  dropdownItemActive: {
+    backgroundColor: '#ECFDF5',
+  },
+  dropdownItemContent: {
+    flexDirection: 'row-reverse',
+    alignItems: 'center',
+    gap: 12,
+  },
+  dropdownItemText: {
+    fontSize: 16,
+    color: '#4B5563',
+  },
+  dropdownItemTextActive: {
+    color: '#10B981',
+    fontWeight: 'bold',
+  },
+  itemIcon: {
+    width: 36,
+    height: 36,
+    borderRadius: 18,
+    justifyContent: 'center',
+    alignItems: 'center',
   },
   priceContainer: {
     flexDirection: 'row',

@@ -7,7 +7,9 @@ import {
   TouchableOpacity, 
   Modal, 
   ScrollView, 
-  Keyboard 
+  Keyboard,
+  Platform,
+  KeyboardAvoidingView
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 
@@ -71,7 +73,10 @@ export const SearchAndFilter: React.FC<SearchAndFilterProps> = ({
         onRequestClose={() => setFilterVisible(false)}
       >
         <View style={styles.modalOverlay}>
-          <View style={styles.modalContent}>
+          <KeyboardAvoidingView 
+            behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+            style={styles.modalContent}
+          >
             <View style={styles.modalHeader}>
               <Text style={styles.modalTitle}>تصفية النتائج</Text>
               <TouchableOpacity onPress={() => setFilterVisible(false)}>
@@ -79,7 +84,7 @@ export const SearchAndFilter: React.FC<SearchAndFilterProps> = ({
               </TouchableOpacity>
             </View>
 
-            <ScrollView style={styles.modalBody}>
+            <ScrollView style={styles.modalBody} showsVerticalScrollIndicator={false}>
               {children}
             </ScrollView>
 
@@ -91,7 +96,7 @@ export const SearchAndFilter: React.FC<SearchAndFilterProps> = ({
                 <Text style={styles.resetButtonText}>إعادة تعيين</Text>
               </TouchableOpacity>
             </View>
-          </View>
+          </KeyboardAvoidingView>
         </View>
       </Modal>
     </>

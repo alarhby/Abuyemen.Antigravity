@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
-import { View, Text, StyleSheet, TouchableOpacity, ScrollView, ActivityIndicator, Platform, Modal, TextInput, KeyboardAvoidingView, TouchableWithoutFeedback, Keyboard, Animated, Dimensions } from 'react-native';
+import { View, Text, StyleSheet, TouchableOpacity, ScrollView, ActivityIndicator, Platform, Modal, TextInput, TouchableWithoutFeedback, Keyboard, Animated, Dimensions } from 'react-native';
+import { KeyboardAvoidingWrapper } from '../components/mycomponent/KeyboardAvoidingWrapper';
 import { useRouter } from 'expo-router';
 import { Ionicons, MaterialCommunityIcons } from '@expo/vector-icons';
 import { authService, User } from '../src/services/auth';
@@ -273,22 +274,24 @@ export default function AccountScreen() {
       >
         <TouchableWithoutFeedback onPress={Keyboard.dismiss}>
           <View style={styles.modalOverlay}>
-            <View style={styles.modalContent}>
-               <View style={styles.modalHeader}>
-                <TouchableOpacity onPress={() => setIsEditProfileVisible(false)}>
-                  <Ionicons name="close" size={24} color="#6B7280" />
-                </TouchableOpacity>
-                <Text style={styles.modalTitle}>تعديل الملف الشخصي</Text>
-                <View style={{ width: 24 }} />
+            <KeyboardAvoidingWrapper children={
+              <View style={styles.modalContent}>
+                 <View style={styles.modalHeader}>
+                  <TouchableOpacity onPress={() => setIsEditProfileVisible(false)}>
+                    <Ionicons name="close" size={24} color="#6B7280" />
+                  </TouchableOpacity>
+                  <Text style={styles.modalTitle}>تعديل الملف الشخصي</Text>
+                  <View style={{ width: 24 }} />
+                </View>
+  
+                <EditProfileForm 
+                    user={user} 
+                    onSubmit={(name, phone) => {
+                      handleUpdateProfile(name, phone);
+                    }} 
+                />
               </View>
-
-              <EditProfileForm 
-                  user={user} 
-                  onSubmit={(name, phone) => {
-                    handleUpdateProfile(name, phone);
-                  }} 
-              />
-            </View>
+            }/>
           </View>
         </TouchableWithoutFeedback>
       </Modal>
@@ -641,7 +644,6 @@ const styles = StyleSheet.create({
     fontWeight: '700',
     color: '#1F2937',
     marginBottom: 12,
-    textAlign: 'right',
   },
   infoCard: {
     backgroundColor: '#fff',
@@ -669,7 +671,8 @@ const styles = StyleSheet.create({
   },
   infoContent: {
     flex: 1,
-    alignItems: 'flex-end',
+    //alignItems: 'flex-end',
+    paddingLeft: 12,
   },
   infoLabel: {
     fontSize: 13,
@@ -715,7 +718,8 @@ const styles = StyleSheet.create({
     fontSize: 15,
     fontWeight: '600',
     color: '#1F2937',
-    textAlign: 'right',
+    //textAlign: 'right',
+    paddingLeft: 12,
   },
   signOutButton: {
     flexDirection: 'row-reverse',

@@ -350,54 +350,57 @@ export default function AdsPage() {
     </TouchableOpacity>
   );
 
-  const renderHeader = () => (
-    <View>
-      {/* Categories - New Design */}
-      <View style={styles.categoriesSectionNew}>
-        <ScrollView
-          horizontal
-          showsHorizontalScrollIndicator={false}
-          contentContainerStyle={styles.categoriesListNew}
-        >
-          <TouchableOpacity
-            style={styles.categoryItemNew}
-            onPress={() => handleCategorySelect(null)}
+  const renderHeader = () => {
+    if (ads.length === 0) return null;
+    return (
+      <View>
+        {/* Categories - New Design */}
+        <View style={styles.categoriesSectionNew}>
+          <ScrollView
+            horizontal
+            showsHorizontalScrollIndicator={false}
+            contentContainerStyle={styles.categoriesListNew}
           >
-            <View style={[styles.categoryIconNew, { backgroundColor: '#10B98115' }]}>
-              <MaterialCommunityIcons name="apps" size={28} color="#10B981" />
-            </View>
-            <Text style={[styles.categoryNameNew, selectedCategory === null && styles.categoryNameActiveNew]}>
-              الكل
-            </Text>
-          </TouchableOpacity>
-          {categories.map((category) => (
-            <View key={category.id}>
-              {renderCategoryItem({ item: category })}
-            </View>
-          ))}
-        </ScrollView>
-      </View>
+            <TouchableOpacity
+              style={styles.categoryItemNew}
+              onPress={() => handleCategorySelect(null)}
+            >
+              <View style={[styles.categoryIconNew, { backgroundColor: '#10B98115' }]}>
+                <MaterialCommunityIcons name="apps" size={28} color="#10B981" />
+              </View>
+              <Text style={[styles.categoryNameNew, selectedCategory === null && styles.categoryNameActiveNew]}>
+                الكل
+              </Text>
+            </TouchableOpacity>
+            {categories.map((category) => (
+              <View key={category.id}>
+                {renderCategoryItem({ item: category })}
+              </View>
+            ))}
+          </ScrollView>
+        </View>
 
-      {/* View Mode Toggle & Results Count */}
-      <View style={styles.viewModeContainer}>
-        <Text style={styles.resultsCount}>{ads.length} إعلان</Text>
-        <View style={styles.viewModeButtons}>
-          <TouchableOpacity 
-            style={[styles.viewModeButton, viewMode === 'list' && styles.viewModeButtonActive]}
-            onPress={() => setViewMode('list')}
-          >
-            <Ionicons name="list" size={20} color={viewMode === 'list' ? '#10B981' : '#6B7280'} />
-          </TouchableOpacity>
-          <TouchableOpacity 
-            style={[styles.viewModeButton, viewMode === 'grid' && styles.viewModeButtonActive]}
-            onPress={() => setViewMode('grid')}
-          >
-            <Ionicons name="grid" size={20} color={viewMode === 'grid' ? '#10B981' : '#6B7280'} />
-          </TouchableOpacity>
+        {/* View Mode Toggle & Results Count */}
+        <View style={styles.viewModeContainer}>
+          <Text style={styles.resultsCount}>{ads.length} إعلان</Text>
+          <View style={styles.viewModeButtons}>
+            <TouchableOpacity 
+              style={[styles.viewModeButton, viewMode === 'list' && styles.viewModeButtonActive]}
+              onPress={() => setViewMode('list')}
+            >
+              <Ionicons name="list" size={20} color={viewMode === 'list' ? '#10B981' : '#6B7280'} />
+            </TouchableOpacity>
+            <TouchableOpacity 
+              style={[styles.viewModeButton, viewMode === 'grid' && styles.viewModeButtonActive]}
+              onPress={() => setViewMode('grid')}
+            >
+              <Ionicons name="grid" size={20} color={viewMode === 'grid' ? '#10B981' : '#6B7280'} />
+            </TouchableOpacity>
+          </View>
         </View>
       </View>
-    </View>
-  );
+    );
+  };
 
   return (
     <SafeAreaView style={styles.container} edges={['top']}>
@@ -755,7 +758,6 @@ const styles = StyleSheet.create({
   // List View Styles
   adListItem: {
     flexDirection: 'row',
-    alignItems: 'center',
     backgroundColor: '#fff',
     borderRadius: 16,
     padding: 12,
@@ -800,27 +802,30 @@ const styles = StyleSheet.create({
   },
   adListContent: {
     flex: 1,
-    marginLeft: 12,
-    marginRight: 8,
+    marginLeft: 8,
+    marginRight: 12,
+    alignItems: 'flex-end',
   },
   adListTitle: {
     fontSize: 15,
     fontWeight: '600',
     color: '#1F2937',
     marginBottom: 6,
-    textAlign: 'right',
+    width: '100%',
   },
   adListPrice: {
     fontSize: 15,
     fontWeight: 'bold',
     color: '#10B981',
     marginBottom: 8,
-    textAlign: 'right',
+    width: '100%',
   },
   adListFooter: {
     flexDirection: 'row',
-    justifyContent: 'space-between',
+    justifyContent: 'flex-start',
     alignItems: 'center',
+    width: '100%',
+    gap: 12,
   },
   adListLocation: {
     flexDirection: 'row',
@@ -829,19 +834,19 @@ const styles = StyleSheet.create({
   adListLocationText: {
     fontSize: 12,
     color: '#6B7280',
-    marginLeft: 4,
+    marginRight: 4,
   },
   adListStats: {
-    flexDirection: 'row',
+    flexDirection: 'row-reverse',
     alignItems: 'center',
   },
   adListStatsText: {
     fontSize: 12,
     color: '#6B7280',
-    marginLeft: 4,
+    marginRight: 4,
   },
   adListArrow: {
-    marginLeft: 4,
+    marginRight: 4,
   },
   // Common Styles
   emptyContainer: {
