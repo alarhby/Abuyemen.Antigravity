@@ -18,6 +18,7 @@ import { StatusBar } from 'expo-status-bar';
 
 import { souqAlmalahService, SouqAlmalahProduct } from '../../../../src/services/souq-almalah';
 import { souqAlmalahCartStore as cartStore } from '../CartStore';
+import { BottomNav } from '../../../../components/mycomponent/BottomNav';
 
 const { width } = Dimensions.get('window');
 
@@ -216,7 +217,7 @@ export default function SouqAlmalahProductDetailsPage() {
             </TouchableOpacity>
           )}
 
-          <View style={{ height: 120 }} />
+          <View style={{ height: 200 }} />
         </View>
       </ScrollView>
 
@@ -260,6 +261,7 @@ export default function SouqAlmalahProductDetailsPage() {
           </TouchableOpacity>
         )}
       </View>
+      <BottomNav />
     </SafeAreaView>
   );
 }
@@ -396,7 +398,7 @@ const styles = StyleSheet.create({
 
   bottomBar: {
     position: 'absolute',
-    bottom: 0,
+    bottom: 80, // Elevated to avoid overlapping with BottomNav
     left: 0,
     right: 0,
     backgroundColor: '#fff',

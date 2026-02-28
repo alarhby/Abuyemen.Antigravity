@@ -486,8 +486,7 @@ const styles = StyleSheet.create({
     //textAlign: 'right',
   },
   cardFooter: {
-    flexDirection: 'row',
-    direction: 'rtl',
+    flexDirection: 'row-reverse',
     alignItems: 'center',
     gap: 6,
   },
@@ -543,15 +542,14 @@ const styles = StyleSheet.create({
   // Removed internal Search/Modal Styles
   // Keeping Content Styles
   filterSection: {
-    direction: 'rtl',
+    flexDirection: 'row-reverse',
     marginBottom: 8,
   },
   filterLabelRow: {
-    flexDirection: 'row',
+    flexDirection: 'row-reverse',
     alignItems: 'center',
     gap: 8,
     marginBottom: 12,
-    direction: 'rtl',
   },
   filterLabel: {
     fontSize: 16,

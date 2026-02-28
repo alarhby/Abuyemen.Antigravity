@@ -304,7 +304,7 @@ ${appUrl}
             {/* 1. Seller Card */}
             <TouchableOpacity 
               style={styles.mobileCard} 
-              onPress={() => router.push(`/profile/${ad.userId}`)}
+              onPress={() => router.push(`/ads/user/${ad.userId}`)}
             >
               <View style={styles.mobileSellerRow}>
                 <View style={styles.mobileAvatarContainer}>
@@ -391,36 +391,6 @@ ${appUrl}
           </View>
         </View>
       </ScrollView>
-
-      {/* Bottom Action Bar */}
-      <View style={styles.bottomBar}>
-        <View style={styles.actionButtons}>
-          <TouchableOpacity 
-            style={[styles.whatsappButton, !ad.contactWhatsApp && styles.disabledButton]}
-            onPress={() => handleContact('whatsapp')}
-            disabled={!ad.contactWhatsApp}
-          >
-            <Ionicons name="logo-whatsapp" size={28} color="#fff" />
-          </TouchableOpacity>
-
-          <TouchableOpacity 
-            style={[styles.callButton, !ad.contactPhone && styles.disabledButton]}
-            onPress={() => handleContact('phone')}
-            disabled={!ad.contactPhone}
-          >
-            <Ionicons name="call" size={20} color="#fff" />
-            <Text style={styles.callButtonText}>اتصال</Text>
-          </TouchableOpacity>
-          
-          <TouchableOpacity 
-            style={styles.shareButton}
-            onPress={handleShare}
-          >
-            <Ionicons name="share-social" size={24} color="#fff" />
-          </TouchableOpacity>
-
-        </View>
-      </View>
       <BottomNav />
     </KeyboardAvoidingWrapper>
   );
@@ -550,7 +520,7 @@ const styles = StyleSheet.create({
     paddingTop: 32,
     position: 'relative',
     zIndex: 20,
-    minHeight: '100%',
+    paddingBottom: 32,
   },
   contentCardNoHero: {
     marginTop: 0,

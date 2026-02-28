@@ -10,7 +10,6 @@ import {
   Image,
   Alert,
   Platform,
-  KeyboardAvoidingView
 } from 'react-native';
 import { Ionicons, MaterialCommunityIcons } from '@expo/vector-icons';
 import { classifiedAdsService, AdComment } from '../../services/classified-ads';
@@ -206,9 +205,7 @@ export const AdComments: React.FC<AdCommentsProps> = ({ adId, ownerId }) => {
         }
       />
 
-      <KeyboardAvoidingView 
-        behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
-        keyboardVerticalOffset={Platform.OS === 'ios' ? 100 : 0}
+      <View 
         style={styles.inputContainer}
       >
         {replyingTo && (
@@ -242,7 +239,7 @@ export const AdComments: React.FC<AdCommentsProps> = ({ adId, ownerId }) => {
                 textAlign="right"
             />
         </View>
-      </KeyboardAvoidingView>
+      </View>
     </View>
   );
 };

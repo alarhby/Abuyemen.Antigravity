@@ -1,17 +1,21 @@
 import React, { useEffect, useState } from 'react';
-import { View, Text, StyleSheet, TouchableOpacity, ScrollView, ActivityIndicator, Platform, Modal, TextInput, TouchableWithoutFeedback, Keyboard, Animated, Dimensions } from 'react-native';
+import { View, Text, StyleSheet, TouchableOpacity, ScrollView, ActivityIndicator, Platform, Modal, TextInput, TouchableWithoutFeedback, Keyboard, Animated, Dimensions, Image } from 'react-native';
 import { KeyboardAvoidingWrapper } from '../components/mycomponent/KeyboardAvoidingWrapper';
 import { useRouter } from 'expo-router';
 import { Ionicons, MaterialCommunityIcons } from '@expo/vector-icons';
 import { authService, User } from '../src/services/auth';
 import { StatusBar } from 'expo-status-bar';
 import { BottomNav } from '../components/mycomponent/BottomNav';
+import * as ImagePicker from 'expo-image-picker';
+import * as ImageManipulator from 'expo-image-manipulator';
+import { classifiedAdsService } from '../src/services/classified-ads';
 
 export default function AccountScreen() {
   const router = useRouter();
   const [user, setUser] = useState<User | null>(null);
   const [loading, setLoading] = useState(true);
   const [isEditProfileVisible, setIsEditProfileVisible] = useState(false);
+  const [uploadingAvatar, setUploadingAvatar] = useState(false);
   
   // UI States
   const [toast, setToast] = useState<{ message: string; type: 'success' | 'info' | 'error'; visible: boolean }>({ message: '', type: 'info', visible: false });
@@ -89,6 +93,42 @@ export default function AccountScreen() {
     }
   };
 
+  const handlePickAvatar = async () => {
+    try {
+      const result = await ImagePicker.launchImageLibraryAsync({
+        mediaTypes: ImagePicker.MediaTypeOptions.Images,
+        allowsEditing: true,
+        aspect: [1, 1],
+        quality: 0.3, // Compressing image for avatar upload
+      });
+
+      if (!result.canceled && result.assets && result.assets.length > 0) {
+        setUploadingAvatar(true);
+        const asset = result.assets[0];
+        
+        // Compress avatar explicitly using expo-image-manipulator
+        // Resize it to 256x256 max since it's just an avatar
+        const manipResult = await ImageManipulator.manipulateAsync(
+          asset.uri,
+          [{ resize: { width: 256 } }],
+          { compress: 0.5, format: ImageManipulator.SaveFormat.JPEG }
+        );
+        
+        const uploadedUrl = await classifiedAdsService.uploadImage({
+          uri: manipResult.uri,
+          name: asset.fileName || `avatar-${Date.now()}.jpg`,
+          type: 'image/jpeg'
+        });
+
+        await handleUpdateProfile({ avatar: uploadedUrl });
+      }
+    } catch (error) {
+      showToast('حدث خطأ أثناء تحميل الصورة', 'error');
+    } finally {
+      setUploadingAvatar(false);
+    }
+  };
+
   if (loading) {
     return (
       <View style={styles.loadingContainer}>
@@ -118,11 +158,27 @@ export default function AccountScreen() {
         {/* Profile Card */}
         <View style={styles.profileCard}>
           <View style={styles.avatarContainer}>
-            <View style={styles.avatar}>
-              <Ionicons name="person" size={48} color="#10B981" />
-            </View>
+            <TouchableOpacity 
+              style={styles.avatar} 
+              onPress={handlePickAvatar}
+              disabled={uploadingAvatar}
+            >
+              {user.avatar ? (
+                <Image source={{ uri: user.avatar }} style={styles.avatarImage} />
+              ) : (
+                <Ionicons name="person" size={48} color="#10B981" />
+              )}
+              {uploadingAvatar && (
+                <View style={[StyleSheet.absoluteFill, styles.avatarOverlay]}>
+                  <ActivityIndicator size="small" color="#fff" />
+                </View>
+              )}
+            </TouchableOpacity>
             <View style={styles.countryBadge}>
               <Text style={styles.countryFlag}>{getCountryFlag()}</Text>
+            </View>
+            <View style={styles.editBadge}>
+              <Ionicons name="pencil" size={14} color="#fff" />
             </View>
           </View>
           
@@ -424,112 +480,114 @@ const EditProfileForm = ({ user, onSubmit }: { user: User, onSubmit: (updates: P
 
   return (
     <View style={styles.formContainer}>
-      {!verifyMode ? (
-        <>
-          <View style={styles.inputGroup}>
-            <Text style={styles.inputLabel}>الاسم الكامل</Text>
-            <TextInput
-              style={[styles.input, styles.disabledInput]}
-              value={name}
-              editable={false}
-              placeholder="أدخل اسمك الكامل"
-              textAlign="right"
-            />
-          </View>
-
-          <View style={styles.inputGroup}>
-            <Text style={styles.inputLabel}>رقم الهاتف</Text>
-            <TextInput
-              style={styles.input}
-              value={phone}
-              onChangeText={setPhone}
-              placeholder="أدخل رقم هاتفك"
-              keyboardType="phone-pad"
-              textAlign="right"
-            />
-          </View>
-
-          <View style={styles.inputGroup}>
-            <Text style={styles.inputLabel}>الجنس</Text>
-            <View style={styles.genderContainer}>
-              <TouchableOpacity 
-                style={[styles.genderButton, gender === 'male' && styles.genderButtonActive]}
-                onPress={() => setGender('male')}
-              >
-                <Text style={[styles.genderButtonText, gender === 'male' && styles.genderButtonTextActive]}>ذكر</Text>
-                <Ionicons name="man-outline" size={20} color={gender === 'male' ? '#10B981' : '#6B7280'} />
-              </TouchableOpacity>
-              <TouchableOpacity 
-                style={[styles.genderButton, gender === 'female' && styles.genderButtonActive]}
-                onPress={() => setGender('female')}
-              >
-                <Text style={[styles.genderButtonText, gender === 'female' && styles.genderButtonTextActive]}>أنثى</Text>
-                <Ionicons name="woman-outline" size={20} color={gender === 'female' ? '#10B981' : '#6B7280'} />
-              </TouchableOpacity>
+      <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 20 }}>
+        {!verifyMode ? (
+          <>
+            <View style={styles.inputGroup}>
+              <Text style={styles.inputLabel}>الاسم الكامل</Text>
+              <TextInput
+                style={styles.input}
+                value={name}
+                onChangeText={setName}
+                placeholder="أدخل اسمك الكامل"
+                textAlign="right"
+              />
             </View>
-          </View>
 
+            <View style={styles.inputGroup}>
+              <Text style={styles.inputLabel}>رقم الهاتف</Text>
+              <TextInput
+                style={styles.input}
+                value={phone}
+                onChangeText={setPhone}
+                placeholder="أدخل رقم هاتفك"
+                keyboardType="phone-pad"
+                textAlign="right"
+              />
+            </View>
+
+            <View style={styles.inputGroup}>
+              <Text style={styles.inputLabel}>الجنس</Text>
+              <View style={styles.genderContainer}>
+                <TouchableOpacity 
+                  style={[styles.genderButton, gender === 'male' && styles.genderButtonActive]}
+                  onPress={() => setGender('male')}
+                >
+                  <Text style={[styles.genderButtonText, gender === 'male' && styles.genderButtonTextActive]}>ذكر</Text>
+                  <Ionicons name="man-outline" size={20} color={gender === 'male' ? '#10B981' : '#6B7280'} />
+                </TouchableOpacity>
+                <TouchableOpacity 
+                  style={[styles.genderButton, gender === 'female' && styles.genderButtonActive]}
+                  onPress={() => setGender('female')}
+                >
+                  <Text style={[styles.genderButtonText, gender === 'female' && styles.genderButtonTextActive]}>أنثى</Text>
+                  <Ionicons name="woman-outline" size={20} color={gender === 'female' ? '#10B981' : '#6B7280'} />
+                </TouchableOpacity>
+              </View>
+            </View>
+
+            <View style={styles.inputGroup}>
+              <Text style={styles.inputLabel}>تاريخ الميلاد</Text>
+              <TextInput
+                style={styles.input}
+                value={birthDate}
+                onChangeText={setBirthDate}
+                placeholder="DD/MM/YYYY"
+                textAlign="right"
+              />
+            </View>
+
+            <View style={styles.inputGroup}>
+              <Text style={styles.inputLabel}>العمر</Text>
+              <TextInput
+                style={styles.input}
+                value={age}
+                onChangeText={setAge}
+                placeholder="مثال: 25"
+                keyboardType="number-pad"
+                textAlign="right"
+              />
+            </View>
+          </>
+        ) : (
           <View style={styles.inputGroup}>
-            <Text style={styles.inputLabel}>تاريخ الميلاد</Text>
+            <Text style={styles.inputLabel}>رمز التحقق</Text>
+            <Text style={styles.helperText}>تم إرسال رمز التحقق إلى {phone}</Text>
             <TextInput
               style={styles.input}
-              value={birthDate}
-              onChangeText={setBirthDate}
-              placeholder="DD/MM/YYYY"
-              textAlign="right"
-            />
-          </View>
-
-          <View style={styles.inputGroup}>
-            <Text style={styles.inputLabel}>العمر</Text>
-            <TextInput
-              style={styles.input}
-              value={age}
-              onChangeText={setAge}
-              placeholder="مثال: 25"
+              value={otp}
+              onChangeText={setOtp}
+              placeholder="أدخل رمز التحقق"
               keyboardType="number-pad"
               textAlign="right"
+              maxLength={6}
             />
           </View>
-        </>
-      ) : (
-        <View style={styles.inputGroup}>
-          <Text style={styles.inputLabel}>رمز التحقق</Text>
-          <Text style={styles.helperText}>تم إرسال رمز التحقق إلى {phone}</Text>
-          <TextInput
-            style={styles.input}
-            value={otp}
-            onChangeText={setOtp}
-            placeholder="أدخل رمز التحقق"
-            keyboardType="number-pad"
-            textAlign="right"
-            maxLength={6}
-          />
-        </View>
-      )}
-
-      <TouchableOpacity 
-        style={[styles.saveButton, loading && styles.disabledButton]}
-        onPress={handleSave}
-        disabled={loading}
-      >
-        {loading ? (
-          <ActivityIndicator color="#fff" />
-        ) : (
-          <Text style={styles.saveButtonText}>
-            {verifyMode ? 'تحقق وحفظ' : (phone !== user.phone ? 'إرسال رمز التحقق' : 'حفظ التغييرات')}
-          </Text>
         )}
-      </TouchableOpacity>
-      
-      {verifyMode && (
+
         <TouchableOpacity 
-          style={styles.cancelButton}
-          onPress={() => setVerifyMode(false)}
+          style={[styles.saveButton, loading && styles.disabledButton]}
+          onPress={handleSave}
+          disabled={loading}
         >
-          <Text style={styles.cancelButtonText}>إلغاء / تغيير الرقم</Text>
+          {loading ? (
+            <ActivityIndicator color="#fff" />
+          ) : (
+            <Text style={styles.saveButtonText}>
+              {verifyMode ? 'تحقق وحفظ' : (phone !== user.phone ? 'إرسال رمز التحقق' : 'حفظ التغييرات')}
+            </Text>
+          )}
         </TouchableOpacity>
-      )}
+        
+        {verifyMode && (
+          <TouchableOpacity 
+            style={styles.cancelButton}
+            onPress={() => setVerifyMode(false)}
+          >
+            <Text style={styles.cancelButtonText}>إلغاء / تغيير الرقم</Text>
+          </TouchableOpacity>
+        )}
+      </ScrollView>
 
       {/* Local Toast inside Modal */}
       {localToast.visible && (
@@ -692,6 +750,18 @@ const styles = StyleSheet.create({
     backgroundColor: '#D1FAE5',
     justifyContent: 'center',
     alignItems: 'center',
+    overflow: 'hidden',
+  },
+  avatarImage: {
+    width: '100%',
+    height: '100%',
+    borderRadius: 50,
+  },
+  avatarOverlay: {
+    backgroundColor: 'rgba(0,0,0,0.3)',
+    borderRadius: 50,
+    justifyContent: 'center',
+    alignItems: 'center',
   },
   countryBadge: {
     position: 'absolute',
@@ -708,6 +778,24 @@ const styles = StyleSheet.create({
   },
   countryFlag: {
     fontSize: 20,
+  },
+  editBadge: {
+    position: 'absolute',
+    bottom: 0,
+    left: 0,
+    width: 28,
+    height: 28,
+    borderRadius: 14,
+    backgroundColor: '#10B981',
+    justifyContent: 'center',
+    alignItems: 'center',
+    borderWidth: 3,
+    borderColor: '#fff',
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.1,
+    shadowRadius: 4,
+    elevation: 3,
   },
   userName: {
     fontSize: 24,
@@ -839,6 +927,7 @@ const styles = StyleSheet.create({
     borderTopRightRadius: 20,
     padding: 20,
     minHeight: 400,
+    maxHeight: '85%',
   },
   modalHeader: {
     flexDirection: 'row-reverse',

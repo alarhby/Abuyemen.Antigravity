@@ -109,6 +109,7 @@ export const classifiedAdsService = {
     maxPrice?: number;
     search?: string;
     isFeatured?: boolean;
+    userId?: string;
     page?: number;
     limit?: number;
   }): Promise<AdsResponse> => {
@@ -119,6 +120,7 @@ export const classifiedAdsService = {
     if (filters?.maxPrice !== undefined) params.append('maxPrice', filters.maxPrice.toString());
     if (filters?.search) params.append('search', filters.search);
     if (filters?.isFeatured) params.append('isFeatured', 'true');
+    if (filters?.userId) params.append('userId', filters.userId);
     if (filters?.page) params.append('page', filters.page.toString());
     if (filters?.limit) params.append('limit', filters.limit.toString());
 

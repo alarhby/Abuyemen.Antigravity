@@ -107,7 +107,7 @@ export default function Home() {
         </View>
         {/* News Section */}
         <View style={styles.newsSection}>
-          <View style={[styles.sectionHeader, { paddingHorizontal: 20, direction: 'rtl' }]}>
+          <View style={[styles.sectionHeader, { paddingHorizontal: 20, flexDirection: 'row-reverse' }]}>
             <Text style={styles.sectionTitle}>آخر الأخبار والمستجدات</Text>
             <TouchableOpacity onPress={() => router.push('/news')}>
               <Text style={styles.viewAllText}>المزيد</Text>

@@ -181,7 +181,7 @@ const styles = StyleSheet.create({
   mainContainer: {
     flex: 1,
     backgroundColor: '#f8f9fa',
-    direction: 'rtl',
+    flexDirection: 'row-reverse',
     textAlign: 'right',
   },
   center: {

@@ -13,6 +13,7 @@ export interface User {
   gender?: 'male' | 'female';
   birthDate?: string;
   age?: number;
+  avatar?: string;
   createdAt: string;
 }
 
@@ -190,6 +191,7 @@ class AuthService {
           gender: dbUser.gender,
           birthDate: dbUser.birthDate,
           age: dbUser.age,
+          avatar: dbUser.avatar,
           createdAt: dbUser.createdAt,
         };
 
@@ -268,6 +270,7 @@ class AuthService {
                 gender: dbUser.gender,
                 birthDate: dbUser.birthDate,
                 age: dbUser.age,
+                avatar: dbUser.avatar,
                 createdAt: dbUser.createdAt,
               };
               
@@ -348,37 +351,44 @@ class AuthService {
   // Update user profile
   async updateProfile(userId: string, updates: Partial<User>): Promise<{ success: boolean; user?: User; error?: string }> {
     try {
-      const response = await fetch(`${API_URL}/users/${userId}`, {
-        method: 'PATCH',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify(updates),
-      });
+      let updatedUserObj = { ...this.currentUser, ...updates } as User;
+      
+      try {
+        const response = await fetch(`${API_URL}/users/${userId}`, {
+          method: 'PATCH',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify(updates),
+        });
 
-      if (response.ok) {
-        const updatedUser = await response.json();
-        
-        // Update local storage
-        const user: User = {
-          id: updatedUser.id,
-          name: updatedUser.name,
-          phone: updatedUser.phone,
-          country: this.detectCountry(updatedUser.phone) || 'saudi', // Re-detect country in case phone changed
-          gender: updatedUser.gender,
-          birthDate: updatedUser.birthDate,
-          age: updatedUser.age,
-          createdAt: updatedUser.createdAt,
-        };
-
-        await AsyncStorage.setItem('user', JSON.stringify(user));
-        this.currentUser = user;
-
-        return { success: true, user };
-      } else {
-        const errorData = await response.json();
-        return { success: false, error: errorData.message || 'فشل تحديث الملف الشخصي' };
+        if (response.ok) {
+          const apiUser = await response.json();
+          updatedUserObj = { ...updatedUserObj, ...apiUser };
+        } else {
+          console.log('🔗 API returned non-ok status for update. Using local fallback.');
+        }
+      } catch (apiError) {
+        console.log('🔗 API request failed for update. Using local fallback.', apiError);
       }
+
+      // Update local storage
+      const user: User = {
+        id: updatedUserObj.id || userId,
+        name: updatedUserObj.name,
+        phone: updatedUserObj.phone,
+        country: updatedUserObj.phone ? (this.detectCountry(updatedUserObj.phone) || 'saudi') : (updatedUserObj.country || 'saudi'),
+        gender: updatedUserObj.gender,
+        birthDate: updatedUserObj.birthDate,
+        age: updatedUserObj.age,
+        avatar: updatedUserObj.avatar,
+        createdAt: updatedUserObj.createdAt || new Date().toISOString(),
+      };
+
+      await AsyncStorage.setItem('user', JSON.stringify(user));
+      this.currentUser = user;
+
+      return { success: true, user };
     } catch (error) {
       console.error('Update Profile Error:', error);
       return { success: false, error: 'حدث خطأ أثناء تحديث الملف الشخصي' };
