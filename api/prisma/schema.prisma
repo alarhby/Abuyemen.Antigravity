@@ -56,6 +56,7 @@ model User {
   rafeeqOffers         RafeeqOffer[]     @relation("RafeeqDriverOffers")
   rafeeqBookings       RafeeqBooking[]   @relation("RafeeqUserBookings")
   rafeeqFavorites      RafeeqFavorite[]  @relation("RafeeqUserFavorites")
+  businesses           BusinessCatalog[] @relation("UserBusinesses")
 }
 
 model Role {
@@ -1246,4 +1247,34 @@ model RafeeqFavorite {
   createdAt      DateTime        @default(now())
 
   @@unique([tripId, userId])
+}
+
+// ============================================
+// BUSINESS CATALOG (دليل الأنشطة التجارية)
+// ============================================
+
+model BusinessCatalog {
+  id              String    @id @default(uuid())
+  placeId         String    @unique // Google Place ID لمنع التكرار
+  ownerId         String?   // يربط النشاط بحساب صاحب المحل
+  owner           User?     @relation("UserBusinesses", fields: [ownerId], references: [id])
+  
+  name            String
+  address         String
+  location        String?   // Coordinates JSON string or lat,lng
+  rating          Float?    @default(0)
+  userRatingCount Int      @default(0)
+  
+  // Metadata JSON contains reviews, photo references, opening hours, etc.
+  metadata        Json?
+  
+  category        String?   // e.g., Restaurants, Cafes
+  
+  lastUpdated     DateTime  @default(now())
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+
+  @@index([placeId])
+  @@index([ownerId])
+  @@index([category])
 }

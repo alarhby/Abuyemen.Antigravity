@@ -74,6 +74,7 @@ export default function Home() {
               { id: 'ads', title: 'الإعلانات', icon: 'bullhorn', lib: 'MaterialCommunityIcons' },
               { id: 'news', title: 'الأخبار', icon: 'newspaper-variant', lib: 'MaterialCommunityIcons' },
               { id: 'mueaqib', title: 'معقب', icon: 'gavel', lib: 'MaterialCommunityIcons' },
+              { id: 'places', title: 'الأماكن', icon: 'map-marker-radius', lib: 'MaterialCommunityIcons' },
               { id: 'shein', title: 'شي إن', icon: 'shopping', lib: 'MaterialCommunityIcons' },
               { id: 'support', title: 'التعليم', icon: 'school', lib: 'MaterialCommunityIcons', disabled: true },
               { id: 'transport', title: 'الشحن', icon: 'truck-delivery', lib: 'MaterialCommunityIcons',disabled: true },
@@ -94,6 +95,7 @@ export default function Home() {
                   else if (service.id === 'news') router.push('/news');
                   else if (service.id === 'transport') router.push('/rafeeq');
                   else if (service.id === 'mueaqib') router.push('/mueaqib');
+                  else if (service.id === 'places') router.push('/place');
 
                 }}
               >

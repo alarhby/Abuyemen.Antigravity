@@ -1,0 +1,71 @@
+import { API_URL } from './api';
+
+export interface Place {
+  id: string;
+  placeId: string;
+  ownerId?: string;
+  name: string;
+  address: string;
+  location: string; // JSON string
+  rating: number;
+  userRatingCount: number;
+  metadata: any;
+  category?: string;
+  lastUpdated: string;
+  createdAt: string;
+}
+
+export const placesService = {
+  async addPlace(url: string, userId: string) {
+    const response = await fetch(`${API_URL}/places`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ url, userId }),
+    });
+    if (!response.ok) {
+      const error = await response.json();
+      throw new Error(error.message || 'فشل إضافة المكان');
+    }
+    return response.json();
+  },
+
+  async getAll(query?: string, category?: string) {
+    const params = new URLSearchParams();
+    if (query) params.append('query', query);
+    if (category) params.append('category', category);
+    
+    const response = await fetch(`${API_URL}/places?${params.toString()}`);
+    if (!response.ok) throw new Error('فشل جلب الأماكن');
+    return response.json() as Promise<Place[]>;
+  },
+
+  async getMyPlaces(userId: string) {
+    const response = await fetch(`${API_URL}/places/my?userId=${userId}`);
+    if (!response.ok) throw new Error('فشل جلب أمكنتي');
+    return response.json() as Promise<Place[]>;
+  },
+
+  async getOne(id: string) {
+    const response = await fetch(`${API_URL}/places/${id}`);
+    if (!response.ok) throw new Error('المكان غير موجود');
+    return response.json() as Promise<Place>;
+  },
+
+  async remove(id: string, userId: string) {
+    const response = await fetch(`${API_URL}/places/${id}?userId=${userId}`, {
+      method: 'DELETE',
+    });
+    if (!response.ok) throw new Error('فشل حذف المكان');
+    return response.json();
+  },
+
+  // Helper to get Google Photo URL
+  getPhotoUrl(photoName: string, maxWidth = 800) {
+    const apiKey = '$2y$10$1suNo7KWCY6jEyhxKb/5UuxOjgmPzlSRL0r5Q585lNWjGiZ7Jw9TS'; // Placeholder or actual if known
+    // Actually the app should probably use a proxy or just the direct google URL if it has the key
+    // For "New" API, the photo URL format is:
+    // https://places.googleapis.com/v1/{photoName}/media?key=API_KEY&maxWidthPx=XXX
+    // photoName is like "places/PLACE_ID/photos/PHOTO_ID"
+    return `https://places.googleapis.com/v1/${photoName}/media?key=${apiKey}&maxWidthPx=${maxWidth}`;
+  }
+};

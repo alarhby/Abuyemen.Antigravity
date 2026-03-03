@@ -23,6 +23,7 @@ import { PromotionsModule } from './promotions/promotions.module';
 import { PostsModule } from './posts/posts.module';
 import { WebhooksModule } from './webhooks/webhooks.module';
 import { RafeeqModule } from './rafeeq/rafeeq.module';
+import { PlacesModule } from './modules/places/places.module';
 
 @Module({
   imports: [
@@ -48,6 +49,7 @@ import { RafeeqModule } from './rafeeq/rafeeq.module';
     PostsModule,
     WebhooksModule,
     RafeeqModule,
+    PlacesModule,
   ],
   controllers: [AppController],
   providers: [AppService],
