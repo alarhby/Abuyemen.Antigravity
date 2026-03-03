@@ -7,8 +7,10 @@ import {
   Query,
   Delete,
   Patch,
+  Res,
 } from '@nestjs/common';
 import { PlacesService } from './places.service';
+import type { Response } from 'express';
 
 @Controller('places')
 export class PlacesController {
@@ -22,6 +24,21 @@ export class PlacesController {
   @Get('categories')
   async getCategories() {
     return this.placesService.getCategories();
+  }
+
+  @Get('photo')
+  getPhoto(
+    @Query('name') photoName: string,
+    @Query('maxWidth') maxWidth: string,
+    @Res() res: Response,
+  ) {
+    const apiKey = process.env.GOOGLE_PLACES_API_KEY;
+    if (!apiKey || !photoName) {
+      return res.status(400).json({ message: 'Missing photo name or API key' });
+    }
+    const width = parseInt(maxWidth) || 800;
+    const googleUrl = `https://places.googleapis.com/v1/${photoName}/media?key=${apiKey}&maxWidthPx=${width}`;
+    return res.redirect(googleUrl);
   }
 
   @Get()

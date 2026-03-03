@@ -13,7 +13,72 @@ export class PlacesService {
   private readonly googleApiKey = process.env.GOOGLE_PLACES_API_KEY;
   private readonly googleBaseUrl = 'https://places.googleapis.com/v1';
 
+  // Google Place types are always in English — translate to Arabic for display
+  private readonly categoryTranslations: Record<string, string> = {
+    restaurant: 'مطعم',
+    cafe: 'مقهى',
+    bakery: 'مخبز',
+    hotel: 'فندق',
+    hospital: 'مستشفى',
+    pharmacy: 'صيدلية',
+    school: 'مدرسة',
+    university: 'جامعة',
+    mosque: 'مسجد',
+    church: 'كنيسة',
+    bank: 'بنك',
+    atm: 'صراف آلي',
+    gas_station: 'محطة وقود',
+    grocery_store: 'بقالة',
+    supermarket: 'سوبرماركت',
+    shopping_mall: 'مركز تسوق',
+    clothing_store: 'محل ملابس',
+    electronics_store: 'محل إلكترونيات',
+    furniture_store: 'محل أثاث',
+    hardware_store: 'محل أدوات',
+    jewelry_store: 'محل مجوهرات',
+    shoe_store: 'محل أحذية',
+    book_store: 'مكتبة',
+    beauty_salon: 'صالون تجميل',
+    hair_care: 'صالون حلاقة',
+    spa: 'منتجع صحي',
+    gym: 'نادي رياضي',
+    park: 'حديقة',
+    zoo: 'حديقة حيوانات',
+    museum: 'متحف',
+    library: 'مكتبة عامة',
+    movie_theater: 'سينما',
+    stadium: 'ملعب',
+    car_dealer: 'معرض سيارات',
+    car_repair: 'ورشة سيارات',
+    car_wash: 'مغسلة سيارات',
+    parking: 'موقف سيارات',
+    dentist: 'طبيب أسنان',
+    doctor: 'طبيب',
+    veterinary_care: 'عيادة بيطرية',
+    laundry: 'مغسلة ملابس',
+    lodging: 'سكن',
+    meal_delivery: 'توصيل طعام',
+    meal_takeaway: 'وجبات سريعة',
+    night_club: 'نادي ليلي',
+    post_office: 'مكتب بريد',
+    real_estate_agency: 'مكتب عقارات',
+    travel_agency: 'وكالة سفر',
+    insurance_agency: 'شركة تأمين',
+    lawyer: 'محامي',
+    accounting: 'محاسب',
+    point_of_interest: 'معلم',
+    establishment: 'منشأة',
+    store: 'متجر',
+    food: 'مطعم',
+    health: 'صحة',
+    finance: 'مالية',
+  };
+
   constructor(private prisma: PrismaService) {}
+
+  private translateCategory(type: string): string {
+    return this.categoryTranslations[type] || type;
+  }
 
   async addPlaceByUrl(url: string, ownerId: string) {
     if (!this.googleApiKey) {
@@ -49,7 +114,7 @@ export class PlacesService {
     try {
       const searchResponse = await axios.post(
         `${this.googleBaseUrl}/places:searchText`,
-        { textQuery: searchQuery },
+        { textQuery: searchQuery, languageCode: 'ar' },
         {
           headers: {
             'Content-Type': 'application/json',
@@ -124,6 +189,9 @@ export class PlacesService {
             'X-Goog-FieldMask':
               'id,displayName,formattedAddress,rating,userRatingCount,photos,reviews,location,currentOpeningHours,types',
           },
+          params: {
+            languageCode: 'ar',
+          },
         },
       );
 
@@ -139,11 +207,12 @@ export class PlacesService {
         reviews: data.reviews || [],
         photos: processedPhotos,
         openingHours: data.currentOpeningHours,
-        types: data.types || [],
+        types: (data.types || []).map((t: string) => this.translateCategory(t)),
       };
 
-      const name = data.displayName?.text || 'Unknown Place';
-      const address = data.formattedAddress || 'No address provided';
+      const name = data.displayName?.text || 'مكان غير معروف';
+      const address = data.formattedAddress || 'لا يوجد عنوان';
+      const category = this.translateCategory(data.types?.[0] || 'Business');
 
       return await this.prisma.businessCatalog.upsert({
         where: { placeId },
@@ -155,7 +224,7 @@ export class PlacesService {
           userRatingCount: data.userRatingCount || 0,
           metadata: metadata as any,
           lastUpdated: new Date(),
-          category: data.types?.[0] || 'Business',
+          category,
         },
         create: {
           placeId,
@@ -166,7 +235,7 @@ export class PlacesService {
           rating: data.rating || 0,
           userRatingCount: data.userRatingCount || 0,
           metadata: metadata as any,
-          category: data.types?.[0] || 'Business',
+          category,
         },
       });
     } catch (error: any) {
@@ -349,4 +418,3 @@ export class PlacesService {
     return this.prisma.businessCatalog.delete({ where: { id } });
   }
 }
-

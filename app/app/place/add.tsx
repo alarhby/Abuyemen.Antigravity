@@ -21,9 +21,11 @@ export default function AddPlaceScreen() {
   const router = useRouter();
   const [url, setUrl] = useState('');
   const [loading, setLoading] = useState(false);
+  const [success, setSuccess] = useState(false);
+  const [addedPlaceName, setAddedPlaceName] = useState('');
 
   const handleAdd = async () => {
-    if (!url || !url.includes('google.com/maps') && !url.includes('maps.app.goo.gl')) {
+    if (!url || (!url.includes('google.com/maps') && !url.includes('maps.app.goo.gl'))) {
       Alert.alert('خطأ', 'يرجى إدخال رابط خرائط جوجل صحيح');
       return;
     }
@@ -36,10 +38,22 @@ export default function AddPlaceScreen() {
         return;
       }
 
-      await placesService.addPlace(url, user.id);
-      Alert.alert('نجح', 'تم إضافة المكان بنجاح وسيتم مراجعته', [
-        { text: 'حسناً', onPress: () => router.back() }
-      ]);
+      const result = await placesService.addPlace(url, user.id);
+      const placeName = result?.name || 'النشاط التجاري';
+      setAddedPlaceName(placeName);
+      setSuccess(true);
+
+      // Show alert for native platforms
+      if (Platform.OS !== 'web') {
+        Alert.alert('✅ تم بنجاح', `تم إضافة "${placeName}" إلى الدليل بنجاح!`, [
+          { text: 'عرض الدليل', onPress: () => router.replace('/place') }
+        ]);
+      }
+
+      // Auto-redirect after 2.5 seconds (works on all platforms including web)
+      setTimeout(() => {
+        router.replace('/place');
+      }, 2500);
     } catch (error: any) {
       console.error('Add place error:', error);
       Alert.alert('خطأ', error.message || 'فشل إضافة المكان');
@@ -47,6 +61,43 @@ export default function AddPlaceScreen() {
       setLoading(false);
     }
   };
+
+  // Success overlay
+  if (success) {
+    return (
+      <View style={styles.container}>
+        <StatusBar style="dark" />
+        <Stack.Screen 
+          options={{ 
+            title: 'إضافة نشاط تجاري',
+            headerTitleAlign: 'center',
+            headerStyle: { backgroundColor: '#fff' },
+            headerShadowVisible: false,
+            headerLeft: () => null,
+          }} 
+        />
+        <View style={styles.successContainer}>
+          <View style={styles.successIconCircle}>
+            <Ionicons name="checkmark-circle" size={80} color="#10B981" />
+          </View>
+          <Text style={styles.successTitle}>تم بنجاح! 🎉</Text>
+          <Text style={styles.successMessage}>
+            تم إضافة "{addedPlaceName}" إلى الدليل بنجاح
+          </Text>
+          <Text style={styles.successSubtext}>
+            جاري التحويل إلى صفحة الدليل...
+          </Text>
+          <TouchableOpacity 
+            style={styles.successButton} 
+            onPress={() => router.replace('/place')}
+          >
+            <Text style={styles.successButtonText}>عرض الدليل الآن</Text>
+            <Ionicons name="arrow-back" size={20} color="#fff" style={{ marginRight: 8 }} />
+          </TouchableOpacity>
+        </View>
+      </View>
+    );
+  }
 
   return (
     <View style={styles.container}>
@@ -104,7 +155,10 @@ export default function AddPlaceScreen() {
             disabled={loading}
           >
             {loading ? (
-              <ActivityIndicator color="#fff" />
+              <View style={styles.loadingRow}>
+                <ActivityIndicator color="#fff" />
+                <Text style={styles.loadingText}>جاري جلب البيانات من جوجل...</Text>
+              </View>
             ) : (
               <Text style={styles.buttonText}>تأكيد وإضافة</Text>
             )}
@@ -210,12 +264,22 @@ const styles = StyleSheet.create({
     elevation: 3,
   },
   buttonDisabled: {
-    opacity: 0.6,
+    opacity: 0.7,
   },
   buttonText: {
     color: '#fff',
     fontSize: 18,
     fontWeight: '700',
+  },
+  loadingRow: {
+    flexDirection: 'row-reverse',
+    alignItems: 'center',
+    gap: 10,
+  },
+  loadingText: {
+    color: '#fff',
+    fontSize: 15,
+    fontWeight: '600',
   },
   infoCard: {
     flexDirection: 'row-reverse',
@@ -233,5 +297,59 @@ const styles = StyleSheet.create({
     color: '#065F46',
     lineHeight: 20,
     textAlign: 'right',
+  },
+  // Success state styles
+  successContainer: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+    padding: 32,
+  },
+  successIconCircle: {
+    width: 120,
+    height: 120,
+    borderRadius: 60,
+    backgroundColor: '#F0FDF4',
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginBottom: 24,
+  },
+  successTitle: {
+    fontSize: 26,
+    fontWeight: '800',
+    color: '#065F46',
+    textAlign: 'center',
+    marginBottom: 12,
+  },
+  successMessage: {
+    fontSize: 17,
+    color: '#374151',
+    textAlign: 'center',
+    lineHeight: 26,
+    marginBottom: 8,
+  },
+  successSubtext: {
+    fontSize: 14,
+    color: '#9CA3AF',
+    textAlign: 'center',
+    marginBottom: 32,
+  },
+  successButton: {
+    flexDirection: 'row-reverse',
+    backgroundColor: '#10B981',
+    paddingHorizontal: 32,
+    paddingVertical: 14,
+    borderRadius: 12,
+    alignItems: 'center',
+    shadowColor: '#10B981',
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.2,
+    shadowRadius: 8,
+    elevation: 3,
+  },
+  successButtonText: {
+    color: '#fff',
+    fontSize: 17,
+    fontWeight: '700',
   },
 });

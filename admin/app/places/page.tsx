@@ -160,6 +160,7 @@ export default function PlacesAdminPage() {
     try {
       await apiService.deletePlace(id);
       toast.success("تم حذف المكان بنجاح");
+      apiService.clearCache('places');
       fetchPlaces();
       fetchStats();
     } catch (e) {
@@ -172,6 +173,7 @@ export default function PlacesAdminPage() {
     try {
       await apiService.refreshPlace(id);
       toast.success("تم تحديث بيانات المكان من Google Maps");
+      apiService.clearCache('places');
       fetchPlaces();
     } catch (e) {
       toast.error("فشل تحديث بيانات المكان");
@@ -186,6 +188,7 @@ export default function PlacesAdminPage() {
       await apiService.updatePlace(editPlace.id, editForm);
       toast.success("تم تحديث بيانات المكان");
       setEditPlace(null);
+      apiService.clearCache('places');
       fetchPlaces();
     } catch (e) {
       toast.error("فشل تحديث البيانات");
@@ -218,6 +221,7 @@ export default function PlacesAdminPage() {
       const result = await apiService.addPlaceAdmin(addUrl);
       setAddSuccess(`تم إضافة "${result.name}" بنجاح!`);
       setAddUrl("");
+      apiService.clearCache('places');
       fetchPlaces();
       fetchStats();
       // Close after a short delay so user sees success

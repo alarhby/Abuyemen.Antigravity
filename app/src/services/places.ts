@@ -65,13 +65,9 @@ export const placesService = {
     return response.json();
   },
 
-  // Helper to get Google Photo URL
+  // Helper to get Google Photo URL via backend proxy
   getPhotoUrl(photoName: string, maxWidth = 800) {
-    const apiKey = '$2y$10$1suNo7KWCY6jEyhxKb/5UuxOjgmPzlSRL0r5Q585lNWjGiZ7Jw9TS'; // Placeholder or actual if known
-    // Actually the app should probably use a proxy or just the direct google URL if it has the key
-    // For "New" API, the photo URL format is:
-    // https://places.googleapis.com/v1/{photoName}/media?key=API_KEY&maxWidthPx=XXX
-    // photoName is like "places/PLACE_ID/photos/PHOTO_ID"
-    return `https://places.googleapis.com/v1/${photoName}/media?key=${apiKey}&maxWidthPx=${maxWidth}`;
+    // Route through the backend proxy to keep API key secure
+    return `${API_URL}/places/photo?name=${encodeURIComponent(photoName)}&maxWidth=${maxWidth}`;
   }
 };
