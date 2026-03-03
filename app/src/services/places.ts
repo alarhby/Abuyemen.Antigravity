@@ -39,6 +39,12 @@ export const placesService = {
     return response.json() as Promise<Place[]>;
   },
 
+  async getCategories() {
+    const response = await fetch(`${API_URL}/places/categories`);
+    if (!response.ok) throw new Error('فشل جلب التصنيفات');
+    return response.json() as Promise<string[]>;
+  },
+
   async getMyPlaces(userId: string) {
     const response = await fetch(`${API_URL}/places/my?userId=${userId}`);
     if (!response.ok) throw new Error('فشل جلب أمكنتي');

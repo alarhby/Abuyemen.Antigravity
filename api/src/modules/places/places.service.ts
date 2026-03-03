@@ -195,4 +195,13 @@ export class PlacesService {
       orderBy: { createdAt: 'desc' },
     });
   }
+
+  async getCategories() {
+    const categories = await this.prisma.businessCatalog.findMany({
+      select: { category: true },
+      distinct: ['category'],
+      where: { category: { not: null } },
+    });
+    return categories.map((c) => c.category);
+  }
 }

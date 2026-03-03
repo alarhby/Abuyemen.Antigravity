@@ -10,6 +10,11 @@ export class PlacesController {
     return this.placesService.addPlaceByUrl(url, userId);
   }
 
+  @Get('categories')
+  async getCategories() {
+    return this.placesService.getCategories();
+  }
+
   @Get()
   async findAll(
     @Query('query') query?: string,

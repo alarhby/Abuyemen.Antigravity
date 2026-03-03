@@ -6,184 +6,25 @@ import {
   TextInput, 
   TouchableOpacity, 
   FlatList, 
-  Image, 
+  Image,
   ActivityIndicator,
   Platform,
-  Dimensions
+  Dimensions,
+  ScrollView
 } from 'react-native';
 import { useRouter, Stack } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { placesService, Place } from '../../src/services/places';
 import { StatusBar } from 'expo-status-bar';
 import { BottomNav } from '../../components/mycomponent/BottomNav';
+import { SearchAndFilter } from '../../components/mycomponent/SearchAndFilter';
 
 const { width } = Dimensions.get('window');
-
-const CATEGORIES = [
-  { id: 'restaurant', name: 'مطاعم', icon: 'restaurant-outline' },
-  { id: 'cafe', name: 'كافيهات', icon: 'cafe-outline' },
-  { id: 'grocery', name: 'تموينات', icon: 'cart-outline' },
-  { id: 'clothing_store', name: 'ملابس', icon: 'shirt-outline' },
-  { id: 'bakery', name: 'مخابز', icon: 'pizza-outline' },
-  { id: 'hotel', name: 'فنادق', icon: 'bed-outline' },
-];
-
-export default function PlacesScreen() {
-  const router = useRouter();
-  const [places, setPlaces] = useState<Place[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [search, setSearch] = useState('');
-  const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
-
-  useEffect(() => {
-    loadPlaces();
-  }, [selectedCategory]);
-
-  const loadPlaces = async () => {
-    setLoading(true);
-    try {
-      const data = await placesService.getAll(search, selectedCategory || undefined);
-      setPlaces(data);
-    } catch (error) {
-      console.error('Load places error:', error);
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  const renderPlaceItem = ({ item }: { item: Place }) => {
-    const photo = item.metadata?.photos?.[0]?.name;
-    const photoUrl = photo 
-      ? placesService.getPhotoUrl(photo, 400) 
-      : 'https://via.placeholder.com/400x300?text=No+Image';
-
-    return (
-      <TouchableOpacity 
-        style={styles.placeCard}
-        onPress={() => router.push(`/place/${item.id}`)}
-      >
-        <Image source={{ uri: photoUrl }} style={styles.placeImage} />
-        <View style={styles.placeInfo}>
-          <Text style={styles.placeName}>{item.name}</Text>
-          <Text style={styles.placeAddress} numberOfLines={1}>{item.address}</Text>
-          <View style={styles.ratingRow}>
-            <Ionicons name="star" size={16} color="#FBBF24" />
-            <Text style={styles.ratingText}>{item.rating || 0}</Text>
-            <Text style={styles.ratingCount}>({item.userRatingCount || 0})</Text>
-            <View style={styles.dot} />
-            <Text style={styles.categoryBadge}>{item.category || 'عام'}</Text>
-          </View>
-        </View>
-      </TouchableOpacity>
-    );
-  };
-
-  return (
-    <View style={styles.container}>
-      <StatusBar style="dark" />
-      <Stack.Screen options={{ headerShown: false }} />
-      
-      {/* Header */}
-      <View style={styles.header}>
-        <View style={styles.headerTop}>
-          <Text style={styles.headerTitle}>دليل الأماكن</Text>
-          <TouchableOpacity 
-            style={styles.addButton}
-            onPress={() => router.push('/place/add')}
-          >
-            <Ionicons name="add-circle" size={24} color="#10B981" />
-            <Text style={styles.addButtonText}>أضف نشاطك</Text>
-          </TouchableOpacity>
-        </View>
-
-        {/* Search Bar */}
-        <View style={styles.searchContainer}>
-          <Ionicons name="search-outline" size={20} color="#9CA3AF" />
-          <TextInput
-            style={styles.searchInput}
-            placeholder="ابحث عن مطعم، محل، أو معلم..."
-            value={search}
-            onChangeText={setSearch}
-            onSubmitEditing={loadPlaces}
-            textAlign="right"
-          />
-          {search ? (
-            <TouchableOpacity onPress={() => { setSearch(''); loadPlaces(); }}>
-              <Ionicons name="close-circle" size={18} color="#9CA3AF" />
-            </TouchableOpacity>
-          ) : null}
-        </View>
-
-        {/* Categories */}
-        <ScrollView 
-          horizontal 
-          showsHorizontalScrollIndicator={false}
-          style={styles.categoriesList}
-          contentContainerStyle={styles.categoriesContent}
-        >
-          {CATEGORIES.map(cat => (
-            <TouchableOpacity 
-              key={cat.id}
-              style={[
-                styles.categoryItem,
-                selectedCategory === cat.id && styles.categoryItemActive
-              ]}
-              onPress={() => setSelectedCategory(selectedCategory === cat.id ? null : cat.id)}
-            >
-              <Ionicons 
-                name={cat.icon as any} 
-                size={20} 
-                color={selectedCategory === cat.id ? '#fff' : '#4B5563'} 
-              />
-              <Text style={[
-                styles.categoryText,
-                selectedCategory === cat.id && styles.categoryTextActive
-              ]}>{cat.name}</Text>
-            </TouchableOpacity>
-          ))}
-        </ScrollView>
-      </View>
-
-      {/* Content */}
-      {loading ? (
-        <View style={styles.centerContainer}>
-          <ActivityIndicator size="large" color="#10B981" />
-        </View>
-      ) : places.length === 0 ? (
-        <View style={styles.centerContainer}>
-          <Ionicons name="location-outline" size={64} color="#D1D5DB" />
-          <Text style={styles.emptyText}>لا توجد أماكن مطابقة لبحثك</Text>
-          <TouchableOpacity style={styles.retryButton} onPress={loadPlaces}>
-            <Text style={styles.retryText}>إعادة المحاولة</Text>
-          </TouchableOpacity>
-        </View>
-      ) : (
-        <FlatList
-          data={places}
-          renderItem={renderPlaceItem}
-          keyExtractor={item => item.id}
-          contentContainerStyle={styles.listContent}
-          showsVerticalScrollIndicator={false}
-        />
-      )}
-
-      <BottomNav />
-    </View>
-  );
-}
-
-import { ScrollView } from 'react-native';
 
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#F9FAFB',
-  },
-  header: {
-    paddingTop: 60,
     backgroundColor: '#fff',
-    borderBottomWidth: 1,
-    borderBottomColor: '#E5E7EB',
   },
   headerTop: {
     flexDirection: 'row-reverse',
@@ -213,50 +54,54 @@ const styles = StyleSheet.create({
     fontWeight: '700',
     fontSize: 13,
   },
-  searchContainer: {
-    flexDirection: 'row-reverse',
-    alignItems: 'center',
-    backgroundColor: '#F3F4F6',
-    marginHorizontal: 20,
-    paddingHorizontal: 16,
-    borderRadius: 12,
-    height: 50,
-  },
-  searchInput: {
-    flex: 1,
-    fontSize: 15,
-    color: '#1F2937',
-    marginRight: 10,
-  },
-  categoriesList: {
-    marginTop: 16,
+  
+  filterSection: { marginBottom: 24 },
+  filterLabel: {
+    fontSize: 16,
+    fontWeight: 'bold',
+    color: '#374151',
     marginBottom: 12,
+    textAlign: 'right',
   },
-  categoriesContent: {
-    paddingHorizontal: 20,
+  filterGrid: {
     flexDirection: 'row-reverse',
+    flexWrap: 'wrap',
+    gap: 8,
   },
-  categoryItem: {
-    flexDirection: 'row-reverse',
-    alignItems: 'center',
-    backgroundColor: '#F3F4F6',
+  filterGridItem: {
     paddingHorizontal: 16,
-    paddingVertical: 10,
-    borderRadius: 25,
-    marginLeft: 10,
+    paddingVertical: 8,
+    borderRadius: 12,
+    backgroundColor: '#F3F4F6',
+    borderWidth: 1,
+    borderColor: '#E5E7EB',
   },
-  categoryItemActive: {
-    backgroundColor: '#10B981',
+  activeFilterGridItem: {
+    backgroundColor: '#DCFCE7',
+    borderColor: '#10B981',
   },
-  categoryText: {
-    marginRight: 8,
+  filterGridText: {
     fontSize: 14,
-    fontWeight: '600',
     color: '#4B5563',
   },
-  categoryTextActive: {
-    color: '#fff',
+  activeFilterGridText: {
+    color: '#059669',
+    fontWeight: 'bold',
   },
+
+  categoriesContainer: { paddingVertical: 12, backgroundColor: '#fff' },
+  categoriesScroll: { paddingHorizontal: 16, flexDirection: 'row-reverse' },
+  categoryTab: {
+    paddingHorizontal: 16,
+    paddingVertical: 8,
+    borderRadius: 20,
+    backgroundColor: '#F3F4F6',
+    marginLeft: 8,
+  },
+  activeCategoryTab: { backgroundColor: '#10B981' },
+  categoryTabText: { fontSize: 13, color: '#6B7280', fontWeight: '500' },
+  activeCategoryTabText: { color: '#fff' },
+
   listContent: {
     padding: 20,
     paddingBottom: 100,
@@ -347,3 +192,210 @@ const styles = StyleSheet.create({
     fontWeight: '700',
   },
 });
+
+export default function PlacesScreen() {
+  const router = useRouter();
+  const [places, setPlaces] = useState<Place[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [search, setSearch] = useState('');
+  const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
+  const [categories, setCategories] = useState<string[]>([]);
+  const [filterVisible, setFilterVisible] = useState(false);
+  const [tempCategory, setTempCategory] = useState<string | null>(null);
+
+  useEffect(() => {
+    loadCategories();
+  }, []);
+
+  useEffect(() => {
+    loadPlaces();
+  }, [selectedCategory]);
+
+  const loadCategories = async () => {
+    try {
+      const data = await placesService.getCategories();
+      setCategories(data);
+    } catch (error) {
+      console.error('Load categories error:', error);
+    }
+  };
+
+  const loadPlaces = async () => {
+    setLoading(true);
+    try {
+      const data = await placesService.getAll(search, selectedCategory || undefined);
+      setPlaces(data);
+    } catch (error) {
+      console.error('Load places error:', error);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleApplyFilters = () => {
+    setSelectedCategory(tempCategory);
+    setFilterVisible(false);
+  };
+
+  const handleResetFilters = () => {
+    setTempCategory(null);
+  };
+
+  const renderPlaceItem = ({ item }: { item: Place }) => {
+    const photo = item.metadata?.photos?.[0]?.name;
+    const photoUrl = photo 
+      ? placesService.getPhotoUrl(photo, 400) 
+      : 'https://via.placeholder.com/400x300?text=No+Image';
+
+    return (
+      <TouchableOpacity 
+        style={styles.placeCard}
+        onPress={() => router.push(`/place/${item.id}`)}
+      >
+        <Image source={{ uri: photoUrl }} style={styles.placeImage} />
+        <View style={styles.placeInfo}>
+          <Text style={styles.placeName}>{item.name}</Text>
+          <Text style={styles.placeAddress} numberOfLines={1}>{item.address}</Text>
+          <View style={styles.ratingRow}>
+            <Ionicons name="star" size={16} color="#FBBF24" />
+            <Text style={styles.ratingText}>{item.rating || 0}</Text>
+            <Text style={styles.ratingCount}>({item.userRatingCount || 0})</Text>
+            <View style={styles.dot} />
+            <Text style={styles.categoryBadge}>{item.category || 'عام'}</Text>
+          </View>
+        </View>
+      </TouchableOpacity>
+    );
+  };
+
+  const translateCategory = (cat: string) => {
+    const map: Record<string, string> = {
+      'restaurant': 'مطاعم',
+      'cafe': 'كافيهات',
+      'hotel': 'فنادق',
+      'bakery': 'مخابز',
+      'grocery_store': 'تموينات',
+      'shopping_mall': 'مراكز تسوق',
+      'hospital': 'مستشفيات',
+      'pharmacy': 'صيدليات',
+    };
+    return map[cat] || cat;
+  };
+
+  return (
+    <View style={styles.container}>
+      <StatusBar style="dark" />
+      <Stack.Screen options={{ headerShown: false }} />
+      <View style={{ height: 40 }} />
+      
+      {/* Header */}
+      <View style={styles.headerTop}>
+        <Text style={styles.headerTitle}>دليل الأماكن</Text>
+        <TouchableOpacity 
+          style={styles.addButton}
+          onPress={() => router.push('/place/add')}
+        >
+          <Ionicons name="add-circle" size={24} color="#10B981" />
+          <Text style={styles.addButtonText}>أضف نشاطك</Text>
+        </TouchableOpacity>
+      </View>
+
+      {/* Search and Filters */}
+      <SearchAndFilter
+        searchQuery={search}
+        onSearchChange={setSearch}
+        onSearchSubmit={loadPlaces}
+        placeholder="ابحث عن مطعم، محل، أو معلم..."
+        filterVisible={filterVisible}
+        setFilterVisible={setFilterVisible}
+        onReset={handleResetFilters}
+        onApply={handleApplyFilters}
+      >
+        <View style={styles.filterSection}>
+          <Text style={styles.filterLabel}>التصنيفات المتاحة</Text>
+          <View style={styles.filterGrid}>
+            <TouchableOpacity 
+              style={[
+                styles.filterGridItem, 
+                tempCategory === null && styles.activeFilterGridItem
+              ]}
+              onPress={() => setTempCategory(null)}
+            >
+              <Text style={[
+                styles.filterGridText, 
+                tempCategory === null && styles.activeFilterGridText
+              ]}>الكل</Text>
+            </TouchableOpacity>
+            {categories.map(cat => (
+              <TouchableOpacity 
+                key={cat} 
+                style={[
+                  styles.filterGridItem, 
+                  tempCategory === cat && styles.activeFilterGridItem
+                ]}
+                onPress={() => setTempCategory(cat)}
+              >
+                <Text style={[
+                  styles.filterGridText, 
+                  tempCategory === cat && styles.activeFilterGridText
+                ]}>
+                  {translateCategory(cat)}
+                </Text>
+              </TouchableOpacity>
+            ))}
+          </View>
+        </View>
+      </SearchAndFilter>
+
+      {/* Categories Horizontal Tabs */}
+      <View style={styles.categoriesContainer}>
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.categoriesScroll}>
+          <TouchableOpacity 
+            style={[styles.categoryTab, selectedCategory === null && styles.activeCategoryTab]}
+            onPress={() => setSelectedCategory(null)}
+          >
+            <Text style={[styles.categoryTabText, selectedCategory === null && styles.activeCategoryTabText]}>الكل</Text>
+          </TouchableOpacity>
+          {categories.map(cat => (
+            <TouchableOpacity 
+              key={cat} 
+              style={[styles.categoryTab, selectedCategory === cat && styles.activeCategoryTab]}
+              onPress={() => setSelectedCategory(cat)}
+            >
+              <Text style={[styles.categoryTabText, selectedCategory === cat && styles.activeCategoryTabText]}>
+                {translateCategory(cat)}
+              </Text>
+            </TouchableOpacity>
+          ))}
+        </ScrollView>
+      </View>
+
+      {/* Content */}
+      {loading ? (
+        <View style={styles.centerContainer}>
+          <ActivityIndicator size="large" color="#10B981" />
+        </View>
+      ) : places.length === 0 ? (
+        <View style={styles.centerContainer}>
+          <Ionicons name="location-outline" size={64} color="#D1D5DB" />
+          <Text style={styles.emptyText}>لا توجد أماكن مطابقة لبحثك</Text>
+          <TouchableOpacity style={styles.retryButton} onPress={loadPlaces}>
+            <Text style={styles.retryText}>إعادة المحاولة</Text>
+          </TouchableOpacity>
+        </View>
+      ) : (
+        <FlatList
+          data={places}
+          renderItem={renderPlaceItem}
+          keyExtractor={item => item.id}
+          contentContainerStyle={styles.listContent}
+          showsVerticalScrollIndicator={false}
+          onRefresh={loadPlaces}
+          refreshing={loading}
+        />
+      )}
+
+      <BottomNav />
+    </View>
+  );
+}
