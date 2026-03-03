@@ -157,6 +157,19 @@ export default function PlaceDetailsScreen() {
             </TouchableOpacity>
           </View>
 
+          {/* AI Summary */}
+          {place.metadata?.aiSummary ? (
+            <View style={styles.section}>
+              <View style={styles.summaryCard}>
+                <View style={styles.summaryHeader}>
+                  <Ionicons name="sparkles" size={18} color="#8B5CF6" />
+                  <Text style={styles.summaryLabel}>ملخص ذكي</Text>
+                </View>
+                <Text style={styles.summaryText}>{place.metadata.aiSummary}</Text>
+              </View>
+            </View>
+          ) : null}
+
           {/* Location Section */}
           <View style={styles.section}>
             <Text style={styles.sectionTitle}>الموقع</Text>
@@ -414,5 +427,29 @@ const styles = StyleSheet.create({
   retryText: {
     color: '#fff',
     fontWeight: '700',
-  }
+  },
+  summaryCard: {
+    backgroundColor: '#F5F3FF',
+    borderRadius: 16,
+    padding: 18,
+    borderWidth: 1,
+    borderColor: '#EDE9FE',
+  },
+  summaryHeader: {
+    flexDirection: 'row-reverse',
+    alignItems: 'center',
+    gap: 8,
+    marginBottom: 10,
+  },
+  summaryLabel: {
+    fontSize: 14,
+    fontWeight: '800',
+    color: '#7C3AED',
+  },
+  summaryText: {
+    fontSize: 14,
+    color: '#4C1D95',
+    lineHeight: 22,
+    textAlign: 'right',
+  },
 });

@@ -668,6 +668,19 @@ export default function PlacesAdminPage() {
                                     </div>
                                   </div>
 
+                                  {/* AI Summary */}
+                                  {selectedPlace.metadata?.aiSummary && (
+                                    <div className="bg-purple-50 dark:bg-purple-900/20 border border-purple-200 dark:border-purple-800 p-4 rounded-xl">
+                                      <div className="flex items-center gap-2 mb-2">
+                                        <Star className="h-4 w-4 text-purple-500" />
+                                        <h4 className="text-sm font-bold text-purple-800 dark:text-purple-300">ملخص ذكي</h4>
+                                      </div>
+                                      <p className="text-sm text-purple-700 dark:text-purple-400 leading-relaxed">
+                                        {selectedPlace.metadata.aiSummary}
+                                      </p>
+                                    </div>
+                                  )}
+
                                   {/* Owner Info */}
                                   {selectedPlace.owner && (
                                     <div className="flex items-center gap-3 bg-blue-50 dark:bg-blue-900/20 p-4 rounded-xl">

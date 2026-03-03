@@ -80,6 +80,67 @@ export class PlacesService {
     return this.categoryTranslations[type] || type;
   }
 
+  /**
+   * Generate a short AI summary about the place using Google Gemini API.
+   * Combines the place description, category, rating, and user reviews.
+   */
+  private async generateAiSummary(
+    name: string,
+    category: string,
+    rating: number,
+    reviewCount: number,
+    reviews: any[],
+    types: string[],
+    address: string,
+  ): Promise<string> {
+    try {
+      if (!this.googleApiKey) return '';
+
+      // Collect review texts (max 5 for context)
+      const reviewTexts = reviews
+        .slice(0, 5)
+        .map((r: any) => r.text?.text || r.originalText?.text || '')
+        .filter((t: string) => t.length > 10)
+        .join('\n- ');
+
+      const typesStr = types.slice(0, 5).join('، ');
+
+      const prompt = `أنت مساعد ذكي متخصص في تلخيص الأماكن والأنشطة التجارية.
+أكتب ملخصاً مختصراً وجذاباً عن هذا المكان باللغة العربية (جملتان إلى 3 جمل فقط).
+لا تذكر التقييم بالأرقام. لا تكتب عنوان. فقط ملخص وصفي.
+
+اسم المكان: ${name}
+التصنيف: ${category}
+الأنواع: ${typesStr}
+الموقع: ${address}
+عدد التقييمات: ${reviewCount}
+${reviewTexts ? `أبرز تعليقات الزوار:
+- ${reviewTexts}` : ''}
+
+الملخص:`;
+
+      const geminiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${this.googleApiKey}`;
+
+      const geminiResponse = await axios.post(geminiUrl, {
+        contents: [{ parts: [{ text: prompt }] }],
+        generationConfig: {
+          maxOutputTokens: 150,
+          temperature: 0.7,
+        },
+      });
+
+      const summary =
+        geminiResponse.data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+      return summary.trim();
+    } catch (error: any) {
+      console.warn(
+        'AI Summary generation failed (non-critical):',
+        error?.response?.data?.error?.message || error.message,
+      );
+      return '';
+    }
+  }
+
   async addPlaceByUrl(url: string, ownerId: string) {
     if (!this.googleApiKey) {
       throw new Error('GOOGLE_PLACES_API_KEY is not configured');
@@ -208,11 +269,24 @@ export class PlacesService {
         photos: processedPhotos,
         openingHours: data.currentOpeningHours,
         types: (data.types || []).map((t: string) => this.translateCategory(t)),
+        aiSummary: '', // will be filled below
       };
 
       const name = data.displayName?.text || 'مكان غير معروف';
       const address = data.formattedAddress || 'لا يوجد عنوان';
       const category = this.translateCategory(data.types?.[0] || 'Business');
+
+      // Generate AI summary (non-blocking, won't fail the whole operation)
+      const aiSummary = await this.generateAiSummary(
+        name,
+        category,
+        data.rating || 0,
+        data.userRatingCount || 0,
+        data.reviews || [],
+        (data.types || []).map((t: string) => this.translateCategory(t)),
+        address,
+      );
+      metadata.aiSummary = aiSummary;
 
       return await this.prisma.businessCatalog.upsert({
         where: { placeId },
@@ -267,6 +341,70 @@ export class PlacesService {
       },
       orderBy: { rating: 'desc' },
     });
+  }
+
+  /**
+   * Find places near user's location using Haversine distance formula.
+   * @param lat User latitude
+   * @param lng User longitude
+   * @param radiusKm Search radius in kilometers (default 5)
+   */
+  async findNearby(lat: number, lng: number, radiusKm = 5) {
+    if (isNaN(lat) || isNaN(lng)) {
+      return [];
+    }
+
+    // Fetch all places that have location data
+    const allPlaces = await this.prisma.businessCatalog.findMany({
+      where: {
+        location: { not: null },
+      },
+    });
+
+    // Calculate distance and filter by radius
+    const placesWithDistance = allPlaces
+      .map((place) => {
+        try {
+          const loc = JSON.parse(place.location || '{}');
+          const placeLat = loc.latitude;
+          const placeLng = loc.longitude;
+          if (!placeLat || !placeLng) return null;
+
+          const distance = this.haversineDistance(lat, lng, placeLat, placeLng);
+          return { ...place, distance: Math.round(distance * 10) / 10 };
+        } catch {
+          return null;
+        }
+      })
+      .filter(
+        (p): p is NonNullable<typeof p> => p !== null && p.distance <= radiusKm,
+      )
+      .sort((a, b) => a.distance - b.distance)
+      .slice(0, 20);
+
+    return placesWithDistance;
+  }
+
+  /**
+   * Haversine formula to calculate distance between two lat/lng points in km.
+   */
+  private haversineDistance(
+    lat1: number,
+    lon1: number,
+    lat2: number,
+    lon2: number,
+  ): number {
+    const R = 6371; // Earth radius in km
+    const dLat = ((lat2 - lat1) * Math.PI) / 180;
+    const dLon = ((lon2 - lon1) * Math.PI) / 180;
+    const a =
+      Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+      Math.cos((lat1 * Math.PI) / 180) *
+        Math.cos((lat2 * Math.PI) / 180) *
+        Math.sin(dLon / 2) *
+        Math.sin(dLon / 2);
+    const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+    return R * c;
   }
 
   async findMyPlaces(userId: string) {

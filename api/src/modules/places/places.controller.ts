@@ -49,6 +49,19 @@ export class PlacesController {
     return this.placesService.findAll(query, category);
   }
 
+  @Get('nearby')
+  async findNearby(
+    @Query('lat') lat: string,
+    @Query('lng') lng: string,
+    @Query('radius') radius?: string,
+  ) {
+    return await this.placesService.findNearby(
+      parseFloat(lat),
+      parseFloat(lng),
+      radius ? parseFloat(radius) : 5,
+    );
+  }
+
   @Get('my')
   async findMyPlaces(@Query('userId') userId: string) {
     return this.placesService.findMyPlaces(userId);

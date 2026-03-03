@@ -14,8 +14,9 @@ import {
 } from 'react-native';
 import { useRouter, Stack } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
-import { placesService, Place } from '../../src/services/places';
+import { placesService, Place, NearbyPlace } from '../../src/services/places';
 import { StatusBar } from 'expo-status-bar';
+import * as Location from 'expo-location';
 import { BottomNav } from '../../components/mycomponent/BottomNav';
 import { SearchAndFilter } from '../../components/mycomponent/SearchAndFilter';
 
@@ -191,6 +192,85 @@ const styles = StyleSheet.create({
     color: '#fff',
     fontWeight: '700',
   },
+  nearbySection: {
+    marginBottom: 16,
+    paddingHorizontal: 20,
+  },
+  nearbySectionHeader: {
+    flexDirection: 'row-reverse',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginBottom: 12,
+  },
+  nearbySectionTitle: {
+    fontSize: 18,
+    fontWeight: '800',
+    color: '#111827',
+    textAlign: 'right',
+  },
+  nearbySubtitle: {
+    fontSize: 12,
+    color: '#9CA3AF',
+  },
+  nearbyCard: {
+    width: 160,
+    marginLeft: 12,
+    borderRadius: 14,
+    backgroundColor: '#fff',
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.08,
+    shadowRadius: 6,
+    elevation: 3,
+    overflow: 'hidden',
+  },
+  nearbyImage: {
+    width: '100%',
+    height: 100,
+    backgroundColor: '#F3F4F6',
+  },
+  nearbyInfo: {
+    padding: 10,
+  },
+  nearbyName: {
+    fontSize: 13,
+    fontWeight: '700',
+    color: '#111827',
+    textAlign: 'right',
+    marginBottom: 4,
+  },
+  nearbyDistanceRow: {
+    flexDirection: 'row-reverse',
+    alignItems: 'center',
+    gap: 4,
+  },
+  nearbyDistanceText: {
+    fontSize: 11,
+    color: '#10B981',
+    fontWeight: '600',
+  },
+  nearbyRatingRow: {
+    flexDirection: 'row-reverse',
+    alignItems: 'center',
+    gap: 3,
+    marginTop: 4,
+  },
+  nearbyRatingText: {
+    fontSize: 12,
+    fontWeight: '700',
+    color: '#374151',
+  },
+  nearbyLoadingContainer: {
+    height: 160,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  locationDeniedText: {
+    fontSize: 12,
+    color: '#9CA3AF',
+    textAlign: 'center',
+    paddingVertical: 8,
+  },
 });
 
 export default function PlacesScreen() {
@@ -202,9 +282,13 @@ export default function PlacesScreen() {
   const [categories, setCategories] = useState<string[]>([]);
   const [filterVisible, setFilterVisible] = useState(false);
   const [tempCategory, setTempCategory] = useState<string | null>(null);
+  const [nearbyPlaces, setNearbyPlaces] = useState<NearbyPlace[]>([]);
+  const [nearbyLoading, setNearbyLoading] = useState(true);
+  const [locationDenied, setLocationDenied] = useState(false);
 
   useEffect(() => {
     loadCategories();
+    loadNearbyPlaces();
   }, []);
 
   useEffect(() => {
@@ -239,6 +323,31 @@ export default function PlacesScreen() {
 
   const handleResetFilters = () => {
     setTempCategory(null);
+  };
+
+  const loadNearbyPlaces = async () => {
+    setNearbyLoading(true);
+    try {
+      const { status } = await Location.requestForegroundPermissionsAsync();
+      if (status !== 'granted') {
+        setLocationDenied(true);
+        setNearbyLoading(false);
+        return;
+      }
+      const loc = await Location.getCurrentPositionAsync({
+        accuracy: Location.Accuracy.Balanced,
+      });
+      const data = await placesService.getNearby(
+        loc.coords.latitude,
+        loc.coords.longitude,
+        10,
+      );
+      setNearbyPlaces(data);
+    } catch (error) {
+      console.error('Load nearby places error:', error);
+    } finally {
+      setNearbyLoading(false);
+    }
   };
 
   const renderPlaceItem = ({ item }: { item: Place }) => {
@@ -369,6 +478,55 @@ export default function PlacesScreen() {
           ))}
         </ScrollView>
       </View>
+
+      {/* Nearby Places Section */}
+      {!locationDenied && (
+        <View style={styles.nearbySection}>
+          <View style={styles.nearbySectionHeader}>
+            <Text style={styles.nearbySectionTitle}>أماكن قريبة منك</Text>
+            <View style={styles.nearbyDistanceRow}>
+              <Ionicons name="navigate-outline" size={14} color="#10B981" />
+              <Text style={styles.nearbySubtitle}>في حدود 10 كم</Text>
+            </View>
+          </View>
+          {nearbyLoading ? (
+            <View style={styles.nearbyLoadingContainer}>
+              <ActivityIndicator size="small" color="#10B981" />
+            </View>
+          ) : nearbyPlaces.length === 0 ? (
+            <Text style={styles.locationDeniedText}>لا توجد أماكن قريبة مسجلة حالياً</Text>
+          ) : (
+            <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ paddingLeft: 12 }}>
+              {nearbyPlaces.map((item) => {
+                const photo = item.metadata?.photos?.[0]?.name;
+                const photoUrl = photo
+                  ? placesService.getPhotoUrl(photo, 400)
+                  : 'https://via.placeholder.com/400x300?text=No+Image';
+                return (
+                  <TouchableOpacity
+                    key={item.id}
+                    style={styles.nearbyCard}
+                    onPress={() => router.push(`/place/${item.id}`)}
+                  >
+                    <Image source={{ uri: photoUrl }} style={styles.nearbyImage} />
+                    <View style={styles.nearbyInfo}>
+                      <Text style={styles.nearbyName} numberOfLines={1}>{item.name}</Text>
+                      <View style={styles.nearbyDistanceRow}>
+                        <Ionicons name="location-outline" size={12} color="#10B981" />
+                        <Text style={styles.nearbyDistanceText}>{item.distance} كم</Text>
+                      </View>
+                      <View style={styles.nearbyRatingRow}>
+                        <Ionicons name="star" size={12} color="#FBBF24" />
+                        <Text style={styles.nearbyRatingText}>{item.rating || 0}</Text>
+                      </View>
+                    </View>
+                  </TouchableOpacity>
+                );
+              })}
+            </ScrollView>
+          )}
+        </View>
+      )}
 
       {/* Content */}
       {loading ? (

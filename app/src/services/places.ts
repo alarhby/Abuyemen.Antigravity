@@ -15,6 +15,10 @@ export interface Place {
   createdAt: string;
 }
 
+export interface NearbyPlace extends Place {
+  distance: number; // km
+}
+
 export const placesService = {
   async addPlace(url: string, userId: string) {
     const response = await fetch(`${API_URL}/places`, {
@@ -69,5 +73,16 @@ export const placesService = {
   getPhotoUrl(photoName: string, maxWidth = 800) {
     // Route through the backend proxy to keep API key secure
     return `${API_URL}/places/photo?name=${encodeURIComponent(photoName)}&maxWidth=${maxWidth}`;
+  },
+
+  async getNearby(lat: number, lng: number, radiusKm = 5) {
+    const params = new URLSearchParams({
+      lat: lat.toString(),
+      lng: lng.toString(),
+      radius: radiusKm.toString(),
+    });
+    const response = await fetch(`${API_URL}/places/nearby?${params.toString()}`);
+    if (!response.ok) throw new Error('فشل جلب الأماكن القريبة');
+    return response.json() as Promise<NearbyPlace[]>;
   }
 };
