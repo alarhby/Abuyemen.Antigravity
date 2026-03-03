@@ -770,6 +770,13 @@ class ApiService {
       method: 'DELETE',
     });
   }
+
+  async addPlaceAdmin(url: string): Promise<any> {
+    return this.fetchApi('/places', {
+      method: 'POST',
+      body: JSON.stringify({ url }),
+    });
+  }
 }
 
 export const apiService = new ApiService();

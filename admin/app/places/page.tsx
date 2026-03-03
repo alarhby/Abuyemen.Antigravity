@@ -47,6 +47,11 @@ import {
   Globe,
   Clock,
   Edit,
+  Plus,
+  Link,
+  Loader2,
+  AlertCircle,
+  CheckCircle2,
 } from "lucide-react";
 
 interface Place {
@@ -110,6 +115,11 @@ export default function PlacesAdminPage() {
   const [editPlace, setEditPlace] = useState<Place | null>(null);
   const [editForm, setEditForm] = useState({ name: "", address: "", category: "" });
   const [refreshingId, setRefreshingId] = useState<string | null>(null);
+  const [addDialogOpen, setAddDialogOpen] = useState(false);
+  const [addUrl, setAddUrl] = useState("");
+  const [addLoading, setAddLoading] = useState(false);
+  const [addError, setAddError] = useState("");
+  const [addSuccess, setAddSuccess] = useState("");
   const [stats, setStats] = useState<PlaceStats>({
     totalPlaces: 0,
     recentPlaces: 0,
@@ -191,6 +201,45 @@ export default function PlacesAdminPage() {
     });
   };
 
+  const handleAddPlace = async () => {
+    if (!addUrl.trim()) {
+      setAddError("الرجاء إدخال رابط خرائط جوجل");
+      return;
+    }
+    if (!addUrl.includes("google") && !addUrl.includes("goo.gl") && !addUrl.includes("maps")) {
+      setAddError("الرجاء إدخال رابط صالح من خرائط جوجل");
+      return;
+    }
+
+    setAddLoading(true);
+    setAddError("");
+    setAddSuccess("");
+    try {
+      const result = await apiService.addPlaceAdmin(addUrl);
+      setAddSuccess(`تم إضافة "${result.name}" بنجاح!`);
+      setAddUrl("");
+      fetchPlaces();
+      fetchStats();
+      // Close after a short delay so user sees success
+      setTimeout(() => {
+        setAddDialogOpen(false);
+        setAddSuccess("");
+        toast.success(`تم إضافة "${result.name}" إلى الدليل`);
+      }, 1500);
+    } catch (e: any) {
+      const msg = e?.message || "";
+      if (msg.includes("already registered") || msg.includes("409") || msg.includes("Conflict")) {
+        setAddError("هذا المكان مضاف مسبقاً في الدليل");
+      } else if (msg.includes("not find") || msg.includes("404")) {
+        setAddError("لم يتم العثور على المكان في خرائط جوجل. تأكد من الرابط");
+      } else {
+        setAddError("فشل إضافة المكان. تأكد من صحة الرابط وحاول مجدداً");
+      }
+    } finally {
+      setAddLoading(false);
+    }
+  };
+
   // Extract unique categories from loaded places
   const uniqueCategories = [
     ...new Set(places.map((p) => p.category).filter(Boolean)),
@@ -228,6 +277,18 @@ export default function PlacesAdminPage() {
         </div>
         <div className="flex gap-3">
           <Button
+            className="bg-emerald-600 hover:bg-emerald-700 text-white"
+            onClick={() => {
+              setAddDialogOpen(true);
+              setAddUrl("");
+              setAddError("");
+              setAddSuccess("");
+            }}
+          >
+            <Plus className="h-4 w-4 ml-2" />
+            إضافة مكان
+          </Button>
+          <Button
             variant="outline"
             onClick={() => {
               fetchPlaces();
@@ -239,6 +300,103 @@ export default function PlacesAdminPage() {
             تحديث
           </Button>
         </div>
+
+        {/* Add Place Dialog */}
+        <Dialog open={addDialogOpen} onOpenChange={(open) => {
+          setAddDialogOpen(open);
+          if (!open) {
+            setAddUrl("");
+            setAddError("");
+            setAddSuccess("");
+          }
+        }}>
+          <DialogContent className="max-w-lg">
+            <DialogTitle className="flex items-center gap-2">
+              <MapPin className="h-5 w-5 text-emerald-500" />
+              إضافة مكان جديد
+            </DialogTitle>
+            <div className="space-y-5 pt-4" dir="rtl">
+              {/* Instructions */}
+              <div className="bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-xl p-4">
+                <h4 className="text-sm font-bold text-blue-800 dark:text-blue-300 mb-2">كيفية إضافة مكان:</h4>
+                <ol className="text-xs text-blue-700 dark:text-blue-400 space-y-1.5 list-decimal list-inside">
+                  <li>افتح <strong>خرائط جوجل</strong> وابحث عن المكان</li>
+                  <li>اضغط على <strong>"مشاركة"</strong> ثم <strong>"نسخ الرابط"</strong></li>
+                  <li>الصق الرابط في الحقل أدناه</li>
+                </ol>
+              </div>
+
+              {/* URL Input */}
+              <div>
+                <label className="text-sm font-medium mb-2 block">رابط خرائط جوجل</label>
+                <div className="relative">
+                  <Link className="absolute right-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                  <Input
+                    value={addUrl}
+                    onChange={(e) => {
+                      setAddUrl(e.target.value);
+                      setAddError("");
+                    }}
+                    placeholder="https://maps.app.goo.gl/... أو https://www.google.com/maps/place/..."
+                    className="pr-10 text-left"
+                    dir="ltr"
+                    disabled={addLoading}
+                    onKeyDown={(e) => {
+                      if (e.key === "Enter" && !addLoading) handleAddPlace();
+                    }}
+                  />
+                </div>
+              </div>
+
+              {/* Error Message */}
+              {addError && (
+                <div className="flex items-center gap-2 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 text-red-700 dark:text-red-400 rounded-lg px-4 py-3">
+                  <AlertCircle className="h-4 w-4 flex-shrink-0" />
+                  <p className="text-sm">{addError}</p>
+                </div>
+              )}
+
+              {/* Success Message */}
+              {addSuccess && (
+                <div className="flex items-center gap-2 bg-emerald-50 dark:bg-emerald-900/20 border border-emerald-200 dark:border-emerald-800 text-emerald-700 dark:text-emerald-400 rounded-lg px-4 py-3">
+                  <CheckCircle2 className="h-4 w-4 flex-shrink-0" />
+                  <p className="text-sm font-medium">{addSuccess}</p>
+                </div>
+              )}
+
+              {/* Actions */}
+              <div className="flex gap-3 pt-1">
+                <Button
+                  onClick={handleAddPlace}
+                  disabled={addLoading || !addUrl.trim() || !!addSuccess}
+                  className="flex-1 bg-emerald-600 hover:bg-emerald-700"
+                >
+                  {addLoading ? (
+                    <>
+                      <Loader2 className="h-4 w-4 ml-2 animate-spin" />
+                      جاري البحث والإضافة...
+                    </>
+                  ) : (
+                    <>
+                      <Plus className="h-4 w-4 ml-2" />
+                      إضافة المكان
+                    </>
+                  )}
+                </Button>
+                <DialogClose asChild>
+                  <Button variant="outline" className="flex-1" disabled={addLoading}>
+                    إلغاء
+                  </Button>
+                </DialogClose>
+              </div>
+
+              {/* Note */}
+              <p className="text-[11px] text-muted-foreground text-center">
+                سيتم جلب بيانات المكان تلقائياً من Google Places API (الاسم، العنوان، التقييم، الصور، ساعات العمل)
+              </p>
+            </div>
+          </DialogContent>
+        </Dialog>
       </div>
 
       {/* Stats Cards */}
