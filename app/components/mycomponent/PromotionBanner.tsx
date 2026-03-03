@@ -137,7 +137,7 @@ const styles = StyleSheet.create({
     shadowOpacity: 0.1,
     shadowRadius: 8,
     elevation: 3,
-    direction: 'rtl',
+    // writingDirection removed
   },
   bannerImage: {
     width: '100%',

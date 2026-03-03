@@ -21,7 +21,7 @@ export const NewsHeader: React.FC = () => {
 const styles = StyleSheet.create({
   header: {
     flexDirection: 'row',
-    direction: 'rtl',
+    // writingDirection removed
     justifyContent: 'space-between',
     alignItems: 'center',
     paddingHorizontal: 16,

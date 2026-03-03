@@ -18,7 +18,8 @@ import {
   ShoppingBag,
   Tag,
   FileText,
-  Sparkles
+  Sparkles,
+  MapPin
 } from "lucide-react"
 
 import { SearchForm } from "@/components/search-form"
@@ -143,6 +144,16 @@ const data = {
         {
           title: "إدارة الخدمات",
           url: "/mueaqib",
+        },
+      ],
+    },
+    {
+      title: "دليل الأماكن",
+      icon: MapPin,
+      items: [
+        {
+          title: "إدارة الأماكن",
+          url: "/places",
         },
       ],
     },

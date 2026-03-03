@@ -126,7 +126,7 @@ const styles = StyleSheet.create({
   },
   footer: {
     flexDirection: 'row',
-    direction: 'rtl',
+    // writingDirection removed
     alignItems: 'center',
     gap: 8,
   },

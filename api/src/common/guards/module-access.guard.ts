@@ -51,7 +51,11 @@ export class ModuleAccessGuard implements CanActivate {
     }
 
     const roleName = (user.roleData?.name || user.role || '').toLowerCase();
-    if (roleName === 'admin' || roleName === 'administrator' || roleName === 'superadmin') {
+    if (
+      roleName === 'admin' ||
+      roleName === 'administrator' ||
+      roleName === 'superadmin'
+    ) {
       return true;
     }
 

@@ -724,6 +724,52 @@ class ApiService {
       method: 'DELETE',
     });
   }
+
+  // ==================== PLACES (دليل الأماكن) ====================
+
+  async getPlacesAdmin(): Promise<any[]> {
+    try {
+      return await this.fetchApi('/places/admin/all');
+    } catch (error) {
+      console.error('Failed to fetch places:', error);
+      return [];
+    }
+  }
+
+  async getPlacesAdminStats(): Promise<any> {
+    try {
+      return await this.fetchApi('/places/admin/stats');
+    } catch (error) {
+      console.error('Failed to fetch places stats:', error);
+      return { totalPlaces: 0, recentPlaces: 0, categoriesBreakdown: [] };
+    }
+  }
+
+  async updatePlace(id: string, data: any): Promise<any> {
+    return this.fetchApi(`/places/admin/${id}`, {
+      method: 'PATCH',
+      body: JSON.stringify(data),
+    });
+  }
+
+  async togglePlaceStatus(id: string, isActive: boolean): Promise<any> {
+    return this.fetchApi(`/places/admin/${id}/status`, {
+      method: 'PATCH',
+      body: JSON.stringify({ isActive }),
+    });
+  }
+
+  async refreshPlace(id: string): Promise<any> {
+    return this.fetchApi(`/places/admin/${id}/refresh`, {
+      method: 'PATCH',
+    });
+  }
+
+  async deletePlace(id: string): Promise<any> {
+    return this.fetchApi(`/places/admin/${id}`, {
+      method: 'DELETE',
+    });
+  }
 }
 
 export const apiService = new ApiService();
