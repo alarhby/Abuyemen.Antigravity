@@ -81,64 +81,62 @@ export class PlacesService {
   }
 
   /**
-   * Generate a short AI summary about the place using Google Gemini API.
-   * Combines the place description, category, rating, and user reviews.
+   * Generate a summary about the place.
+   * 1. Uses Google's editorialSummary if available
+   * 2. Falls back to building a local summary from reviews and data
    */
-  private async generateAiSummary(
+  private buildPlaceSummary(
+    editorialSummary: string | undefined,
     name: string,
     category: string,
     rating: number,
     reviewCount: number,
     reviews: any[],
-    types: string[],
     address: string,
-  ): Promise<string> {
-    try {
-      if (!this.googleApiKey) return '';
-
-      // Collect review texts (max 5 for context)
-      const reviewTexts = reviews
-        .slice(0, 5)
-        .map((r: any) => r.text?.text || r.originalText?.text || '')
-        .filter((t: string) => t.length > 10)
-        .join('\n- ');
-
-      const typesStr = types.slice(0, 5).join('، ');
-
-      const prompt = `أنت مساعد ذكي متخصص في تلخيص الأماكن والأنشطة التجارية.
-أكتب ملخصاً مختصراً وجذاباً عن هذا المكان باللغة العربية (جملتان إلى 3 جمل فقط).
-لا تذكر التقييم بالأرقام. لا تكتب عنوان. فقط ملخص وصفي.
-
-اسم المكان: ${name}
-التصنيف: ${category}
-الأنواع: ${typesStr}
-الموقع: ${address}
-عدد التقييمات: ${reviewCount}
-${reviewTexts ? `أبرز تعليقات الزوار:
-- ${reviewTexts}` : ''}
-
-الملخص:`;
-
-      const geminiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${this.googleApiKey}`;
-
-      const geminiResponse = await axios.post(geminiUrl, {
-        contents: [{ parts: [{ text: prompt }] }],
-        generationConfig: {
-          maxOutputTokens: 150,
-          temperature: 0.7,
-        },
-      });
-
-      const summary =
-        geminiResponse.data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
-      return summary.trim();
-    } catch (error: any) {
-      console.warn(
-        'AI Summary generation failed (non-critical):',
-        error?.response?.data?.error?.message || error.message,
-      );
-      return '';
+  ): string {
+    // Priority 1: Google's editorial summary
+    if (editorialSummary && editorialSummary.length > 10) {
+      return editorialSummary;
     }
+
+    // Priority 2: Build from top reviews
+    const reviewSnippets = reviews
+      .slice(0, 3)
+      .map((r: any) => {
+        const text = r.text?.text || r.originalText?.text || '';
+        // Take first sentence or first 80 chars
+        const firstSentence = text.split(/[.،!؟]/)[0]?.trim();
+        return firstSentence && firstSentence.length > 10
+          ? firstSentence
+          : '';
+      })
+      .filter((t: string) => t.length > 0);
+
+    if (reviewSnippets.length > 0) {
+      // Build summary from reviews
+      const ratingDesc =
+        rating >= 4.5
+          ? 'يحظى بتقييمات ممتازة'
+          : rating >= 4
+            ? 'يحظى بتقييمات جيدة جداً'
+            : rating >= 3
+              ? 'يحظى بتقييمات جيدة'
+              : 'مكان يستحق الزيارة';
+
+      const intro = `${name} هو ${category} في ${address.split(',')[0]}. ${ratingDesc} من ${reviewCount} زائر.`;
+      const reviewPart = reviewSnippets.length > 0
+        ? ` من أبرز ما قاله الزوار: "${reviewSnippets[0]}"`
+        : '';
+
+      return (intro + reviewPart).trim();
+    }
+
+    // Priority 3: Basic summary from metadata
+    if (reviewCount > 0) {
+      return `${name} هو ${category} في ${address.split(',')[0]}. حصل على تقييم ${rating} من ${reviewCount} زائر.`;
+    }
+
+    return '';
   }
 
   async addPlaceByUrl(url: string, ownerId: string) {
@@ -248,7 +246,7 @@ ${reviewTexts ? `أبرز تعليقات الزوار:
           headers: {
             'X-Goog-Api-Key': this.googleApiKey,
             'X-Goog-FieldMask':
-              'id,displayName,formattedAddress,rating,userRatingCount,photos,reviews,location,currentOpeningHours,types',
+              'id,displayName,formattedAddress,editorialSummary,rating,userRatingCount,photos,reviews,location,currentOpeningHours,types',
           },
           params: {
             languageCode: 'ar',
@@ -276,14 +274,15 @@ ${reviewTexts ? `أبرز تعليقات الزوار:
       const address = data.formattedAddress || 'لا يوجد عنوان';
       const category = this.translateCategory(data.types?.[0] || 'Business');
 
-      // Generate AI summary (non-blocking, won't fail the whole operation)
-      const aiSummary = await this.generateAiSummary(
+      // Build summary from editorial summary + reviews
+      const editorialText = data.editorialSummary?.text || '';
+      const aiSummary = this.buildPlaceSummary(
+        editorialText,
         name,
         category,
         data.rating || 0,
         data.userRatingCount || 0,
         data.reviews || [],
-        (data.types || []).map((t: string) => this.translateCategory(t)),
         address,
       );
       metadata.aiSummary = aiSummary;
