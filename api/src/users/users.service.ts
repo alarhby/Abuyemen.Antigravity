@@ -98,4 +98,22 @@ export class UsersService {
       },
     });
   }
+
+  async update(id: string, data: any): Promise<UserWithoutPassword> {
+    return this.prisma.user.update({
+      where: { id },
+      data,
+      select: {
+        id: true,
+        email: true,
+        phone: true,
+        name: true,
+        role: true,
+        createdAt: true,
+        updatedAt: true,
+        isMoaqeb: true,
+        password: false,
+      },
+    });
+  }
 }
