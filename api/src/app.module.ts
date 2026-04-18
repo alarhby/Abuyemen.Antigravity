@@ -24,6 +24,7 @@ import { PostsModule } from './posts/posts.module';
 import { WebhooksModule } from './webhooks/webhooks.module';
 import { RafeeqModule } from './rafeeq/rafeeq.module';
 import { PlacesModule } from './modules/places/places.module';
+import { LearningModule } from './learning/learning.module';
 
 @Module({
   imports: [
@@ -50,6 +51,7 @@ import { PlacesModule } from './modules/places/places.module';
     WebhooksModule,
     RafeeqModule,
     PlacesModule,
+    LearningModule,
   ],
   controllers: [AppController],
   providers: [AppService],

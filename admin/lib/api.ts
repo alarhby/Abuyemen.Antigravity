@@ -777,6 +777,76 @@ class ApiService {
       body: JSON.stringify({ url }),
     });
   }
+
+  // ==================== LEARNING (المنح الدراسية) ====================
+
+  async getScholarshipsAdmin(): Promise<any[]> {
+    try {
+      return await this.fetchApi('/learning/admin/scholarships');
+    } catch (error) {
+      console.error('Failed to fetch scholarships:', error);
+      return [];
+    }
+  }
+
+  async getScholarshipStats(): Promise<any> {
+    try {
+      return await this.fetchApi('/learning/admin/stats');
+    } catch (error) {
+      console.error('Failed to fetch scholarship stats:', error);
+      return { total: 0, active: 0, featured: 0, totalRequests: 0, pendingRequests: 0 };
+    }
+  }
+
+  async scrapeScholarship(url: string): Promise<any> {
+    return this.fetchApi('/learning/scholarships/scrape', {
+      method: 'POST',
+      body: JSON.stringify({ url }),
+    });
+  }
+
+  async updateScholarship(id: string, data: any): Promise<any> {
+    return this.fetchApi(`/learning/scholarships/${id}`, {
+      method: 'PATCH',
+      body: JSON.stringify(data),
+    });
+  }
+
+  async deleteScholarship(id: string): Promise<any> {
+    return this.fetchApi(`/learning/scholarships/${id}`, {
+      method: 'DELETE',
+    });
+  }
+
+  async toggleScholarshipStatus(id: string, isActive: boolean): Promise<any> {
+    return this.fetchApi(`/learning/scholarships/${id}/status`, {
+      method: 'PATCH',
+      body: JSON.stringify({ isActive }),
+    });
+  }
+
+  async toggleScholarshipFeatured(id: string, isFeatured: boolean): Promise<any> {
+    return this.fetchApi(`/learning/scholarships/${id}/feature`, {
+      method: 'PATCH',
+      body: JSON.stringify({ isFeatured }),
+    });
+  }
+
+  async getScholarshipRequests(): Promise<any[]> {
+    try {
+      return await this.fetchApi('/learning/admin/requests');
+    } catch (error) {
+      console.error('Failed to fetch scholarship requests:', error);
+      return [];
+    }
+  }
+
+  async updateScholarshipRequestStatus(id: string, status: string): Promise<any> {
+    return this.fetchApi(`/learning/admin/requests/${id}`, {
+      method: 'PATCH',
+      body: JSON.stringify({ status }),
+    });
+  }
 }
 
 export const apiService = new ApiService();

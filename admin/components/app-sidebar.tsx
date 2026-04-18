@@ -19,7 +19,8 @@ import {
   Tag,
   FileText,
   Sparkles,
-  MapPin
+  MapPin,
+  GraduationCap
 } from "lucide-react"
 
 import { SearchForm } from "@/components/search-form"
@@ -154,6 +155,16 @@ const data = {
         {
           title: "إدارة الأماكن",
           url: "/places",
+        },
+      ],
+    },
+    {
+      title: "التعليم والمنح",
+      icon: GraduationCap,
+      items: [
+        {
+          title: "إدارة المنح الدراسية",
+          url: "/learning",
         },
       ],
     },

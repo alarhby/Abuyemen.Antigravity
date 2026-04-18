@@ -76,7 +76,7 @@ export default function Home() {
               { id: 'mueaqib', title: 'معقب', icon: 'gavel', lib: 'MaterialCommunityIcons' },
               { id: 'places', title: 'الأماكن', icon: 'map-marker-radius', lib: 'MaterialCommunityIcons' },
               { id: 'shein', title: 'شي إن', icon: 'shopping', lib: 'MaterialCommunityIcons' },
-              { id: 'support', title: 'التعليم', icon: 'school', lib: 'MaterialCommunityIcons', disabled: true },
+              { id: 'support', title: 'التعليم', icon: 'school', lib: 'MaterialCommunityIcons' },
               { id: 'transport', title: 'الشحن', icon: 'truck-delivery', lib: 'MaterialCommunityIcons',disabled: true },
 
             ].filter((s: any) => !s.hidden).map((service: any) => (
@@ -96,6 +96,7 @@ export default function Home() {
                   else if (service.id === 'transport') router.push('/rafeeq');
                   else if (service.id === 'mueaqib') router.push('/mueaqib');
                   else if (service.id === 'places') router.push('/place');
+                  else if (service.id === 'support') router.push('/learning');
 
                 }}
               >

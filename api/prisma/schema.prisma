@@ -1278,3 +1278,68 @@ model BusinessCatalog {
   @@index([ownerId])
   @@index([category])
 }
+
+// ============================================
+// LEARNING MODULE (التعليم والمنح الدراسية)
+// ============================================
+
+model Scholarship {
+  id              String   @id @default(uuid())
+  
+  // English content (scraped)
+  titleEn         String
+  descriptionEn   String?  @db.Text
+  countryEn       String?
+  fundingEn       String?        // "Fully Funded", "Partial", etc.
+  nationalityEn   String?        // Eligible nationalities
+  degreeEn        String?        // "BSc, MSc, PhD"
+  
+  // Arabic content (translated)
+  titleAr         String?
+  descriptionAr   String?  @db.Text
+  countryAr       String?
+  fundingAr       String?
+  nationalityAr   String?
+  degreeAr        String?
+  
+  // Common fields
+  imageUrl        String?
+  sourceUrl       String   @unique  // Original URL
+  applyUrl        String?          // Direct application link
+  deadline        String?          // Deadline text
+  
+  // Metadata
+  isActive        Boolean  @default(true)
+  isFeatured      Boolean  @default(false)
+  viewCount       Int      @default(0)
+  
+  // Relations
+  requests        ScholarshipRequest[]
+  
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+  
+  @@index([isActive])
+  @@index([isFeatured])
+  @@index([createdAt(sort: Desc)])
+}
+
+model ScholarshipRequest {
+  id              String      @id @default(uuid())
+  scholarshipId   String
+  scholarship     Scholarship @relation(fields: [scholarshipId], references: [id], onDelete: Cascade)
+  
+  userName        String
+  userPhone       String
+  userEmail       String?
+  message         String?
+  
+  status          String   @default("PENDING")  // PENDING, IN_PROGRESS, COMPLETED, CANCELLED
+  adminNotes      String?
+  
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+  
+  @@index([scholarshipId])
+  @@index([status])
+}
