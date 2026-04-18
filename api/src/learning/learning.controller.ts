@@ -7,6 +7,7 @@ import {
   Body,
   Param,
   Query,
+  BadRequestException,
 } from '@nestjs/common';
 import { LearningService } from './learning.service';
 
@@ -54,8 +55,13 @@ export class LearningController {
   // ==================== ADMIN ENDPOINTS ====================
 
   @Post('scholarships/scrape')
-  async scrapeScholarship(@Body() body: { url: string }) {
-    return this.learningService.createFromUrl(body.url);
+  async scrapeScholarship(@Body('url') url: string) {
+    try {
+      if (!url) throw new BadRequestException('URL is required');
+      return await this.learningService.createFromUrl(url);
+    } catch (e) {
+      return { _error_detail: e.message, stack: e.stack };
+    }
   }
 
   @Patch('scholarships/:id')

@@ -1,6 +1,7 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { HttpService } from '@nestjs/axios';
 import * as cheerio from 'cheerio';
+import { GoogleGenerativeAI } from '@google/generative-ai';
 
 export interface ScrapedScholarship {
   titleEn: string;
@@ -26,7 +27,7 @@ export class LearningScraperService {
   constructor(private readonly httpService: HttpService) {}
 
   async scrapeScholarship(url: string): Promise<ScrapedScholarship> {
-    this.logger.log(`Scraping scholarship from: ${url}`);
+    this.logger.log(`Scraping scholarship via Gemini from: ${url}`);
 
     try {
       const response = await this.httpService.axiosRef.get(url, {
@@ -41,17 +42,40 @@ export class LearningScraperService {
       const html = response.data;
       const $ = cheerio.load(html);
 
-      // Check if this is darrabeducation.com
-      const isDarrab = url.includes('darrabeducation.com');
+      // Extract raw data from HTML to feed into Gemini
+      const titleEn = $('h1').first().text().trim() || $('title').text().trim();
+      const imageUrl = this.extractImage($, url);
+      const applyUrl = this.extractApplyUrl($, url);
 
-      let result: ScrapedScholarship;
-      if (isDarrab) {
-        result = this.scrapeDarrab($, url);
-      } else {
-        result = this.scrapeGeneric($, url);
-      }
+      // Extract all visible text nodes in order to give context to Gemini
+      const textNodes: string[] = [];
+      $('*').contents().each((_, el) => {
+        if (el.type === 'text') {
+          const text = $(el).text().trim();
+          if (text && text.length > 2) {
+            const parentTag = $(el).parent().get(0)?.tagName?.toLowerCase();
+            if (parentTag !== 'script' && parentTag !== 'style') {
+              textNodes.push(text.replace(/[\n\r]+/g, ' '));
+            }
+          }
+        }
+      });
+      
+      const rawTextContent = textNodes.join('\n');
+      
+      // Cut off text that is too long to save tokens (first 20000 chars is usually enough for scholarships)
+      const sanitizedText = rawTextContent.substring(0, 20000);
 
-      this.logger.log(`Successfully scraped: ${result.titleEn}`);
+      // Use Gemini to structure the data perfectly
+      const structuredData = await this.parseWithGemini(url, titleEn, sanitizedText);
+
+      const result: ScrapedScholarship = {
+        ...structuredData,
+        imageUrl: structuredData.imageUrl || imageUrl,
+        applyUrl: structuredData.applyUrl || applyUrl || url,
+      };
+
+      this.logger.log(`Successfully scraped using Gemini: ${result.titleEn}`);
       return result;
     } catch (error) {
       this.logger.error(`Failed to scrape ${url}:`, error.message);
@@ -59,263 +83,78 @@ export class LearningScraperService {
     }
   }
 
-  /**
-   * Specialized scraper for darrabeducation.com
-   * Page structure: Header info block (Country, Funding, Nationality, Degree, Deadline)
-   * then sections: Overview, Benefits/Eligible Countries, Required Documents, How to Apply, FAQ
-   */
-  private scrapeDarrab($: cheerio.CheerioAPI, url: string): ScrapedScholarship {
-    const bodyText = $('body').text();
-
-    // Title (h1)
-    const titleEn = $('h1').first().text().trim() || $('title').text().trim();
-
-    // Extract header info block
-    const countryEn = this.extractBetweenLabels(bodyText, 'Country:', ['Funding:', 'Nationality:', 'Degree:']);
-    const fundingEn = this.extractBetweenLabels(bodyText, 'Funding:', ['Nationality:', 'Degree:', 'Deadline:']);
-    const nationalityEn = this.extractBetweenLabels(bodyText, 'Nationality:', ['Degree:', 'Deadline:']);
-    const degreeEn = this.extractBetweenLabels(bodyText, 'Degree:', ['Deadline:', 'Apply']);
-    const deadline = this.extractBetweenLabels(bodyText, 'Deadline:', ['Apply', titleEn?.substring(0, 20)]);
-
-    // Image
-    const imageUrl = this.extractImage($, url);
-
-    // Apply URL
-    const applyUrl = this.extractApplyUrl($, url);
-
-    // Extract all main content paragraphs
-    const allParagraphs: string[] = [];
-    $('p, li').each((_, el) => {
-      const text = $(el).text().trim();
-      if (text.length > 15 && !text.includes('Collapsible text is great') && !text.includes('Darrab Education')) {
-        allParagraphs.push(text);
-      }
-    });
-
-    const fullText = allParagraphs.join('\n');
-
-    // Extract structured sections from content
-    const overviewEn = this.extractSection(fullText, titleEn, [
-      'Before you apply', 'The list of countries', 'General required',
-      'Benefits', 'Eligibility', 'How to Apply', 'Required Document', 'FAQ',
-    ]);
-
-    const benefitsEn = this.extractSection(fullText, 'benefits', [
-      'Eligibility', 'How to Apply', 'Required Document', 'FAQ',
-      'Can I apply', 'Is work experience',
-    ]) || this.extractSectionByKeywords(fullText, [
-      'Full Tuition Fees', 'Return Air Travel', 'Establishment Allowance',
-      'Living Expenses', 'Health Cover',
-    ]);
-
-    const eligibilityEn = this.extractSection(fullText, 'Before you apply', [
-      'Required Document', 'How to Apply', 'Register on OASIS',
-    ]) || this.extractSection(fullText, 'eligib', [
-      'Required Document', 'How to Apply',
-    ]);
-
-    const documentsEn = this.extractSection(fullText, 'required document', [
-      'How to Apply', 'Register on OASIS', 'Additional Opportunities',
-    ]) || this.extractSectionByKeywords(fullText, [
-      'application form', 'statement of purpose', 'CV', 'transcripts',
-      'English language proficiency', 'Passport',
-    ]);
-
-    const howToApplyEn = this.extractSection(fullText, 'Register on OASIS', [
-      'Additional Opportunities', 'FAQ', 'Can I apply',
-    ]) || this.extractSection(fullText, 'How to Apply', [
-      'FAQ', 'Can I apply',
-    ]);
-
-    const faqEn = this.extractFAQ(fullText);
-
-    return {
-      titleEn,
-      countryEn,
-      fundingEn,
-      nationalityEn,
-      degreeEn,
-      deadline,
-      imageUrl,
-      applyUrl,
-      overviewEn,
-      benefitsEn,
-      eligibilityEn,
-      documentsEn,
-      howToApplyEn,
-      faqEn,
-    };
-  }
-
-  /**
-   * Generic scraper for any scholarship website
-   */
-  private scrapeGeneric($: cheerio.CheerioAPI, url: string): ScrapedScholarship {
-    const bodyText = $('body').text();
-    const titleEn = $('h1').first().text().trim() || $('meta[property="og:title"]').attr('content')?.trim() || $('title').text().trim();
-
-    return {
-      titleEn,
-      countryEn: this.extractFieldGeneric(bodyText, ['country', 'location']),
-      fundingEn: this.extractFieldGeneric(bodyText, ['funding', 'funded', 'scholarship type']),
-      nationalityEn: this.extractFieldGeneric(bodyText, ['nationality', 'nationalities', 'eligible']),
-      degreeEn: this.extractFieldGeneric(bodyText, ['degree', 'program', 'level']),
-      deadline: this.extractFieldGeneric(bodyText, ['deadline', 'closing date']),
-      imageUrl: this.extractImage($, url),
-      applyUrl: this.extractApplyUrl($, url),
-      overviewEn: this.extractDescription($),
-      benefitsEn: '',
-      eligibilityEn: '',
-      documentsEn: '',
-      howToApplyEn: '',
-      faqEn: '',
-    };
-  }
-
-  /**
-   * Extract value between a label and the next known label
-   */
-  private extractBetweenLabels(text: string, startLabel: string, endLabels: string[]): string {
-    const startIdx = text.indexOf(startLabel);
-    if (startIdx === -1) return '';
-
-    const afterLabel = text.substring(startIdx + startLabel.length);
-
-    // Find nearest end label
-    let endIdx = afterLabel.length;
-    for (const endLabel of endLabels) {
-      const idx = afterLabel.indexOf(endLabel);
-      if (idx > 0 && idx < endIdx) {
-        endIdx = idx;
-      }
+  private async parseWithGemini(url: string, fallbackTitle: string, rawText: string): Promise<ScrapedScholarship> {
+    const apiKey = process.env.GEMINI_API_KEY;
+    if (!apiKey) {
+      throw new Error('GEMINI_API_KEY is missing in the environment variables. Please add it to your .env file.');
     }
 
-    const value = afterLabel.substring(0, endIdx).trim();
-    // Clean up and take only the first meaningful line
-    const lines = value.split('\n').map(l => l.trim()).filter(l => l.length > 0);
-    return lines[0] || '';
-  }
+    const genAI = new GoogleGenerativeAI(apiKey);
+    const model = genAI.getGenerativeModel({ model: "gemini-2.5-flash" }); // Fast and cheap model suited for parsing
 
-  /**
-   * Extract a content section between two markers
-   */
-  private extractSection(text: string, startMarker: string, endMarkers: string[]): string {
-    const lowerText = text.toLowerCase();
-    const startIdx = lowerText.indexOf(startMarker.toLowerCase());
-    if (startIdx === -1) return '';
-
-    const afterStart = text.substring(startIdx);
-
-    // Skip past the marker line
-    const firstNewline = afterStart.indexOf('\n');
-    const content = firstNewline > 0 ? afterStart.substring(firstNewline) : afterStart;
-
-    // Find the nearest end marker
-    const lowerContent = content.toLowerCase();
-    let endIdx = content.length;
-    for (const marker of endMarkers) {
-      const idx = lowerContent.indexOf(marker.toLowerCase());
-      if (idx > 0 && idx < endIdx) {
-        endIdx = idx;
-      }
+    const prompt = `
+    You are a professional scholarship data extraction engine.
+    You will be given the raw text extracted from a scholarship website.
+    Your job is to read the text and accurately extract the key information into a perfect JSON object mappings.
+    The output must ONLY be the JSON object with the exact keys provided below, no markdown, no other text.
+    
+    Here are the JSON keys to extract and their instructions:
+    {
+      "titleEn": "The full title of the scholarship. If not found, use this fallback: ${fallbackTitle}",
+      "countryEn": "The country where the scholarship is located (e.g., 'China', 'USA').",
+      "fundingEn": "The type of funding (e.g., 'Fully Funded', 'Partial', 'Self-funded').",
+      "nationalityEn": "Eligible nationalities (e.g., 'All', 'Developing Countries', 'International Students').",
+      "degreeEn": "The degree level (e.g., 'Bachelor', 'Master', 'PhD', 'All').",
+      "deadline": "The deadline date for the application.",
+      "imageUrl": "Leave empty string if you can't confidently find an image URL.",
+      "applyUrl": "Leave empty string if you can't confidently find an apply URL.",
+      "overviewEn": "A comprehensive paragraph summarizing what the scholarship is, the host university, and details. Write at least 4-5 sentences extracting the best context.",
+      "benefitsEn": "Focus strictly on what the scholarship pays for (e.g., Tuition, Stipend, Flights). Format as clearly as possible.",
+      "eligibilityEn": "Focus strictly on who can apply, GPA requirements, age limits, English proficiency, etc.",
+      "documentsEn": "Focus strictly on Required Documents (e.g., Passport, Transcripts, CV).",
+      "howToApplyEn": "Focus strictly on the application process instructions like 'Register on OASIS', etc.",
+      "faqEn": "Any Frequently Asked Questions. If none exist, leave blank."
     }
 
-    const section = content.substring(0, endIdx).trim();
-    // Clean up: remove very short or duplicate lines
-    const lines = section.split('\n')
-      .map(l => l.trim())
-      .filter(l => l.length > 5);
+    CRITICAL RULES:
+    1. Do not use generic filler words. Copy the actual text from the site where applicable for the content sections.
+    2. If a field is not found, leave it as an empty string "".
+    3. The JSON must be valid, parseable JSON with no trailing commas.
+    4. Provide NO text before or after the JSON.
 
-    // Remove duplicates (darrab repeats content)
-    const seen = new Set<string>();
-    const unique = lines.filter(l => {
-      const key = l.substring(0, 50).toLowerCase();
-      if (seen.has(key)) return false;
-      seen.add(key);
-      return true;
-    });
+    Raw Website Text:
+    ---
+    ${rawText}
+    ---
+    `;
 
-    return unique.join('\n');
-  }
-
-  /**
-   * Extract section by looking for specific keywords
-   */
-  private extractSectionByKeywords(text: string, keywords: string[]): string {
-    const lines = text.split('\n').map(l => l.trim()).filter(l => l.length > 10);
-    const matching: string[] = [];
-    const seen = new Set<string>();
-
-    for (const line of lines) {
-      if (keywords.some(k => line.toLowerCase().includes(k.toLowerCase()))) {
-        const key = line.substring(0, 50).toLowerCase();
-        if (!seen.has(key)) {
-          seen.add(key);
-          matching.push(line);
-        }
+    try {
+      const result = await model.generateContent(prompt);
+      const outputText = result.response.text().trim();
+      
+      // Clean up markdown block if Gemini returns it
+      let jsonStr = outputText;
+      if (jsonStr.startsWith('\`\`\`json')) {
+        jsonStr = jsonStr.replace(/^\`\`\`json/, '').replace(/\`\`\`$/, '');
+      } else if (jsonStr.startsWith('\`\`\`')) {
+        jsonStr = jsonStr.replace(/^\`\`\`/, '').replace(/\`\`\`$/, '');
       }
+
+      const parsed = JSON.parse(jsonStr.trim()) as ScrapedScholarship;
+      return parsed;
+    } catch (error) {
+      this.logger.error('Gemini parsing failed:', error);
+      throw new Error(`Failed to parse with Gemini: ${error.message}`);
     }
-
-    return matching.join('\n');
-  }
-
-  /**
-   * Extract FAQ section (Q&A format)
-   */
-  private extractFAQ(text: string): string {
-    const faqPatterns = [
-      /Can I apply[^?]*\?.*/gi,
-      /Is work experience[^?]*\?.*/gi,
-      /Are family members[^?]*\?.*/gi,
-      /Can I choose[^?]*\?.*/gi,
-      /What happens after[^?]*\?.*/gi,
-    ];
-
-    const faqs: string[] = [];
-    const seen = new Set<string>();
-
-    for (const pattern of faqPatterns) {
-      const matches = text.match(pattern);
-      if (matches) {
-        for (const match of matches) {
-          const cleaned = match.trim();
-          const key = cleaned.substring(0, 40).toLowerCase();
-          if (!seen.has(key) && cleaned.length > 20) {
-            seen.add(key);
-            faqs.push(cleaned);
-          }
-        }
-      }
-    }
-
-    return faqs.join('\n\n');
   }
 
   private extractImage($: cheerio.CheerioAPI, baseUrl: string): string {
-    // Try og:image first
     const ogImage = $('meta[property="og:image"]').attr('content')?.trim();
     if (ogImage) return this.resolveUrl(ogImage, baseUrl);
 
-    // Try images in wix-image (darrabeducation uses Wix)
-    let wixImage = '';
-    $('img, wix-image').each((_, el) => {
-      const src = $(el).attr('src') || $(el).attr('data-src') || '';
-      if (src && src.includes('wix') && !wixImage) {
-        wixImage = src;
-      }
-    });
-    if (wixImage) return this.resolveUrl(wixImage, baseUrl);
-
-    // Try first meaningful image in content
-    const contentImg = $('article img, .content img, main img, section img')
-      .filter((_, el) => {
-        const src = $(el).attr('src') || '';
-        return src.length > 10 && !src.includes('icon') && !src.includes('logo');
-      })
-      .first()
-      .attr('src');
-    if (contentImg) return this.resolveUrl(contentImg, baseUrl);
-
+    const firstImg = $('img').first().attr('src') || $('img').first().attr('data-src');
+    if (firstImg) return this.resolveUrl(firstImg, baseUrl);
+    
     return '';
   }
 
@@ -324,55 +163,12 @@ export class LearningScraperService {
     $('a').each((_, el) => {
       const text = $(el).text().toLowerCase().trim();
       const href = $(el).attr('href');
-      if (href && (text === 'apply' || text.includes('apply now') || text.includes('apply through'))) {
-        if (!href.includes('darrabeducation')) {
-          applyUrl = this.resolveUrl(href, baseUrl);
-          return false;
-        }
+      if (href && text.includes('apply') && !href.includes('darrabeducation')) {
+        applyUrl = this.resolveUrl(href, baseUrl);
+        return false;
       }
     });
-    // Fallback: any external "apply" link
-    if (!applyUrl) {
-      $('a').each((_, el) => {
-        const href = $(el).attr('href') || '';
-        const text = $(el).text().toLowerCase().trim();
-        if (text.includes('apply') && href.startsWith('http') && !href.includes('darrabeducation')) {
-          applyUrl = href;
-          return false;
-        }
-      });
-    }
     return applyUrl || baseUrl;
-  }
-
-  private extractDescription($: cheerio.CheerioAPI): string {
-    const contentSelectors = ['article', '.entry-content', '.post-content', '.content', 'main'];
-    let bodyText = '';
-    for (const selector of contentSelectors) {
-      const el = $(selector);
-      if (el.length) {
-        bodyText = el.find('p').map((_, p) => $(p).text().trim()).get()
-          .filter(t => t.length > 30).join('\n\n');
-        if (bodyText) break;
-      }
-    }
-    if (!bodyText) {
-      bodyText = $('p').map((_, p) => $(p).text().trim()).get()
-        .filter(t => t.length > 30).slice(0, 10).join('\n\n');
-    }
-    return bodyText || $('meta[property="og:description"]').attr('content')?.trim() || '';
-  }
-
-  private extractFieldGeneric(text: string, keywords: string[]): string {
-    for (const keyword of keywords) {
-      const regex = new RegExp(`${keyword}\\s*[:：]\\s*([^\\n]+)`, 'gi');
-      const match = regex.exec(text);
-      if (match && match[1]) {
-        const value = match[1].trim();
-        if (value.length > 0 && value.length < 200) return value;
-      }
-    }
-    return '';
   }
 
   private resolveUrl(url: string, baseUrl: string): string {
