@@ -4,8 +4,6 @@ export interface Scholarship {
   id: string;
   titleEn: string;
   titleAr: string | null;
-  descriptionEn: string | null;
-  descriptionAr: string | null;
   countryEn: string | null;
   countryAr: string | null;
   fundingEn: string | null;
@@ -14,6 +12,23 @@ export interface Scholarship {
   nationalityAr: string | null;
   degreeEn: string | null;
   degreeAr: string | null;
+  // Structured sections
+  overviewEn: string | null;
+  overviewAr: string | null;
+  benefitsEn: string | null;
+  benefitsAr: string | null;
+  eligibilityEn: string | null;
+  eligibilityAr: string | null;
+  documentsEn: string | null;
+  documentsAr: string | null;
+  howToApplyEn: string | null;
+  howToApplyAr: string | null;
+  faqEn: string | null;
+  faqAr: string | null;
+  // Legacy
+  descriptionEn: string | null;
+  descriptionAr: string | null;
+  // Common
   imageUrl: string | null;
   sourceUrl: string;
   applyUrl: string | null;

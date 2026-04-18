@@ -1286,27 +1286,43 @@ model BusinessCatalog {
 model Scholarship {
   id              String   @id @default(uuid())
   
-  // English content (scraped)
+  // Basic info
   titleEn         String
-  descriptionEn   String?  @db.Text
-  countryEn       String?
-  fundingEn       String?        // "Fully Funded", "Partial", etc.
-  nationalityEn   String?        // Eligible nationalities
-  degreeEn        String?        // "BSc, MSc, PhD"
-  
-  // Arabic content (translated)
   titleAr         String?
-  descriptionAr   String?  @db.Text
+  countryEn       String?
   countryAr       String?
+  fundingEn       String?
   fundingAr       String?
+  nationalityEn   String?
   nationalityAr   String?
+  degreeEn        String?
   degreeAr        String?
+  
+  // Structured content sections (English)
+  overviewEn      String?  @db.Text
+  benefitsEn      String?  @db.Text
+  eligibilityEn   String?  @db.Text
+  documentsEn     String?  @db.Text
+  howToApplyEn    String?  @db.Text
+  faqEn           String?  @db.Text
+  
+  // Structured content sections (Arabic)
+  overviewAr      String?  @db.Text
+  benefitsAr      String?  @db.Text
+  eligibilityAr   String?  @db.Text
+  documentsAr     String?  @db.Text
+  howToApplyAr    String?  @db.Text
+  faqAr           String?  @db.Text
+
+  // Legacy (kept for backward compat)
+  descriptionEn   String?  @db.Text
+  descriptionAr   String?  @db.Text
   
   // Common fields
   imageUrl        String?
-  sourceUrl       String   @unique  // Original URL
-  applyUrl        String?          // Direct application link
-  deadline        String?          // Deadline text
+  sourceUrl       String   @unique
+  applyUrl        String?
+  deadline        String?
   
   // Metadata
   isActive        Boolean  @default(true)

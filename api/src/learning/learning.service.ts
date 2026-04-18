@@ -137,33 +137,56 @@ export class LearningService {
     // Scrape data
     const scraped = await this.scraper.scrapeScholarship(url);
 
-    // Translate to Arabic
+    // Translate basic fields to Arabic
     this.logger.log('Translating scholarship content to Arabic...');
-    const [titleAr, descriptionAr, countryAr, fundingAr, nationalityAr, degreeAr] =
+    const [titleAr, countryAr, fundingAr, nationalityAr, degreeAr] =
       await Promise.all([
         this.scraper.translateText(scraped.titleEn),
-        this.scraper.translateText(scraped.descriptionEn),
         this.scraper.translateText(scraped.countryEn),
         this.scraper.translateText(scraped.fundingEn),
         this.scraper.translateText(scraped.nationalityEn),
         this.scraper.translateText(scraped.degreeEn),
       ]);
 
+    // Translate structured sections
+    this.logger.log('Translating structured content sections...');
+    const [overviewAr, benefitsAr, eligibilityAr, documentsAr, howToApplyAr, faqAr] =
+      await Promise.all([
+        this.scraper.translateText(scraped.overviewEn),
+        this.scraper.translateText(scraped.benefitsEn),
+        this.scraper.translateText(scraped.eligibilityEn),
+        this.scraper.translateText(scraped.documentsEn),
+        this.scraper.translateText(scraped.howToApplyEn),
+        this.scraper.translateText(scraped.faqEn),
+      ]);
+
     // Save to database
     const scholarship = await this.prisma.scholarship.create({
       data: {
         titleEn: scraped.titleEn,
-        descriptionEn: scraped.descriptionEn,
-        countryEn: scraped.countryEn,
-        fundingEn: scraped.fundingEn,
-        nationalityEn: scraped.nationalityEn,
-        degreeEn: scraped.degreeEn,
         titleAr,
-        descriptionAr,
+        countryEn: scraped.countryEn,
         countryAr,
+        fundingEn: scraped.fundingEn,
         fundingAr,
+        nationalityEn: scraped.nationalityEn,
         nationalityAr,
+        degreeEn: scraped.degreeEn,
         degreeAr,
+        overviewEn: scraped.overviewEn,
+        overviewAr,
+        benefitsEn: scraped.benefitsEn,
+        benefitsAr,
+        eligibilityEn: scraped.eligibilityEn,
+        eligibilityAr,
+        documentsEn: scraped.documentsEn,
+        documentsAr,
+        howToApplyEn: scraped.howToApplyEn,
+        howToApplyAr,
+        faqEn: scraped.faqEn,
+        faqAr,
+        descriptionEn: scraped.overviewEn,
+        descriptionAr: overviewAr,
         imageUrl: scraped.imageUrl,
         sourceUrl: url,
         applyUrl: scraped.applyUrl,
