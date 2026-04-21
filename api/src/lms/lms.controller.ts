@@ -47,6 +47,11 @@ export class LmsController {
     return this.lmsService.createInstitute(body);
   }
 
+  @Patch('institutes/:id')
+  async updateInstitute(@Param('id') id: string, @Body() body: any) {
+    return this.lmsService.updateInstitute(id, body);
+  }
+
   @Post('courses')
   async createCourse(@Body() body: any) {
     return this.lmsService.createCourse(body);

@@ -115,6 +115,23 @@ export class LmsService {
         registrationContact: data.registrationContact,
         complaintsContact: data.complaintsContact,
         collectionContact: data.collectionContact,
+        isVerified: data.isVerified ?? true,
+      },
+    });
+  }
+
+  async updateInstitute(id: string, data: any) {
+    return this.prisma.lmsInstitute.update({
+      where: { id },
+      data: {
+        name: data.name,
+        logoUrl: data.logoUrl,
+        description: data.description,
+        address: data.address,
+        location: data.location,
+        registrationContact: data.registrationContact,
+        complaintsContact: data.complaintsContact,
+        collectionContact: data.collectionContact,
       },
     });
   }

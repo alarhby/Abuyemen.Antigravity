@@ -40,6 +40,8 @@ export default function LmsAdminPage() {
 
   const [createCourseOpen, setCreateCourseOpen] = useState(false);
   const [createInstituteOpen, setCreateInstituteOpen] = useState(false);
+  const [editInstituteOpen, setEditInstituteOpen] = useState(false);
+  const [editingInstituteId, setEditingInstituteId] = useState<string | null>(null);
 
   // Forms
   const [courseForm, setCourseForm] = useState({ 
@@ -160,13 +162,42 @@ export default function LmsAdminPage() {
 
   const handleCreateInstitute = async () => {
     try {
-      await apiService.post('/v1/institutes', instituteForm);
+      await apiService.post('/v1/institutes', { ...instituteForm, isVerified: true });
       toast.success('Institute added successfully!');
       setCreateInstituteOpen(false);
       setInstituteForm({ name: '', logoUrl: '', description: '', address: '', location: '', registrationContact: '', complaintsContact: '', collectionContact: '' });
       fetchData();
     } catch (err) {
       toast.error('Failed to add institute');
+    }
+  };
+
+  const openEditInstitute = (inst: any) => {
+    setEditingInstituteId(inst.id);
+    setInstituteForm({
+      name: inst.name || '',
+      logoUrl: inst.logoUrl || '',
+      description: inst.description || '',
+      address: inst.address || '',
+      location: inst.location || '',
+      registrationContact: inst.registrationContact || '',
+      complaintsContact: inst.complaintsContact || '',
+      collectionContact: inst.collectionContact || '',
+    });
+    setEditInstituteOpen(true);
+  };
+
+  const handleUpdateInstitute = async () => {
+    if (!editingInstituteId) return;
+    try {
+      await apiService.patch(`/v1/institutes/${editingInstituteId}`, instituteForm);
+      toast.success('Institute updated successfully!');
+      setEditInstituteOpen(false);
+      setEditingInstituteId(null);
+      setInstituteForm({ name: '', logoUrl: '', description: '', address: '', location: '', registrationContact: '', complaintsContact: '', collectionContact: '' });
+      fetchData();
+    } catch (err) {
+      toast.error('Failed to update institute');
     }
   };
 
@@ -487,7 +518,6 @@ export default function LmsAdminPage() {
                   <TableHead>Institute Name</TableHead>
                   <TableHead>Registration Contact</TableHead>
                   <TableHead>Address</TableHead>
-                  <TableHead>Status</TableHead>
                   <TableHead>Actions</TableHead>
                 </TableRow>
               </TableHeader>
@@ -507,20 +537,13 @@ export default function LmsAdminPage() {
                     <TableCell>{inst.registrationContact || '-'}</TableCell>
                     <TableCell className="max-w-[150px] truncate">{inst.address || '-'}</TableCell>
                     <TableCell>
-                      {inst.isVerified ? (
-                        <Badge className="bg-emerald-500">Verified</Badge>
-                      ) : (
-                        <Badge variant="secondary">Pending</Badge>
-                      )}
-                    </TableCell>
-                    <TableCell>
-                      <Button variant="ghost" size="sm">Edit</Button>
+                      <Button variant="ghost" size="sm" onClick={() => openEditInstitute(inst)}>Edit</Button>
                     </TableCell>
                   </TableRow>
                 ))}
                 {institutes.length === 0 && (
                   <TableRow>
-                    <TableCell colSpan={6} className="text-center py-8 text-muted-foreground">
+                    <TableCell colSpan={5} className="text-center py-8 text-muted-foreground">
                       No institutes registered yet.
                     </TableCell>
                   </TableRow>
@@ -750,6 +773,79 @@ export default function LmsAdminPage() {
             <Button variant="outline" onClick={() => setCreateInstituteOpen(false)}>Cancel</Button>
             <Button onClick={handleCreateInstitute} disabled={!instituteForm.name || !instituteForm.registrationContact}>
               Add Institute
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      {/* EDIT INSTITUTE MODAL */}
+      <Dialog open={editInstituteOpen} onOpenChange={(open) => { setEditInstituteOpen(open); if (!open) { setEditingInstituteId(null); setInstituteForm({ name: '', logoUrl: '', description: '', address: '', location: '', registrationContact: '', complaintsContact: '', collectionContact: '' }); } }}>
+        <DialogContent className="max-w-3xl max-h-[90vh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle>Edit Institute</DialogTitle>
+          </DialogHeader>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 py-4">
+            <div className="space-y-2 col-span-1 md:col-span-2">
+              <Label>Institute Name <span className="text-red-500">*</span></Label>
+              <Input 
+                value={instituteForm.name}
+                onChange={(e) => setInstituteForm({...instituteForm, name: e.target.value})}
+              />
+            </div>
+            <div className="space-y-2 col-span-1 md:col-span-2">
+              <Label>Logo URL</Label>
+              <Input 
+                value={instituteForm.logoUrl}
+                onChange={(e) => setInstituteForm({...instituteForm, logoUrl: e.target.value})}
+              />
+            </div>
+            <div className="space-y-2">
+              <Label>Registration Contact <span className="text-red-500">*</span></Label>
+              <Input 
+                value={instituteForm.registrationContact}
+                onChange={(e) => setInstituteForm({...instituteForm, registrationContact: e.target.value})}
+              />
+            </div>
+            <div className="space-y-2">
+              <Label>Complaints Contact</Label>
+              <Input 
+                value={instituteForm.complaintsContact}
+                onChange={(e) => setInstituteForm({...instituteForm, complaintsContact: e.target.value})}
+              />
+            </div>
+            <div className="space-y-2">
+              <Label>Collection Contact</Label>
+              <Input 
+                value={instituteForm.collectionContact}
+                onChange={(e) => setInstituteForm({...instituteForm, collectionContact: e.target.value})}
+              />
+            </div>
+            <div className="space-y-2">
+              <Label>Location Coordinates</Label>
+              <Input 
+                value={instituteForm.location}
+                onChange={(e) => setInstituteForm({...instituteForm, location: e.target.value})}
+              />
+            </div>
+            <div className="space-y-2 col-span-1 md:col-span-2">
+              <Label>Physical Address</Label>
+              <Textarea 
+                value={instituteForm.address}
+                onChange={(e) => setInstituteForm({...instituteForm, address: e.target.value})}
+              />
+            </div>
+            <div className="space-y-2 col-span-1 md:col-span-2">
+              <Label>Description</Label>
+              <Textarea 
+                value={instituteForm.description}
+                onChange={(e) => setInstituteForm({...instituteForm, description: e.target.value})}
+              />
+            </div>
+          </div>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setEditInstituteOpen(false)}>Cancel</Button>
+            <Button onClick={handleUpdateInstitute} disabled={!instituteForm.name || !instituteForm.registrationContact}>
+              Save Changes
             </Button>
           </DialogFooter>
         </DialogContent>
