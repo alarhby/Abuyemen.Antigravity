@@ -21,7 +21,7 @@ export default function LmsAdminPage() {
   const [selectedCourse, setSelectedCourse] = useState<string | null>(null);
   
   // Sub-tabs for selected course
-  const [courseTab, setCourseTab] = useState<'students' | 'materials' | 'settings'>('students');
+  const [courseTab, setCourseTab] = useState<'students' | 'materials' | 'settings' | 'chat'>('students');
 
   // Course Details State
   const [students, setStudents] = useState<any[]>([]);
