@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
-import { View, Text, StyleSheet, ScrollView, TouchableOpacity, Image, Linking, ActivityIndicator } from 'react-native';
+import { View, Text, StyleSheet, ScrollView, TouchableOpacity, Image, Linking, ActivityIndicator, Alert } from 'react-native';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
@@ -9,13 +10,27 @@ export default function LmsCourseDetail() {
   const { id } = useLocalSearchParams();
   const router = useRouter();
   const [course, setCourse] = useState<any>(null);
+  const [registration, setRegistration] = useState<any>(null);
   const [loading, setLoading] = useState(true);
+
+  const getUserId = async () => {
+    try {
+      const userStr = await AsyncStorage.getItem('user');
+      if (userStr) return JSON.parse(userStr).id;
+    } catch (e) {}
+    return 'dummy-user-id';
+  };
 
   useEffect(() => {
     const fetchDetail = async () => {
       try {
         const res = await api.get(`/v1/courses/${id}`);
         setCourse(res.data);
+
+        const userId = await getUserId();
+        const myCoursesRes = await api.get(`/v1/my-courses?userId=${userId}`);
+        const reg = myCoursesRes.data?.find((r: any) => r.courseId === id);
+        setRegistration(reg || null);
       } catch (err) {
         console.error('Failed to load course details', err);
       } finally {
@@ -45,6 +60,14 @@ export default function LmsCourseDetail() {
   }
 
   const handleRegister = () => {
+    if (registration) {
+      if (registration.paymentStatus === 'Paid') {
+        router.push(`/lms/course-room/${course.id}`);
+      } else {
+        router.push(`/lms/register?courseId=${course.id}&title=${encodeURIComponent(course.title)}&price=${course.price}&currency=${course.currency}`);
+      }
+      return;
+    }
     router.push(`/lms/register?courseId=${course.id}&title=${encodeURIComponent(course.title)}&price=${course.price}&currency=${course.currency}`);
   };
 
@@ -108,12 +131,47 @@ export default function LmsCourseDetail() {
             <Text style={styles.description}>{course.requirements || 'No special requirements.'}</Text>
           </View>
 
+          {registration && (
+            <View style={styles.registrationInfo}>
+              <View style={styles.registrationHeader}>
+                <Ionicons name="checkmark-circle" size={24} color="#10B981" />
+                <Text style={styles.registrationTitle}>Your Booking Information</Text>
+              </View>
+              <View style={styles.registrationGrid}>
+                <View style={styles.regItem}>
+                  <Text style={styles.regLabel}>Status</Text>
+                  <Text style={[styles.regValue, { color: registration.paymentStatus === 'Paid' ? '#10B981' : '#F59E0B' }]}>
+                    {registration.paymentStatus.replace('_', ' ')}
+                  </Text>
+                </View>
+                <View style={styles.regItem}>
+                  <Text style={styles.regLabel}>Booked On</Text>
+                  <Text style={styles.regValue}>{new Date(registration.createdAt).toLocaleDateString()}</Text>
+                </View>
+                {registration.beneficiaryName && (
+                  <View style={styles.regItem}>
+                    <Text style={styles.regLabel}>Beneficiary</Text>
+                    <Text style={styles.regValue}>{registration.beneficiaryName}</Text>
+                  </View>
+                )}
+              </View>
+              {registration.paymentStatus !== 'Paid' && (
+                <Text style={styles.regNote}>Please complete your payment to access course materials and chat.</Text>
+              )}
+            </View>
+          )}
+
         </View>
       </ScrollView>
 
       <View style={styles.footer}>
-        <TouchableOpacity style={styles.registerBtn} onPress={handleRegister}>
-          <Text style={styles.registerBtnText}>Book a Seat</Text>
+        <TouchableOpacity 
+          style={[styles.registerBtn, registration?.paymentStatus === 'Paid' && { backgroundColor: '#10B981' }]} 
+          onPress={handleRegister}
+        >
+          <Text style={styles.registerBtnText}>
+            {registration ? (registration.paymentStatus === 'Paid' ? 'Go to Course Room' : 'View Booking') : 'Book a Seat'}
+          </Text>
         </TouchableOpacity>
       </View>
     </SafeAreaView>
@@ -244,4 +302,47 @@ const styles = StyleSheet.create({
     borderRadius: 8,
   },
   btnText: { color: '#FFF' },
+  registrationInfo: {
+    marginTop: 8,
+    padding: 16,
+    backgroundColor: '#F0FDF4',
+    borderRadius: 16,
+    borderWidth: 1,
+    borderColor: '#DCFCE7',
+  },
+  registrationHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    marginBottom: 12,
+  },
+  registrationTitle: {
+    fontSize: 16,
+    fontWeight: 'bold',
+    color: '#065F46',
+  },
+  registrationGrid: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 16,
+  },
+  regItem: {
+    minWidth: '40%',
+  },
+  regLabel: {
+    fontSize: 12,
+    color: '#6B7280',
+    marginBottom: 2,
+  },
+  regValue: {
+    fontSize: 14,
+    fontWeight: '600',
+    color: '#111827',
+  },
+  regNote: {
+    marginTop: 12,
+    fontSize: 12,
+    color: '#6B7280',
+    fontStyle: 'italic',
+  },
 });

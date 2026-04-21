@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { View, Text, StyleSheet, FlatList, TouchableOpacity, RefreshControl, Image } from 'react-native';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useRouter } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
@@ -7,15 +8,28 @@ import { api } from '../../src/services/api';
 
 export default function LmsIndex() {
   const router = useRouter();
-  const [courses, setCourses] = useState([]);
+  const [courses, setCourses] = useState<any[]>([]);
+  const [myRegistrations, setMyRegistrations] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [viewMode, setViewMode] = useState('grid'); // grid, list, calendar
+
+  const getUserId = async () => {
+    try {
+      const userStr = await AsyncStorage.getItem('user');
+      if (userStr) return JSON.parse(userStr).id;
+    } catch (e) {}
+    return 'dummy-user-id';
+  };
 
   const fetchCourses = useCallback(async () => {
     try {
       const response = await api.get('/v1/courses');
       setCourses(response.data);
+      
+      const userId = await getUserId();
+      const myCoursesRes = await api.get(`/v1/my-courses?userId=${userId}`);
+      setMyRegistrations(myCoursesRes.data || []);
     } catch (error) {
       console.error('Failed to fetch courses:', error);
     } finally {
@@ -68,6 +82,11 @@ export default function LmsIndex() {
           style={styles.courseImage} 
         />
         <View style={styles.badgeContainer}>
+          {myRegistrations.some(r => r.courseId === item.id) && (
+            <View style={[styles.badge, { backgroundColor: '#DBEAFE', marginBottom: 4 }]}>
+              <Text style={[styles.badgeText, { color: '#1E40AF' }]}>Booked</Text>
+            </View>
+          )}
           {renderCourseBadge(item.status, item.bookedSeats, item.maxSeats)}
         </View>
       </View>
