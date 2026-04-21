@@ -57,7 +57,7 @@ export class LmsController {
     return this.lmsService.createCourse(body);
   }
 
-  @Get('stats')
+  @Get('lms/stats')
   async getLmsStats() {
     return this.lmsService.getLmsStats();
   }
