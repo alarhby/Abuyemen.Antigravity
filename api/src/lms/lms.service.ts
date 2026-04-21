@@ -8,15 +8,17 @@ export class LmsService {
   // ==================== PUBLIC/STUDENT ENDPOINTS ====================
 
   async getCourses(filters: any) {
-    const { category, institute, price, date } = filters;
+    const { category, institute, price, date, all } = filters;
     const where: any = {};
     
     if (institute) where.instituteId = institute;
-    // We don't have category field in course currently, maybe filtering by title?
     if (price === 'free') where.price = 0;
     if (date) where.startDate = { gte: new Date(date) };
 
-    where.status = { in: ['Open', 'Closing_Soon', 'Started'] };
+    // Admin can pass ?all=true to see all statuses including Draft
+    if (!all) {
+      where.status = { in: ['Draft', 'Open', 'Closing_Soon', 'Started'] };
+    }
 
     return this.prisma.lmsCourse.findMany({
       where,
@@ -24,7 +26,7 @@ export class LmsService {
         institute: true,
         teacher: { select: { id: true, name: true } },
       },
-      orderBy: { startDate: 'asc' },
+      orderBy: { createdAt: 'desc' },
     });
   }
 
