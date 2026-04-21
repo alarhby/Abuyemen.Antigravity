@@ -203,25 +203,52 @@ export default function ScholarshipDetailScreen() {
           <Text style={[styles.title, showEnglish && { textAlign: 'left' }]}>{title}</Text>
 
           {/* Quick Info */}
-          <View style={styles.quickInfoGrid}>
-            <QuickInfo icon="location-outline" label={showEnglish ? 'Country' : 'الدولة'}
-              value={showEnglish ? scholarship.countryEn : (scholarship.countryAr || scholarship.countryEn)} />
-            <QuickInfo icon="wallet-outline" label={showEnglish ? 'Funding' : 'التمويل'}
-              value={showEnglish ? scholarship.fundingEn : (scholarship.fundingAr || scholarship.fundingEn)} highlight />
-            <QuickInfo icon="school-outline" label={showEnglish ? 'Degree' : 'الدرجة'}
-              value={showEnglish ? scholarship.degreeEn : (scholarship.degreeAr || scholarship.degreeEn)} />
-            <QuickInfo icon="calendar-outline" label={showEnglish ? 'Deadline' : 'آخر موعد'}
-              value={scholarship.deadline} danger />
+          <View style={[styles.quickInfoGrid, { flexDirection: showEnglish ? 'row' : 'row-reverse' }]}>
+            <QuickInfo 
+              icon="location-outline" 
+              label={showEnglish ? 'Country' : 'الدولة'}
+              value={showEnglish ? scholarship.countryEn : (scholarship.countryAr || scholarship.countryEn)} 
+              isEnglish={showEnglish}
+            />
+            <QuickInfo 
+              icon="wallet-outline" 
+              label={showEnglish ? 'Funding' : 'التمويل'}
+              value={showEnglish ? scholarship.fundingEn : (scholarship.fundingAr || scholarship.fundingEn)} 
+              isEnglish={showEnglish}
+              highlight 
+            />
+            <QuickInfo 
+              icon="school-outline" 
+              label={showEnglish ? 'Degree' : 'الدرجة'}
+              value={showEnglish ? scholarship.degreeEn : (scholarship.degreeAr || scholarship.degreeEn)} 
+              isEnglish={showEnglish}
+            />
+            <QuickInfo 
+              icon="calendar-outline" 
+              label={showEnglish ? 'Deadline' : 'آخر موعد'}
+              value={scholarship.deadline} 
+              isEnglish={showEnglish}
+              danger 
+            />
           </View>
 
           {/* Tabs */}
           {availableTabs.length > 0 && (
             <>
-              <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.tabsContainer} contentContainerStyle={styles.tabsContent}>
+              <ScrollView 
+                horizontal 
+                showsHorizontalScrollIndicator={false} 
+                style={styles.tabsContainer} 
+                contentContainerStyle={[styles.tabsContent, { flexDirection: showEnglish ? 'row' : 'row-reverse' }]}
+              >
                 {availableTabs.map((tab) => (
                   <TouchableOpacity
                     key={tab.key}
-                    style={[styles.tab, activeTab === tab.key && styles.tabActive]}
+                    style={[
+                      styles.tab, 
+                      activeTab === tab.key && styles.tabActive,
+                      { flexDirection: showEnglish ? 'row' : 'row-reverse' }
+                    ]}
                     onPress={() => setActiveTab(tab.key)}
                   >
                     <Ionicons name={tab.icon as any} size={16} color={activeTab === tab.key ? '#10B981' : '#9CA3AF'} />
@@ -252,12 +279,28 @@ export default function ScholarshipDetailScreen() {
 
           {/* Action Buttons */}
           <View style={styles.actionsContainer}>
-            <TouchableOpacity style={styles.applyButton} onPress={handleApply}>
-              <Ionicons name="open-outline" size={20} color="#FFF" style={{ marginLeft: 8 }} />
+            <TouchableOpacity 
+              style={[styles.applyButton, { flexDirection: showEnglish ? 'row' : 'row-reverse' }]} 
+              onPress={handleApply}
+            >
+              <Ionicons 
+                name="open-outline" 
+                size={20} 
+                color="#FFF" 
+                style={showEnglish ? { marginRight: 8 } : { marginLeft: 8 }} 
+              />
               <Text style={styles.applyButtonText}>{showEnglish ? 'Apply Now' : 'تقدم الآن'}</Text>
             </TouchableOpacity>
-            <TouchableOpacity style={styles.requestHelpButton} onPress={() => setShowRequestModal(true)}>
-              <MaterialCommunityIcons name="hand-heart" size={20} color="#10B981" style={{ marginLeft: 8 }} />
+            <TouchableOpacity 
+              style={[styles.requestHelpButton, { flexDirection: showEnglish ? 'row' : 'row-reverse' }]} 
+              onPress={() => setShowRequestModal(true)}
+            >
+              <MaterialCommunityIcons 
+                name="hand-heart" 
+                size={20} 
+                color="#10B981" 
+                style={showEnglish ? { marginRight: 8 } : { marginLeft: 8 }} 
+              />
               <Text style={styles.requestHelpText}>{showEnglish ? 'Request Help' : 'طلب مساعدة في التقديم'}</Text>
             </TouchableOpacity>
             <Text style={styles.helpHint}>{showEnglish ? 'We can apply on your behalf (paid service)' : 'يمكننا التقديم عنك (خدمة مدفوعة)'}</Text>
@@ -304,13 +347,38 @@ export default function ScholarshipDetailScreen() {
 }
 
 // Quick info chip component
-function QuickInfo({ icon, label, value, highlight, danger }: { icon: string; label: string; value: string | null | undefined; highlight?: boolean; danger?: boolean }) {
+function QuickInfo({ 
+  icon, 
+  label, 
+  value, 
+  highlight, 
+  danger, 
+  isEnglish 
+}: { 
+  icon: string; 
+  label: string; 
+  value: string | null | undefined; 
+  highlight?: boolean; 
+  danger?: boolean;
+  isEnglish?: boolean;
+}) {
   if (!value) return null;
+  const textAlign = isEnglish ? 'left' : 'right';
+  const flexDirection = isEnglish ? 'row' : 'row-reverse';
+
   return (
     <View style={[qStyles.container, highlight && qStyles.highlight, danger && qStyles.danger]}>
-      <Ionicons name={icon as any} size={18} color={danger ? '#EF4444' : highlight ? '#059669' : '#10B981'} />
-      <Text style={qStyles.label}>{label}</Text>
-      <Text style={[qStyles.value, danger && { color: '#DC2626' }, highlight && { color: '#047857' }]} numberOfLines={2}>{value}</Text>
+      <View style={[qStyles.topRow, { flexDirection }]}>
+        <Ionicons 
+          name={icon as any} 
+          size={16} 
+          color={danger ? '#EF4444' : highlight ? '#059669' : '#10B981'} 
+        />
+        <Text style={[qStyles.label, { textAlign }]}>{label}</Text>
+      </View>
+      <Text style={[qStyles.value, danger && { color: '#DC2626' }, highlight && { color: '#047857' }, { textAlign }]} numberOfLines={2}>
+        {value}
+      </Text>
     </View>
   );
 }
@@ -329,11 +397,25 @@ function FormField({ label, placeholder, value, onChange, keyboardType, multilin
 }
 
 const qStyles = StyleSheet.create({
-  container: { width: '48%', backgroundColor: '#F9FAFB', borderRadius: 14, padding: 14, borderWidth: 1, borderColor: '#F3F4F6', marginBottom: 10, alignItems: 'flex-end' },
-  highlight: { backgroundColor: '#ECFDF5', borderColor: '#D1FAE5' },
-  danger: { backgroundColor: '#FEF2F2', borderColor: '#FECACA' },
-  label: { fontSize: 11, color: '#9CA3AF', fontWeight: '500', marginTop: 4 },
-  value: { fontSize: 14, color: '#111827', fontWeight: '700', textAlign: 'right', marginTop: 2 },
+  container: { 
+    width: '48%', 
+    backgroundColor: '#FFFFFF', 
+    borderRadius: 16, 
+    padding: 12, 
+    borderWidth: 1, 
+    borderColor: '#F1F5F9', 
+    marginBottom: 12,
+    shadowColor: '#64748B',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.05,
+    shadowRadius: 4,
+    elevation: 2,
+  },
+  topRow: { alignItems: 'center', gap: 6, marginBottom: 4 },
+  highlight: { backgroundColor: '#F0FDF4', borderColor: '#DCFCE7' },
+  danger: { backgroundColor: '#FEF2F2', borderColor: '#FEE2E2' },
+  label: { fontSize: 10, color: '#94A3B8', fontWeight: '600', letterSpacing: 0.5, flex: 1 },
+  value: { fontSize: 14, color: '#1E293B', fontWeight: '700', lineHeight: 20 },
 });
 
 const styles = StyleSheet.create({

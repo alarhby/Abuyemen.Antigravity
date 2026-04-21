@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { apiService } from '@/lib/api';
-import { MainLayout } from '@/components/main-layout';
+
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
@@ -22,7 +22,7 @@ import {
 } from '@/components/ui/tabs';
 import {
   GraduationCap, Plus, Trash2, Eye, EyeOff, Star, StarOff,
-  Loader2, Globe, Users, Clock, ExternalLink, Search, Pencil,
+  Loader2, Globe, Users, Clock, ExternalLink, Search, Pencil, MessageCircle
 } from 'lucide-react';
 
 interface Scholarship {
@@ -202,7 +202,7 @@ export default function LearningPage() {
   };
 
   return (
-    <MainLayout>
+    <>
       <div className="space-y-6">
         {/* Header */}
         <div className="flex items-center justify-between">
@@ -337,7 +337,20 @@ export default function LearningPage() {
                 {requests.map((req) => (
                   <TableRow key={req.id}>
                     <TableCell className="font-medium">{req.userName}</TableCell>
-                    <TableCell dir="ltr" className="text-sm">{req.userPhone}</TableCell>
+                    <TableCell dir="ltr" className="text-sm">
+                      <div className="flex items-center gap-2 justify-end">
+                        <span>{req.userPhone}</span>
+                        <a 
+                          href={`https://wa.me/${req.userPhone.replace(/[^0-9+]/g, '')}`} 
+                          target="_blank" 
+                          rel="noopener noreferrer"
+                          className="bg-green-100 text-green-600 p-1.5 rounded-md hover:bg-green-200 transition-colors"
+                          title="مراسلة عبر واتساب"
+                        >
+                          <MessageCircle className="h-4 w-4" />
+                        </a>
+                      </div>
+                    </TableCell>
                     <TableCell className="text-sm">{req.userEmail || '-'}</TableCell>
                     <TableCell className="text-sm max-w-[200px] truncate">{req.scholarship.titleAr || req.scholarship.titleEn}</TableCell>
                     <TableCell className="text-sm max-w-[200px] truncate">{req.message || '-'}</TableCell>
@@ -566,7 +579,7 @@ export default function LearningPage() {
           </DialogContent>
         </Dialog>
       </div>
-    </MainLayout>
+    </>
   );
 }
 
