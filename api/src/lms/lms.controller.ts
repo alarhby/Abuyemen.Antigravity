@@ -57,6 +57,16 @@ export class LmsController {
     return this.lmsService.createCourse(body);
   }
 
+  @Get('stats')
+  async getLmsStats() {
+    return this.lmsService.getLmsStats();
+  }
+
+  @Patch('courses/:id')
+  async updateCourse(@Param('id') id: string, @Body() body: any) {
+    return this.lmsService.updateCourse(id, body);
+  }
+
   @Get('institutes/students')
   async getCourseStudents(@Query('courseId') courseId: string) {
     return this.lmsService.getCourseStudents(courseId);

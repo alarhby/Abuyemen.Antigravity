@@ -242,6 +242,52 @@ export class LmsService {
     return updated;
   }
 
+  async updateCourse(id: string, data: any) {
+    return this.prisma.lmsCourse.update({
+      where: { id },
+      data: {
+        title: data.title,
+        description: data.description,
+        requirements: data.requirements,
+        price: data.price,
+        currency: data.currency,
+        maxSeats: data.maxSeats,
+        startDate: data.startDate ? new Date(data.startDate) : null,
+        endDate: data.endDate ? new Date(data.endDate) : null,
+        meetingLink: data.meetingLink,
+        status: data.status,
+        teacherId: data.teacherId === 'null_value' ? null : data.teacherId,
+        instituteId: data.instituteId,
+      },
+    });
+  }
+
+  async getLmsStats() {
+    const totalRevenue = await this.prisma.lmsRegistration.aggregate({
+      where: { paymentStatus: 'Paid' },
+      _sum: {
+        id: false, // Dummy, we want to sum the price from the course
+      }
+    });
+
+    // Aggregating revenue is tricky because price is in Course.
+    // Let's do it via findMany for now or a join.
+    const paidRegistrations = await this.prisma.lmsRegistration.findMany({
+      where: { paymentStatus: 'Paid' },
+      include: { course: true }
+    });
+
+    const revenue = paidRegistrations.reduce((acc, reg) => acc + (reg.course.price || 0), 0);
+    const activeCourses = await this.prisma.lmsCourse.count();
+    const totalInstitutes = await this.prisma.lmsInstitute.count();
+
+    return {
+      totalRevenue: revenue,
+      activeCourses,
+      totalInstitutes
+    };
+  }
+
   // ==================== INTERACTION ENDPOINTS ====================
 
   async getChatHistory(courseId: string, userId: string) {

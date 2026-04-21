@@ -32,6 +32,7 @@ export default function LmsAdminPage() {
   // Institutes & Teachers state
   const [institutes, setInstitutes] = useState<any[]>([]);
   const [teachers, setTeachers] = useState<any[]>([]);
+  const [stats, setStats] = useState({ totalRevenue: 0, activeCourses: 0, totalInstitutes: 0 });
 
   // Modals
   const [receiptModalOpen, setReceiptModalOpen] = useState(false);
@@ -66,6 +67,9 @@ export default function LmsAdminPage() {
       
       const institutesRes = await apiService.get('/v1/institutes');
       setInstitutes(institutesRes || []);
+      
+      const statsRes = await apiService.get('/v1/lms/stats');
+      setStats(statsRes || { totalRevenue: 0, activeCourses: 0, totalInstitutes: 0 });
 
       const usersRes = await apiService.get('/users').catch(() => []);
       setTeachers(usersRes?.data || usersRes || []);
@@ -79,10 +83,30 @@ export default function LmsAdminPage() {
     fetchData();
   }, []);
 
-  const selectCourse = async (courseId: string) => {
+  useEffect(() => {
+    if (selectedCourse) {
+      const course = courses.find(c => c.id === selectedCourse);
+      if (course) {
+        setCourseForm({
+          title: course.title || '',
+          description: course.description || '',
+          requirements: course.requirements || '',
+          price: course.price?.toString() || '',
+          maxSeats: course.maxSeats?.toString() || '',
+          startDate: course.startDate ? new Date(course.startDate).toISOString().split('T')[0] : '',
+          endDate: course.endDate ? new Date(course.endDate).toISOString().split('T')[0] : '',
+          meetingLink: course.meetingLink || '',
+          instituteId: course.instituteId || '',
+          teacherId: course.teacherId || '',
+        });
+        setMeetingLinkForm(course.meetingLink || '');
+      }
+      fetchCourseDetails(selectedCourse);
+    }
+  }, [selectedCourse, courses]);
+
+  const fetchCourseDetails = async (courseId: string) => {
     setLoadingDetails(true);
-    setSelectedCourse(courseId);
-    setCourseTab('students');
     try {
       // Load Students
       const resStudents = await apiService.get(`/v1/institutes/students?courseId=${courseId}`);
@@ -96,7 +120,6 @@ export default function LmsAdminPage() {
       }
 
       // Load Chats
-      // passing a dummy teacher userId for now to bypass restrictions.
       const resChats = await apiService.get(`/v1/chats/${courseId}?userId=dummy-user-id`).catch(() => []);
       setChats(resChats || []);
     } catch (err) {
@@ -135,28 +158,21 @@ export default function LmsAdminPage() {
     }
   };
 
-  const handleCreateCourse = async () => {
+  const handleUpdateCourse = async () => {
+    if (!selectedCourse) return;
     try {
       const payload = {
-        title: courseForm.title,
-        description: courseForm.description,
-        requirements: courseForm.requirements,
+        ...courseForm,
         price: Number(courseForm.price),
         maxSeats: Number(courseForm.maxSeats),
-        startDate: courseForm.startDate,
-        endDate: courseForm.endDate,
-        meetingLink: courseForm.meetingLink,
-        instituteId: courseForm.instituteId,
-        teacherId: courseForm.teacherId || null,
+        teacherId: courseForm.teacherId === 'null_value' ? null : courseForm.teacherId,
       };
       
-      await apiService.post('/v1/courses', payload);
-      toast.success('Course created successfully!');
-      setCreateCourseOpen(false);
-      setCourseForm({ title: '', description: '', requirements: '', price: '', maxSeats: '', startDate: '', endDate: '', meetingLink: '', instituteId: '', teacherId: '' });
+      await apiService.patch(`/v1/courses/${selectedCourse}`, payload);
+      toast.success('Course updated successfully!');
       fetchData();
     } catch (err) {
-      toast.error('Failed to create course');
+      toast.error('Failed to update course');
     }
   };
 
@@ -239,6 +255,22 @@ export default function LmsAdminPage() {
     }
   };
 
+  const handleCreateCourse = async () => {
+    try {
+      await apiService.post('/v1/courses', {
+        ...courseForm,
+        price: Number(courseForm.price),
+        maxSeats: Number(courseForm.maxSeats),
+        teacherId: courseForm.teacherId === 'null_value' ? null : courseForm.teacherId,
+      });
+      toast.success('Course created successfully!');
+      setCreateCourseOpen(false);
+      fetchData();
+    } catch (err) {
+      toast.error('Failed to create course');
+    }
+  };
+
   return (
     <div className="p-6 space-y-6 pb-24">
       <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
@@ -266,23 +298,23 @@ export default function LmsAdminPage() {
             <CardTitle className="text-sm font-medium text-muted-foreground">Total Revenue</CardTitle>
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">-- SAR</div>
+            <div className="text-2xl font-bold">{stats.totalRevenue.toLocaleString()} SAR</div>
           </CardContent>
         </Card>
         <Card>
           <CardHeader className="pb-2">
-            <CardTitle className="text-sm font-medium text-muted-foreground">Active Courses</CardTitle>
+            <CardTitle className="text-sm font-medium">Active Courses</CardTitle>
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">{courses.length}</div>
+            <div className="text-2xl font-bold">{stats.activeCourses}</div>
           </CardContent>
         </Card>
         <Card>
           <CardHeader className="pb-2">
-            <CardTitle className="text-sm font-medium text-muted-foreground">Registered Institutes</CardTitle>
+            <CardTitle className="text-sm font-medium">Institutes</CardTitle>
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">{institutes.length}</div>
+            <div className="text-2xl font-bold">{stats.totalInstitutes}</div>
           </CardContent>
         </Card>
       </div>
@@ -301,7 +333,7 @@ export default function LmsAdminPage() {
                   key={c.id} 
                   variant={selectedCourse === c.id ? "default" : "outline"} 
                   className="w-full justify-start text-left h-auto py-3"
-                  onClick={() => selectCourse(c.id)}
+                  onClick={() => setSelectedCourse(c.id)}
                 >
                   <div className="flex flex-col items-start w-full">
                     <span className="font-semibold whitespace-normal">{c.title}</span>
@@ -323,7 +355,7 @@ export default function LmsAdminPage() {
                   <div className="flex space-x-2 rtl:space-x-reverse">
                     <Button variant={courseTab === 'students' ? 'default' : 'outline'} size="sm" onClick={() => setCourseTab('students')}>Students</Button>
                     <Button variant={courseTab === 'materials' ? 'default' : 'outline'} size="sm" onClick={() => setCourseTab('materials')}>Materials</Button>
-                    <Button variant={courseTab === 'chat' as any ? 'default' : 'outline'} size="sm" onClick={() => setCourseTab('chat' as any)}>Chat Room</Button>
+                    <Button variant={courseTab === 'chat' ? 'default' : 'outline'} size="sm" onClick={() => setCourseTab('chat')}>Chat Room</Button>
                     <Button variant={courseTab === 'settings' ? 'default' : 'outline'} size="sm" onClick={() => setCourseTab('settings')}>Settings</Button>
                   </div>
                 )}
@@ -447,7 +479,7 @@ export default function LmsAdminPage() {
                     )}
 
                     {/* CHAT SUB-TAB */}
-                    {courseTab === 'chat' as any && (
+                    {courseTab === 'chat' && (
                       <div className="flex flex-col h-[400px]">
                         <div className="flex-1 overflow-y-auto bg-muted/20 p-4 rounded-lg border mb-4 space-y-4">
                           {chats.map((msg: any) => (
@@ -481,17 +513,51 @@ export default function LmsAdminPage() {
 
                     {/* SETTINGS SUB-TAB */}
                     {courseTab === 'settings' && (
-                      <div className="space-y-6 max-w-lg">
-                        <div className="space-y-2">
-                          <Label>Update Live Meeting Link (Zoom/Google Meet)</Label>
-                          <div className="flex gap-2">
-                            <Input 
-                              placeholder="https://zoom.us/j/..." 
-                              value={meetingLinkForm}
-                              onChange={e => setMeetingLinkForm(e.target.value)}
-                            />
-                            <Button onClick={handleUpdateMeetingLink}>Save Link</Button>
+                      <div className="space-y-6">
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                          <div className="space-y-2">
+                            <Label>Course Title</Label>
+                            <Input value={courseForm.title} onChange={e => setCourseForm({...courseForm, title: e.target.value})} />
                           </div>
+                          <div className="space-y-2">
+                            <Label>Price (SAR)</Label>
+                            <Input type="number" value={courseForm.price} onChange={e => setCourseForm({...courseForm, price: e.target.value})} />
+                          </div>
+                          <div className="space-y-2">
+                            <Label>Max Seats</Label>
+                            <Input type="number" value={courseForm.maxSeats} onChange={e => setCourseForm({...courseForm, maxSeats: e.target.value})} />
+                          </div>
+                          <div className="space-y-2">
+                            <Label>Teacher</Label>
+                            <Select value={courseForm.teacherId} onValueChange={v => setCourseForm({...courseForm, teacherId: v})}>
+                              <SelectTrigger><SelectValue placeholder="Select Teacher" /></SelectTrigger>
+                              <SelectContent>
+                                <SelectItem value="null_value">None</SelectItem>
+                                {teachers.map((t: any) => (
+                                  <SelectItem key={t.id} value={t.id}>{t.name}</SelectItem>
+                                ))}
+                              </SelectContent>
+                            </Select>
+                          </div>
+                          <div className="space-y-2">
+                            <Label>Start Date</Label>
+                            <Input type="date" value={courseForm.startDate} onChange={e => setCourseForm({...courseForm, startDate: e.target.value})} />
+                          </div>
+                          <div className="space-y-2">
+                            <Label>End Date</Label>
+                            <Input type="date" value={courseForm.endDate} onChange={e => setCourseForm({...courseForm, endDate: e.target.value})} />
+                          </div>
+                          <div className="space-y-2 col-span-1 md:col-span-2">
+                            <Label>Meeting Link (Zoom/Meet)</Label>
+                            <Input value={courseForm.meetingLink} onChange={e => setCourseForm({...courseForm, meetingLink: e.target.value})} />
+                          </div>
+                          <div className="space-y-2 col-span-1 md:col-span-2">
+                            <Label>Description</Label>
+                            <Textarea value={courseForm.description} onChange={e => setCourseForm({...courseForm, description: e.target.value})} />
+                          </div>
+                        </div>
+                        <div className="flex justify-end pt-4">
+                          <Button onClick={handleUpdateCourse}>Save All Changes</Button>
                         </div>
                       </div>
                     )}
