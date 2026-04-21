@@ -146,14 +146,35 @@ export class LmsService {
   }
 
   async updateRegistrationStatus(registrationId: string, status: string) {
-    return this.prisma.lmsRegistration.update({
+    const updated = await this.prisma.lmsRegistration.update({
       where: { id: registrationId },
       data: { paymentStatus: status },
+      include: { course: true }
     });
+
+    // Send Notification to student
+    let message = `Your payment status for course "${updated.course.title}" is now ${status}.`;
+    if (status === 'Paid') {
+      message = `Great news! Your payment for "${updated.course.title}" was approved. You can now access the course room.`;
+    } else if (status === 'Rejected') {
+      message = `Your payment for "${updated.course.title}" was rejected. Please contact the institute or upload a valid receipt.`;
+    }
+
+    await this.prisma.notification.create({
+      data: {
+        userId: updated.userId,
+        title: 'Course Payment Update',
+        message,
+        type: status === 'Paid' ? 'SUCCESS' : status === 'Rejected' ? 'ERROR' : 'LMS_UPDATE',
+        link: `/lms/course-room/${updated.courseId}`
+      }
+    });
+
+    return updated;
   }
 
   async addCourseMaterial(courseId: string, data: any) {
-    return this.prisma.lmsCourseMaterial.create({
+    const material = await this.prisma.lmsCourseMaterial.create({
       data: {
         courseId,
         title: data.title,
@@ -161,13 +182,45 @@ export class LmsService {
         fileType: data.fileType,
       },
     });
+
+    const course = await this.prisma.lmsCourse.findUnique({
+      where: { id: courseId },
+      include: { registrations: { where: { paymentStatus: 'Paid' } } }
+    });
+
+    if (course && course.registrations.length > 0) {
+      const notifications = course.registrations.map(reg => ({
+        userId: reg.userId,
+        title: 'New Course Material',
+        message: `A new ${data.fileType} (${data.title}) was uploaded to "${course.title}".`,
+        type: 'LMS_UPDATE',
+        link: `/lms/course-room/${courseId}`
+      }));
+      await this.prisma.notification.createMany({ data: notifications });
+    }
+
+    return material;
   }
 
   async updateMeetingLink(courseId: string, meetingLink: string) {
-    return this.prisma.lmsCourse.update({
+    const updated = await this.prisma.lmsCourse.update({
       where: { id: courseId },
       data: { meetingLink },
+      include: { registrations: { where: { paymentStatus: 'Paid' } } }
     });
+
+    if (updated.registrations.length > 0) {
+      const notifications = updated.registrations.map(reg => ({
+        userId: reg.userId,
+        title: 'Live Meeting Link Updated',
+        message: `The meeting link for "${updated.title}" has been updated or posted.`,
+        type: 'LMS_UPDATE',
+        link: `/lms/course-room/${courseId}`
+      }));
+      await this.prisma.notification.createMany({ data: notifications });
+    }
+
+    return updated;
   }
 
   // ==================== INTERACTION ENDPOINTS ====================

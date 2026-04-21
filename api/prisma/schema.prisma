@@ -63,6 +63,8 @@ model User {
   lmsRegistrations     LmsRegistration[] @relation("StudentRegistrations")
   lmsChats             LmsChat[]         @relation("StudentChats")
   lmsReviews           LmsReview[]       @relation("StudentReviews")
+
+  notifications        Notification[]
 }
 
 model Role {
@@ -1473,3 +1475,25 @@ model LmsReview {
   @@index([courseId])
   @@index([userId])
 }
+
+// ============================================
+// NOTIFICATIONS MODULE
+// ============================================
+
+model Notification {
+  id          String   @id @default(uuid())
+  userId      String
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  title       String
+  message     String   @db.Text
+  type        String   @default("INFO") // INFO, SUCCESS, WARNING, ERROR, LMS_UPDATE
+  isRead      Boolean  @default(false)
+  link        String?  // Optional deep link or URL (e.g., /lms/course-room/123)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([userId])
+  @@index([isRead])
+  @@index([createdAt(sort: Desc)])
+}
+

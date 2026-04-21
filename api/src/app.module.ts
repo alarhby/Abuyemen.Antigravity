@@ -26,6 +26,7 @@ import { RafeeqModule } from './rafeeq/rafeeq.module';
 import { PlacesModule } from './modules/places/places.module';
 import { LearningModule } from './learning/learning.module';
 import { LmsModule } from './lms/lms.module';
+import { NotificationsModule } from './notifications/notifications.module';
 
 @Module({
   imports: [
@@ -54,6 +55,7 @@ import { LmsModule } from './lms/lms.module';
     PlacesModule,
     LearningModule,
     LmsModule,
+    NotificationsModule,
   ],
   controllers: [AppController],
   providers: [AppService],

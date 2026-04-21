@@ -23,6 +23,8 @@ const tagsStyles: any = {
     color: '#333',
     fontSize: 16,
     lineHeight: 28,
+    textAlign: 'right',
+    direction: 'rtl',
   },
   p: {
     marginBottom: 10,
@@ -181,8 +183,6 @@ const styles = StyleSheet.create({
   mainContainer: {
     flex: 1,
     backgroundColor: '#f8f9fa',
-    flexDirection: 'row-reverse',
-    textAlign: 'right',
   },
   center: {
     flex: 1,
@@ -265,11 +265,12 @@ const styles = StyleSheet.create({
     color: '#1a1a1a',
     lineHeight: 34,
     marginBottom: 12,
+    textAlign: 'right',
   },
   metaRow: {
     flexDirection: 'row-reverse',
     alignItems: 'center',
-    justifyContent: 'flex-end',
+    justifyContent: 'flex-start',
     marginBottom: 16,
     gap: 0,
   },

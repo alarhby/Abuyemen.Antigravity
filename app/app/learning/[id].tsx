@@ -202,44 +202,50 @@ export default function ScholarshipDetailScreen() {
           {/* Title */}
           <Text style={[styles.title, showEnglish && { textAlign: 'left' }]}>{title}</Text>
 
-          {/* Quick Info */}
-          <View style={[styles.quickInfoGrid, { flexDirection: showEnglish ? 'row' : 'row-reverse' }]}>
-            <QuickInfo 
-              icon="location-outline" 
-              label={showEnglish ? 'Country' : 'الدولة'}
-              value={showEnglish ? scholarship.countryEn : (scholarship.countryAr || scholarship.countryEn)} 
-              isEnglish={showEnglish}
-            />
-            <QuickInfo 
-              icon="wallet-outline" 
-              label={showEnglish ? 'Funding' : 'التمويل'}
-              value={showEnglish ? scholarship.fundingEn : (scholarship.fundingAr || scholarship.fundingEn)} 
-              isEnglish={showEnglish}
-              highlight 
-            />
-            <QuickInfo 
-              icon="school-outline" 
-              label={showEnglish ? 'Degree' : 'الدرجة'}
-              value={showEnglish ? scholarship.degreeEn : (scholarship.degreeAr || scholarship.degreeEn)} 
-              isEnglish={showEnglish}
-            />
-            <QuickInfo 
-              icon="calendar-outline" 
-              label={showEnglish ? 'Deadline' : 'آخر موعد'}
-              value={scholarship.deadline} 
-              isEnglish={showEnglish}
-              danger 
-            />
+          {/* Info rows */}
+          <View style={[styles.infoRow, { flexDirection: showEnglish ? 'row' : 'row-reverse' }]}>
+            {(scholarship.countryAr || scholarship.countryEn) ? (
+              <View style={[styles.infoItem, { flexDirection: showEnglish ? 'row' : 'row-reverse' }]}>
+                <Ionicons name="location-outline" size={16} color="#10B981" />
+                <Text style={[styles.infoText, { textAlign: showEnglish ? 'left' : 'right' }]} numberOfLines={1}>
+                  {showEnglish ? scholarship.countryEn : (scholarship.countryAr || scholarship.countryEn)}
+                </Text>
+              </View>
+            ) : null}
+            {(scholarship.fundingAr || scholarship.fundingEn) ? (
+              <View style={[styles.infoItem, styles.fundingItem, { flexDirection: showEnglish ? 'row' : 'row-reverse' }]}>
+                <Ionicons name="wallet-outline" size={16} color="#059669" />
+                <Text style={[styles.infoText, { color: '#059669', fontWeight: '700', textAlign: showEnglish ? 'left' : 'right' }]} numberOfLines={1}>
+                  {showEnglish ? scholarship.fundingEn : (scholarship.fundingAr || scholarship.fundingEn)}
+                </Text>
+              </View>
+            ) : null}
           </View>
 
-          {/* Tabs */}
+          <View style={[styles.infoRow, { flexDirection: showEnglish ? 'row' : 'row-reverse' }]}>
+            {(scholarship.degreeAr || scholarship.degreeEn) ? (
+              <View style={[styles.infoItem, { flexDirection: showEnglish ? 'row' : 'row-reverse' }]}>
+                <MaterialCommunityIcons name="certificate" size={16} color="#6B7280" />
+                <Text style={[styles.infoText, { textAlign: showEnglish ? 'left' : 'right' }]} numberOfLines={1}>
+                  {showEnglish ? scholarship.degreeEn : (scholarship.degreeAr || scholarship.degreeEn)}
+                </Text>
+              </View>
+            ) : null}
+            {scholarship.deadline ? (
+              <View style={[styles.infoItem, styles.deadlineItem, { flexDirection: showEnglish ? 'row' : 'row-reverse' }]}>
+                <Ionicons name="calendar-outline" size={16} color="#EF4444" />
+                <Text style={[styles.infoText, { color: '#EF4444', textAlign: showEnglish ? 'left' : 'right' }]} numberOfLines={1}>
+                  {scholarship.deadline}
+                </Text>
+              </View>
+            ) : null}
+          </View>
+
+          {/* Tabs and Content side-by-side */}
           {availableTabs.length > 0 && (
-            <>
-              <ScrollView 
-                horizontal 
-                showsHorizontalScrollIndicator={false} 
-                style={styles.tabsContainer} 
-                contentContainerStyle={[styles.tabsContent, { flexDirection: showEnglish ? 'row' : 'row-reverse' }]}
+            <View style={{ flexDirection: showEnglish ? 'row' : 'row-reverse', gap: 12, alignItems: 'flex-start' }}>
+              <View 
+                style={[styles.tabsContainer, { flexDirection: 'column', gap: 8, width: 135 }]} 
               >
                 {availableTabs.map((tab) => (
                   <TouchableOpacity
@@ -247,20 +253,20 @@ export default function ScholarshipDetailScreen() {
                     style={[
                       styles.tab, 
                       activeTab === tab.key && styles.tabActive,
-                      { flexDirection: showEnglish ? 'row' : 'row-reverse' }
+                      { flexDirection: showEnglish ? 'row' : 'row-reverse', justifyContent: 'flex-start' }
                     ]}
                     onPress={() => setActiveTab(tab.key)}
                   >
-                    <Ionicons name={tab.icon as any} size={16} color={activeTab === tab.key ? '#10B981' : '#9CA3AF'} />
-                    <Text style={[styles.tabText, activeTab === tab.key && styles.tabTextActive]}>
+                    <Ionicons name={tab.icon as any} size={18} color={activeTab === tab.key ? '#10B981' : '#9CA3AF'} />
+                    <Text style={[styles.tabText, activeTab === tab.key && styles.tabTextActive, { fontSize: 13, marginHorizontal: 6 }]}>
                       {showEnglish ? tab.labelEn : tab.labelAr}
                     </Text>
                   </TouchableOpacity>
                 ))}
-              </ScrollView>
+              </View>
 
               {/* Tab Content */}
-              <View style={styles.tabContentContainer}>
+              <View style={[styles.tabContentContainer, { flex: 1, marginTop: 0 }]}>
                 {tabContent ? (
                   <Text style={[styles.tabContentText, showEnglish && { textAlign: 'left' }]}>
                     {tabContent}
@@ -269,12 +275,12 @@ export default function ScholarshipDetailScreen() {
                   <View style={styles.noContentContainer}>
                     <Ionicons name="information-circle-outline" size={32} color="#D1D5DB" />
                     <Text style={styles.noContentText}>
-                      {showEnglish ? 'No content available for this section' : 'لا يوجد محتوى لهذا القسم'}
+                      {showEnglish ? 'No content' : 'لا يوجد محتوى'}
                     </Text>
                   </View>
                 )}
               </View>
-            </>
+            </View>
           )}
 
           {/* Action Buttons */}
@@ -346,42 +352,7 @@ export default function ScholarshipDetailScreen() {
   );
 }
 
-// Quick info chip component
-function QuickInfo({ 
-  icon, 
-  label, 
-  value, 
-  highlight, 
-  danger, 
-  isEnglish 
-}: { 
-  icon: string; 
-  label: string; 
-  value: string | null | undefined; 
-  highlight?: boolean; 
-  danger?: boolean;
-  isEnglish?: boolean;
-}) {
-  if (!value) return null;
-  const textAlign = isEnglish ? 'left' : 'right';
-  const flexDirection = isEnglish ? 'row' : 'row-reverse';
 
-  return (
-    <View style={[qStyles.container, highlight && qStyles.highlight, danger && qStyles.danger]}>
-      <View style={[qStyles.topRow, { flexDirection }]}>
-        <Ionicons 
-          name={icon as any} 
-          size={16} 
-          color={danger ? '#EF4444' : highlight ? '#059669' : '#10B981'} 
-        />
-        <Text style={[qStyles.label, { textAlign }]}>{label}</Text>
-      </View>
-      <Text style={[qStyles.value, danger && { color: '#DC2626' }, highlight && { color: '#047857' }, { textAlign }]} numberOfLines={2}>
-        {value}
-      </Text>
-    </View>
-  );
-}
 
 function FormField({ label, placeholder, value, onChange, keyboardType, multiline }: any) {
   return (
@@ -396,27 +367,7 @@ function FormField({ label, placeholder, value, onChange, keyboardType, multilin
   );
 }
 
-const qStyles = StyleSheet.create({
-  container: { 
-    width: '48%', 
-    backgroundColor: '#FFFFFF', 
-    borderRadius: 16, 
-    padding: 12, 
-    borderWidth: 1, 
-    borderColor: '#F1F5F9', 
-    marginBottom: 12,
-    shadowColor: '#64748B',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.05,
-    shadowRadius: 4,
-    elevation: 2,
-  },
-  topRow: { alignItems: 'center', gap: 6, marginBottom: 4 },
-  highlight: { backgroundColor: '#F0FDF4', borderColor: '#DCFCE7' },
-  danger: { backgroundColor: '#FEF2F2', borderColor: '#FEE2E2' },
-  label: { fontSize: 10, color: '#94A3B8', fontWeight: '600', letterSpacing: 0.5, flex: 1 },
-  value: { fontSize: 14, color: '#1E293B', fontWeight: '700', lineHeight: 20 },
-});
+
 
 const styles = StyleSheet.create({
   mainContainer: { flex: 1, backgroundColor: '#F9FAFB' },
@@ -441,7 +392,15 @@ const styles = StyleSheet.create({
   langBtnText: { fontSize: 14, color: '#9CA3AF', fontWeight: '600' },
   langBtnTextActive: { color: '#10B981', fontWeight: '700' },
   title: { fontSize: 22, fontWeight: '700', color: '#111827', lineHeight: 34, marginBottom: 16, textAlign: 'right' },
-  quickInfoGrid: { flexDirection: 'row-reverse', flexWrap: 'wrap', justifyContent: 'space-between', marginBottom: 16 },
+  infoRow: { gap: 10, marginBottom: 10, width: '100%' },
+  infoItem: {
+    alignItems: 'center', gap: 6,
+    backgroundColor: '#F8FAFC', paddingHorizontal: 12, paddingVertical: 10, borderRadius: 12, flex: 1,
+    borderWidth: 1, borderColor: '#F1F5F9',
+  },
+  fundingItem: { backgroundColor: '#F0FDF4', borderColor: '#DCFCE7' },
+  deadlineItem: { backgroundColor: '#FEF2F2', borderColor: '#FEE2E2' },
+  infoText: { fontSize: 13, color: '#475569', fontWeight: '600', flex: 1 },
   // Tabs
   tabsContainer: { marginBottom: 0 },
   tabsContent: { gap: 6, paddingVertical: 4 },
@@ -454,8 +413,8 @@ const styles = StyleSheet.create({
   tabText: { fontSize: 13, color: '#9CA3AF', fontWeight: '500' },
   tabTextActive: { color: '#10B981', fontWeight: '700' },
   tabContentContainer: {
-    marginTop: 16, backgroundColor: '#FAFAFA', borderRadius: 16,
-    padding: 18, minHeight: 120, borderWidth: 1, borderColor: '#F3F4F6', marginBottom: 20,
+    backgroundColor: '#FAFAFA', borderRadius: 16,
+    padding: 16, minHeight: 180, borderWidth: 1, borderColor: '#F3F4F6', marginBottom: 20,
   },
   tabContentText: { fontSize: 15, color: '#374151', lineHeight: 28, textAlign: 'right' },
   noContentContainer: { alignItems: 'center', justifyContent: 'center', paddingVertical: 30 },
