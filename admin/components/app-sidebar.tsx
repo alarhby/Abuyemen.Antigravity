@@ -166,8 +166,14 @@ const data = {
           title: "إدارة المنح الدراسية",
           url: "/learning",
         },
+      ],
+    },
+    {
+      title: "أكاديمية أبو يمن",
+      icon: GraduationCap,
+      items: [
         {
-          title: "أكاديمية أبو يمن (LMS)",
+          title: "إدارة الأكاديمية (LMS)",
           url: "/lms",
         },
       ],
