@@ -1,5 +1,6 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { View, Text, StyleSheet, TextInput, TouchableOpacity, ScrollView, Switch, ActivityIndicator, Alert, Linking } from 'react-native';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
@@ -15,6 +16,19 @@ export default function LmsRegister() {
   const [loading, setLoading] = useState(false);
   const [registrationId, setRegistrationId] = useState<string | null>(null);
 
+  const getUserId = async () => {
+    try {
+      const userStr = await AsyncStorage.getItem('user');
+      if (userStr) {
+        const user = JSON.parse(userStr);
+        return user.id;
+      }
+    } catch (e) {
+      console.error('Failed to get user from storage', e);
+    }
+    return 'dummy-user-id'; // Fallback
+  };
+
   const handleSubmit = async () => {
     if (isForOther && (!beneficiaryName || !beneficiaryPhone)) {
       Alert.alert('Error', 'Please fill in the beneficiary details');
@@ -23,8 +37,10 @@ export default function LmsRegister() {
 
     setLoading(true);
     try {
+      const userId = await getUserId();
       const res = await api.post('/v1/registrations', {
         courseId,
+        userId,
         beneficiaryName: isForOther ? beneficiaryName : null,
         beneficiaryPhone: isForOther ? beneficiaryPhone : null,
       });

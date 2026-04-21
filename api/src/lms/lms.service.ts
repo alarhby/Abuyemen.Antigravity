@@ -52,6 +52,11 @@ export class LmsService {
       throw new BadRequestException('Course is fully booked');
     }
 
+    const user = await this.prisma.user.findUnique({ where: { id: userId } });
+    if (!user) {
+      throw new BadRequestException(`User with ID ${userId} not found. Please log in.`);
+    }
+
     const reg = await this.prisma.lmsRegistration.create({
       data: {
         courseId,
