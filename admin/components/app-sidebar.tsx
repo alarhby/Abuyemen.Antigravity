@@ -166,6 +166,10 @@ const data = {
           title: "إدارة المنح الدراسية",
           url: "/learning",
         },
+        {
+          title: "أكاديمية أبو يمن (LMS)",
+          url: "/lms",
+        },
       ],
     },
     {

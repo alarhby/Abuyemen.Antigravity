@@ -60,7 +60,7 @@ export class LearningController {
       if (!url) throw new BadRequestException('URL is required');
       return await this.learningService.createFromUrl(url);
     } catch (e) {
-      return { _error_detail: e.message, stack: e.stack };
+      throw new BadRequestException(e.message || 'Failed to scrape scholarship');
     }
   }
 
