@@ -96,9 +96,42 @@ export class LmsService {
 
   // ==================== INSTITUTE/TEACHER ENDPOINTS ====================
 
+  async getInstitutes() {
+    return this.prisma.lmsInstitute.findMany({
+      orderBy: { createdAt: 'desc' },
+    });
+  }
+
+  async createInstitute(data: any) {
+    return this.prisma.lmsInstitute.create({
+      data: {
+        name: data.name,
+        logoUrl: data.logoUrl,
+        description: data.description,
+        address: data.address,
+        location: data.location,
+        registrationContact: data.registrationContact,
+        complaintsContact: data.complaintsContact,
+        collectionContact: data.collectionContact,
+      },
+    });
+  }
+
   async createCourse(data: any) {
     return this.prisma.lmsCourse.create({
-      data,
+      data: {
+        instituteId: data.instituteId,
+        teacherId: data.teacherId,
+        title: data.title,
+        description: data.description,
+        requirements: data.requirements,
+        price: data.price,
+        currency: data.currency || 'SAR',
+        maxSeats: data.maxSeats,
+        startDate: data.startDate ? new Date(data.startDate) : null,
+        endDate: data.endDate ? new Date(data.endDate) : null,
+        meetingLink: data.meetingLink,
+      },
     });
   }
 

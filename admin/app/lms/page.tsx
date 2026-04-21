@@ -8,6 +8,10 @@ import { Badge } from "@/components/ui/badge";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
+import { apiService } from "@/lib/api";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { toast } from "sonner";
 
 export default function LmsAdminPage() {
   const [activeTab, setActiveTab] = useState<'courses' | 'institutes'>('courses');
@@ -21,6 +25,9 @@ export default function LmsAdminPage() {
   // Institutes state
   const [institutes, setInstitutes] = useState<any[]>([]);
   
+  // Users/Teachers state
+  const [teachers, setTeachers] = useState<any[]>([]); // To list potential teachers
+
   // Modals
   const [receiptModalOpen, setReceiptModalOpen] = useState(false);
   const [currentReceipt, setCurrentReceipt] = useState('');
@@ -30,36 +37,54 @@ export default function LmsAdminPage() {
   const [createInstituteOpen, setCreateInstituteOpen] = useState(false);
 
   // Forms
-  const [courseForm, setCourseForm] = useState({ title: '', price: '', maxSeats: '' });
-  const [instituteForm, setInstituteForm] = useState({ name: '', phone: '' });
+  const [courseForm, setCourseForm] = useState({ 
+    title: '', description: '', requirements: '', price: '', maxSeats: '', 
+    startDate: '', endDate: '', meetingLink: '', instituteId: '', teacherId: '' 
+  });
+  
+  const [instituteForm, setInstituteForm] = useState({ 
+    name: '', logoUrl: '', description: '', address: '', location: '', 
+    registrationContact: '', complaintsContact: '', collectionContact: '' 
+  });
 
-  // Dummy fetch (replace with real API call)
+  // Fetch real data
+  const fetchData = async () => {
+    try {
+      // Assuming apiService.get has absolute paths or base URL is configured
+      const coursesRes = await apiService.get('/v1/courses');
+      setCourses(coursesRes || []);
+      
+      const institutesRes = await apiService.get('/v1/institutes');
+      setInstitutes(institutesRes || []);
+
+      // Fetch teachers (users with specific roles or all users for now)
+      // If /admin/users exists, we might hit that, but let's just make an optimistic call:
+      const usersRes = await apiService.get('/users').catch(() => []);
+      setTeachers(usersRes?.data || usersRes || []);
+
+    } catch (error) {
+      console.error('Failed to load LMS data', error);
+      toast.error('Failed to load LMS data');
+    }
+  };
+
   useEffect(() => {
-    // Simulated fetch courses
-    setCourses([
-      { id: '1', title: 'IELTS Prep', price: 500, bookedSeats: 15, maxSeats: 20 },
-      { id: '2', title: 'React Native Masterclass', price: 1000, bookedSeats: 8, maxSeats: 30 },
-    ]);
-    
-    // Simulated fetch institutes
-    setInstitutes([
-      { id: 'inst_1', name: 'Al-Rowad Institute', phone: '0501234567', isVerified: true },
-      { id: 'inst_2', name: 'Future Tech Academy', phone: '0509876543', isVerified: false },
-    ]);
+    fetchData();
   }, []);
 
-  const loadStudents = (courseId: string) => {
+  const loadStudents = async (courseId: string) => {
     setLoadingStudents(true);
     setSelectedCourse(courseId);
-    // Simulated fetch
-    setTimeout(() => {
-      setStudents([
-        { id: '101', userName: 'Ahmed Ali', beneficiaryName: '', phone: '0500000001', status: 'Pending', receiptUrl: null },
-        { id: '102', userName: 'Mohammed', beneficiaryName: 'Sara (Sister)', phone: '0500000002', status: 'Under_Review', receiptUrl: 'https://via.placeholder.com/400x600?text=Receipt' },
-        { id: '103', userName: 'Khaled', beneficiaryName: '', phone: '0500000003', status: 'Paid', receiptUrl: 'https://via.placeholder.com/400x600?text=Receipt' },
-      ]);
+    try {
+      const res = await apiService.get(`/v1/institutes/students?courseId=${courseId}`);
+      // The backend returns an array of registrations with populated user fields
+      setStudents(res || []);
+    } catch (err) {
+      console.error(err);
+      toast.error('Failed to load students');
+    } finally {
       setLoadingStudents(false);
-    }, 500);
+    }
   };
 
   const openReceipt = (url: string, regId: string) => {
@@ -68,46 +93,67 @@ export default function LmsAdminPage() {
     setReceiptModalOpen(true);
   };
 
-  const confirmPayment = () => {
-    // Real API call: PATCH /api/v1/registrations/:id/status
-    setStudents(prev => prev.map(s => s.id === currentRegId ? { ...s, status: 'Paid' } : s));
-    setReceiptModalOpen(false);
+  const confirmPayment = async () => {
+    try {
+      await apiService.patch(`/v1/registrations/${currentRegId}/status`, { status: 'Paid' });
+      setStudents(prev => prev.map(s => s.id === currentRegId ? { ...s, paymentStatus: 'Paid' } : s));
+      setReceiptModalOpen(false);
+      toast.success('Payment Confirmed');
+    } catch (err) {
+      toast.error('Failed to confirm payment');
+    }
   };
 
-  const rejectPayment = () => {
-    setStudents(prev => prev.map(s => s.id === currentRegId ? { ...s, status: 'Rejected' } : s));
-    setReceiptModalOpen(false);
+  const rejectPayment = async () => {
+    try {
+      await apiService.patch(`/v1/registrations/${currentRegId}/status`, { status: 'Rejected' });
+      setStudents(prev => prev.map(s => s.id === currentRegId ? { ...s, paymentStatus: 'Rejected' } : s));
+      setReceiptModalOpen(false);
+      toast.success('Payment Rejected');
+    } catch (err) {
+      toast.error('Failed to reject payment');
+    }
   };
 
-  const handleCreateCourse = () => {
-    // Call API here
-    const newCourse = {
-      id: Math.random().toString(),
-      title: courseForm.title,
-      price: Number(courseForm.price),
-      bookedSeats: 0,
-      maxSeats: Number(courseForm.maxSeats)
-    };
-    setCourses([...courses, newCourse]);
-    setCreateCourseOpen(false);
-    setCourseForm({ title: '', price: '', maxSeats: '' });
+  const handleCreateCourse = async () => {
+    try {
+      const payload = {
+        title: courseForm.title,
+        description: courseForm.description,
+        requirements: courseForm.requirements,
+        price: Number(courseForm.price),
+        maxSeats: Number(courseForm.maxSeats),
+        startDate: courseForm.startDate,
+        endDate: courseForm.endDate,
+        meetingLink: courseForm.meetingLink,
+        instituteId: courseForm.instituteId,
+        teacherId: courseForm.teacherId || null,
+      };
+      
+      await apiService.post('/v1/courses', payload);
+      toast.success('Course created successfully!');
+      setCreateCourseOpen(false);
+      setCourseForm({ title: '', description: '', requirements: '', price: '', maxSeats: '', startDate: '', endDate: '', meetingLink: '', instituteId: '', teacherId: '' });
+      fetchData(); // reload
+    } catch (err) {
+      toast.error('Failed to create course');
+    }
   };
 
-  const handleCreateInstitute = () => {
-    // Call API here
-    const newInst = {
-      id: Math.random().toString(),
-      name: instituteForm.name,
-      phone: instituteForm.phone,
-      isVerified: true
-    };
-    setInstitutes([...institutes, newInst]);
-    setCreateInstituteOpen(false);
-    setInstituteForm({ name: '', phone: '' });
+  const handleCreateInstitute = async () => {
+    try {
+      await apiService.post('/v1/institutes', instituteForm);
+      toast.success('Institute added successfully!');
+      setCreateInstituteOpen(false);
+      setInstituteForm({ name: '', logoUrl: '', description: '', address: '', location: '', registrationContact: '', complaintsContact: '', collectionContact: '' });
+      fetchData(); // reload
+    } catch (err) {
+      toast.error('Failed to add institute');
+    }
   };
 
   return (
-    <div className="p-6 space-y-6">
+    <div className="p-6 space-y-6 pb-24">
       <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
         <h1 className="text-3xl font-bold">Abu Yemen Academy (LMS)</h1>
         
@@ -133,7 +179,8 @@ export default function LmsAdminPage() {
             <CardTitle className="text-sm font-medium text-muted-foreground">Total Revenue</CardTitle>
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">15,500 SAR</div>
+            {/* Hardcoded for now until we build a real stats endpoint */}
+            <div className="text-2xl font-bold">-- SAR</div>
           </CardContent>
         </Card>
         <Card>
@@ -157,7 +204,7 @@ export default function LmsAdminPage() {
       {/* COURSES TAB */}
       {activeTab === 'courses' && (
         <div className="grid grid-cols-1 lg:grid-cols-4 gap-6">
-          <div className="col-span-1 border rounded-lg p-4 bg-card flex flex-col h-full">
+          <div className="col-span-1 border rounded-lg p-4 bg-card flex flex-col max-h-[70vh]">
             <div className="flex justify-between items-center mb-4">
               <h2 className="font-semibold">Your Courses</h2>
               <Button size="sm" onClick={() => setCreateCourseOpen(true)}>+</Button>
@@ -172,7 +219,9 @@ export default function LmsAdminPage() {
                 >
                   <div className="flex flex-col items-start w-full">
                     <span className="font-semibold whitespace-normal">{c.title}</span>
-                    <span className="text-xs opacity-70 mt-1">{c.bookedSeats}/{c.maxSeats} Seats • {c.price} SAR</span>
+                    <span className="text-xs opacity-70 mt-1">
+                      {c.institute?.name} • {c.bookedSeats}/{c.maxSeats} Seats
+                    </span>
                   </div>
                 </Button>
               ))}
@@ -207,26 +256,26 @@ export default function LmsAdminPage() {
                         </TableRow>
                       </TableHeader>
                       <TableBody>
-                        {students.map((student: any) => (
-                          <TableRow key={student.id}>
-                            <TableCell className="font-medium">{student.userName}</TableCell>
-                            <TableCell>{student.beneficiaryName || '-'}</TableCell>
-                            <TableCell>{student.phone}</TableCell>
+                        {students.map((reg: any) => (
+                          <TableRow key={reg.id}>
+                            <TableCell className="font-medium">{reg.user?.name || 'Unknown'}</TableCell>
+                            <TableCell>{reg.beneficiaryName || '-'}</TableCell>
+                            <TableCell>{reg.beneficiaryPhone || reg.user?.phone}</TableCell>
                             <TableCell>
                               <Badge 
                                 variant={
-                                  student.status === 'Paid' ? 'default' : 
-                                  student.status === 'Under_Review' ? 'secondary' : 
-                                  student.status === 'Rejected' ? 'destructive' : 'outline'
+                                  reg.paymentStatus === 'Paid' ? 'default' : 
+                                  reg.paymentStatus === 'Under_Review' ? 'secondary' : 
+                                  reg.paymentStatus === 'Rejected' ? 'destructive' : 'outline'
                                 }
-                                className={student.status === 'Paid' ? 'bg-emerald-500 hover:bg-emerald-600' : ''}
+                                className={reg.paymentStatus === 'Paid' ? 'bg-emerald-500 hover:bg-emerald-600' : ''}
                               >
-                                {student.status.replace('_', ' ')}
+                                {reg.paymentStatus.replace('_', ' ')}
                               </Badge>
                             </TableCell>
                             <TableCell>
-                              {student.receiptUrl ? (
-                                <Button size="sm" variant="outline" onClick={() => openReceipt(student.receiptUrl, student.id)}>
+                              {reg.paymentReceiptUrl ? (
+                                <Button size="sm" variant="outline" onClick={() => openReceipt(reg.paymentReceiptUrl, reg.id)}>
                                   View Receipt
                                 </Button>
                               ) : (
@@ -263,8 +312,10 @@ export default function LmsAdminPage() {
             <Table>
               <TableHeader>
                 <TableRow>
+                  <TableHead>Logo</TableHead>
                   <TableHead>Institute Name</TableHead>
-                  <TableHead>Phone / Contact</TableHead>
+                  <TableHead>Registration Contact</TableHead>
+                  <TableHead>Address</TableHead>
                   <TableHead>Status</TableHead>
                   <TableHead>Actions</TableHead>
                 </TableRow>
@@ -272,8 +323,18 @@ export default function LmsAdminPage() {
               <TableBody>
                 {institutes.map((inst: any) => (
                   <TableRow key={inst.id}>
+                    <TableCell>
+                      {inst.logoUrl ? (
+                        <img src={inst.logoUrl} alt="Logo" className="w-10 h-10 rounded-full object-cover border" />
+                      ) : (
+                        <div className="w-10 h-10 rounded-full bg-gray-200 flex items-center justify-center text-gray-500 font-bold">
+                          {inst.name.charAt(0)}
+                        </div>
+                      )}
+                    </TableCell>
                     <TableCell className="font-bold">{inst.name}</TableCell>
-                    <TableCell>{inst.phone}</TableCell>
+                    <TableCell>{inst.registrationContact || '-'}</TableCell>
+                    <TableCell className="max-w-[150px] truncate">{inst.address || '-'}</TableCell>
                     <TableCell>
                       {inst.isVerified ? (
                         <Badge className="bg-emerald-500">Verified</Badge>
@@ -288,7 +349,7 @@ export default function LmsAdminPage() {
                 ))}
                 {institutes.length === 0 && (
                   <TableRow>
-                    <TableCell colSpan={4} className="text-center py-8 text-muted-foreground">
+                    <TableCell colSpan={6} className="text-center py-8 text-muted-foreground">
                       No institutes registered yet.
                     </TableCell>
                   </TableRow>
@@ -299,7 +360,7 @@ export default function LmsAdminPage() {
         </Card>
       )}
 
-      {/* Modals */}
+      {/* RECEIPT MODAL */}
       <Dialog open={receiptModalOpen} onOpenChange={setReceiptModalOpen}>
         <DialogContent className="max-w-md">
           <DialogHeader>
@@ -315,74 +376,210 @@ export default function LmsAdminPage() {
         </DialogContent>
       </Dialog>
 
+      {/* CREATE COURSE MODAL */}
       <Dialog open={createCourseOpen} onOpenChange={setCreateCourseOpen}>
-        <DialogContent>
+        <DialogContent className="max-w-3xl max-h-[90vh] overflow-y-auto">
           <DialogHeader>
             <DialogTitle>Create New Course</DialogTitle>
           </DialogHeader>
-          <div className="space-y-4 py-4">
-            <div className="space-y-2">
-              <Label>Course Title</Label>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 py-4">
+            <div className="space-y-2 col-span-1 md:col-span-2">
+              <Label>Course Title <span className="text-red-500">*</span></Label>
               <Input 
-                placeholder="e.g. Graphic Design Basics" 
+                placeholder="e.g. Full Stack Bootcamp" 
                 value={courseForm.title}
                 onChange={(e) => setCourseForm({...courseForm, title: e.target.value})}
               />
             </div>
-            <div className="grid grid-cols-2 gap-4">
-              <div className="space-y-2">
-                <Label>Price (SAR)</Label>
-                <Input 
-                  type="number" 
-                  placeholder="0 for free" 
-                  value={courseForm.price}
-                  onChange={(e) => setCourseForm({...courseForm, price: e.target.value})}
-                />
-              </div>
-              <div className="space-y-2">
-                <Label>Max Seats</Label>
-                <Input 
-                  type="number" 
-                  placeholder="e.g. 30" 
-                  value={courseForm.maxSeats}
-                  onChange={(e) => setCourseForm({...courseForm, maxSeats: e.target.value})}
-                />
-              </div>
+            
+            <div className="space-y-2">
+              <Label>Institute <span className="text-red-500">*</span></Label>
+              <Select value={courseForm.instituteId} onValueChange={(val) => setCourseForm({...courseForm, instituteId: val})}>
+                <SelectTrigger>
+                  <SelectValue placeholder="Select Institute" />
+                </SelectTrigger>
+                <SelectContent>
+                  {institutes.map(inst => (
+                    <SelectItem key={inst.id} value={inst.id}>{inst.name}</SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+
+            <div className="space-y-2">
+              <Label>Assigned Teacher</Label>
+              <Select value={courseForm.teacherId} onValueChange={(val) => setCourseForm({...courseForm, teacherId: val})}>
+                <SelectTrigger>
+                  <SelectValue placeholder="Select Teacher (Optional)" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="null_value">None</SelectItem>
+                  {teachers.map((t: any) => (
+                    <SelectItem key={t.id} value={t.id}>{t.name}</SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+
+            <div className="space-y-2">
+              <Label>Price (SAR) <span className="text-red-500">*</span></Label>
+              <Input 
+                type="number" 
+                placeholder="0 for free" 
+                value={courseForm.price}
+                onChange={(e) => setCourseForm({...courseForm, price: e.target.value})}
+              />
+            </div>
+
+            <div className="space-y-2">
+              <Label>Max Seats <span className="text-red-500">*</span></Label>
+              <Input 
+                type="number" 
+                placeholder="e.g. 30" 
+                value={courseForm.maxSeats}
+                onChange={(e) => setCourseForm({...courseForm, maxSeats: e.target.value})}
+              />
+            </div>
+
+            <div className="space-y-2">
+              <Label>Start Date</Label>
+              <Input 
+                type="datetime-local" 
+                value={courseForm.startDate}
+                onChange={(e) => setCourseForm({...courseForm, startDate: e.target.value})}
+              />
+            </div>
+
+            <div className="space-y-2">
+              <Label>End Date</Label>
+              <Input 
+                type="datetime-local" 
+                value={courseForm.endDate}
+                onChange={(e) => setCourseForm({...courseForm, endDate: e.target.value})}
+              />
+            </div>
+
+            <div className="space-y-2 col-span-1 md:col-span-2">
+              <Label>Live Meeting Link (Zoom/Meet)</Label>
+              <Input 
+                placeholder="https://zoom.us/j/..." 
+                value={courseForm.meetingLink}
+                onChange={(e) => setCourseForm({...courseForm, meetingLink: e.target.value})}
+              />
+            </div>
+
+            <div className="space-y-2 col-span-1 md:col-span-2">
+              <Label>Description</Label>
+              <Textarea 
+                placeholder="Detailed course description..." 
+                value={courseForm.description}
+                onChange={(e) => setCourseForm({...courseForm, description: e.target.value})}
+              />
+            </div>
+
+            <div className="space-y-2 col-span-1 md:col-span-2">
+              <Label>Requirements</Label>
+              <Textarea 
+                placeholder="Prerequisites and requirements..." 
+                value={courseForm.requirements}
+                onChange={(e) => setCourseForm({...courseForm, requirements: e.target.value})}
+              />
             </div>
           </div>
           <DialogFooter>
             <Button variant="outline" onClick={() => setCreateCourseOpen(false)}>Cancel</Button>
-            <Button onClick={handleCreateCourse} disabled={!courseForm.title || !courseForm.price}>Create Course</Button>
+            <Button onClick={handleCreateCourse} disabled={!courseForm.title || !courseForm.price || !courseForm.instituteId || !courseForm.maxSeats}>
+              Create Course
+            </Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>
 
+      {/* CREATE INSTITUTE MODAL */}
       <Dialog open={createInstituteOpen} onOpenChange={setCreateInstituteOpen}>
-        <DialogContent>
+        <DialogContent className="max-w-3xl max-h-[90vh] overflow-y-auto">
           <DialogHeader>
             <DialogTitle>Add New Institute</DialogTitle>
           </DialogHeader>
-          <div className="space-y-4 py-4">
-            <div className="space-y-2">
-              <Label>Institute Name</Label>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 py-4">
+            <div className="space-y-2 col-span-1 md:col-span-2">
+              <Label>Institute Name <span className="text-red-500">*</span></Label>
               <Input 
                 placeholder="e.g. Abu Yemen Academy HQ" 
                 value={instituteForm.name}
                 onChange={(e) => setInstituteForm({...instituteForm, name: e.target.value})}
               />
             </div>
-            <div className="space-y-2">
-              <Label>Contact Phone / WhatsApp</Label>
+            
+            <div className="space-y-2 col-span-1 md:col-span-2">
+              <Label>Logo URL</Label>
               <Input 
-                placeholder="e.g. +96650000000" 
-                value={instituteForm.phone}
-                onChange={(e) => setInstituteForm({...instituteForm, phone: e.target.value})}
+                placeholder="https://example.com/logo.png" 
+                value={instituteForm.logoUrl}
+                onChange={(e) => setInstituteForm({...instituteForm, logoUrl: e.target.value})}
               />
             </div>
+
+            <div className="space-y-2">
+              <Label>Registration Contact (WhatsApp/Phone) <span className="text-red-500">*</span></Label>
+              <Input 
+                placeholder="+966..." 
+                value={instituteForm.registrationContact}
+                onChange={(e) => setInstituteForm({...instituteForm, registrationContact: e.target.value})}
+              />
+            </div>
+
+            <div className="space-y-2">
+              <Label>Complaints Contact</Label>
+              <Input 
+                placeholder="+966..." 
+                value={instituteForm.complaintsContact}
+                onChange={(e) => setInstituteForm({...instituteForm, complaintsContact: e.target.value})}
+              />
+            </div>
+
+            <div className="space-y-2">
+              <Label>Collection Contact</Label>
+              <Input 
+                placeholder="+966..." 
+                value={instituteForm.collectionContact}
+                onChange={(e) => setInstituteForm({...instituteForm, collectionContact: e.target.value})}
+              />
+            </div>
+
+            <div className="space-y-2">
+              <Label>Location Coordinates</Label>
+              <Input 
+                placeholder="Lat, Lng" 
+                value={instituteForm.location}
+                onChange={(e) => setInstituteForm({...instituteForm, location: e.target.value})}
+              />
+            </div>
+
+            <div className="space-y-2 col-span-1 md:col-span-2">
+              <Label>Physical Address</Label>
+              <Textarea 
+                placeholder="Full physical address..." 
+                value={instituteForm.address}
+                onChange={(e) => setInstituteForm({...instituteForm, address: e.target.value})}
+              />
+            </div>
+
+            <div className="space-y-2 col-span-1 md:col-span-2">
+              <Label>Description</Label>
+              <Textarea 
+                placeholder="About the institute..." 
+                value={instituteForm.description}
+                onChange={(e) => setInstituteForm({...instituteForm, description: e.target.value})}
+              />
+            </div>
+
           </div>
           <DialogFooter>
             <Button variant="outline" onClick={() => setCreateInstituteOpen(false)}>Cancel</Button>
-            <Button onClick={handleCreateInstitute} disabled={!instituteForm.name}>Add Institute</Button>
+            <Button onClick={handleCreateInstitute} disabled={!instituteForm.name || !instituteForm.registrationContact}>
+              Add Institute
+            </Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>

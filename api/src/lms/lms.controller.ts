@@ -37,6 +37,16 @@ export class LmsController {
 
   // ==================== INSTITUTE/TEACHER ENDPOINTS ====================
 
+  @Get('institutes')
+  async getInstitutes() {
+    return this.lmsService.getInstitutes();
+  }
+
+  @Post('institutes')
+  async createInstitute(@Body() body: any) {
+    return this.lmsService.createInstitute(body);
+  }
+
   @Post('courses')
   async createCourse(@Body() body: any) {
     return this.lmsService.createCourse(body);
