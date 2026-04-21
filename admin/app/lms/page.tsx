@@ -19,14 +19,18 @@ export default function LmsAdminPage() {
   // Courses state
   const [courses, setCourses] = useState<any[]>([]);
   const [selectedCourse, setSelectedCourse] = useState<string | null>(null);
+  
+  // Sub-tabs for selected course
+  const [courseTab, setCourseTab] = useState<'students' | 'materials' | 'settings'>('students');
+
+  // Course Details State
   const [students, setStudents] = useState<any[]>([]);
-  const [loadingStudents, setLoadingStudents] = useState(false);
+  const [materials, setMaterials] = useState<any[]>([]);
+  const [loadingDetails, setLoadingDetails] = useState(false);
   
-  // Institutes state
+  // Institutes & Teachers state
   const [institutes, setInstitutes] = useState<any[]>([]);
-  
-  // Users/Teachers state
-  const [teachers, setTeachers] = useState<any[]>([]); // To list potential teachers
+  const [teachers, setTeachers] = useState<any[]>([]);
 
   // Modals
   const [receiptModalOpen, setReceiptModalOpen] = useState(false);
@@ -47,21 +51,20 @@ export default function LmsAdminPage() {
     registrationContact: '', complaintsContact: '', collectionContact: '' 
   });
 
+  const [materialForm, setMaterialForm] = useState({ title: '', fileUrl: '', fileType: 'PDF' });
+  const [meetingLinkForm, setMeetingLinkForm] = useState('');
+
   // Fetch real data
   const fetchData = async () => {
     try {
-      // Assuming apiService.get has absolute paths or base URL is configured
       const coursesRes = await apiService.get('/v1/courses');
       setCourses(coursesRes || []);
       
       const institutesRes = await apiService.get('/v1/institutes');
       setInstitutes(institutesRes || []);
 
-      // Fetch teachers (users with specific roles or all users for now)
-      // If /admin/users exists, we might hit that, but let's just make an optimistic call:
       const usersRes = await apiService.get('/users').catch(() => []);
       setTeachers(usersRes?.data || usersRes || []);
-
     } catch (error) {
       console.error('Failed to load LMS data', error);
       toast.error('Failed to load LMS data');
@@ -72,18 +75,26 @@ export default function LmsAdminPage() {
     fetchData();
   }, []);
 
-  const loadStudents = async (courseId: string) => {
-    setLoadingStudents(true);
+  const selectCourse = async (courseId: string) => {
+    setLoadingDetails(true);
     setSelectedCourse(courseId);
+    setCourseTab('students');
     try {
-      const res = await apiService.get(`/v1/institutes/students?courseId=${courseId}`);
-      // The backend returns an array of registrations with populated user fields
-      setStudents(res || []);
+      // Load Students
+      const resStudents = await apiService.get(`/v1/institutes/students?courseId=${courseId}`);
+      setStudents(resStudents || []);
+
+      // Load Course Details (Materials & Link)
+      const resCourse = await apiService.get(`/v1/courses/${courseId}`);
+      if (resCourse) {
+        setMaterials(resCourse.materials || []);
+        setMeetingLinkForm(resCourse.meetingLink || '');
+      }
     } catch (err) {
       console.error(err);
-      toast.error('Failed to load students');
+      toast.error('Failed to load course details');
     } finally {
-      setLoadingStudents(false);
+      setLoadingDetails(false);
     }
   };
 
@@ -134,7 +145,7 @@ export default function LmsAdminPage() {
       toast.success('Course created successfully!');
       setCreateCourseOpen(false);
       setCourseForm({ title: '', description: '', requirements: '', price: '', maxSeats: '', startDate: '', endDate: '', meetingLink: '', instituteId: '', teacherId: '' });
-      fetchData(); // reload
+      fetchData();
     } catch (err) {
       toast.error('Failed to create course');
     }
@@ -146,9 +157,34 @@ export default function LmsAdminPage() {
       toast.success('Institute added successfully!');
       setCreateInstituteOpen(false);
       setInstituteForm({ name: '', logoUrl: '', description: '', address: '', location: '', registrationContact: '', complaintsContact: '', collectionContact: '' });
-      fetchData(); // reload
+      fetchData();
     } catch (err) {
       toast.error('Failed to add institute');
+    }
+  };
+
+  const handleAddMaterial = async () => {
+    if (!selectedCourse) return;
+    try {
+      await apiService.post(`/v1/courses/${selectedCourse}/materials`, materialForm);
+      toast.success('Material added successfully!');
+      setMaterialForm({ title: '', fileUrl: '', fileType: 'PDF' });
+      // reload materials
+      const resCourse = await apiService.get(`/v1/courses/${selectedCourse}`);
+      setMaterials(resCourse?.materials || []);
+    } catch (err) {
+      toast.error('Failed to add material');
+    }
+  };
+
+  const handleUpdateMeetingLink = async () => {
+    if (!selectedCourse) return;
+    try {
+      await apiService.patch(`/v1/courses/${selectedCourse}/meeting-link`, { meetingLink: meetingLinkForm });
+      toast.success('Meeting link updated!');
+      fetchData();
+    } catch (err) {
+      toast.error('Failed to update meeting link');
     }
   };
 
@@ -179,7 +215,6 @@ export default function LmsAdminPage() {
             <CardTitle className="text-sm font-medium text-muted-foreground">Total Revenue</CardTitle>
           </CardHeader>
           <CardContent>
-            {/* Hardcoded for now until we build a real stats endpoint */}
             <div className="text-2xl font-bold">-- SAR</div>
           </CardContent>
         </Card>
@@ -215,7 +250,7 @@ export default function LmsAdminPage() {
                   key={c.id} 
                   variant={selectedCourse === c.id ? "default" : "outline"} 
                   className="w-full justify-start text-left h-auto py-3"
-                  onClick={() => loadStudents(c.id)}
+                  onClick={() => selectCourse(c.id)}
                 >
                   <div className="flex flex-col items-start w-full">
                     <span className="font-semibold whitespace-normal">{c.title}</span>
@@ -230,70 +265,152 @@ export default function LmsAdminPage() {
           </div>
 
           <div className="col-span-3">
-            <Card className="h-full min-h-[400px]">
-              <CardHeader>
-                <CardTitle>Student Management</CardTitle>
+            <Card className="h-full min-h-[500px]">
+              <CardHeader className="flex flex-row items-center justify-between">
+                <CardTitle>Course Details</CardTitle>
+                {selectedCourse && (
+                  <div className="flex space-x-2 rtl:space-x-reverse">
+                    <Button variant={courseTab === 'students' ? 'default' : 'outline'} size="sm" onClick={() => setCourseTab('students')}>Students</Button>
+                    <Button variant={courseTab === 'materials' ? 'default' : 'outline'} size="sm" onClick={() => setCourseTab('materials')}>Materials</Button>
+                    <Button variant={courseTab === 'settings' ? 'default' : 'outline'} size="sm" onClick={() => setCourseTab('settings')}>Settings</Button>
+                  </div>
+                )}
               </CardHeader>
               <CardContent>
                 {!selectedCourse ? (
                   <div className="flex items-center justify-center h-48 text-muted-foreground">
-                    Select a course to view students
+                    Select a course to view details
                   </div>
-                ) : loadingStudents ? (
+                ) : loadingDetails ? (
                   <div className="flex items-center justify-center h-48">
                     <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
                   </div>
                 ) : (
-                  <div className="overflow-x-auto">
-                    <Table>
-                      <TableHeader>
-                        <TableRow>
-                          <TableHead>Student Name</TableHead>
-                          <TableHead>Beneficiary</TableHead>
-                          <TableHead>Phone</TableHead>
-                          <TableHead>Status</TableHead>
-                          <TableHead>Action</TableHead>
-                        </TableRow>
-                      </TableHeader>
-                      <TableBody>
-                        {students.map((reg: any) => (
-                          <TableRow key={reg.id}>
-                            <TableCell className="font-medium">{reg.user?.name || 'Unknown'}</TableCell>
-                            <TableCell>{reg.beneficiaryName || '-'}</TableCell>
-                            <TableCell>{reg.beneficiaryPhone || reg.user?.phone}</TableCell>
-                            <TableCell>
-                              <Badge 
-                                variant={
-                                  reg.paymentStatus === 'Paid' ? 'default' : 
-                                  reg.paymentStatus === 'Under_Review' ? 'secondary' : 
-                                  reg.paymentStatus === 'Rejected' ? 'destructive' : 'outline'
-                                }
-                                className={reg.paymentStatus === 'Paid' ? 'bg-emerald-500 hover:bg-emerald-600' : ''}
-                              >
-                                {reg.paymentStatus.replace('_', ' ')}
-                              </Badge>
-                            </TableCell>
-                            <TableCell>
-                              {reg.paymentReceiptUrl ? (
-                                <Button size="sm" variant="outline" onClick={() => openReceipt(reg.paymentReceiptUrl, reg.id)}>
-                                  View Receipt
-                                </Button>
-                              ) : (
-                                <span className="text-xs text-muted-foreground">No Receipt</span>
-                              )}
-                            </TableCell>
-                          </TableRow>
-                        ))}
-                        {students.length === 0 && (
-                          <TableRow>
-                            <TableCell colSpan={5} className="text-center py-8 text-muted-foreground">
-                              No students registered yet.
-                            </TableCell>
-                          </TableRow>
-                        )}
-                      </TableBody>
-                    </Table>
-                  </div>
+                  <>
+                    {/* STUDENTS SUB-TAB */}
+                    {courseTab === 'students' && (
+                      <div className="overflow-x-auto">
+                        <Table>
+                          <TableHeader>
+                            <TableRow>
+                              <TableHead>Student Name</TableHead>
+                              <TableHead>Beneficiary</TableHead>
+                              <TableHead>Phone</TableHead>
+                              <TableHead>Status</TableHead>
+                              <TableHead>Action</TableHead>
+                            </TableRow>
+                          </TableHeader>
+                          <TableBody>
+                            {students.map((reg: any) => (
+                              <TableRow key={reg.id}>
+                                <TableCell className="font-medium">{reg.user?.name || 'Unknown'}</TableCell>
+                                <TableCell>{reg.beneficiaryName || '-'}</TableCell>
+                                <TableCell>{reg.beneficiaryPhone || reg.user?.phone}</TableCell>
+                                <TableCell>
+                                  <Badge 
+                                    variant={
+                                      reg.paymentStatus === 'Paid' ? 'default' : 
+                                      reg.paymentStatus === 'Under_Review' ? 'secondary' : 
+                                      reg.paymentStatus === 'Rejected' ? 'destructive' : 'outline'
+                                    }
+                                    className={reg.paymentStatus === 'Paid' ? 'bg-emerald-500 hover:bg-emerald-600' : ''}
+                                  >
+                                    {reg.paymentStatus.replace('_', ' ')}
+                                  </Badge>
+                                </TableCell>
+                                <TableCell>
+                                  {reg.paymentReceiptUrl ? (
+                                    <Button size="sm" variant="outline" onClick={() => openReceipt(reg.paymentReceiptUrl, reg.id)}>
+                                      View Receipt
+                                    </Button>
+                                  ) : (
+                                    <span className="text-xs text-muted-foreground">No Receipt</span>
+                                  )}
+                                </TableCell>
+                              </TableRow>
+                            ))}
+                            {students.length === 0 && (
+                              <TableRow>
+                                <TableCell colSpan={5} className="text-center py-8 text-muted-foreground">
+                                  No students registered yet.
+                                </TableCell>
+                              </TableRow>
+                            )}
+                          </TableBody>
+                        </Table>
+                      </div>
+                    )}
+
+                    {/* MATERIALS SUB-TAB */}
+                    {courseTab === 'materials' && (
+                      <div className="space-y-6">
+                        <div className="grid grid-cols-1 md:grid-cols-4 gap-4 bg-muted/30 p-4 rounded-lg">
+                          <Input 
+                            placeholder="Material Title" 
+                            value={materialForm.title} 
+                            onChange={e => setMaterialForm({...materialForm, title: e.target.value})} 
+                          />
+                          <Select value={materialForm.fileType} onValueChange={v => setMaterialForm({...materialForm, fileType: v})}>
+                            <SelectTrigger><SelectValue placeholder="Type" /></SelectTrigger>
+                            <SelectContent>
+                              <SelectItem value="PDF">PDF</SelectItem>
+                              <SelectItem value="Video">Video</SelectItem>
+                              <SelectItem value="Link">Link</SelectItem>
+                            </SelectContent>
+                          </Select>
+                          <Input 
+                            placeholder="URL / File Link" 
+                            value={materialForm.fileUrl} 
+                            onChange={e => setMaterialForm({...materialForm, fileUrl: e.target.value})} 
+                          />
+                          <Button onClick={handleAddMaterial} disabled={!materialForm.title || !materialForm.fileUrl}>
+                            Add Material
+                          </Button>
+                        </div>
+
+                        <Table>
+                          <TableHeader>
+                            <TableRow>
+                              <TableHead>Type</TableHead>
+                              <TableHead>Title</TableHead>
+                              <TableHead>Link</TableHead>
+                              <TableHead>Date</TableHead>
+                            </TableRow>
+                          </TableHeader>
+                          <TableBody>
+                            {materials.map((m: any) => (
+                              <TableRow key={m.id}>
+                                <TableCell><Badge variant="outline">{m.fileType}</Badge></TableCell>
+                                <TableCell className="font-medium">{m.title}</TableCell>
+                                <TableCell><a href={m.fileUrl} target="_blank" className="text-blue-500 hover:underline truncate max-w-[200px] block">{m.fileUrl}</a></TableCell>
+                                <TableCell>{new Date(m.createdAt).toLocaleDateString()}</TableCell>
+                              </TableRow>
+                            ))}
+                            {materials.length === 0 && (
+                              <TableRow><TableCell colSpan={4} className="text-center py-8 text-muted">No materials uploaded.</TableCell></TableRow>
+                            )}
+                          </TableBody>
+                        </Table>
+                      </div>
+                    )}
+
+                    {/* SETTINGS SUB-TAB */}
+                    {courseTab === 'settings' && (
+                      <div className="space-y-6 max-w-lg">
+                        <div className="space-y-2">
+                          <Label>Update Live Meeting Link (Zoom/Google Meet)</Label>
+                          <div className="flex gap-2">
+                            <Input 
+                              placeholder="https://zoom.us/j/..." 
+                              value={meetingLinkForm}
+                              onChange={e => setMeetingLinkForm(e.target.value)}
+                            />
+                            <Button onClick={handleUpdateMeetingLink}>Save Link</Button>
+                          </div>
+                        </div>
+                      </div>
+                    )}
+                  </>
                 )}
               </CardContent>
             </Card>
