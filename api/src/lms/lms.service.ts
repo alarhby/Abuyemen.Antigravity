@@ -301,10 +301,13 @@ export class LmsService {
       where: { courseId, userId, paymentStatus: 'Paid' },
     });
 
+    const user = await this.prisma.user.findUnique({ where: { id: userId } });
+    const isAdmin = user?.role === 'ADMIN';
+
     const course = await this.prisma.lmsCourse.findUnique({ where: { id: courseId }});
     const isTeacher = course?.teacherId === userId;
 
-    if (!reg && !isTeacher) {
+    if (!reg && !isTeacher && !isAdmin) {
       throw new BadRequestException('Unauthorized to view this chat');
     }
 
