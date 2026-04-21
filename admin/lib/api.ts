@@ -847,6 +847,32 @@ class ApiService {
       body: JSON.stringify({ status }),
     });
   }
+
+  // ==================== GENERIC HTTP METHODS ====================
+
+  async get(endpoint: string): Promise<any> {
+    return this.fetchApi(endpoint);
+  }
+
+  async post(endpoint: string, data?: any): Promise<any> {
+    return this.fetchApi(endpoint, {
+      method: 'POST',
+      body: data ? JSON.stringify(data) : undefined,
+    });
+  }
+
+  async patch(endpoint: string, data?: any): Promise<any> {
+    return this.fetchApi(endpoint, {
+      method: 'PATCH',
+      body: data ? JSON.stringify(data) : undefined,
+    });
+  }
+
+  async delete(endpoint: string): Promise<any> {
+    return this.fetchApi(endpoint, {
+      method: 'DELETE',
+    });
+  }
 }
 
 export const apiService = new ApiService();
