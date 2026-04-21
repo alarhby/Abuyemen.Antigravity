@@ -138,11 +138,14 @@ export default function LmsAdminPage() {
                         <TableCell>{student.beneficiaryName || '-'}</TableCell>
                         <TableCell>{student.phone}</TableCell>
                         <TableCell>
-                          <Badge variant={
-                            student.status === 'Paid' ? 'success' : 
-                            student.status === 'Under_Review' ? 'secondary' : 
-                            student.status === 'Rejected' ? 'destructive' : 'outline'
-                          }>
+                          <Badge 
+                            variant={
+                              student.status === 'Paid' ? 'default' : 
+                              student.status === 'Under_Review' ? 'secondary' : 
+                              student.status === 'Rejected' ? 'destructive' : 'outline'
+                            }
+                            className={student.status === 'Paid' ? 'bg-emerald-500 hover:bg-emerald-600' : ''}
+                          >
                             {student.status.replace('_', ' ')}
                           </Badge>
                         </TableCell>
