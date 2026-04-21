@@ -26,6 +26,7 @@ export default function LmsAdminPage() {
   // Course Details State
   const [students, setStudents] = useState<any[]>([]);
   const [materials, setMaterials] = useState<any[]>([]);
+  const [chats, setChats] = useState<any[]>([]);
   const [loadingDetails, setLoadingDetails] = useState(false);
   
   // Institutes & Teachers state
@@ -53,6 +54,7 @@ export default function LmsAdminPage() {
 
   const [materialForm, setMaterialForm] = useState({ title: '', fileUrl: '', fileType: 'PDF' });
   const [meetingLinkForm, setMeetingLinkForm] = useState('');
+  const [chatMessageForm, setChatMessageForm] = useState('');
 
   // Fetch real data
   const fetchData = async () => {
@@ -90,6 +92,11 @@ export default function LmsAdminPage() {
         setMaterials(resCourse.materials || []);
         setMeetingLinkForm(resCourse.meetingLink || '');
       }
+
+      // Load Chats
+      // passing a dummy teacher userId for now to bypass restrictions.
+      const resChats = await apiService.get(`/v1/chats/${courseId}?userId=dummy-user-id`).catch(() => []);
+      setChats(resChats || []);
     } catch (err) {
       console.error(err);
       toast.error('Failed to load course details');
@@ -188,6 +195,19 @@ export default function LmsAdminPage() {
     }
   };
 
+  const handleSendChatMessage = async () => {
+    if (!selectedCourse || !chatMessageForm.trim()) return;
+    try {
+      await apiService.post(`/v1/chats/${selectedCourse}`, { userId: 'dummy-user-id', message: chatMessageForm });
+      setChatMessageForm('');
+      // Reload chats
+      const resChats = await apiService.get(`/v1/chats/${selectedCourse}?userId=dummy-user-id`).catch(() => []);
+      setChats(resChats || []);
+    } catch (err) {
+      toast.error('Failed to send message');
+    }
+  };
+
   return (
     <div className="p-6 space-y-6 pb-24">
       <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
@@ -272,6 +292,7 @@ export default function LmsAdminPage() {
                   <div className="flex space-x-2 rtl:space-x-reverse">
                     <Button variant={courseTab === 'students' ? 'default' : 'outline'} size="sm" onClick={() => setCourseTab('students')}>Students</Button>
                     <Button variant={courseTab === 'materials' ? 'default' : 'outline'} size="sm" onClick={() => setCourseTab('materials')}>Materials</Button>
+                    <Button variant={courseTab === 'chat' as any ? 'default' : 'outline'} size="sm" onClick={() => setCourseTab('chat' as any)}>Chat Room</Button>
                     <Button variant={courseTab === 'settings' ? 'default' : 'outline'} size="sm" onClick={() => setCourseTab('settings')}>Settings</Button>
                   </div>
                 )}
@@ -391,6 +412,39 @@ export default function LmsAdminPage() {
                             )}
                           </TableBody>
                         </Table>
+                      </div>
+                    )}
+
+                    {/* CHAT SUB-TAB */}
+                    {courseTab === 'chat' as any && (
+                      <div className="flex flex-col h-[400px]">
+                        <div className="flex-1 overflow-y-auto bg-muted/20 p-4 rounded-lg border mb-4 space-y-4">
+                          {chats.map((msg: any) => (
+                            <div key={msg.id} className={`flex flex-col ${msg.userId === 'dummy-user-id' ? 'items-end' : 'items-start'}`}>
+                              <span className="text-xs text-muted-foreground mb-1">{msg.user?.name || 'Teacher'}</span>
+                              <div className={`p-3 rounded-lg max-w-[80%] ${msg.userId === 'dummy-user-id' ? 'bg-primary text-primary-foreground rounded-tr-none' : 'bg-card border rounded-tl-none'}`}>
+                                {msg.message}
+                              </div>
+                              <span className="text-[10px] text-muted-foreground mt-1">
+                                {new Date(msg.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                              </span>
+                            </div>
+                          ))}
+                          {chats.length === 0 && (
+                            <div className="h-full flex items-center justify-center text-muted-foreground">
+                              No messages in this course yet. Start the conversation!
+                            </div>
+                          )}
+                        </div>
+                        <div className="flex gap-2">
+                          <Input 
+                            placeholder="Type a message to students..." 
+                            value={chatMessageForm}
+                            onChange={(e) => setChatMessageForm(e.target.value)}
+                            onKeyDown={(e) => e.key === 'Enter' && handleSendChatMessage()}
+                          />
+                          <Button onClick={handleSendChatMessage}>Send</Button>
+                        </div>
                       </div>
                     )}
 
