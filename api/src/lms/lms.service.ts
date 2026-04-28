@@ -268,13 +268,6 @@ export class LmsService {
   }
 
   async getLmsStats() {
-    const totalRevenue = await this.prisma.lmsRegistration.aggregate({
-      where: { paymentStatus: 'Paid' },
-      _sum: {
-        id: false, // Dummy, we want to sum the price from the course
-      }
-    });
-
     // Aggregating revenue is tricky because price is in Course.
     // Let's do it via findMany for now or a join.
     const paidRegistrations = await this.prisma.lmsRegistration.findMany({

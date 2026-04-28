@@ -10,7 +10,7 @@ export default function LmsCourseDetail() {
   const { id } = useLocalSearchParams();
   const router = useRouter();
   const [course, setCourse] = useState<any>(null);
-  const [registration, setRegistration] = useState<any>(null);
+  const [registrations, setRegistrations] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
 
   const getUserId = async () => {
@@ -29,8 +29,8 @@ export default function LmsCourseDetail() {
 
         const userId = await getUserId();
         const myCoursesRes = await api.get(`/v1/my-courses?userId=${userId}`);
-        const reg = myCoursesRes.data?.find((r: any) => r.courseId === id);
-        setRegistration(reg || null);
+        const regs = myCoursesRes.data?.filter((r: any) => r.courseId === id);
+        setRegistrations(regs || []);
       } catch (err) {
         console.error('Failed to load course details', err);
       } finally {
@@ -60,14 +60,6 @@ export default function LmsCourseDetail() {
   }
 
   const handleRegister = () => {
-    if (registration) {
-      if (registration.paymentStatus === 'Paid') {
-        router.push(`/lms/course-room/${course.id}`);
-      } else {
-        router.push(`/lms/register?courseId=${course.id}&title=${encodeURIComponent(course.title)}&price=${course.price}&currency=${course.currency}`);
-      }
-      return;
-    }
     router.push(`/lms/register?courseId=${course.id}&title=${encodeURIComponent(course.title)}&price=${course.price}&currency=${course.currency}`);
   };
 
@@ -131,33 +123,47 @@ export default function LmsCourseDetail() {
             <Text style={styles.description}>{course.requirements || 'No special requirements.'}</Text>
           </View>
 
-          {registration && (
-            <View style={styles.registrationInfo}>
-              <View style={styles.registrationHeader}>
-                <Ionicons name="checkmark-circle" size={24} color="#10B981" />
-                <Text style={styles.registrationTitle}>Your Booking Information</Text>
-              </View>
-              <View style={styles.registrationGrid}>
-                <View style={styles.regItem}>
-                  <Text style={styles.regLabel}>Status</Text>
-                  <Text style={[styles.regValue, { color: registration.paymentStatus === 'Paid' ? '#10B981' : '#F59E0B' }]}>
-                    {registration.paymentStatus.replace('_', ' ')}
-                  </Text>
-                </View>
-                <View style={styles.regItem}>
-                  <Text style={styles.regLabel}>Booked On</Text>
-                  <Text style={styles.regValue}>{new Date(registration.createdAt).toLocaleDateString()}</Text>
-                </View>
-                {registration.beneficiaryName && (
-                  <View style={styles.regItem}>
-                    <Text style={styles.regLabel}>Beneficiary</Text>
-                    <Text style={styles.regValue}>{registration.beneficiaryName}</Text>
+          {registrations.length > 0 && (
+            <View style={styles.section}>
+              <Text style={styles.sectionTitle}>Your Bookings</Text>
+              {registrations.map((reg: any, index: number) => (
+                <View key={reg.id || index} style={[styles.registrationInfo, index > 0 && { marginTop: 16 }]}>
+                  <View style={styles.registrationHeader}>
+                    <Ionicons name="checkmark-circle" size={24} color="#10B981" />
+                    <Text style={styles.registrationTitle}>
+                      {reg.beneficiaryName ? `Booking for ${reg.beneficiaryName}` : 'Booking Information'}
+                    </Text>
                   </View>
-                )}
-              </View>
-              {registration.paymentStatus !== 'Paid' && (
-                <Text style={styles.regNote}>Please complete your payment to access course materials and chat.</Text>
-              )}
+                  <View style={styles.registrationGrid}>
+                    <View style={styles.regItem}>
+                      <Text style={styles.regLabel}>Status</Text>
+                      <Text style={[styles.regValue, { color: reg.paymentStatus === 'Paid' ? '#10B981' : '#F59E0B' }]}>
+                        {reg.paymentStatus.replace('_', ' ')}
+                      </Text>
+                    </View>
+                    <View style={styles.regItem}>
+                      <Text style={styles.regLabel}>Booked On</Text>
+                      <Text style={styles.regValue}>{new Date(reg.createdAt).toLocaleDateString()}</Text>
+                    </View>
+                    {reg.beneficiaryName && (
+                      <View style={styles.regItem}>
+                        <Text style={styles.regLabel}>Beneficiary</Text>
+                        <Text style={styles.regValue}>{reg.beneficiaryName}</Text>
+                      </View>
+                    )}
+                  </View>
+                  {reg.paymentStatus !== 'Paid' ? (
+                    <Text style={styles.regNote}>Please complete your payment to access course materials and chat.</Text>
+                  ) : (
+                    <TouchableOpacity 
+                      style={[styles.btn, { backgroundColor: '#10B981', marginTop: 12, paddingVertical: 8 }]} 
+                      onPress={() => router.push(`/lms/course-room/${course.id}`)}
+                    >
+                      <Text style={[styles.btnText, { textAlign: 'center' }]}>Go to Course Room</Text>
+                    </TouchableOpacity>
+                  )}
+                </View>
+              ))}
             </View>
           )}
 
@@ -166,11 +172,11 @@ export default function LmsCourseDetail() {
 
       <View style={styles.footer}>
         <TouchableOpacity 
-          style={[styles.registerBtn, registration?.paymentStatus === 'Paid' && { backgroundColor: '#10B981' }]} 
+          style={styles.registerBtn} 
           onPress={handleRegister}
         >
           <Text style={styles.registerBtnText}>
-            {registration ? (registration.paymentStatus === 'Paid' ? 'Go to Course Room' : 'View Booking') : 'Book a Seat'}
+            Book a Seat
           </Text>
         </TouchableOpacity>
       </View>

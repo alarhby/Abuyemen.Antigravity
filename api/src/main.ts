@@ -9,6 +9,7 @@ const allowedOrigins = [
   'https://abuyemen.vercel.app',
   'https://abuyemen-admin.vercel.app',
   'http://localhost:3000',
+  'http://127.0.0.1:3000',
   'http://localhost:3001',
   'http://localhost:8081',
   'http://10.151.119.75:3000',
@@ -46,8 +47,9 @@ async function bootstrap() {
   await app.init();
 
   const port = process.env.PORT ?? 3001;
-  await app.listen(port);
-  console.log(`Application is running on: http://localhost:${port}`);
+  await app.listen(port, '0.0.0.0');
+  console.log(`Application is running on: http://0.0.0.0:${port}`);
+  console.log(`Also accessible at: http://localhost:${port}`);
 }
 
 bootstrap().catch((err) => {

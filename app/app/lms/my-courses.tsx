@@ -4,6 +4,7 @@ import { useRouter } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { api } from '../../src/services/api';
+import { authService } from '../../src/services/auth';
 
 export default function LmsMyCourses() {
   const router = useRouter();
@@ -13,8 +14,9 @@ export default function LmsMyCourses() {
 
   const fetchMyCourses = useCallback(async () => {
     try {
-      // Dummy user id for now
-      const response = await api.get('/v1/my-courses?userId=dummy-user-id');
+      const user = await authService.getCurrentUser();
+      const userId = user?.id || 'dummy-user-id';
+      const response = await api.get(`/v1/my-courses?userId=${userId}`);
       setRegistrations(response.data);
     } catch (error) {
       console.error('Failed to fetch my courses:', error);
@@ -64,7 +66,7 @@ export default function LmsMyCourses() {
     return (
       <TouchableOpacity 
         style={styles.card}
-        onPress={() => item.paymentStatus === 'Paid' ? router.push(`/lms/course-room/${course.id}`) : null}
+        onPress={() => router.push(`/lms/course-room/${course.id}?paymentStatus=${item.paymentStatus}`)}
       >
         <Image 
           source={{ uri: course.institute?.logoUrl || 'https://via.placeholder.com/150' }} 
@@ -82,8 +84,21 @@ export default function LmsMyCourses() {
                 <Text style={styles.enterText}>Enter Room</Text>
                 <Ionicons name="arrow-forward" size={16} color="#3B82F6" />
               </View>
+            ) : item.paymentStatus === 'Pending' || item.paymentStatus === 'Rejected' ? (
+              <TouchableOpacity 
+                style={[styles.actionRow, { backgroundColor: '#EFF6FF', paddingHorizontal: 12, paddingVertical: 6, borderRadius: 8 }]}
+                onPress={() => router.push(`/lms/upload-receipt?registrationId=${item.id}`)}
+              >
+                <Ionicons name="cloud-upload-outline" size={16} color="#3B82F6" />
+                <Text style={[styles.enterText, { fontSize: 13, marginLeft: 4 }]}>Upload Receipt</Text>
+              </TouchableOpacity>
+            ) : item.paymentStatus === 'Under_Review' ? (
+              <View style={styles.actionRow}>
+                <Ionicons name="time-outline" size={16} color="#6B7280" />
+                <Text style={[styles.enterText, { color: '#6B7280', fontSize: 13, marginLeft: 4 }]}>Verifying</Text>
+              </View>
             ) : (
-               <View style={styles.actionRow}>
+              <View style={styles.actionRow}>
                 <Ionicons name="lock-closed" size={16} color="#9CA3AF" />
               </View>
             )}

@@ -4,26 +4,34 @@ import { useLocalSearchParams, useRouter } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { api } from '../../../src/services/api';
+import { authService } from '../../../src/services/auth';
 
 export default function LmsCourseRoom() {
-  const { id } = useLocalSearchParams();
+  const { id, paymentStatus } = useLocalSearchParams();
   const router = useRouter();
   
   const [course, setCourse] = useState<any>(null);
   const [chats, setChats] = useState<any[]>([]);
   const [message, setMessage] = useState('');
+  const [currentUser, setCurrentUser] = useState<any>(null);
   const [activeTab, setActiveTab] = useState('overview'); // overview, materials, chat
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     const fetchRoomData = async () => {
       try {
+        const user = await authService.getCurrentUser();
+        setCurrentUser(user);
+
         const resCourse = await api.get(`/v1/courses/${id}`);
         setCourse(resCourse.data);
         
-        // Fetch chats
-        const resChats = await api.get(`/v1/chats/${id}?userId=dummy-user-id`);
-        setChats(resChats.data);
+        // Only fetch chats if Paid, otherwise it will fail with 400
+        const userId = user?.id || 'dummy-user-id';
+        if (paymentStatus === 'Paid') {
+          const resChats = await api.get(`/v1/chats/${id}?userId=${userId}`);
+          setChats(resChats.data);
+        }
       } catch (err) {
         console.error('Failed to fetch room data', err);
       } finally {
@@ -31,7 +39,7 @@ export default function LmsCourseRoom() {
       }
     };
     fetchRoomData();
-  }, [id]);
+  }, [id, paymentStatus]);
 
   const handleJoinMeeting = () => {
     if (course?.meetingLink) {
@@ -41,8 +49,9 @@ export default function LmsCourseRoom() {
 
   const handleSendMessage = async () => {
     if (!message.trim()) return;
+    const userId = currentUser?.id || 'dummy-user-id';
     try {
-      const res = await api.post(`/v1/chats/${id}`, { userId: 'dummy-user-id', message });
+      const res = await api.post(`/v1/chats/${id}`, { userId, message });
       setChats([...chats, { ...res.data, user: { name: 'Me' } }]);
       setMessage('');
     } catch (err) {
@@ -70,8 +79,23 @@ export default function LmsCourseRoom() {
               <Ionicons name="videocam" size={20} color="#FFF" />
               <Text style={styles.joinBtnText}>Join Live Meeting</Text>
             </TouchableOpacity>
-            {!course?.meetingLink && (
+            {!course?.meetingLink && paymentStatus === 'Paid' && (
               <Text style={styles.helperText}>Meeting link will be available soon.</Text>
+            )}
+            {paymentStatus !== 'Paid' && (
+              <Text style={[styles.helperText, { color: '#B91C1C' }]}>
+                Meeting link is locked. Your booking status is: {paymentStatus?.toString().replace('_', ' ')}.
+              </Text>
+            )}
+          </View>
+
+          <View style={styles.card}>
+            <Text style={styles.cardTitle}>Teacher & Institute</Text>
+            {course?.teacher?.name && (
+              <Text style={styles.infoText}>Teacher: <Text style={styles.boldText}>{course.teacher.name}</Text></Text>
+            )}
+            {course?.institute?.name && (
+              <Text style={styles.infoText}>Institute: <Text style={styles.boldText}>{course.institute.name}</Text></Text>
             )}
           </View>
 
@@ -84,6 +108,15 @@ export default function LmsCourseRoom() {
     }
 
     if (activeTab === 'materials') {
+      if (paymentStatus !== 'Paid') {
+        return (
+          <View style={styles.center}>
+            <Ionicons name="lock-closed" size={48} color="#9CA3AF" />
+            <Text style={styles.emptyText}>Materials are locked.</Text>
+            <Text style={styles.helperText}>Please complete payment to access materials.</Text>
+          </View>
+        );
+      }
       return (
         <View style={styles.tabContent}>
           {course?.materials?.length === 0 ? (
@@ -108,6 +141,15 @@ export default function LmsCourseRoom() {
     }
 
     if (activeTab === 'chat') {
+      if (paymentStatus !== 'Paid') {
+        return (
+          <View style={styles.center}>
+            <Ionicons name="lock-closed" size={48} color="#9CA3AF" />
+            <Text style={styles.emptyText}>Discussion group is locked.</Text>
+            <Text style={styles.helperText}>Please complete payment to join the chat.</Text>
+          </View>
+        );
+      }
       return (
         <View style={styles.chatContainer}>
           <FlatList
@@ -275,6 +317,15 @@ const styles = StyleSheet.create({
     fontSize: 16,
     color: '#059669',
     fontWeight: 'bold',
+  },
+  infoText: {
+    fontSize: 14,
+    color: '#374151',
+    marginBottom: 4,
+  },
+  boldText: {
+    fontWeight: 'bold',
+    color: '#111827',
   },
   materialCard: {
     flexDirection: 'row',

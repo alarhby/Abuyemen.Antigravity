@@ -62,13 +62,13 @@ export default function LmsAdminPage() {
   // Fetch real data
   const fetchData = async () => {
     try {
-      const coursesRes = await apiService.get('/v1/courses');
+      const coursesRes = await apiService.get('/v1/courses').catch(() => []);
       setCourses(coursesRes || []);
       
-      const institutesRes = await apiService.get('/v1/institutes');
+      const institutesRes = await apiService.get('/v1/institutes').catch(() => []);
       setInstitutes(institutesRes || []);
       
-      const statsRes = await apiService.get('/v1/lms/stats');
+      const statsRes = await apiService.get('/v1/lms/stats').catch(() => ({ totalRevenue: 0, activeCourses: 0, totalInstitutes: 0 }));
       setStats(statsRes || { totalRevenue: 0, activeCourses: 0, totalInstitutes: 0 });
 
       const usersRes = await apiService.get('/users').catch(() => []);
@@ -109,11 +109,11 @@ export default function LmsAdminPage() {
     setLoadingDetails(true);
     try {
       // Load Students
-      const resStudents = await apiService.get(`/v1/institutes/students?courseId=${courseId}`);
+      const resStudents = await apiService.get(`/v1/institutes/students?courseId=${courseId}`).catch(() => []);
       setStudents(resStudents || []);
 
       // Load Course Details (Materials & Link)
-      const resCourse = await apiService.get(`/v1/courses/${courseId}`);
+      const resCourse = await apiService.get(`/v1/courses/${courseId}`).catch(() => null);
       if (resCourse) {
         setMaterials(resCourse.materials || []);
         setMeetingLinkForm(resCourse.meetingLink || '');
