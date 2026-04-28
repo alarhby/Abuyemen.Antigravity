@@ -146,6 +146,7 @@ export class LmsService {
       data: {
         instituteId: data.instituteId,
         teacherId: data.teacherId,
+        teacherName: data.teacherName,
         title: data.title,
         description: data.description,
         requirements: data.requirements,
@@ -262,6 +263,7 @@ export class LmsService {
         meetingLink: data.meetingLink,
         status: data.status,
         teacherId: data.teacherId === 'null_value' ? null : data.teacherId,
+        teacherName: data.teacherName,
         instituteId: data.instituteId,
       },
     });

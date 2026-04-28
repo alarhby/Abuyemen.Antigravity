@@ -1394,6 +1394,7 @@ model LmsCourse {
   institute      LmsInstitute          @relation(fields: [instituteId], references: [id], onDelete: Cascade)
   teacherId      String?               // Link to User model
   teacher        User?                 @relation("TeacherCourses", fields: [teacherId], references: [id])
+  teacherName    String?               // Manual teacher name
   title          String
   description    String?               @db.Text
   requirements   String?               @db.Text

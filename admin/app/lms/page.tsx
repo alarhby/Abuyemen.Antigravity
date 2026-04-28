@@ -47,7 +47,7 @@ export default function LmsAdminPage() {
   // Forms
   const [courseForm, setCourseForm] = useState({ 
     title: '', description: '', requirements: '', price: '', maxSeats: '', 
-    startDate: '', endDate: '', meetingLink: '', instituteId: '', teacherId: '' 
+    startDate: '', endDate: '', meetingLink: '', instituteId: '', teacherId: '', teacherName: '' 
   });
   
   const [instituteForm, setInstituteForm] = useState({ 
@@ -98,6 +98,7 @@ export default function LmsAdminPage() {
           meetingLink: course.meetingLink || '',
           instituteId: course.instituteId || '',
           teacherId: course.teacherId || '',
+          teacherName: course.teacherName || '',
         });
         setMeetingLinkForm(course.meetingLink || '');
       }
@@ -524,16 +525,12 @@ export default function LmsAdminPage() {
                             <Input type="number" value={courseForm.maxSeats} onChange={e => setCourseForm({...courseForm, maxSeats: e.target.value})} />
                           </div>
                           <div className="space-y-2">
-                            <Label>Teacher</Label>
-                            <Select value={courseForm.teacherId} onValueChange={v => setCourseForm({...courseForm, teacherId: v})}>
-                              <SelectTrigger><SelectValue placeholder="Select Teacher" /></SelectTrigger>
-                              <SelectContent>
-                                <SelectItem value="null_value">None</SelectItem>
-                                {teachers.map((t: any) => (
-                                  <SelectItem key={t.id} value={t.id}>{t.name}</SelectItem>
-                                ))}
-                              </SelectContent>
-                            </Select>
+                            <Label>Teacher Name</Label>
+                            <Input 
+                              placeholder="e.g. Dr. Ahmed" 
+                              value={courseForm.teacherName} 
+                              onChange={e => setCourseForm({...courseForm, teacherName: e.target.value})} 
+                            />
                           </div>
                           <div className="space-y-2">
                             <Label>Start Date</Label>
@@ -670,18 +667,12 @@ export default function LmsAdminPage() {
             </div>
 
             <div className="space-y-2">
-              <Label>Assigned Teacher</Label>
-              <Select value={courseForm.teacherId} onValueChange={(val) => setCourseForm({...courseForm, teacherId: val})}>
-                <SelectTrigger>
-                  <SelectValue placeholder="Select Teacher (Optional)" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="null_value">None</SelectItem>
-                  {teachers.map((t: any) => (
-                    <SelectItem key={t.id} value={t.id}>{t.name}</SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
+              <Label>Teacher Name</Label>
+              <Input 
+                placeholder="e.g. Dr. Ahmed" 
+                value={courseForm.teacherName}
+                onChange={(e) => setCourseForm({...courseForm, teacherName: e.target.value})}
+              />
             </div>
 
             <div className="space-y-2">

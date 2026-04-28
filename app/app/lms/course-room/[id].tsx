@@ -91,8 +91,8 @@ export default function LmsCourseRoom() {
 
           <View style={styles.card}>
             <Text style={styles.cardTitle}>Teacher & Institute</Text>
-            {course?.teacher?.name && (
-              <Text style={styles.infoText}>Teacher: <Text style={styles.boldText}>{course.teacher.name}</Text></Text>
+            {(course?.teacherName || course?.teacher?.name) && (
+              <Text style={styles.infoText}>Teacher: <Text style={styles.boldText}>{course.teacherName || course?.teacher?.name}</Text></Text>
             )}
             {course?.institute?.name && (
               <Text style={styles.infoText}>Institute: <Text style={styles.boldText}>{course.institute.name}</Text></Text>
