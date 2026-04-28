@@ -131,7 +131,7 @@ export default function LmsAdminPage() {
   };
 
   const openReceipt = (url: string, regId: string) => {
-    setCurrentReceipt(url);
+    setCurrentReceipt(url || '');
     setCurrentRegId(regId);
     setReceiptModalOpen(true);
   };
@@ -403,13 +403,9 @@ export default function LmsAdminPage() {
                                   </Badge>
                                 </TableCell>
                                 <TableCell>
-                                  {reg.paymentReceiptUrl ? (
-                                    <Button size="sm" variant="outline" onClick={() => openReceipt(reg.paymentReceiptUrl, reg.id)}>
-                                      View Receipt
-                                    </Button>
-                                  ) : (
-                                    <span className="text-xs text-muted-foreground">No Receipt</span>
-                                  )}
+                                  <Button size="sm" variant="outline" onClick={() => openReceipt(reg.paymentReceiptUrl, reg.id)}>
+                                    {reg.paymentReceiptUrl ? 'View Receipt' : 'Manage Status'}
+                                  </Button>
                                 </TableCell>
                               </TableRow>
                             ))}
@@ -548,7 +544,7 @@ export default function LmsAdminPage() {
                             <Input type="date" value={courseForm.endDate} onChange={e => setCourseForm({...courseForm, endDate: e.target.value})} />
                           </div>
                           <div className="space-y-2 col-span-1 md:col-span-2">
-                            <Label>Meeting Link (Zoom/Meet)</Label>
+                            <Label>Meeting Link (Zoom/Meet/Whatsapp)</Label>
                             <Input value={courseForm.meetingLink} onChange={e => setCourseForm({...courseForm, meetingLink: e.target.value})} />
                           </div>
                           <div className="space-y-2 col-span-1 md:col-span-2">
@@ -627,7 +623,14 @@ export default function LmsAdminPage() {
             <DialogTitle>Payment Receipt Preview</DialogTitle>
           </DialogHeader>
           <div className="flex justify-center p-4">
-            <img src={currentReceipt} alt="Receipt" className="max-h-[60vh] object-contain rounded-md border" />
+            {currentReceipt ? (
+              <img src={currentReceipt} alt="Receipt" className="max-h-[60vh] object-contain rounded-md border" />
+            ) : (
+              <div className="flex flex-col items-center justify-center p-8 bg-gray-50 rounded-lg w-full text-center">
+                <span className="text-muted-foreground font-semibold">No receipt uploaded yet.</span>
+                <span className="text-sm text-gray-400 mt-2">You can still manually change the payment status below.</span>
+              </div>
+            )}
           </div>
           <div className="flex justify-between gap-4 mt-4">
             <Button variant="destructive" className="flex-1" onClick={rejectPayment}>Reject</Button>
@@ -720,7 +723,7 @@ export default function LmsAdminPage() {
             </div>
 
             <div className="space-y-2 col-span-1 md:col-span-2">
-              <Label>Live Meeting Link (Zoom/Meet)</Label>
+              <Label>Live Meeting Link (Zoom/Meet/WhatsApp)</Label>
               <Input 
                 placeholder="https://zoom.us/j/..." 
                 value={courseForm.meetingLink}
