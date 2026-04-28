@@ -56,6 +56,7 @@ export default function LmsAdminPage() {
   });
 
   const [materialForm, setMaterialForm] = useState({ title: '', fileUrl: '', fileType: 'PDF' });
+  const [uploadingMaterial, setUploadingMaterial] = useState(false);
   const [meetingLinkForm, setMeetingLinkForm] = useState('');
   const [chatMessageForm, setChatMessageForm] = useState('');
 
@@ -229,6 +230,21 @@ export default function LmsAdminPage() {
       setMaterials(resCourse?.materials || []);
     } catch (err) {
       toast.error('Failed to add material');
+    }
+  };
+
+  const handleMaterialFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setUploadingMaterial(true);
+    try {
+      const res = await apiService.uploadImage(file);
+      setMaterialForm({ ...materialForm, fileUrl: res.url });
+      toast.success('File uploaded successfully. Now click "Add Material".');
+    } catch (err) {
+      toast.error('Failed to upload file');
+    } finally {
+      setUploadingMaterial(false);
     }
   };
 
@@ -439,12 +455,28 @@ export default function LmsAdminPage() {
                               <SelectItem value="Link">Link</SelectItem>
                             </SelectContent>
                           </Select>
-                          <Input 
-                            placeholder="URL / File Link" 
-                            value={materialForm.fileUrl} 
-                            onChange={e => setMaterialForm({...materialForm, fileUrl: e.target.value})} 
-                          />
-                          <Button onClick={handleAddMaterial} disabled={!materialForm.title || !materialForm.fileUrl}>
+                          <div className="flex flex-col gap-2 relative">
+                            <Input 
+                              placeholder="URL / File Link" 
+                              value={materialForm.fileUrl} 
+                              onChange={e => setMaterialForm({...materialForm, fileUrl: e.target.value})} 
+                            />
+                            <div className="flex items-center gap-2">
+                              <span className="text-xs text-muted-foreground">OR</span>
+                              <div className="relative flex-1">
+                                <Input 
+                                  type="file" 
+                                  className="absolute inset-0 opacity-0 cursor-pointer w-full h-full"
+                                  onChange={handleMaterialFileUpload}
+                                  disabled={uploadingMaterial}
+                                />
+                                <Button type="button" variant="outline" size="sm" className="w-full" disabled={uploadingMaterial}>
+                                  {uploadingMaterial ? 'Uploading...' : 'Upload File'}
+                                </Button>
+                              </div>
+                            </div>
+                          </div>
+                          <Button onClick={handleAddMaterial} disabled={!materialForm.title || !materialForm.fileUrl || uploadingMaterial}>
                             Add Material
                           </Button>
                         </div>
