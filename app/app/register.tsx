@@ -197,7 +197,7 @@ export default function RegisterScreen() {
             <Text style={styles.stepLabel}>البيانات</Text>
           </View>
           
-          <div style={{ width: 60, height: 2, backgroundColor: step === 'otp' ? '#10B981' : '#E5E7EB', marginHorizontal: 12, marginBottom: 20 }} />
+          <View style={{ width: 60, height: 2, backgroundColor: step === 'otp' ? '#10B981' : '#E5E7EB', marginHorizontal: 12, marginBottom: 20 }} />
           
           <View style={styles.stepItem}>
             <View style={[styles.stepCircle, step === 'otp' && styles.stepCircleActive]}>

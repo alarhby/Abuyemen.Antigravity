@@ -4,7 +4,7 @@ import { useRouter, useLocalSearchParams } from 'expo-router';
 import { theme } from '../../theme';
 import { API_URL, fixImageUrl } from '../../src/services/api';
 import { BreakingNewsBanner } from '../../components/mycomponent/BreakingNewsBanner';
-import { BottomNav } from '../../components/mycomponent/BottomNav';
+import { BottomNavNews } from '../../components/mycomponent/BottomNavNews';
 import { SearchAndFilter } from '../../components/mycomponent/SearchAndFilter';
 import { Ionicons } from '@expo/vector-icons';
 import { StatusBar } from 'expo-status-bar';
@@ -43,12 +43,12 @@ export default function NewsFeedScreen() {
   const [selectedSource, setSelectedSource] = useState(params.sourceId as string || null);
   const [showFilter, setShowFilter] = useState(false);
   const [sources, setSources] = useState<NewsSource[]>([]);
-  
+
   // New Filters
   const [selectedTime, setSelectedTime] = useState<string>('الكل');
   const [isBreaking, setIsBreaking] = useState(false);
   const [mostWatched, setMostWatched] = useState(false);
-  
+
   // Temporary Filter States (for Modal)
   const [tempSelectedSource, setTempSelectedSource] = useState<string | null>(null);
   const [tempSelectedTime, setTempSelectedTime] = useState<string>('الكل');
@@ -93,7 +93,7 @@ export default function NewsFeedScreen() {
         limit: '20',
         sortBy: popular ? 'popular' : 'latest',
       });
-      
+
       if (search) queryParams.append('q', search);
       if (source && source !== 'all') queryParams.append('sourceId', source);
       if (breaking) queryParams.append('breaking', 'true');
@@ -111,7 +111,7 @@ export default function NewsFeedScreen() {
 
       const response = await fetch(`${API_URL}/news?${queryParams.toString()}`);
       const data = await response.json();
-      
+
       if (isRefresh) {
         setNews(data.items);
         setPage(2);
@@ -119,7 +119,7 @@ export default function NewsFeedScreen() {
         setNews(prev => [...prev, ...data.items]);
         setPage(p => p + 1);
       }
-      
+
       setHasMore(data.items.length === 20);
     } catch (error) {
       console.error('Error fetching news:', error);
@@ -144,7 +144,7 @@ export default function NewsFeedScreen() {
     setIsBreaking(tempIsBreaking);
     setMostWatched(tempMostWatched);
     setShowFilter(false);
-    
+
     // Trigger fetch
     setPage(1);
     setHasMore(true);
@@ -226,7 +226,7 @@ export default function NewsFeedScreen() {
       <SearchAndFilter
         searchQuery={searchQuery}
         onSearchChange={setSearchQuery}
-        onSearchSubmit={() => {}}
+        onSearchSubmit={() => { }}
         placeholder="ابحث عن الأخبار..."
         filterVisible={showFilter}
         setFilterVisible={setShowFilter}
@@ -304,35 +304,35 @@ export default function NewsFeedScreen() {
           </View>
 
           <View style={styles.toggleRow}>
+            <View style={styles.toggleIconBox}>
+              <Ionicons name="flash" size={20} color={tempIsBreaking ? '#10B981' : '#9CA3AF'} />
+            </View>
+            <View style={styles.toggleTextGroup}>
+              <Text style={styles.toggleLabel}>أخبار عاجلة فقط</Text>
+              <Text style={styles.toggleSubLabel}>عرض الأخبار العاجلة والمستجدة</Text>
+            </View>
             <Switch
               value={tempIsBreaking}
               onValueChange={setTempIsBreaking}
               trackColor={{ false: '#D1D5DB', true: '#10B981' }}
               thumbColor={tempIsBreaking ? '#fff' : '#f4f4f4'}
             />
-            <View style={styles.toggleTextGroup}>
-              <Text style={styles.toggleLabel}>أخبار عاجلة فقط</Text>
-              <Text style={styles.toggleSubLabel}>عرض الأخبار العاجلة والمستجدة</Text>
-            </View>
-            <View style={styles.toggleIconBox}>
-              <Ionicons name="flash" size={20} color={tempIsBreaking ? '#10B981' : '#9CA3AF'} />
-            </View>
           </View>
 
           <View style={styles.toggleRow}>
+            <View style={styles.toggleIconBox}>
+              <Ionicons name="eye" size={20} color={tempMostWatched ? '#10B981' : '#9CA3AF'} />
+            </View>
+            <View style={styles.toggleTextGroup}>
+              <Text style={styles.toggleLabel}>الأكثر مشاهدة</Text>
+              <Text style={styles.toggleSubLabel}>ترتيب حسب عدد المشاهدات</Text>
+            </View>
             <Switch
               value={tempMostWatched}
               onValueChange={setTempMostWatched}
               trackColor={{ false: '#D1D5DB', true: '#10B981' }}
               thumbColor={tempMostWatched ? '#fff' : '#f4f4f4'}
             />
-            <View style={styles.toggleTextGroup}>
-              <Text style={styles.toggleLabel}>الأكثر مشاهدة</Text>
-              <Text style={styles.toggleSubLabel}>ترتيب حسب عدد المشاهدات</Text>
-            </View>
-            <View style={styles.toggleIconBox}>
-              <Ionicons name="eye" size={20} color={tempMostWatched ? '#10B981' : '#9CA3AF'} />
-            </View>
           </View>
         </View>
       </SearchAndFilter>
@@ -351,18 +351,18 @@ export default function NewsFeedScreen() {
           ListHeaderComponent={
             <>
               <BreakingNewsBanner />
-              
+
               {/* Sources Strip */}
               <View style={styles.sourcesSection}>
-                <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.sourcesList} style={{flexDirection: 'row'}}>
+                <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.sourcesList} style={{ flexDirection: 'row' }}>
                   {/* All Sources Option */}
                   <TouchableOpacity
                     style={styles.sourceItem}
                     onPress={() => {
-                        setSelectedSource(null);
-                        setTempSelectedSource(null);
-                        setLoading(true);
-                        fetchNews(true, searchQuery, null, selectedTime, isBreaking, mostWatched);
+                      setSelectedSource(null);
+                      setTempSelectedSource(null);
+                      setLoading(true);
+                      fetchNews(true, searchQuery, null, selectedTime, isBreaking, mostWatched);
                     }}
                   >
                     <View style={[styles.sourceIcon, !selectedSource && { backgroundColor: '#ECFDF5' }]}>
@@ -379,10 +379,10 @@ export default function NewsFeedScreen() {
                       key={source.id}
                       style={styles.sourceItem}
                       onPress={() => {
-                          setSelectedSource(source.id);
-                          setTempSelectedSource(source.id);
-                          setLoading(true);
-                          fetchNews(true, searchQuery, source.id, selectedTime, isBreaking, mostWatched);
+                        setSelectedSource(source.id);
+                        setTempSelectedSource(source.id);
+                        setLoading(true);
+                        fetchNews(true, searchQuery, source.id, selectedTime, isBreaking, mostWatched);
                       }}
                     >
                       <View style={[styles.sourceIcon, selectedSource === source.id && { backgroundColor: '#ECFDF5' }]}>
@@ -404,7 +404,7 @@ export default function NewsFeedScreen() {
             </>
           }
           contentContainerStyle={[
-            styles.list, 
+            styles.list,
             isWeb && { maxWidth: 1200, alignSelf: 'center', width: '100%' }
           ]}
           columnWrapperStyle={numColumns > 1 ? { gap: 16 } : undefined}
@@ -428,10 +428,10 @@ export default function NewsFeedScreen() {
         />
       )}
 
-      
 
 
-      <BottomNav />
+
+      <BottomNavNews />
     </View>
   );
 }
@@ -447,7 +447,8 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   list: {
-    paddingVertical: 16,
+    paddingTop: 16,
+    paddingBottom: 100,
   },
   cardWrapper: {
     flex: 1,
@@ -542,7 +543,8 @@ const styles = StyleSheet.create({
   // Removed internal Search/Modal Styles
   // Keeping Content Styles
   filterSection: {
-    flexDirection: 'row-reverse',
+    flexDirection: 'column',
+    alignItems: 'stretch',
     marginBottom: 8,
   },
   filterLabelRow: {

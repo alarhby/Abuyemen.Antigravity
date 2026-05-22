@@ -3,7 +3,24 @@ import Constants from 'expo-constants';
 
 // Get the API URL from environment variable or fallback for local development
 const getApiUrl = () => {
-  // Primary: Use environment variable if available
+  // In development mode, dynamically connect to the local NestJS server
+  if (__DEV__) {
+    // Attempt to get the Metro bundler IP to connect from real devices on the same network
+    const hostUri = Constants.expoConfig?.hostUri;
+    if (hostUri) {
+      const host = hostUri.split(':')[0];
+      const localUrl = `http://${host}:3001`;
+      console.log(`🔗 [DEV] Dynamic Local API URL detected from hostUri: ${localUrl}`);
+      return localUrl;
+    }
+    
+    // Fallback local IP addresses for simulators/emulators
+    const fallbackLocalUrl = Platform.OS === 'android' ? 'http://10.0.2.2:3001' : 'http://localhost:3001';
+    console.log(`🔗 [DEV] Fallback Local API URL: ${fallbackLocalUrl}`);
+    return fallbackLocalUrl;
+  }
+
+  // Primary: Use environment variable if available (Production/Staging)
   const envApiUrl = process.env.EXPO_PUBLIC_API_URL;
   if (envApiUrl) {
     console.log(`✅ Using API URL from environment: ${envApiUrl}`);
@@ -42,9 +59,9 @@ export const fixImageUrl = (url: string | null | undefined): string => {
 
 // Add a fetch wrapper with better error logging
 const originalFetch = global.fetch;
-global.fetch = function(...args: any[]) {
+global.fetch = function(this: any, ...args: any[]) {
   console.log(`📡 API Request: ${args[0]}`);
-  return originalFetch.apply(this, args)
+  return originalFetch.apply(this, args as any)
     .then(response => {
       if (!response.ok) {
         console.error(`❌ API Error: ${response.status} ${response.statusText} from ${args[0]}`);
@@ -72,38 +89,38 @@ export const api = {
     const data = await response.json();
     return { data, status: response.status, ok: response.ok };
   },
-  post: async (url: string, body: any, config?: any) => {
+  post: async (url: string, body?: any, config?: any) => {
     const response = await fetch(`${API_URL}${url}`, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
         ...config?.headers,
       },
-      body: JSON.stringify(body),
+      body: body ? JSON.stringify(body) : undefined,
     });
     const data = await response.json();
     return { data, status: response.status, ok: response.ok };
   },
-  put: async (url: string, body: any, config?: any) => {
+  put: async (url: string, body?: any, config?: any) => {
     const response = await fetch(`${API_URL}${url}`, {
       method: 'PUT',
       headers: {
         'Content-Type': 'application/json',
         ...config?.headers,
       },
-      body: JSON.stringify(body),
+      body: body ? JSON.stringify(body) : undefined,
     });
     const data = await response.json();
     return { data, status: response.status, ok: response.ok };
   },
-  patch: async (url: string, body: any, config?: any) => {
+  patch: async (url: string, body?: any, config?: any) => {
     const response = await fetch(`${API_URL}${url}`, {
       method: 'PATCH',
       headers: {
         'Content-Type': 'application/json',
         ...config?.headers,
       },
-      body: JSON.stringify(body),
+      body: body ? JSON.stringify(body) : undefined,
     });
     const data = await response.json();
     return { data, status: response.status, ok: response.ok };
