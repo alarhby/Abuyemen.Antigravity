@@ -36,7 +36,10 @@ export class NotificationsService {
 
   async registerExpoToken(token: string, userId?: string) {
     if (!token || !token.startsWith('ExponentPushToken')) {
-      return { success: false, message: 'Invalid token format. Must start with ExponentPushToken' };
+      return {
+        success: false,
+        message: 'Invalid token format. Must start with ExponentPushToken',
+      };
     }
 
     try {
@@ -48,14 +51,23 @@ export class NotificationsService {
       return { success: true, data: result };
     } catch (error) {
       console.error('Error registering Expo token:', error);
-      return { success: false, error: error.message };
+      const errorMessage =
+        error instanceof Error ? error.message : String(error);
+      return { success: false, error: errorMessage };
     }
   }
 
-  async sendPushNotification(tokens: string[], title: string, body: string, data?: any) {
+  async sendPushNotification(
+    tokens: string[],
+    title: string,
+    body: string,
+    data?: Record<string, any>,
+  ) {
     if (!tokens || tokens.length === 0) return { success: true, sentCount: 0 };
 
-    const validTokens = tokens.filter(t => t && t.startsWith('ExponentPushToken'));
+    const validTokens = tokens.filter(
+      (t) => t && t.startsWith('ExponentPushToken'),
+    );
     if (validTokens.length === 0) return { success: true, sentCount: 0 };
 
     const chunks: string[][] = [];
@@ -66,7 +78,7 @@ export class NotificationsService {
 
     let sentCount = 0;
     for (const chunk of chunks) {
-      const messages = chunk.map(token => ({
+      const messages = chunk.map((token) => ({
         to: token,
         sound: 'default',
         title,
@@ -78,7 +90,7 @@ export class NotificationsService {
         const response = await fetch('https://exp.host/--/api/v2/push/send', {
           method: 'POST',
           headers: {
-            'Accept': 'application/json',
+            Accept: 'application/json',
             'Accept-Encoding': 'gzip, deflate',
             'Content-Type': 'application/json',
           },
@@ -86,10 +98,14 @@ export class NotificationsService {
         });
 
         if (response.ok) {
-          const result = await response.json();
+          await response.json();
           sentCount += chunk.length;
         } else {
-          console.error('Expo push notification chunk failed:', response.status, response.statusText);
+          console.error(
+            'Expo push notification chunk failed:',
+            response.status,
+            response.statusText,
+          );
         }
       } catch (error) {
         console.error('Error sending push notification chunk:', error);
@@ -99,17 +115,23 @@ export class NotificationsService {
     return { success: true, sentCount };
   }
 
-  async broadcastPushNotification(title: string, body: string, data?: any) {
+  async broadcastPushNotification(
+    title: string,
+    body: string,
+    data?: Record<string, any>,
+  ) {
     try {
       const tokens = await this.prisma.expoPushToken.findMany({
         select: { token: true },
       });
-      
-      const tokenStrings = tokens.map(t => t.token);
+
+      const tokenStrings = tokens.map((t) => t.token);
       return this.sendPushNotification(tokenStrings, title, body, data);
     } catch (error) {
       console.error('Error broadcasting push notification:', error);
-      return { success: false, error: error.message };
+      const errorMessage =
+        error instanceof Error ? error.message : String(error);
+      return { success: false, error: errorMessage };
     }
   }
 }
