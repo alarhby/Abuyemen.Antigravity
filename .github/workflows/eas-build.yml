@@ -4,7 +4,6 @@ name: Build Apps with EAS
 on:
   push:
     branches:
-      - main 
       - News
 
 jobs:
