@@ -2,14 +2,17 @@ import React from 'react';
 import { View, Text, StyleSheet, TouchableOpacity, Platform } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter, usePathname } from 'expo-router';
+import { useNotificationStore } from '../../src/services/notificationStore';
 
 export const BottomNavNews = () => {
   const router = useRouter();
   const pathname = usePathname();
+  const unreadCount = useNotificationStore((state) => state.getUnreadCount());
 
   const navItems = [
     { id: 'home', label: 'الرئيسية', icon: 'home-outline', activeIcon: 'home', route: '/' },
     { id: 'sources', label: 'المصادر', icon: 'grid-outline', activeIcon: 'grid', route: '/news/sources' },
+    { id: 'notifications', label: 'الإشعارات', icon: 'notifications-outline', activeIcon: 'notifications', route: '/news/notifications', badge: unreadCount },
     { id: 'about', label: 'عن التطبيق', icon: 'information-circle-outline', activeIcon: 'information-circle', route: '/news/about' },
   ];
 
@@ -17,7 +20,7 @@ export const BottomNavNews = () => {
     if (route === '/' && pathname === '/') return true;
     if (route !== '/') {
       if (route === '/news') {
-        return pathname === '/news' || (pathname.startsWith('/news/') && !pathname.startsWith('/news/sources'));
+        return pathname === '/news' || (pathname.startsWith('/news/') && !pathname.startsWith('/news/sources') && !pathname.startsWith('/news/notifications'));
       }
       return pathname.startsWith(route);
     }
@@ -36,11 +39,20 @@ export const BottomNavNews = () => {
               onPress={() => router.push(item.route as any)}
               activeOpacity={0.8}
             >
-              <Ionicons
-                name={(active ? item.activeIcon : item.icon) as any}
-                size={18}
-                color={active ? '#fff' : '#6B7280'}
-              />
+              <View style={styles.iconContainer}>
+                <Ionicons
+                  name={(active ? item.activeIcon : item.icon) as any}
+                  size={18}
+                  color={active ? '#fff' : '#6B7280'}
+                />
+                {!!item.badge && item.badge > 0 && (
+                  <View style={styles.badge}>
+                    <Text style={styles.badgeText}>
+                      {item.badge > 99 ? '99+' : item.badge}
+                    </Text>
+                  </View>
+                )}
+              </View>
               <Text style={[styles.navText, active && styles.navTextActive]}>
                 {item.label}
               </Text>
@@ -67,7 +79,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row-reverse',
     backgroundColor: 'rgba(255, 255, 255, 0.96)',
     borderRadius: 30,
-    width: 320,
+    width: 360,
     height: 58,
     paddingHorizontal: 6,
     alignItems: 'center',
@@ -87,8 +99,8 @@ const styles = StyleSheet.create({
     flexDirection: 'row-reverse',
     alignItems: 'center',
     justifyContent: 'center',
-    gap: 8,
-    marginHorizontal: 4,
+    gap: 6,
+    marginHorizontal: 2,
   },
   navItemActive: {
     backgroundColor: '#10B981',
@@ -99,12 +111,37 @@ const styles = StyleSheet.create({
     elevation: 3,
   },
   navText: {
-    fontSize: 12,
+    fontSize: 11,
     color: '#4B5563',
     fontWeight: 'bold',
   },
   navTextActive: {
     color: '#fff',
     fontWeight: 'bold',
+  },
+  iconContainer: {
+    position: 'relative',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  badge: {
+    position: 'absolute',
+    top: -6,
+    right: -8,
+    backgroundColor: '#EF4444',
+    borderRadius: 8,
+    minWidth: 16,
+    height: 16,
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingHorizontal: 3,
+    borderWidth: 1.5,
+    borderColor: '#FFF',
+  },
+  badgeText: {
+    color: '#FFF',
+    fontSize: 8,
+    fontWeight: 'bold',
+    textAlign: 'center',
   },
 });

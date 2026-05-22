@@ -79,6 +79,10 @@ const data = {
           url: "/news/sources",
         },
         {
+          title: "إرسال إشعار عام",
+          url: "/news/broadcast",
+        },
+        {
           title: "إعدادات العاجل",
           url: "/news/breaking-settings",
         },

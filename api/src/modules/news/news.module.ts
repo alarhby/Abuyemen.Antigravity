@@ -11,9 +11,10 @@ import { SourcesController } from './controllers/sources.controller';
 import { SettingsController } from './controllers/settings.controller';
 import { NewsScheduler } from './scheduler/news.scheduler';
 import { ModuleAccessGuard } from '../../common/guards/module-access.guard';
+import { NotificationsModule } from '../../notifications/notifications.module';
 
 @Module({
-  imports: [HttpModule, ScheduleModule.forRoot()],
+  imports: [HttpModule, ScheduleModule.forRoot(), NotificationsModule],
   controllers: [SettingsController, SourcesController, NewsController],
   providers: [
     PrismaService, // Assuming it's global or available

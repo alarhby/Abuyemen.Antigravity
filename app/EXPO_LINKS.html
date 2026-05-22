@@ -205,14 +205,14 @@
         <h3>🔗 الروابط المباشرة</h3>
 
         <div class="link">
-          <code id="expo-link">exp://192.168.8.200:8081</code>
+          <code id="expo-link">exp://192.168.8.126:8081</code>
           <button class="copy-btn" onclick="copyToClipboard('expo-link')">
             نسخ
           </button>
         </div>
 
         <div class="link">
-          <code id="web-link">http://192.168.8.200:8081</code>
+          <code id="web-link">http://192.168.8.126:8081</code>
           <button class="copy-btn" onclick="copyToClipboard('web-link')">
             نسخ
           </button>
@@ -250,7 +250,7 @@
       // Generate QR Codes
       QRCode.toCanvas(
         document.getElementById("qr-mobile"),
-        "exp://192.168.8.200:8081",
+        "exp://192.168.8.126:8081",
         {
           width: 200,
           margin: 2,
@@ -263,7 +263,7 @@
 
       QRCode.toCanvas(
         document.getElementById("qr-web"),
-        "http://192.168.8.200:8081",
+        "http://192.168.8.126:8081",
         {
           width: 200,
           margin: 2,

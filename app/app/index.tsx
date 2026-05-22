@@ -16,7 +16,7 @@ import {
   ScrollView,
   Animated
 } from 'react-native';
-import { useRouter } from 'expo-router';
+import { useRouter, useLocalSearchParams } from 'expo-router';
 import { Ionicons, MaterialCommunityIcons } from '@expo/vector-icons';
 import { StatusBar } from 'expo-status-bar';
 import { BottomNavNews } from '../components/mycomponent/BottomNavNews';
@@ -24,6 +24,7 @@ import { API_URL, fixImageUrl } from '../src/services/api';
 import { theme } from '../theme';
 
 const { width: SCREEN_WIDTH } = Dimensions.get('window');
+const STATUS_BAR_HEIGHT = Platform.OS === 'ios' ? 44 : (Platform.OS === 'web' ? 0 : 32);
 
 interface NewsSource {
   id: string;
@@ -45,26 +46,32 @@ interface NewsItem {
 
 export default function Home() {
   const router = useRouter();
+  const params = useLocalSearchParams();
+  const sourceIdParam = params.sourceId as string;
+
+  const flatListRef = useRef<FlatList>(null);
+  const hasScrolledToHeader = useRef(false);
+
   const { width } = useWindowDimensions();
   const isWeb = Platform.OS === 'web';
-  const numColumns = isWeb ? (width > 1200 ? 3 : (width > 800 ? 2 : 1)) : 1;
+  const [isCompressed, setIsCompressed] = useState(false);
+  const numColumns = isCompressed ? 1 : (isWeb ? (width > 1200 ? 3 : (width > 800 ? 2 : 1)) : 1);
 
   // News States
   const [breakingNews, setBreakingNews] = useState<NewsItem[]>([]);
-  const [carouselNews, setCarouselNews] = useState<NewsItem[]>([]);
+
   const [sources, setSources] = useState<NewsSource[]>([]);
   const [feedNews, setFeedNews] = useState<NewsItem[]>([]);
 
   // Loading & Pagination States
   const [loadingFeed, setLoadingFeed] = useState(true);
   const [loadingMore, setLoadingMore] = useState(false);
-  const [loadingCarousel, setLoadingCarousel] = useState(true);
+
   const [refreshing, setRefreshing] = useState(false);
   const [page, setPage] = useState(1);
   const [hasMore, setHasMore] = useState(true);
 
-  // Carousel Active Index
-  const [carouselIndex, setCarouselIndex] = useState(0);
+
 
   // Search & Filter States
   const [searchQuery, setSearchQuery] = useState('');
@@ -90,10 +97,30 @@ export default function Home() {
 
   const TIME_OPTIONS = ['الكل', 'اليوم', 'أمس', 'هذا الأسبوع', 'هذا الشهر'];
 
-  // 1. Fetch Initial Data (Breaking, Carousel, Sources)
+  // React to source parameter navigation
+  useEffect(() => {
+    if (sourceIdParam) {
+      setSelectedSource(sourceIdParam);
+      hasScrolledToHeader.current = false;
+    }
+  }, [sourceIdParam]);
+
+  // Auto-scroll to sticky header once measured
+  useEffect(() => {
+    if (sourceIdParam && stickyHeaderTop > 0 && !hasScrolledToHeader.current) {
+      hasScrolledToHeader.current = true;
+      setTimeout(() => {
+        flatListRef.current?.scrollToOffset({
+          offset: stickyHeaderTop,
+          animated: true,
+        });
+      }, 100);
+    }
+  }, [sourceIdParam, stickyHeaderTop]);
+
+  // 1. Fetch Initial Data (Breaking, Sources)
   useEffect(() => {
     fetchBreakingNews();
-    fetchCarouselNews();
     fetchSources();
   }, []);
 
@@ -163,22 +190,7 @@ export default function Home() {
     }
   };
 
-  const fetchCarouselNews = async () => {
-    try {
-      // Fetch latest 7 news items for the slider
-      const response = await fetch(`${API_URL}/news?limit=7&sortBy=latest`);
-      if (response.ok) {
-        const data = await response.json();
-        if (data && Array.isArray(data.items)) {
-          setCarouselNews(data.items);
-        }
-      }
-    } catch (error) {
-      console.error('Error fetching carousel news:', error);
-    } finally {
-      setLoadingCarousel(false);
-    }
-  };
+
 
   const fetchSources = async () => {
     try {
@@ -262,7 +274,6 @@ export default function Home() {
     setRefreshing(true);
     await Promise.all([
       fetchBreakingNews(),
-      fetchCarouselNews(),
       fetchSources(),
       fetchFeedNews(true, searchQuery, selectedSource, selectedTime, isBreakingOnly, isMostWatched)
     ]);
@@ -308,114 +319,100 @@ export default function Home() {
     return `منذ ${days} يوم`;
   };
 
-  // Carousel snap index
-  const handleCarouselScroll = (event: any) => {
-    const offset = event.nativeEvent.contentOffset.x;
-    const index = Math.round(offset / SCREEN_WIDTH);
-    setCarouselIndex(index);
-  };
 
-  // Render Horizontal Carousel Card (RTL inverted)
-  const renderCarouselItem = ({ item }: { item: NewsItem }) => (
-    <TouchableOpacity
-      style={styles.carouselCard}
-      activeOpacity={0.9}
-      onPress={() => router.push(`/news/${item.id}`)}
-    >
-      <View style={styles.carouselImageContainer}>
-        {item.imageUrl ? (
-          <Image source={{ uri: fixImageUrl(item.imageUrl) }} style={styles.carouselImage} />
-        ) : (
-          <View style={styles.carouselPlaceholder}>
-            <Text style={styles.carouselPlaceholderText}>أبو يمن للأخبار</Text>
-          </View>
-        )}
 
-        {/* Dark Gradient / Bottom Overlay */}
-        <View style={styles.carouselOverlay}>
-          {/* Top Row: Floating Badges */}
-          <View style={styles.carouselTopRow}>
-            {item.isBreaking && (
-              <View style={styles.breakingBadgeSmall}>
-                <Ionicons name="flash" size={12} color="#fff" />
-                <Text style={styles.breakingBadgeTextSmall}>عاجل</Text>
-              </View>
-            )}
-
-            {/* Source logo image + Name */}
-            <View style={styles.carouselSourceContainer}>
-              <Text style={styles.carouselSourceName}>{item.source.name}</Text>
-              {item.source.logoUrl ? (
-                <Image
-                  source={{ uri: fixImageUrl(item.source.logoUrl) }}
-                  style={styles.carouselSourceLogo}
-                  resizeMode="cover"
-                />
-              ) : (
-                <View style={styles.carouselSourceLogoFallback}>
-                  <Text style={styles.carouselSourceInitial}>{item.source.name.charAt(0)}</Text>
-                </View>
-              )}
-            </View>
-          </View>
-
-          {/* Title & Time Ago */}
-          <View style={styles.carouselBottomContent}>
-            <Text style={styles.carouselTitle} numberOfLines={2}>
-              {item.title}
-            </Text>
-
-            <View style={styles.carouselTimeContainer}>
-              <Text style={styles.carouselTimeText}>{getTimeAgo(item.publishedAt)}</Text>
-              <Ionicons name="time-outline" size={13} color="#E5E7EB" />
-            </View>
-          </View>
-        </View>
-      </View>
-    </TouchableOpacity>
-  );
 
   // Render Feed List Card (Vertical item)
-  const renderFeedItem = ({ item }: { item: NewsItem }) => (
-    <TouchableOpacity
-      style={[styles.feedCard, isWeb && { width: `${100 / numColumns}%` }]}
-      activeOpacity={0.8}
-      onPress={() => router.push(`/news/${item.id}`)}
-    >
-      {/* Image Side (Right in Arabic RTL) */}
-      <View style={styles.feedCardImageContainer}>
-        {item.imageUrl ? (
-          <Image source={{ uri: fixImageUrl(item.imageUrl) }} style={styles.feedCardImage} />
-        ) : (
-          <View style={styles.feedCardPlaceholder}>
-            <Ionicons name="newspaper-outline" size={26} color="#D1D5DB" />
-          </View>
-        )}
-      </View>
-
-      {/* Content Side (Left in Arabic RTL) */}
-      <View style={styles.feedCardContent}>
-        <Text style={styles.feedCardTitle} numberOfLines={2}>{item.title}</Text>
-
-        <View style={styles.feedCardFooter}>
-          {/* Source branding */}
-          <View style={styles.feedCardSourceRow}>
-            {item.source.logoUrl ? (
-              <Image source={{ uri: fixImageUrl(item.source.logoUrl) }} style={styles.feedCardSourceLogo} />
+  const renderFeedItem = ({ item, index }: { item: NewsItem; index: number }) => {
+    if (isCompressed) {
+      const isLastItem = index === feedNews.length - 1;
+      return (
+        <TouchableOpacity
+          style={[
+            styles.compressedRow,
+            isWeb && { maxWidth: 1200, alignSelf: 'center', width: '100%' },
+            isLastItem && {
+              borderBottomLeftRadius: 12,
+              borderBottomRightRadius: 12,
+              borderBottomWidth: 1,
+              borderBottomColor: '#E5E7EB',
+            }
+          ]}
+          activeOpacity={0.7}
+          onPress={() => router.push(`/news/${item.id}`)}
+        >
+          {/* Title Column (Right in RTL) */}
+          <View style={[styles.compressedTitleContainer, { flexDirection: 'row', alignItems: 'center', gap: 8 }]}>
+            {item.isBreaking && (
+                <Ionicons name="flash" size={14} color="#EF4444" style={{ marginLeft: 4 }} />
+              )}
+              {item.source.logoUrl ? (
+              <Image source={{ uri: fixImageUrl(item.source.logoUrl) }} style={styles.compressedSourceLogo} />
             ) : (
-              <View style={styles.feedCardSourceLogoFallback}>
-                <Text style={styles.feedCardSourceInitial}>{item.source.name.charAt(0)}</Text>
+              <View style={styles.compressedSourceLogoFallback}>
+                <Text style={styles.compressedSourceInitial}>{item.source.name.charAt(0)}</Text>
               </View>
             )}
-            <Text style={styles.feedCardSourceName}>{item.source.name}</Text>
+            <Text style={[styles.compressedTitle, { flex: 1 }]} numberOfLines={2}>
+              
+              {item.title}
+            </Text>
           </View>
 
-          <View style={styles.feedCardDot} />
-          <Text style={styles.feedCardTime}>{getTimeAgo(item.publishedAt)}</Text>
+          {/* Time Column (Left in RTL) */}
+          <View style={styles.compressedTimeContainer}>
+            <Text style={styles.compressedTime}>{getTimeAgo(item.publishedAt)}</Text>
+          </View>
+        </TouchableOpacity>
+      );
+    }
+
+    return (
+      <TouchableOpacity
+        style={[styles.feedCard, isWeb && { width: `${100 / numColumns}%` }]}
+        activeOpacity={0.8}
+        onPress={() => router.push(`/news/${item.id}`)}
+      >
+        {/* Image Side (Right in Arabic RTL) */}
+        <View style={styles.feedCardImageContainer}>
+          {item.imageUrl ? (
+            <Image source={{ uri: fixImageUrl(item.imageUrl) }} style={styles.feedCardImage} />
+          ) : (
+            <View style={styles.feedCardPlaceholder}>
+              <Ionicons name="newspaper-outline" size={26} color="#D1D5DB" />
+            </View>
+          )}
         </View>
-      </View>
-    </TouchableOpacity>
-  );
+
+        {/* Content Side (Left in Arabic RTL) */}
+        <View style={styles.feedCardContent}>
+          <Text style={styles.feedCardTitle} numberOfLines={2}>
+            {item.isBreaking && (
+              <Ionicons name="flash" size={14} color="#EF4444" style={{ marginLeft: 4 }} />
+            )}
+            {item.title}
+          </Text>
+
+          <View style={styles.feedCardFooter}>
+            {/* Source branding */}
+            <View style={styles.feedCardSourceRow}>
+              {item.source.logoUrl ? (
+                <Image source={{ uri: fixImageUrl(item.source.logoUrl) }} style={styles.feedCardSourceLogo} />
+              ) : (
+                <View style={styles.feedCardSourceLogoFallback}>
+                  <Text style={styles.feedCardSourceInitial}>{item.source.name.charAt(0)}</Text>
+                </View>
+              )}
+              <Text style={styles.feedCardSourceName}>{item.source.name}</Text>
+            </View>
+
+            <View style={styles.feedCardDot} />
+            <Text style={styles.feedCardTime}>{getTimeAgo(item.publishedAt)}</Text>
+          </View>
+        </View>
+      </TouchableOpacity>
+    );
+  };
 
   const stickyHeaderTopValue = stickyHeaderTop || 380;
 
@@ -472,14 +469,30 @@ export default function Home() {
               color={(selectedTime !== 'الكل' || isBreakingOnly || isMostWatched) ? '#fff' : '#10B981'}
             />
           </TouchableOpacity>
+
+          <TouchableOpacity
+            style={[
+              styles.filterBtn,
+              isCompressed && styles.filterBtnActive
+            ]}
+            activeOpacity={0.8}
+            onPress={() => setIsCompressed(!isCompressed)}
+          >
+            <Ionicons
+              name={isCompressed ? 'grid-outline' : 'list-outline'}
+              size={20}
+              color={isCompressed ? '#fff' : '#10B981'}
+            />
+          </TouchableOpacity>
         </View>
       </Animated.View>
 
       {/* Search Sticky bar placeholder height */}
-      <View style={{ height: Platform.OS === 'ios' ? 44 : 32 }} />
+      <View style={{ height: STATUS_BAR_HEIGHT }} />
 
       {/* Main FlatList for maximum performance. All headers placed inside ListHeaderComponent */}
       <Animated.FlatList
+        ref={flatListRef}
         key={numColumns} // Force recalculation if screen size changes
         data={feedNews}
         renderItem={renderFeedItem}
@@ -489,7 +502,7 @@ export default function Home() {
           styles.mainScrollList,
           isWeb && { maxWidth: 1200, alignSelf: 'center', width: '100%' }
         ]}
-        columnWrapperStyle={numColumns > 1 ? { gap: 16, paddingHorizontal: 16 } : undefined}
+        columnWrapperStyle={numColumns > 1 ? { flexDirection: 'row-reverse', gap: 16, paddingHorizontal: 16 } : undefined}
         onEndReached={handleLoadMore}
         onEndReachedThreshold={0.5}
         refreshControl={
@@ -544,48 +557,9 @@ export default function Home() {
               </TouchableOpacity>
             )}
 
-            {/* 3. Slider Section (Latest 7 News Carousel)>أحدث الأخبار العاجلة والمهمة */}
-            <View style={styles.sectionHeader}>
-            </View>
 
-            {loadingCarousel ? (
-              <View style={styles.carouselLoadingContainer}>
-                <ActivityIndicator size="small" color="#10B981" />
-              </View>
-            ) : carouselNews.length > 0 ? (
-              <View style={styles.carouselWrapper}>
-                <FlatList
-                  data={carouselNews}
-                  renderItem={renderCarouselItem}
-                  keyExtractor={(item) => item.id}
-                  horizontal
-                  pagingEnabled
-                  showsHorizontalScrollIndicator={false}
-                  onScroll={handleCarouselScroll}
-                  snapToInterval={SCREEN_WIDTH}
-                  decelerationRate="fast"
-                  scrollEventThrottle={16}
-                  inverted // RTL layout support
-                />
-
-                {/* Dots indicator */}
-                <View style={styles.carouselDotsContainer}>
-                  {carouselNews.map((_, index) => (
-                    <View
-                      key={index}
-                      style={[
-                        styles.carouselDot,
-                        carouselIndex === index && styles.carouselDotActive
-                      ]}
-                    />
-                  ))}
-                </View>
-              </View>
-            ) : null}
 
             {/* 4. News Sources horizontal strip */}
-            <View style={styles.sectionHeader}>
-            </View>
 
             <View style={styles.sourcesStripWrapper}>
               <ScrollView
@@ -649,8 +623,6 @@ export default function Home() {
             </View>
 
             {/* 5. Main News Listing Header: Search & Filter */}
-            <View style={styles.feedHeaderRow}>
-            </View>
 
             <View
               style={styles.searchAndFilterWrapper}
@@ -662,15 +634,15 @@ export default function Home() {
               }}
             >
               <View style={styles.searchBar}>
+                <Ionicons name="search" size={20} color="#9CA3AF" style={styles.searchIcon} />
                 <TextInput
                   style={styles.searchInput}
                   value={searchQuery}
                   onChangeText={setSearchQuery}
-                  placeholder="ابحث في الأخبار العاجلة والتقارير..."
+                  placeholder="ابحث..."
                   placeholderTextColor="#9CA3AF"
                   textAlign="right"
                 />
-                <Ionicons name="search" size={20} color="#9CA3AF" style={styles.searchIcon} />
               </View>
 
               <TouchableOpacity
@@ -687,8 +659,29 @@ export default function Home() {
                   color={(selectedTime !== 'الكل' || isBreakingOnly || isMostWatched) ? '#fff' : '#10B981'}
                 />
               </TouchableOpacity>
+
+              <TouchableOpacity
+                style={[
+                  styles.filterBtn,
+                  isCompressed && styles.filterBtnActive
+                ]}
+                activeOpacity={0.8}
+                onPress={() => setIsCompressed(!isCompressed)}
+              >
+                <Ionicons
+                  name={isCompressed ? 'grid-outline' : 'list-outline'}
+                  size={20}
+                  color={isCompressed ? '#fff' : '#10B981'}
+                />
+              </TouchableOpacity>
             </View>
 
+            {isCompressed && feedNews.length > 0 && (
+              <View style={styles.tableHeaderRow}>
+                <Text style={[styles.tableHeaderCell, styles.tableHeaderTimeCell]}>الوقت</Text>
+                <Text style={[styles.tableHeaderCell, styles.tableHeaderTitleCell]}>العنوان</Text>
+              </View>
+            )}
           </View>
         }
         ListEmptyComponent={
@@ -903,157 +896,12 @@ const styles = StyleSheet.create({
     color: '#1F2937',
     textAlign: 'right',
   },
-  // 3. Carousel Paging
-  carouselLoadingContainer: {
-    height: 230,
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  carouselWrapper: {
-    width: SCREEN_WIDTH,
-  },
-  carouselCard: {
-    width: SCREEN_WIDTH,
-    paddingHorizontal: 16,
-  },
-  carouselImageContainer: {
-    height: 210,
-    borderRadius: 20,
-    overflow: 'hidden',
-    backgroundColor: '#E5E7EB',
-    position: 'relative',
-    elevation: 3,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 3 },
-    shadowOpacity: 0.1,
-    shadowRadius: 8,
-  },
-  carouselImage: {
-    width: '100%',
-    height: '100%',
-    resizeMode: 'cover',
-  },
-  carouselPlaceholder: {
-    width: '100%',
-    height: '100%',
-    backgroundColor: '#b0bbc4',
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  carouselPlaceholderText: {
-    color: '#fff',
-    fontSize: 18,
-    fontWeight: 'bold',
-  },
-  carouselOverlay: {
-    position: 'absolute',
-    left: 0,
-    right: 0,
-    bottom: 0,
-    top: 0,
-    backgroundColor: 'rgba(0, 0, 0, 0.42)', // overlay background
-    justifyContent: 'space-between',
-    padding: 16,
-  },
-  carouselTopRow: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-  },
-  breakingBadgeSmall: {
-    backgroundColor: '#EF4444',
-    flexDirection: 'row',
-    alignItems: 'center',
-    paddingHorizontal: 8,
-    paddingVertical: 4,
-    borderRadius: 6,
-    gap: 3,
-  },
-  breakingBadgeTextSmall: {
-    color: '#fff',
-    fontSize: 10,
-    fontWeight: 'bold',
-  },
-  carouselSourceContainer: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: 'rgba(0, 0, 0, 0.5)',
-    paddingHorizontal: 8,
-    paddingVertical: 4,
-    borderRadius: 14,
-    gap: 6,
-  },
-  carouselSourceName: {
-    color: '#fff',
-    fontSize: 11,
-    fontWeight: '600',
-  },
-  carouselSourceLogo: {
-    width: 20,
-    height: 20,
-    borderRadius: 10,
-    borderWidth: 1,
-    borderColor: '#fff',
-  },
-  carouselSourceLogoFallback: {
-    width: 20,
-    height: 20,
-    borderRadius: 10,
-    backgroundColor: '#10B981',
-    justifyContent: 'center',
-    alignItems: 'center',
-    borderWidth: 1,
-    borderColor: '#fff',
-  },
-  carouselSourceInitial: {
-    color: '#fff',
-    fontSize: 10,
-    fontWeight: 'bold',
-  },
-  carouselBottomContent: {
-    alignItems: 'flex-end',
-    gap: 6,
-  },
-  carouselTitle: {
-    color: '#fff',
-    fontSize: 16,
-    fontWeight: 'bold',
-    textAlign: 'right',
-    lineHeight: 22,
-    textShadowColor: 'rgba(0, 0, 0, 0.5)',
-    textShadowOffset: { width: 0, height: 1 },
-    textShadowRadius: 3,
-  },
-  carouselTimeContainer: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 4,
-  },
-  carouselTimeText: {
-    color: '#E5E7EB',
-    fontSize: 11,
-  },
-  carouselDotsContainer: {
-    flexDirection: 'row',
-    justifyContent: 'center',
-    alignItems: 'center',
-    marginTop: 12,
-    gap: 5,
-  },
-  carouselDot: {
-    width: 5,
-    height: 5,
-    borderRadius: 2.5,
-    backgroundColor: '#D1D5DB',
-  },
-  carouselDotActive: {
-    backgroundColor: '#10B981',
-    width: 14,
-  },
+
   // 4. Sources Horizontal bar
   sourcesStripWrapper: {
     backgroundColor: '#fff',
     paddingVertical: 12,
+    paddingHorizontal:8,
     borderBottomWidth: 1,
     borderBottomColor: '#E5E7EB',
     borderTopWidth: 1,
@@ -1109,7 +957,7 @@ const styles = StyleSheet.create({
   },
   stickySearchAndFilterContainer: {
     position: 'absolute',
-    top: Platform.OS === 'ios' ? 44 : 32,
+    top: STATUS_BAR_HEIGHT,
     left: 0,
     right: 0,
     backgroundColor: '#F9FAFB',
@@ -1125,8 +973,9 @@ const styles = StyleSheet.create({
     elevation: 3,
   },
   searchAndFilterWrapperInsideSticky: {
-    flexDirection: 'row-reverse',
+    flexDirection: 'row',
     paddingHorizontal: 16,
+    paddingTop: 8,
     gap: 10,
   },
   // 5. Main Feed Headers & Search
@@ -1136,10 +985,11 @@ const styles = StyleSheet.create({
     marginBottom: 8,
   },
   searchAndFilterWrapper: {
-    flexDirection: 'row-reverse',
+    flexDirection: 'row',
     paddingHorizontal: 16,
     gap: 10,
-    marginBottom: 16,
+    marginBottom: 8,
+    paddingTop:8,
   },
   searchBar: {
     flex: 1,
@@ -1188,7 +1038,7 @@ const styles = StyleSheet.create({
   },
   // News items listing styling
   feedCard: {
-    flexDirection: 'row-reverse',
+    flexDirection: 'row',
     backgroundColor: '#fff',
     borderRadius: 16,
     padding: 12,
@@ -1208,21 +1058,21 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     height: 84,
     paddingVertical: 2,
-    paddingRight: 12,
+    paddingLeft: 12,
   },
   feedCardTitle: {
     fontSize: 14,
     fontWeight: 'bold',
     color: '#1F2937',
     lineHeight: 20,
-    textAlign: 'right',
+    //textAlign: 'right',
   },
   feedCardFooter: {
     flexDirection: 'row-reverse',
     alignItems: 'center',
   },
   feedCardSourceRow: {
-    flexDirection: 'row-reverse',
+    flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
   },
@@ -1457,5 +1307,107 @@ const styles = StyleSheet.create({
     fontSize: 14,
     fontWeight: 'bold',
     color: '#fff',
+  },
+  // Compressed view table / list styling
+  tableHeaderRow: {
+    flexDirection: 'row-reverse',
+    alignItems: 'center',
+    backgroundColor: '#F9FAFB',
+    paddingVertical: 12,
+    paddingHorizontal: 16,
+    borderBottomWidth: 1,
+    borderBottomColor: '#E5E7EB',
+    borderTopWidth: 1,
+    borderTopColor: '#E5E7EB',
+    borderLeftWidth: 1,
+    borderLeftColor: '#E5E7EB',
+    borderRightWidth: 1,
+    borderRightColor: '#E5E7EB',
+    marginHorizontal: 16,
+    marginTop: 8,
+    borderTopLeftRadius: 12,
+    borderTopRightRadius: 12,
+  },
+  tableHeaderCell: {
+    fontSize: 12,
+    fontWeight: 'bold',
+    color: '#6B7280',
+  },
+  tableHeaderTitleCell: {
+    flex: 2,
+    //textAlign: 'right',
+  },
+  tableHeaderSourceCell: {
+    width: 120,
+    textAlign: 'center',
+  },
+  tableHeaderTimeCell: {
+    width: 90,
+    textAlign: 'right',
+  },
+  compressedRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: '#fff',
+    paddingVertical: 14,
+    paddingHorizontal: 16,
+    borderBottomWidth: 1,
+    borderBottomColor: '#F3F4F6',
+    borderLeftWidth: 1,
+    borderLeftColor: '#E5E7EB',
+    borderRightWidth: 1,
+    borderRightColor: '#E5E7EB',
+    marginHorizontal: 16,
+  },
+  compressedTitleContainer: {
+    flex: 2,
+    paddingRight: 4,
+  },
+  compressedTitle: {
+    fontSize: 14,
+    fontWeight: '500',
+    color: '#1F2937',
+    //textAlign: 'right',
+    lineHeight: 22,
+  },
+  compressedSourceContainer: {
+    width: 120,
+    flexDirection: 'row-reverse',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 6,
+  },
+  compressedSourceLogo: {
+    width: 20,
+    height: 20,
+    borderRadius: 10,
+    resizeMode: 'cover',
+  },
+  compressedSourceLogoFallback: {
+    width: 20,
+    height: 20,
+    borderRadius: 10,
+    backgroundColor: '#F3F4F6',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  compressedSourceInitial: {
+    fontSize: 10,
+    fontWeight: 'bold',
+    color: '#4B5563',
+  },
+  compressedSourceName: {
+    fontSize: 12,
+    color: '#4B5563',
+    fontWeight: '500',
+  },
+  compressedTimeContainer: {
+    //width: 90,
+    alignItems: 'flex-start',
+  },
+  compressedTime: {
+    fontSize: 12,
+    color: '#6B7280',
+    //textAlign: 'left',
   },
 });

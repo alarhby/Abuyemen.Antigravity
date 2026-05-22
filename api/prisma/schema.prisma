@@ -65,6 +65,7 @@ model User {
   lmsReviews           LmsReview[]       @relation("StudentReviews")
 
   notifications        Notification[]
+  expoPushTokens       ExpoPushToken[]
 }
 
 model Role {
@@ -1496,5 +1497,16 @@ model Notification {
   @@index([userId])
   @@index([isRead])
   @@index([createdAt(sort: Desc)])
+}
+
+model ExpoPushToken {
+  id        String   @id @default(uuid())
+  token     String   @unique
+  userId    String?  
+  user      User?    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([userId])
 }
 

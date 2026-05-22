@@ -21,7 +21,6 @@ export default function NewsSourcesScreen() {
   const [sources, setSources] = useState<NewsSource[]>([]);
   const [loading, setLoading] = useState(true);
   const [searchQuery, setSearchQuery] = useState('');
-  const [viewMode, setViewMode] = useState<'list' | 'grid'>('list');
 
   useEffect(() => {
     fetchSources();
@@ -45,7 +44,7 @@ export default function NewsSourcesScreen() {
 
   const handleSourcePress = (sourceId: string) => {
     router.push({
-      pathname: '/news',
+      pathname: '/',
       params: { sourceId }
     });
   };
@@ -63,79 +62,33 @@ export default function NewsSourcesScreen() {
     return `${count} خبر`;
   };
 
-  const getArabicLabelText = (count: number) => {
-    if (count === 1) return 'خبر منشور';
-    if (count === 2) return 'خبران منشوران';
-    if (count >= 3 && count <= 10) return 'أخبار منشورة';
-    return 'خبر منشور';
-  };
-
   const renderSource = ({ item }: { item: NewsSource }) => {
-    if (viewMode === 'grid') {
-      return (
-        <TouchableOpacity 
-          style={styles.gridCard}
-          activeOpacity={0.8}
-          onPress={() => handleSourcePress(item.id)}
-        >
-          <View style={styles.gridCircle}>
-            {item.logoUrl ? (
-              <Image 
-                source={{ uri: fixImageUrl(item.logoUrl) }} 
-                style={styles.gridLogo}
-                resizeMode="cover"
-              />
-            ) : (
-              <View style={styles.gridFallbackCircle}>
-                <Text style={styles.gridInitial}>
-                  {item.name.charAt(0)}
-                </Text>
-              </View>
-            )}
-          </View>
-
-          <Text style={styles.gridName} numberOfLines={1}>{item.name}</Text>
-
-          <View style={styles.gridCountBadge}>
-            <Text style={styles.gridCountText}>{getArabicCountText(item._count.items)}</Text>
-          </View>
-        </TouchableOpacity>
-      );
-    }
-
     return (
       <TouchableOpacity 
-        style={styles.sourceCard}
+        style={styles.gridCard}
         activeOpacity={0.8}
         onPress={() => handleSourcePress(item.id)}
       >
-        <Ionicons name="chevron-back" size={18} color="#9CA3AF" style={styles.chevronLeft} />
-
-        <View style={styles.sourceStats}>
-          <View style={styles.countBadge}>
-            <Text style={styles.countText}>{item._count.items}</Text>
-          </View>
-          <Text style={styles.newsLabel}>{getArabicLabelText(item._count.items)}</Text>
-        </View>
-
-        <View style={styles.sourceInfo}>
-          <Text style={styles.sourceName}>{item.name}</Text>
-        </View>
-
-        <View style={styles.sourceCircle}>
+        <View style={styles.gridCircle}>
           {item.logoUrl ? (
             <Image 
               source={{ uri: fixImageUrl(item.logoUrl) }} 
-              style={styles.sourceLogo}
+              style={styles.gridLogo}
               resizeMode="cover"
             />
           ) : (
-            <View style={styles.sourceFallbackCircle}>
-              <Text style={styles.sourceInitial}>
+            <View style={styles.gridFallbackCircle}>
+              <Text style={styles.gridInitial}>
                 {item.name.charAt(0)}
               </Text>
             </View>
           )}
+        </View>
+
+        <Text style={styles.gridName} numberOfLines={1}>{item.name}</Text>
+
+        <View style={styles.gridCountBadge}>
+          <Text style={styles.gridCountText}>{getArabicCountText(item._count.items)}</Text>
         </View>
       </TouchableOpacity>
     );
@@ -159,39 +112,18 @@ export default function NewsSourcesScreen() {
         <View style={styles.placeholder} />
       </View>
 
-      {/* Interactive Search & View Switcher */}
+      {/* Search Input Bar (Simplified: No Toggle Viewmode) */}
       <View style={styles.searchBarContainer}>
-        <View style={styles.searchRow}>
-          {/* View mode switcher */}
-          <View style={styles.toggleWrapper}>
-            <TouchableOpacity 
-              style={[styles.toggleBtn, viewMode === 'grid' && styles.toggleBtnActive]} 
-              onPress={() => setViewMode('grid')}
-              activeOpacity={0.7}
-            >
-              <Ionicons name="grid-outline" size={18} color={viewMode === 'grid' ? '#fff' : '#4B5563'} />
-            </TouchableOpacity>
-            <TouchableOpacity 
-              style={[styles.toggleBtn, viewMode === 'list' && styles.toggleBtnActive]} 
-              onPress={() => setViewMode('list')}
-              activeOpacity={0.7}
-            >
-              <Ionicons name="list-outline" size={18} color={viewMode === 'list' ? '#fff' : '#4B5563'} />
-            </TouchableOpacity>
-          </View>
-
-          {/* Search bar */}
-          <View style={styles.searchBar}>
-            <TextInput
-              style={styles.searchInput}
-              value={searchQuery}
-              onChangeText={setSearchQuery}
-              placeholder="ابحث عن مصدر أو تصنيف..."
-              placeholderTextColor="#9CA3AF"
-              textAlign="right"
-            />
-            <Ionicons name="search" size={18} color="#9CA3AF" style={styles.searchIcon} />
-          </View>
+        <View style={styles.searchBar}>
+          <TextInput
+            style={styles.searchInput}
+            value={searchQuery}
+            onChangeText={setSearchQuery}
+            placeholder="ابحث عن مصدر أو تصنيف..."
+            placeholderTextColor="#9CA3AF"
+            textAlign="right"
+          />
+          <Ionicons name="search" size={18} color="#9CA3AF" style={styles.searchIcon} />
         </View>
       </View>
 
@@ -205,12 +137,12 @@ export default function NewsSourcesScreen() {
         </View>
       ) : (
         <FlatList
-          key={`${viewMode}-${Platform.OS === 'web' ? 'web' : 'mobile'}`}
+          key={Platform.OS === 'web' ? 'web' : 'mobile'}
           data={filteredSources}
           renderItem={renderSource}
           keyExtractor={(item) => item.id}
-          numColumns={viewMode === 'grid' ? (Platform.OS === 'web' ? 4 : 2) : 1}
-          columnWrapperStyle={viewMode === 'grid' ? { justifyContent: 'space-between' } : undefined}
+          numColumns={Platform.OS === 'web' ? 4 : 2}
+          columnWrapperStyle={{ justifyContent: 'space-between' }}
           contentContainerStyle={styles.list}
           showsVerticalScrollIndicator={false}
           ListHeaderComponent={
@@ -240,6 +172,7 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: '#F9FAFB',
+    direction: 'rtl',
   },
   header: {
     flexDirection: 'row',
@@ -275,36 +208,7 @@ const styles = StyleSheet.create({
     borderBottomWidth: 1,
     borderBottomColor: '#F3F4F6',
   },
-  searchRow: {
-    flexDirection: 'row-reverse',
-    alignItems: 'center',
-    gap: 12,
-  },
-  toggleWrapper: {
-    flexDirection: 'row',
-    backgroundColor: '#F3F4F6',
-    borderRadius: 12,
-    padding: 2,
-    height: 44,
-    alignItems: 'center',
-  },
-  toggleBtn: {
-    width: 38,
-    height: 38,
-    borderRadius: 10,
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  toggleBtnActive: {
-    backgroundColor: '#10B981',
-    shadowColor: '#10B981',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.15,
-    shadowRadius: 4,
-    elevation: 2,
-  },
   searchBar: {
-    flex: 1,
     flexDirection: 'row',
     alignItems: 'center',
     backgroundColor: '#F3F4F6',
@@ -349,7 +253,7 @@ const styles = StyleSheet.create({
   },
   list: {
     padding: 16,
-    paddingBottom: 100,
+    paddingBottom: 110,
   },
   statsHeader: {
     flexDirection: 'row-reverse',
@@ -369,86 +273,6 @@ const styles = StyleSheet.create({
     color: '#6B7280',
     fontWeight: '600',
   },
-  sourceCard: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: '#fff',
-    padding: 14,
-    borderRadius: 16,
-    marginBottom: 12,
-    borderWidth: 1,
-    borderColor: '#F3F4F6',
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.02,
-    shadowRadius: 4,
-    elevation: 1,
-  },
-  sourceCircle: {
-    width: 48,
-    height: 48,
-    borderRadius: 24,
-    backgroundColor: '#F9FAFB',
-    borderWidth: 1,
-    borderColor: '#E5E7EB',
-    justifyContent: 'center',
-    alignItems: 'center',
-    overflow: 'hidden',
-  },
-  sourceLogo: {
-    width: '100%',
-    height: '100%',
-  },
-  sourceFallbackCircle: {
-    width: '100%',
-    height: '100%',
-    backgroundColor: '#ECFDF5',
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  sourceInitial: {
-    fontSize: 18,
-    fontWeight: 'bold',
-    color: '#10B981',
-  },
-  sourceInfo: {
-    flex: 1,
-    paddingRight: 12,
-    alignItems: 'flex-end',
-  },
-  sourceName: {
-    fontSize: 15,
-    fontWeight: 'bold',
-    color: '#1F2937',
-  },
-  sourceStats: {
-    alignItems: 'center',
-    paddingLeft: 12,
-    paddingRight: 8,
-    borderRightWidth: 1,
-    borderRightColor: '#F3F4F6',
-  },
-  countBadge: {
-    backgroundColor: '#ECFDF5',
-    paddingHorizontal: 8,
-    paddingVertical: 2,
-    borderRadius: 10,
-    minWidth: 32,
-    alignItems: 'center',
-  },
-  countText: {
-    fontSize: 12,
-    color: '#059669',
-    fontWeight: 'bold',
-  },
-  newsLabel: {
-    fontSize: 10,
-    color: '#9CA3AF',
-    marginTop: 2,
-  },
-  chevronLeft: {
-    alignSelf: 'center',
-  },
   emptyContainer: {
     alignItems: 'center',
     justifyContent: 'center',
@@ -461,8 +285,7 @@ const styles = StyleSheet.create({
     fontSize: 14,
   },
   gridCard: {
-    flex: 1,
-    margin: 6,
+    flex: 0.485,
     backgroundColor: '#fff',
     borderRadius: 20,
     padding: 16,
@@ -475,6 +298,7 @@ const styles = StyleSheet.create({
     shadowOpacity: 0.02,
     shadowRadius: 4,
     elevation: 1,
+    marginBottom: 12,
   },
   gridCircle: {
     width: 56,

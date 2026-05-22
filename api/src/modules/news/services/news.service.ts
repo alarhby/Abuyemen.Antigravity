@@ -1,13 +1,33 @@
 import { Injectable } from '@nestjs/common';
 import { PrismaService } from '../../../prisma/prisma.service';
 import { Prisma } from '@prisma/client';
+import { NotificationsService } from '../../../notifications/notifications.service';
 
 @Injectable()
 export class NewsService {
-  constructor(private prisma: PrismaService) {}
+  constructor(
+    private prisma: PrismaService,
+    private notificationsService: NotificationsService,
+  ) {}
 
   async create(data: Prisma.NewsItemUncheckedCreateInput) {
-    return this.prisma.newsItem.create({ data });
+    const newsItem = await this.prisma.newsItem.create({ data });
+
+    // Automatically trigger a push notification if the news item is breaking news!
+    if (newsItem.isBreaking) {
+      try {
+        console.log(`[Push Notification] Broadcasting breaking news: "${newsItem.title}"`);
+        await this.notificationsService.broadcastPushNotification(
+          'خبر عاجل 🚨',
+          newsItem.title,
+          { newsId: newsItem.id }
+        );
+      } catch (error) {
+        console.error('Failed to trigger breaking news push notification:', error);
+      }
+    }
+
+    return newsItem;
   }
 
   async findAll(

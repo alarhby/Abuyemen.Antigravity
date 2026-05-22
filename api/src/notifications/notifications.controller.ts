@@ -1,4 +1,4 @@
-import { Controller, Get, Patch, Param, Query } from '@nestjs/common';
+import { Controller, Get, Patch, Param, Query, Post, Body } from '@nestjs/common';
 import { NotificationsService } from './notifications.service';
 
 @Controller('v1/notifications')
@@ -23,5 +23,15 @@ export class NotificationsController {
   @Patch('read-all')
   async markAllAsRead(@Query('userId') userId: string) {
     return this.notificationsService.markAllAsRead(userId);
+  }
+
+  @Post('register-token')
+  async registerToken(@Body() body: { token: string; userId?: string }) {
+    return this.notificationsService.registerExpoToken(body.token, body.userId);
+  }
+
+  @Post('broadcast')
+  async broadcast(@Body() body: { title: string; body: string; data?: any }) {
+    return this.notificationsService.broadcastPushNotification(body.title, body.body, body.data);
   }
 }

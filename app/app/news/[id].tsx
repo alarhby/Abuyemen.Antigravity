@@ -23,7 +23,7 @@ const tagsStyles: any = {
     color: '#333',
     fontSize: 16,
     lineHeight: 28,
-    textAlign: 'right',
+    //textAlign: 'right',
     direction: 'rtl',
   },
   p: {
@@ -301,7 +301,7 @@ const styles = StyleSheet.create({
     color: '#1a1a1a',
     lineHeight: 34,
     marginBottom: 12,
-    textAlign: 'right',
+    //textAlign: 'right',
   },
   metaRow: {
     flexDirection: 'row-reverse',
