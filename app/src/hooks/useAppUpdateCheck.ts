@@ -133,9 +133,7 @@ export function useAppUpdateCheck(): UpdateCheckResult {
   }, []);
 
   const dismissModal = () => {
-    if (!isRequired) {
-      setUpdateAvailable(false);
-    }
+    setUpdateAvailable(false);
   };
 
   return {

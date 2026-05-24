@@ -24,7 +24,6 @@ const tagsStyles: any = {
     fontSize: 16,
     lineHeight: 28,
     //textAlign: 'right',
-    direction: 'rtl',
   },
   p: {
     marginBottom: 10,

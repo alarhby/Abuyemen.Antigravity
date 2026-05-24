@@ -215,7 +215,6 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: '#F9FAFB',
-    direction: 'rtl',
   },
   header: {
     paddingTop: Platform.OS === 'ios' ? 54 : 44,

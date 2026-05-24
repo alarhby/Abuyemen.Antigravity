@@ -80,9 +80,7 @@ export const AppUpdatePrompt: React.FC = () => {
       visible={updateAvailable}
       animationType="fade"
       statusBarTranslucent
-      onRequestClose={() => {
-        if (!isRequired) dismissModal();
-      }}
+      onRequestClose={dismissModal}
     >
       <View style={styles.overlay}>
         {/* Modal Card */}
@@ -112,17 +110,7 @@ export const AppUpdatePrompt: React.FC = () => {
             {isRequired ? content.requiredDesc : content.optionalDesc}
           </Text>
 
-          {/* Custom Release Notes (Arabic Only) */}
-          {releaseNotes && (
-            <View style={styles.releaseNotesContainer}>
-              <Text style={[styles.releaseNotesTitle, { textAlign: 'right' }]}>
-                ما الجديد في هذا التحديث:
-              </Text>
-              <Text style={[styles.releaseNotesText, { textAlign: 'right' }]}>
-                {releaseNotes.ar || String(releaseNotes)}
-              </Text>
-            </View>
-          )}
+
 
           {/* Action Buttons */}
           <View style={styles.buttonContainer}>
@@ -149,19 +137,17 @@ export const AppUpdatePrompt: React.FC = () => {
               )}
             </TouchableOpacity>
 
-            {/* Optional Update Skip Button */}
-            {!isRequired && (
-              <TouchableOpacity
-                onPress={dismissModal}
-                disabled={isRedirecting}
-                activeOpacity={0.7}
-                style={styles.skipButton}
-              >
-                <Text style={styles.skipButtonText}>
-                  {content.skipBtn}
-                </Text>
-              </TouchableOpacity>
-            )}
+            {/* Update Skip Button */}
+            <TouchableOpacity
+              onPress={dismissModal}
+              disabled={isRedirecting}
+              activeOpacity={0.7}
+              style={styles.skipButton}
+            >
+              <Text style={styles.skipButtonText}>
+                {content.skipBtn}
+              </Text>
+            </TouchableOpacity>
           </View>
         </View>
       </View>

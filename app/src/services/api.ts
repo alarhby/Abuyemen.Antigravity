@@ -3,7 +3,14 @@ import Constants from 'expo-constants';
 
 // Get the API URL from environment variable or fallback for local development
 const getApiUrl = () => {
-  // In development mode, dynamically connect to the local NestJS server
+  // 1. Priority: Use environment variable if available (Honoring the EXPO_PUBLIC_API_URL environment config first)
+  const envApiUrl = process.env.EXPO_PUBLIC_API_URL;
+  if (envApiUrl) {
+    console.log(`✅ Using API URL from environment: ${envApiUrl}`);
+    return envApiUrl;
+  }
+
+  // 2. In development mode, dynamically connect to the local NestJS server if no env var is set
   if (__DEV__) {
     // Attempt to get the Metro bundler IP to connect from real devices on the same network
     const hostUri = Constants.expoConfig?.hostUri;
@@ -18,19 +25,6 @@ const getApiUrl = () => {
     const fallbackLocalUrl = Platform.OS === 'android' ? 'http://10.0.2.2:3001' : 'http://localhost:3001';
     console.log(`🔗 [DEV] Fallback Local API URL: ${fallbackLocalUrl}`);
     return fallbackLocalUrl;
-  }
-
-  // Priority: Use environment variable if it's a production URL (starts with https://)
-  const envApiUrl = process.env.EXPO_PUBLIC_API_URL;
-  if (envApiUrl && envApiUrl.startsWith('https://')) {
-    console.log(`✅ Using Production API URL from environment: ${envApiUrl}`);
-    return envApiUrl;
-  }
-
-  // Primary: Use environment variable if available (Production/Staging)
-  if (envApiUrl) {
-    console.log(`✅ Using API URL from environment: ${envApiUrl}`);
-    return envApiUrl;
   }
   
   // Fallback to Vercel API
