@@ -1,4 +1,4 @@
-import { Controller, Get, Patch, Param, Query, Post, Body } from '@nestjs/common';
+import { Controller, Get, Patch, Param, Query, Post, Body, Delete } from '@nestjs/common';
 import { NotificationsService } from './notifications.service';
 
 @Controller('v1/notifications')
@@ -38,5 +38,23 @@ export class NotificationsController {
   @Get('devices')
   async getAllDevices() {
     return this.notificationsService.getAllDevices();
+  }
+
+  @Post('devices')
+  async createDevice(@Body() body: { token: string; userId?: string | null }) {
+    return this.notificationsService.createDevice(body.token, body.userId);
+  }
+
+  @Patch('devices/:id')
+  async updateDevice(
+    @Param('id') id: string,
+    @Body() body: { token?: string; userId?: string | null },
+  ) {
+    return this.notificationsService.updateDevice(id, body);
+  }
+
+  @Delete('devices/:id')
+  async deleteDevice(@Param('id') id: string) {
+    return this.notificationsService.deleteDevice(id);
   }
 }
