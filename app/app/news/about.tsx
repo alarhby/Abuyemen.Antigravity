@@ -256,7 +256,7 @@ const styles = StyleSheet.create({
     elevation: 1,
   },
   sectionHeaderRow: {
-    flexDirection: 'row-reverse',
+    flexDirection: 'row',
     alignItems: 'center',
     gap: 10,
     marginBottom: 14,
@@ -265,12 +265,13 @@ const styles = StyleSheet.create({
     fontSize: 16,
     fontWeight: 'bold',
     color: '#1F2937',
+    textAlign:'center'
   },
   sectionBody: {
     fontSize: 14,
     color: '#4B5563',
     lineHeight: 24,
-    textAlign: 'right',
+    //textAlign: 'right',
     marginBottom: 10,
   },
   featuresContainer: {

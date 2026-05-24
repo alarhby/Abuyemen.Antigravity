@@ -231,6 +231,10 @@ const data = {
           url: "/news/breaking-settings",
         },
         {
+          title: "تحديث التطبيق",
+          url: "/settings/software-update",
+        },
+        {
           title: "إرسال إشعار عام",
           url: "/news/broadcast",
         },

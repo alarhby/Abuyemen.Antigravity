@@ -304,7 +304,7 @@ const styles = StyleSheet.create({
     //textAlign: 'right',
   },
   metaRow: {
-    flexDirection: 'row-reverse',
+    flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'flex-start',
     marginBottom: 16,

@@ -25,6 +25,8 @@ export class NewsController {
     @Query('sourceId') sourceId: string,
     @Query('q') q: string,
     @Query('sortBy') sortBy: 'latest' | 'popular' | 'oldest',
+    @Query('breaking') breaking?: string,
+    @Query('timeRange') timeRange?: string,
   ) {
     try {
       return await this.newsService.findAll(
@@ -33,6 +35,8 @@ export class NewsController {
         sourceId,
         q,
         sortBy,
+        breaking === 'true',
+        timeRange,
       );
     } catch (error) {
       console.error('Error in findAll news controller:', error);

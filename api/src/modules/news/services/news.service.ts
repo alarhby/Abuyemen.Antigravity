@@ -36,6 +36,8 @@ export class NewsService {
     sourceId?: string,
     q?: string,
     sortBy: 'latest' | 'popular' | 'oldest' = 'latest',
+    breaking?: boolean,
+    timeRange?: string,
   ) {
     try {
       const skip = (page - 1) * limit;
@@ -65,6 +67,45 @@ export class NewsService {
           { title: { contains: q, mode: 'insensitive' } },
           { summary: { contains: q, mode: 'insensitive' } },
         ];
+      }
+      if (breaking) {
+        where.isBreaking = true;
+      }
+
+      if (timeRange && timeRange !== 'all') {
+        const now = new Date();
+        let gte: Date | undefined;
+        let lte: Date | undefined;
+
+        if (timeRange === 'today') {
+          gte = new Date();
+          gte.setHours(0, 0, 0, 0);
+        } else if (timeRange === 'yesterday') {
+          gte = new Date();
+          gte.setDate(gte.getDate() - 1);
+          gte.setHours(0, 0, 0, 0);
+
+          lte = new Date();
+          lte.setHours(0, 0, 0, 0);
+        } else if (timeRange === 'week') {
+          gte = new Date();
+          gte.setDate(gte.getDate() - 7);
+          gte.setHours(0, 0, 0, 0);
+        } else if (timeRange === 'month') {
+          gte = new Date();
+          gte.setMonth(gte.getMonth() - 1);
+          gte.setHours(0, 0, 0, 0);
+        }
+
+        if (gte || lte) {
+          where.publishedAt = {};
+          if (gte) {
+            where.publishedAt.gte = gte;
+          }
+          if (lte) {
+            where.publishedAt.lte = lte;
+          }
+        }
       }
 
       // Build orderBy clause

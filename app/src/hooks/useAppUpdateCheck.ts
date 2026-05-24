@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { Platform } from 'react-native';
 import Constants from 'expo-constants';
 import { api } from '../services/api';
 
@@ -69,7 +70,7 @@ export function useAppUpdateCheck(): UpdateCheckResult {
       console.log(`🔍 Checking app version. Local version: ${localVersion}`);
       
       // Fetch version config from the backend
-      const response = await api.get('/app/version').catch(() => {
+      const response = await api.get(`/app/version?platform=${Platform.OS}`).catch(() => {
         // Fallback gracefully without triggering mock updates when offline or endpoint is not ready
         console.warn('⚠️ Version check endpoint failed. Using local version as fallback.');
         return {

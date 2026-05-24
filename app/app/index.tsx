@@ -347,7 +347,7 @@ export default function Home() {
                 <Ionicons name="flash" size={14} color="#EF4444" style={{ marginLeft: 4 }} />
               )}
               {item.source.logoUrl ? (
-              <Image source={{ uri: fixImageUrl(item.source.logoUrl) }} style={styles.compressedSourceLogo} />
+              <Image source={{ uri: fixImageUrl(item.source.logoUrl) }} style={styles.compressedSourceLogo as any} />
             ) : (
               <View style={styles.compressedSourceLogoFallback}>
                 <Text style={styles.compressedSourceInitial}>{item.source.name.charAt(0)}</Text>
@@ -376,7 +376,7 @@ export default function Home() {
         {/* Image Side (Right in Arabic RTL) */}
         <View style={styles.feedCardImageContainer}>
           {item.imageUrl ? (
-            <Image source={{ uri: fixImageUrl(item.imageUrl) }} style={styles.feedCardImage} />
+            <Image source={{ uri: fixImageUrl(item.imageUrl) }} style={styles.feedCardImage as any} />
           ) : (
             <View style={styles.feedCardPlaceholder}>
               <Ionicons name="newspaper-outline" size={26} color="#D1D5DB" />
@@ -397,7 +397,7 @@ export default function Home() {
             {/* Source branding */}
             <View style={styles.feedCardSourceRow}>
               {item.source.logoUrl ? (
-                <Image source={{ uri: fixImageUrl(item.source.logoUrl) }} style={styles.feedCardSourceLogo} />
+                <Image source={{ uri: fixImageUrl(item.source.logoUrl) }} style={styles.feedCardSourceLogo as any} />
               ) : (
                 <View style={styles.feedCardSourceLogoFallback}>
                   <Text style={styles.feedCardSourceInitial}>{item.source.name.charAt(0)}</Text>
@@ -455,18 +455,20 @@ export default function Home() {
             />
           </View>
 
+
+
           <TouchableOpacity
             style={[
               styles.filterBtn,
-              (selectedTime !== 'الكل' || isBreakingOnly || isMostWatched) && styles.filterBtnActive
+              isBreakingOnly && styles.filterBtnActive
             ]}
             activeOpacity={0.8}
-            onPress={openFilters}
+            onPress={() => setIsBreakingOnly(!isBreakingOnly)}
           >
             <Ionicons
-              name="options-outline"
+              name={isBreakingOnly ? 'flash' : 'flash-outline'}
               size={20}
-              color={(selectedTime !== 'الكل' || isBreakingOnly || isMostWatched) ? '#fff' : '#10B981'}
+              color={isBreakingOnly ? '#fff' : '#10B981'}
             />
           </TouchableOpacity>
 
@@ -515,6 +517,16 @@ export default function Home() {
         scrollEventThrottle={16}
         ListHeaderComponent={
           <View style={styles.headerComponentContainer}>
+
+            {/* 1. Yemen Flag Top Banner
+            <View style={styles.yemenBannerContainer}>
+              <View style={styles.yemenFlagTopStrip}>
+                <View style={[styles.flagStripeSegment, { backgroundColor: '#EF4444' }]} />
+                <View style={[styles.flagStripeSegment, { backgroundColor: '#FFFFFF' }]} />
+                <View style={[styles.flagStripeSegment, { backgroundColor: '#111827' }]} />
+              </View>
+            </View>
+            */}
 
             {/* 2. Breaking News Banner (Displays only if active items exist) */}
             {breakingNews.length > 0 && (
@@ -603,7 +615,7 @@ export default function Home() {
                       {src.logoUrl ? (
                         <Image
                           source={{ uri: fixImageUrl(src.logoUrl) }}
-                          style={styles.sourceCircleLogo}
+                          style={styles.sourceCircleLogo as any}
                         />
                       ) : (
                         <Text style={[styles.sourceCircleInitial, selectedSource === src.id && styles.sourceCircleInitialActive]}>
@@ -645,18 +657,20 @@ export default function Home() {
                 />
               </View>
 
+
+
               <TouchableOpacity
                 style={[
                   styles.filterBtn,
-                  (selectedTime !== 'الكل' || isBreakingOnly || isMostWatched) && styles.filterBtnActive
+                  isBreakingOnly && styles.filterBtnActive
                 ]}
                 activeOpacity={0.8}
-                onPress={openFilters}
+                onPress={() => setIsBreakingOnly(!isBreakingOnly)}
               >
                 <Ionicons
-                  name="options-outline"
+                  name={isBreakingOnly ? 'flash' : 'flash-outline'}
                   size={20}
-                  color={(selectedTime !== 'الكل' || isBreakingOnly || isMostWatched) ? '#fff' : '#10B981'}
+                  color={isBreakingOnly ? '#fff' : '#10B981'}
                 />
               </TouchableOpacity>
 
@@ -719,9 +733,8 @@ export default function Home() {
           <View style={styles.filterModalCard}>
             <View style={styles.modalHeader}>
               <TouchableOpacity onPress={() => setShowFilterModal(false)}>
-                <Ionicons name="close" size={24} color="#374151" />
+                <Ionicons name="close" size={24} color="#a8312fff" />
               </TouchableOpacity>
-              <Text style={styles.modalTitle}>خيارات التصفية والفرز</Text>
             </View>
 
             {/* Time Filter */}
@@ -752,12 +765,7 @@ export default function Home() {
 
             {/* Toggle Rows */}
             <View style={styles.filterSection}>
-              <View style={styles.filterLabelRow}>
-                <Ionicons name="options-outline" size={18} color="#10B981" />
-                <Text style={styles.filterLabel}>خيارات فرز إضافية</Text>
-              </View>
-
-              <View style={styles.toggleRow}>
+                <View style={styles.toggleRow}>
                 <View style={styles.toggleTextGroup}>
                   <Text style={styles.toggleLabel}>عرض الأخبار العاجلة فقط</Text>
                   <Text style={styles.toggleSubLabel}>تصفية قائمة الأخبار لتشمل العاجلة فقط</Text>
@@ -815,11 +823,81 @@ const styles = StyleSheet.create({
   headerComponentContainer: {
     width: '100%',
   },
+  yemenBannerContainer: {
+    backgroundColor: 'transparent',
+    marginHorizontal: 0,
+    marginTop: 0,
+    borderBottomLeftRadius: 8,
+    borderBottomRightRadius: 8,
+    borderTopLeftRadius: 35,
+    borderTopRightRadius: 35,
+    overflow: 'hidden',
+    elevation: 3,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.15,
+    shadowRadius: 4,
+  },
+  yemenFlagTopStrip: {
+    flexDirection: 'column',
+    height: 40,
+    width: '100%',
+  },
+  flagStripeSegment: {
+    flex: 1,
+    width: '100%',
+  },
+  yemenBannerContent: {
+    flexDirection: 'row-reverse',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    paddingVertical: 12,
+    paddingHorizontal: 0,
+  },
+  yemenBannerRight: {
+    flexDirection: 'row-reverse',
+    alignItems: 'center',
+    gap: 8,
+  },
+  yemenBannerTitle: {
+    fontSize: 15,
+    fontWeight: 'bold',
+    color: '#ffffff',
+  },
+  yemenBannerLeft: {
+    flexDirection: 'row-reverse',
+    alignItems: 'center',
+  },
+  yemenBannerSubtitle: {
+    fontSize: 12,
+    color: '#9CA3AF',
+    fontWeight: '600',
+  },
+  liveIndicatorContainer: {
+    flexDirection: 'row-reverse',
+    alignItems: 'center',
+    backgroundColor: 'rgba(239, 68, 68, 0.1)',
+    paddingHorizontal: 8,
+    paddingVertical: 3,
+    borderRadius: 6,
+    gap: 4,
+  },
+  liveIndicatorDot: {
+    width: 6,
+    height: 6,
+    borderRadius: 3,
+    backgroundColor: '#EF4444',
+  },
+  liveIndicatorText: {
+    fontSize: 10,
+    fontWeight: 'bold',
+    color: '#EF4444',
+  },
   // 2. Breaking News Banner
   breakingNewsContainer: {
     backgroundColor: '#DC2626',
     marginHorizontal: 16,
-    marginTop: 16,
+    marginTop: 10, // Adjusted from 16 to 10 for stacked spacing below the Yemen Flag banner
     borderRadius: 16,
     overflow: 'hidden',
     shadowColor: '#DC2626',
@@ -1068,7 +1146,7 @@ const styles = StyleSheet.create({
     //textAlign: 'right',
   },
   feedCardFooter: {
-    flexDirection: 'row-reverse',
+    flexDirection: 'row',
     alignItems: 'center',
   },
   feedCardSourceRow: {
@@ -1193,10 +1271,10 @@ const styles = StyleSheet.create({
     shadowRadius: 12,
   },
   modalHeader: {
-    flexDirection: 'row',
+    flexDirection: 'row-reverse',
     justifyContent: 'space-between',
     alignItems: 'center',
-    marginBottom: 20,
+    marginBottom: 5,
   },
   modalTitle: {
     fontSize: 18,
@@ -1204,11 +1282,11 @@ const styles = StyleSheet.create({
     color: '#111827',
   },
   filterSection: {
-    marginBottom: 20,
+    marginBottom: 2,
   },
   filterLabelRow: {
-    flexDirection: 'row-reverse',
-    alignItems: 'center',
+    flexDirection: 'row',
+    //alignItems: 'center',
     gap: 8,
     marginBottom: 12,
   },
@@ -1219,14 +1297,14 @@ const styles = StyleSheet.create({
   },
   modalChipsContainer: {
     gap: 8,
-    flexDirection: 'row-reverse',
+    flexDirection: 'row',
     paddingBottom: 4,
   },
   filterChip: {
     flexDirection: 'row',
     alignItems: 'center',
-    paddingHorizontal: 14,
-    paddingVertical: 8,
+    paddingHorizontal: 8,
+    paddingVertical: 6,
     borderRadius: 20,
     backgroundColor: '#F3F4F6',
     borderWidth: 1,
@@ -1248,10 +1326,10 @@ const styles = StyleSheet.create({
   modalDivider: {
     height: 1,
     backgroundColor: '#F3F4F6',
-    marginVertical: 16,
+    marginVertical: 6,
   },
   toggleRow: {
-    flexDirection: 'row-reverse',
+    flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
     marginBottom: 14,
@@ -1262,7 +1340,7 @@ const styles = StyleSheet.create({
     borderColor: '#E5E7EB',
   },
   toggleTextGroup: {
-    alignItems: 'flex-end',
+    alignItems: 'flex-start',
     flex: 1,
     paddingLeft: 12,
   },
@@ -1278,7 +1356,7 @@ const styles = StyleSheet.create({
     textAlign: 'right',
   },
   modalButtonsRow: {
-    flexDirection: 'row',
+    flexDirection: 'row-reverse',
     gap: 12,
     marginTop: 24,
   },

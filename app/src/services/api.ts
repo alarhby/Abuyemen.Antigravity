@@ -20,8 +20,14 @@ const getApiUrl = () => {
     return fallbackLocalUrl;
   }
 
-  // Primary: Use environment variable if available (Production/Staging)
+  // Priority: Use environment variable if it's a production URL (starts with https://)
   const envApiUrl = process.env.EXPO_PUBLIC_API_URL;
+  if (envApiUrl && envApiUrl.startsWith('https://')) {
+    console.log(`✅ Using Production API URL from environment: ${envApiUrl}`);
+    return envApiUrl;
+  }
+
+  // Primary: Use environment variable if available (Production/Staging)
   if (envApiUrl) {
     console.log(`✅ Using API URL from environment: ${envApiUrl}`);
     return envApiUrl;
