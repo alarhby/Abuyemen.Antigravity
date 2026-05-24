@@ -134,4 +134,24 @@ export class NotificationsService {
       return { success: false, error: errorMessage };
     }
   }
+
+  async getAllDevices() {
+    try {
+      return await this.prisma.expoPushToken.findMany({
+        include: {
+          user: {
+            select: {
+              name: true,
+              email: true,
+              phone: true,
+            },
+          },
+        },
+        orderBy: { updatedAt: 'desc' },
+      });
+    } catch (error) {
+      console.error('Error fetching registered devices:', error);
+      throw error;
+    }
+  }
 }
