@@ -44,7 +44,7 @@ export default function AboutScreen() {
         contentContainerStyle={styles.scrollContent}
         showsVerticalScrollIndicator={false}
       >
-        {/* Brand Card with Glassmorphism shadow */}
+        {/* Brand Card with Glassmorphism  shadow */}
         <View style={styles.brandCard}>
           <View style={styles.logoOuterCircle}>
             <View style={styles.logoInnerCircle}>
