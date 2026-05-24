@@ -83,7 +83,11 @@ export class NotificationsService {
         sound: 'default',
         title,
         body,
-        data: data || {},
+        data: {
+          title,
+          body,
+          ...(data || {}),
+        },
       }));
 
       try {
