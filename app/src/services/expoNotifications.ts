@@ -84,14 +84,16 @@ export function setupNotificationListeners(router: any) {
   // Foreground listener
   const notificationListener = Notifications.addNotificationReceivedListener((notification) => {
     console.log('🔔 [Notifications] Notification received in foreground:', notification);
-    const { title, body } = notification.request.content;
-    const data = notification.request.content.data;
+    const content = notification.request.content;
+    const data = content.data || {};
+    const title = content.title || data.title || 'إشعار جديد';
+    const body = content.body || data.body || '';
 
     // Add to Zustand local store
     useNotificationStore.getState().addNotification({
       id: notification.request.identifier,
-      title: title || 'إشعار جديد',
-      body: body || '',
+      title,
+      body,
       data,
     });
   });
@@ -100,8 +102,10 @@ export function setupNotificationListeners(router: any) {
   const responseListener = Notifications.addNotificationResponseReceivedListener((response) => {
     console.log('👆 [Notifications] Notification clicked:', response);
     const { notification } = response;
-    const { title, body } = notification.request.content;
-    const data = notification.request.content.data;
+    const content = notification.request.content;
+    const data = content.data || {};
+    const title = content.title || data.title || 'إشعار جديد';
+    const body = content.body || data.body || '';
 
     // Add to Zustand local store and mark as read
     const store = useNotificationStore.getState();
@@ -109,8 +113,8 @@ export function setupNotificationListeners(router: any) {
     
     store.addNotification({
       id,
-      title: title || 'إشعار جديد',
-      body: body || '',
+      title,
+      body,
       data,
     });
     store.markAsRead(id);
