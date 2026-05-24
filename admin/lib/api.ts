@@ -861,6 +861,26 @@ class ApiService {
     return this.fetchApi('/v1/notifications/devices');
   }
 
+  async createRegisteredDevice(data: { token: string; userId?: string | null }): Promise<any> {
+    return this.fetchApi('/v1/notifications/devices', {
+      method: 'POST',
+      body: JSON.stringify(data),
+    });
+  }
+
+  async updateRegisteredDevice(id: string, data: { token?: string; userId?: string | null }): Promise<any> {
+    return this.fetchApi(`/v1/notifications/devices/${id}`, {
+      method: 'PATCH',
+      body: JSON.stringify(data),
+    });
+  }
+
+  async deleteRegisteredDevice(id: string): Promise<any> {
+    return this.fetchApi(`/v1/notifications/devices/${id}`, {
+      method: 'DELETE',
+    });
+  }
+
   // ==================== GENERIC HTTP METHODS ====================
 
   async get(endpoint: string): Promise<any> {

@@ -158,4 +158,49 @@ export class NotificationsService {
       throw error;
     }
   }
+
+  async createDevice(token: string, userId?: string | null) {
+    try {
+      if (!token || !token.startsWith('ExponentPushToken')) {
+        throw new Error('Invalid token format. Must start with ExponentPushToken');
+      }
+      return await this.prisma.expoPushToken.upsert({
+        where: { token },
+        update: { userId: userId || null },
+        create: { token, userId: userId || null },
+      });
+    } catch (error) {
+      console.error('Error creating registered device:', error);
+      throw error;
+    }
+  }
+
+  async updateDevice(id: string, data: { token?: string; userId?: string | null }) {
+    try {
+      if (data.token && !data.token.startsWith('ExponentPushToken')) {
+        throw new Error('Invalid token format. Must start with ExponentPushToken');
+      }
+      return await this.prisma.expoPushToken.update({
+        where: { id },
+        data: {
+          token: data.token,
+          userId: data.userId === undefined ? undefined : (data.userId || null),
+        },
+      });
+    } catch (error) {
+      console.error(`Error updating registered device ${id}:`, error);
+      throw error;
+    }
+  }
+
+  async deleteDevice(id: string) {
+    try {
+      return await this.prisma.expoPushToken.delete({
+        where: { id },
+      });
+    } catch (error) {
+      console.error(`Error deleting registered device ${id}:`, error);
+      throw error;
+    }
+  }
 }
