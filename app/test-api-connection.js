@@ -3,7 +3,7 @@
 
 console.log('Testing API connectivity...');
 
-const API_URL = 'http://192.168.8.200:3001';
+const API_URL = 'http://192.168.8.126:3001';
 
 // Test 1: Simple GET request
 fetch(`${API_URL}/news?limit=1`)

@@ -848,6 +848,15 @@ class ApiService {
     });
   }
 
+  // ==================== PUSH NOTIFICATIONS ====================
+
+  async sendBroadcastNotification(title: string, body: string): Promise<any> {
+    return this.fetchApi('/v1/notifications/broadcast', {
+      method: 'POST',
+      body: JSON.stringify({ title, body }),
+    });
+  }
+
   // ==================== GENERIC HTTP METHODS ====================
 
   async get(endpoint: string): Promise<any> {

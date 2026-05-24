@@ -5,7 +5,7 @@ import { useLocalSearchParams, useRouter } from 'expo-router';
 import { theme } from '../../theme';
 import { API_URL, fixImageUrl } from '../../src/services/api';
 import { StatusBar } from 'expo-status-bar';
-import { BottomNav } from '../../components/mycomponent/BottomNav';
+import { BottomNavNews } from '../../components/mycomponent/BottomNavNews';
 
 
 import { Ionicons } from '@expo/vector-icons';
@@ -23,7 +23,7 @@ const tagsStyles: any = {
     color: '#333',
     fontSize: 16,
     lineHeight: 28,
-    textAlign: 'right',
+    //textAlign: 'right',
     direction: 'rtl',
   },
   p: {
@@ -68,7 +68,7 @@ export default function NewsDetailScreen() {
     const now = new Date();
     const published = new Date(dateString);
     const diffInMinutes = Math.floor((now.getTime() - published.getTime()) / (1000 * 60));
-    
+
     if (diffInMinutes < 60) {
       return `منذ ${diffInMinutes} دقيقة`;
     } else if (diffInMinutes < 1440) {
@@ -92,10 +92,24 @@ export default function NewsDetailScreen() {
     }
   };
 
+  const hasContent = item && (item.content || item.summary);
+
   if (loading) {
     return (
       <View style={styles.center}>
-        <ActivityIndicator size="large" color="#4CAF50" />
+        <StatusBar style="dark" />
+
+        <View style={styles.loadingMorePill}>
+          <ActivityIndicator size="small" color="#10B981" />
+          <Text style={styles.loadingMoreText}>جاري تحميل تفاصيل الخبر...</Text>
+          <Ionicons name="cloud-download-outline" size={18} color="#10B981" />
+        </View>
+
+        {/* Back button to let the user return immediately */}
+        <TouchableOpacity onPress={() => router.back()} style={styles.backButtonAbsolute} activeOpacity={0.7}>
+          <Ionicons name="arrow-forward-outline" size={20} color="#4B5563" style={{ marginLeft: 6 }} />
+          <Text style={styles.backButtonAbsoluteText}>العودة للرئيسية</Text>
+        </TouchableOpacity>
       </View>
     );
   }
@@ -103,7 +117,19 @@ export default function NewsDetailScreen() {
   if (!item) {
     return (
       <View style={styles.center}>
-        <Text style={styles.errorText}>لم يتم العثور على الخبر</Text>
+        <StatusBar style="dark" />
+        <View style={styles.errorCard}>
+          <Ionicons name="alert-circle-outline" size={48} color="#EF4444" style={styles.errorIcon} />
+          <Text style={styles.errorTitle}>تعذر تحميل تفاصيل الخبر</Text>
+          <Text style={styles.errorDesc}>
+            لم نتمكن من جلب تفاصيل هذا الخبر حالياً بسبب مشكلة في الاتصال بالخادم.
+          </Text>
+
+          <TouchableOpacity onPress={() => router.back()} style={styles.errorBackBtn} activeOpacity={0.8}>
+            <Ionicons name="arrow-forward-outline" size={18} color="#fff" style={{ marginLeft: 6 }} />
+            <Text style={styles.errorBackBtnText}>العودة للرئيسية</Text>
+          </TouchableOpacity>
+        </View>
       </View>
     );
   }
@@ -112,15 +138,9 @@ export default function NewsDetailScreen() {
     <View style={[styles.mainContainer]}>
       <StatusBar style="dark" />
       <View style={{ height: 40 }} />
-      <View style={styles.header}>
-        <TouchableOpacity onPress={() => router.back()} style={styles.backButton}>
-          <Ionicons name="arrow-back" size={24} color="#1F2937" />
-        </TouchableOpacity>
-        <Text style={styles.headerTitle}>تفاصيل الخبر</Text>
-        <View style={{ width: 40 }} />
-      </View>
-           <ScrollView 
-        style={styles.scrollView} 
+
+      <ScrollView
+        style={styles.scrollView}
         contentContainerStyle={styles.scrollContent}
         showsVerticalScrollIndicator={false}
       >
@@ -147,34 +167,50 @@ export default function NewsDetailScreen() {
           <View style={styles.divider} />
 
           {/* Body Content */}
-          <RenderHTML
-            contentWidth={width - 40}
-            source={{ html: sanitizeHtml(item.content || item.summary) }}
-            tagsStyles={tagsStyles}
-          />
+          {hasContent ? (
+            <RenderHTML
+              contentWidth={width - 40}
+              source={{ html: sanitizeHtml(item.content || item.summary) }}
+              tagsStyles={tagsStyles}
+            />
+          ) : (
+            <View style={styles.incompleteDetailsContainer}>
+              <Ionicons name="document-text-outline" size={40} color="#9CA3AF" style={{ marginBottom: 12 }} />
+              <Text style={styles.incompleteTitle}>عذراً، لم نتمكن من الحصول على نص الخبر كاملاً</Text>
+              <Text style={styles.incompleteDesc}>
+                هذا الخبر لا يحتوي على نص تفصيلي مباشر في السيرفر حالياً. ولكن، يمكنك متابعة وقراءة كافة التفاصيل والتغطية الشاملة مباشرة من المصدر الرسمي.
+              </Text>
+            </View>
+          )}
 
           {/* Action Buttons */}
           <View style={styles.actionButtonsContainer}>
             {/* Read More Button */}
-            <TouchableOpacity 
-              onPress={() => Linking.openURL(item.url)} 
-              style={styles.readMoreButton}
+            <TouchableOpacity
+              onPress={() => item.url && Linking.openURL(item.url)}
+              style={[styles.readMoreButton, !hasContent && styles.readMoreButtonHighlight]}
+              activeOpacity={0.8}
             >
-              <Ionicons name="open-outline" size={20} color="#4CAF50" style={{ marginLeft: 8 }} />
-              <Text style={styles.readMoreText}>اقرأ من المصدر</Text>
+              <Ionicons name="open-outline" size={20} color={hasContent ? '#4CAF50' : '#fff'} style={{ marginLeft: 8 }} />
+              <Text style={[styles.readMoreText, !hasContent && styles.readMoreTextHighlight]}>
+                {hasContent ? 'اقرأ من المصدر' : 'زيارة المصدر الرسمي للخبر'}
+              </Text>
             </TouchableOpacity>
 
             {/* Share Button */}
-            <TouchableOpacity 
-              onPress={handleShare} 
-              style={styles.shareButton}
-            >
-              <Ionicons name="share-social-outline" size={24} color="#fff" />
-            </TouchableOpacity>
+            {hasContent && (
+              <TouchableOpacity
+                onPress={handleShare}
+                style={styles.shareButton}
+                activeOpacity={0.8}
+              >
+                <Ionicons name="share-social-outline" size={24} color="#fff" />
+              </TouchableOpacity>
+            )}
           </View>
         </View>
       </ScrollView>
-      <BottomNav />
+      <BottomNavNews />
     </View>
   );
 }
@@ -239,7 +275,7 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   scrollContent: {
-    paddingBottom: 24,
+    paddingBottom: 100,
   },
   heroImageContainer: {
     width: '100%',
@@ -265,10 +301,10 @@ const styles = StyleSheet.create({
     color: '#1a1a1a',
     lineHeight: 34,
     marginBottom: 12,
-    textAlign: 'right',
+    //textAlign: 'right',
   },
   metaRow: {
-    flexDirection: 'row-reverse',
+    flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'flex-start',
     marginBottom: 16,
@@ -341,5 +377,124 @@ const styles = StyleSheet.create({
     fontSize: 20,
     color: '#fff',
     fontWeight: '600',
+  },
+  // Custom loader and error states
+  loadingMorePill: {
+    flexDirection: 'row-reverse',
+    alignItems: 'center',
+    backgroundColor: '#fff',
+    paddingHorizontal: 16,
+    paddingVertical: 10,
+    borderRadius: 30,
+    borderWidth: 1,
+    borderColor: '#E5E7EB',
+    gap: 8,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.05,
+    shadowRadius: 6,
+    elevation: 2,
+  },
+  loadingMoreText: {
+    fontSize: 13,
+    color: '#4B5563',
+    fontWeight: '600',
+    fontFamily: Platform.OS === 'ios' ? 'System' : 'sans-serif',
+  },
+  backButtonAbsolute: {
+    position: 'absolute',
+    bottom: 50,
+    flexDirection: 'row-reverse',
+    alignItems: 'center',
+    backgroundColor: '#fff',
+    paddingHorizontal: 20,
+    paddingVertical: 12,
+    borderRadius: 24,
+    borderWidth: 1,
+    borderColor: '#E5E7EB',
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.05,
+    shadowRadius: 6,
+    elevation: 2,
+  },
+  backButtonAbsoluteText: {
+    fontSize: 14,
+    fontWeight: 'bold',
+    color: '#4B5563',
+  },
+  errorCard: {
+    backgroundColor: '#fff',
+    borderRadius: 16,
+    padding: 24,
+    marginHorizontal: 20,
+    alignItems: 'center',
+    borderWidth: 1,
+    borderColor: '#F3F4F6',
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.05,
+    shadowRadius: 8,
+    elevation: 3,
+    maxWidth: 400,
+  },
+  errorIcon: {
+    marginBottom: 16,
+  },
+  errorTitle: {
+    fontSize: 18,
+    fontWeight: 'bold',
+    color: '#1F2937',
+    marginBottom: 8,
+    textAlign: 'center',
+  },
+  errorDesc: {
+    fontSize: 13,
+    color: '#6B7280',
+    lineHeight: 20,
+    textAlign: 'center',
+    marginBottom: 20,
+  },
+  errorBackBtn: {
+    flexDirection: 'row-reverse',
+    alignItems: 'center',
+    backgroundColor: '#10B981',
+    paddingVertical: 12,
+    paddingHorizontal: 24,
+    borderRadius: 12,
+  },
+  errorBackBtnText: {
+    color: '#fff',
+    fontSize: 14,
+    fontWeight: 'bold',
+  },
+  incompleteDetailsContainer: {
+    backgroundColor: '#F9FAFB',
+    borderRadius: 12,
+    padding: 16,
+    borderWidth: 1,
+    borderColor: '#F3F4F6',
+    alignItems: 'center',
+    marginVertical: 16,
+  },
+  incompleteTitle: {
+    fontSize: 15,
+    fontWeight: 'bold',
+    color: '#374151',
+    textAlign: 'center',
+    marginBottom: 6,
+  },
+  incompleteDesc: {
+    fontSize: 12,
+    color: '#6B7280',
+    lineHeight: 18,
+    textAlign: 'center',
+  },
+  readMoreButtonHighlight: {
+    backgroundColor: '#10B981',
+    borderColor: '#10B981',
+  },
+  readMoreTextHighlight: {
+    color: '#fff',
   },
 });

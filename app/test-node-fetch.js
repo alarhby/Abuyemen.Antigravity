@@ -1,6 +1,6 @@
 const fetch = require('node-fetch');
 
-const API_URL = 'http://192.168.8.200:3001';
+const API_URL = 'http://192.168.8.126:3001';
 
 console.log('Testing API connectivity from Node.js...\n');
 

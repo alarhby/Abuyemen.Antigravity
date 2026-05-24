@@ -1,0 +1,21 @@
+{
+  "id": "main",
+  "breakingKeywords": [
+    "عاجل",
+    "هام",
+    "خطير",
+    "طارئ"
+  ],
+  "breakingTimeWindow": 30,
+  "maxBreakingNews": 5,
+  "autoFetchInterval": 30,
+  "enableNightMode": true,
+  "nightStartHour": 22,
+  "nightEndHour": 7,
+  "nightInterval": 60,
+  "androidMinVersion": "1.0.0",
+  "androidStoreUrl": "market://details?id=com.abuyemen.app",
+  "iosMinVersion": "1.0.0",
+  "iosStoreUrl": "itms-apps://itunes.apple.com/app/id6470000000",
+  "updatedAt": "2026-01-31T20:00:01.519Z"
+}

@@ -78,6 +78,16 @@ const data = {
           title: "مصادر الأخبار",
           url: "/news/sources",
         },
+      ],
+    },
+    {
+      title: "الإشعارات والتنبيهات",
+      icon: Bell,
+      items: [
+        {
+          title: "إرسال إشعار عام",
+          url: "/news/broadcast",
+        },
         {
           title: "إعدادات العاجل",
           url: "/news/breaking-settings",
@@ -217,12 +227,16 @@ const data = {
       icon: Settings,
       items: [
         {
-          title: "الإعدادات العامة",
-          url: "/news/settings",
+          title: "إعدادات العاجل",
+          url: "/news/breaking-settings",
         },
         {
-          title: "التنبيهات",
-          url: "#",
+          title: "تحديث التطبيق",
+          url: "/settings/software-update",
+        },
+        {
+          title: "إرسال إشعار عام",
+          url: "/news/broadcast",
         },
       ],
     },

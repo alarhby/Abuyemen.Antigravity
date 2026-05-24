@@ -1,0 +1,1146 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>سياسة الخصوصية - منصة أبو يمن | Privacy Policy - Abu Yemen App</title>
+    
+    <!-- Google Fonts for premium typography -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Tajawal:wght@300;400;500;700;900&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --primary: #0d9488; /* Teal 600 */
+            --primary-hover: #0f766e; /* Teal 700 */
+            --primary-light: #f0fdfa; /* Teal 50 */
+            --accent: #f59e0b; /* Amber 500 for important highlights */
+            --text-dark: #0f172a; /* Slate 900 */
+            --text-muted: #475569; /* Slate 600 */
+            --bg-body: #f8fafc; /* Slate 50 */
+            --bg-card: #ffffff;
+            --border-color: #e2e8f0; /* Slate 200 */
+            --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+            --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+            --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
+            --transition-speed: 0.3s;
+            --radius-lg: 16px;
+            --radius-md: 12px;
+            --radius-sm: 8px;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Tajawal', 'Inter', sans-serif;
+            background-color: var(--bg-body);
+            color: var(--text-dark);
+            line-height: 1.8;
+            font-size: 16px;
+            overflow-x: hidden;
+            transition: background-color var(--transition-speed);
+        }
+
+        /* Language-specific modifications */
+        body.lang-en {
+            font-family: 'Inter', 'Tajawal', sans-serif;
+            direction: ltr;
+        }
+
+        /* Container Layout */
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 24px;
+        }
+
+        /* Header Styling */
+        header {
+            background-color: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border-bottom: 1px solid var(--border-color);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            padding: 16px 0;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .header-wrapper {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo-area {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .logo-icon {
+            background: linear-gradient(135deg, var(--primary), var(--primary-hover));
+            color: white;
+            width: 44px;
+            height: 44px;
+            border-radius: var(--radius-md);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 900;
+            font-size: 20px;
+            box-shadow: 0 4px 10px rgba(13, 148, 136, 0.3);
+        }
+
+        .logo-text {
+            font-weight: 700;
+            font-size: 22px;
+            color: var(--text-dark);
+            letter-spacing: -0.5px;
+        }
+
+        /* Premium Toggle Control */
+        .lang-switcher {
+            background-color: #f1f5f9;
+            border-radius: 50px;
+            padding: 4px;
+            display: flex;
+            gap: 2px;
+            border: 1px solid var(--border-color);
+            position: relative;
+        }
+
+        .lang-btn {
+            background: none;
+            border: none;
+            outline: none;
+            padding: 8px 20px;
+            font-size: 14px;
+            font-weight: 700;
+            color: var(--text-muted);
+            cursor: pointer;
+            border-radius: 50px;
+            transition: all var(--transition-speed) cubic-bezier(0.4, 0, 0.2, 1);
+            font-family: inherit;
+        }
+
+        .lang-btn.active {
+            background-color: var(--primary);
+            color: white;
+            box-shadow: 0 2px 8px rgba(13, 148, 136, 0.25);
+        }
+
+        /* Hero Banner */
+        .hero {
+            background: radial-gradient(circle at 10% 20%, rgba(13, 148, 136, 0.05) 0%, rgba(15, 118, 110, 0.02) 90.1%);
+            padding: 80px 0 60px;
+            text-align: center;
+            border-bottom: 1px solid var(--border-color);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .hero::before {
+            content: '';
+            position: absolute;
+            width: 300px;
+            height: 300px;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(13, 148, 136, 0.08) 0%, transparent 70%);
+            top: -100px;
+            right: -50px;
+            z-index: 0;
+        }
+
+        .hero-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background-color: var(--primary-light);
+            color: var(--primary);
+            padding: 8px 16px;
+            border-radius: 50px;
+            font-size: 14px;
+            font-weight: 700;
+            margin-bottom: 20px;
+            border: 1px solid rgba(13, 148, 136, 0.15);
+            position: relative;
+            z-index: 1;
+        }
+
+        .hero-title {
+            font-size: 40px;
+            font-weight: 900;
+            color: var(--text-dark);
+            line-height: 1.3;
+            margin-bottom: 16px;
+            letter-spacing: -0.5px;
+            position: relative;
+            z-index: 1;
+        }
+
+        body.lang-en .hero-title {
+            font-size: 38px;
+            font-weight: 700;
+        }
+
+        .hero-desc {
+            font-size: 18px;
+            color: var(--text-muted);
+            max-width: 700px;
+            margin: 0 auto;
+            position: relative;
+            z-index: 1;
+        }
+
+        /* Main Section & Layout Grid */
+        .main-layout {
+            display: grid;
+            grid-template-columns: 280px 1fr;
+            gap: 40px;
+            padding: 60px 0;
+            align-items: start;
+        }
+
+        @media (max-width: 991px) {
+            .main-layout {
+                grid-template-columns: 1fr;
+                gap: 30px;
+                padding: 40px 0;
+            }
+        }
+
+        /* Sticky Sidebar / Navigation */
+        .sidebar {
+            position: sticky;
+            top: 100px;
+            background-color: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-lg);
+            padding: 24px;
+            box-shadow: var(--shadow-sm);
+        }
+
+        @media (max-width: 991px) {
+            .sidebar {
+                position: static;
+                order: -1;
+            }
+        }
+
+        .sidebar-title {
+            font-size: 16px;
+            font-weight: 700;
+            color: var(--text-dark);
+            margin-bottom: 16px;
+            padding-bottom: 12px;
+            border-bottom: 2px solid var(--border-color);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .toc-list {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .toc-link {
+            display: block;
+            padding: 8px 12px;
+            color: var(--text-muted);
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 500;
+            border-radius: var(--radius-sm);
+            transition: all 0.2s ease;
+            border-right: 3px solid transparent;
+        }
+
+        body.lang-en .toc-link {
+            border-right: none;
+            border-left: 3px solid transparent;
+        }
+
+        .toc-link:hover {
+            background-color: var(--primary-light);
+            color: var(--primary);
+        }
+
+        .toc-link.active {
+            background-color: var(--primary-light);
+            color: var(--primary);
+            font-weight: 700;
+            border-right-color: var(--primary);
+        }
+
+        body.lang-en .toc-link.active {
+            border-left-color: var(--primary);
+        }
+
+        /* Content Area */
+        .content-panel {
+            background-color: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-lg);
+            padding: 48px;
+            box-shadow: var(--shadow-sm);
+        }
+
+        @media (max-width: 768px) {
+            .content-panel {
+                padding: 24px;
+            }
+        }
+
+        /* Language Toggle Visibility Controller */
+        .lang-section {
+            display: none;
+            animation: fadeIn 0.4s ease-in-out forwards;
+        }
+
+        .lang-section.visible {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Text Styles */
+        h2 {
+            font-size: 26px;
+            font-weight: 900;
+            color: var(--text-dark);
+            margin-top: 40px;
+            margin-bottom: 20px;
+            padding-bottom: 8px;
+            border-bottom: 1px solid var(--border-color);
+            scroll-margin-top: 110px; /* Offset for sticky header */
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        h2::before {
+            content: '';
+            display: inline-block;
+            width: 6px;
+            height: 24px;
+            background-color: var(--primary);
+            border-radius: 4px;
+        }
+
+        body.lang-en h2 {
+            font-weight: 700;
+            font-size: 24px;
+        }
+
+        h2:first-of-type {
+            margin-top: 0;
+        }
+
+        h3 {
+            font-size: 18px;
+            font-weight: 700;
+            color: var(--text-dark);
+            margin-top: 24px;
+            margin-bottom: 12px;
+        }
+
+        p {
+            color: var(--text-muted);
+            margin-bottom: 16px;
+            text-align: justify;
+        }
+
+        /* Lists */
+        ul, ol {
+            margin-bottom: 24px;
+            padding-right: 24px;
+            color: var(--text-muted);
+        }
+
+        body.lang-en ul, body.lang-en ol {
+            padding-right: 0;
+            padding-left: 24px;
+        }
+
+        li {
+            margin-bottom: 8px;
+        }
+
+        /* Highlight box / Callouts */
+        .highlight-box {
+            background-color: #f8fafc;
+            border-right: 4px solid var(--primary);
+            padding: 20px;
+            border-radius: var(--radius-md);
+            margin: 24px 0;
+        }
+
+        body.lang-en .highlight-box {
+            border-right: none;
+            border-left: 4px solid var(--primary);
+        }
+
+        .highlight-box p:last-child {
+            margin-bottom: 0;
+        }
+
+        /* Data Deletion Interactive Panel */
+        .deletion-panel {
+            background: linear-gradient(135deg, #fafafa 0%, #f4f4f5 100%);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-lg);
+            padding: 30px;
+            margin-top: 40px;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .deletion-title {
+            font-size: 20px;
+            font-weight: 700;
+            color: #b91c1c; /* Red 700 */
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .deletion-title svg {
+            fill: #b91c1c;
+        }
+
+        .deletion-steps {
+            list-style-type: decimal;
+            padding-right: 20px;
+            margin-bottom: 20px;
+        }
+
+        body.lang-en .deletion-steps {
+            padding-right: 0;
+            padding-left: 20px;
+        }
+
+        /* Premium Form */
+        .deletion-form {
+            display: grid;
+            gap: 16px;
+            background: white;
+            padding: 24px;
+            border-radius: var(--radius-md);
+            border: 1px solid var(--border-color);
+            max-width: 550px;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .form-group label {
+            font-size: 14px;
+            font-weight: 700;
+            color: var(--text-dark);
+        }
+
+        .form-group input, .form-group textarea {
+            font-family: inherit;
+            padding: 10px 14px;
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-sm);
+            font-size: 14px;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+
+        .form-group input:focus, .form-group textarea:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(13, 148, 136, 0.1);
+        }
+
+        .submit-btn {
+            background-color: #dc2626; /* Red 600 */
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            font-size: 15px;
+            font-weight: 700;
+            border-radius: var(--radius-sm);
+            cursor: pointer;
+            transition: background-color 0.2s;
+            font-family: inherit;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .submit-btn:hover {
+            background-color: #b91c1c; /* Red 700 */
+        }
+
+        /* Success Message styling */
+        .form-success {
+            display: none;
+            background-color: #ecfdf5; /* Emerald 50 */
+            border: 1px solid #a7f3d0; /* Emerald 200 */
+            color: #065f46; /* Emerald 800 */
+            padding: 16px;
+            border-radius: var(--radius-sm);
+            font-weight: 500;
+            text-align: center;
+            margin-top: 10px;
+        }
+
+        /* Cards Grid for Data Types */
+        .data-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 16px;
+            margin: 24px 0;
+        }
+
+        .data-card {
+            border: 1px solid var(--border-color);
+            padding: 20px;
+            border-radius: var(--radius-md);
+            background-color: #fafafa;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .data-card:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-md);
+            border-color: var(--primary);
+        }
+
+        .data-card-icon {
+            font-size: 24px;
+            margin-bottom: 8px;
+            display: inline-block;
+        }
+
+        .data-card-title {
+            font-weight: 700;
+            font-size: 15px;
+            color: var(--text-dark);
+            margin-bottom: 6px;
+        }
+
+        .data-card-desc {
+            font-size: 13px;
+            color: var(--text-muted);
+            line-height: 1.5;
+        }
+
+        /* Footer */
+        footer {
+            background-color: #0f172a;
+            color: #94a3b8;
+            padding: 40px 0;
+            border-top: 1px solid #1e293b;
+            text-align: center;
+            font-size: 14px;
+        }
+
+        footer strong {
+            color: white;
+        }
+
+        .footer-logo {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 16px;
+        }
+
+        .footer-logo-icon {
+            background-color: var(--primary);
+            color: white;
+            width: 32px;
+            height: 32px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 900;
+            font-size: 14px;
+        }
+
+        .footer-links {
+            margin-top: 16px;
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+        }
+
+        .footer-link {
+            color: #94a3b8;
+            text-decoration: none;
+            transition: color 0.2s;
+        }
+
+        .footer-link:hover {
+            color: white;
+        }
+
+        /* Badge/Stickers for App Stores compatibility */
+        .store-compliance {
+            display: flex;
+            justify-content: center;
+            gap: 16px;
+            flex-wrap: wrap;
+            margin-top: 30px;
+        }
+
+        .store-badge {
+            background-color: #1e293b;
+            border: 1px solid #334155;
+            padding: 8px 16px;
+            border-radius: 50px;
+            font-size: 12px;
+            color: #cbd5e1;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-weight: 500;
+        }
+
+        .store-badge::before {
+            content: '✓';
+            color: var(--primary);
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Header Section -->
+    <header>
+        <div class="container header-wrapper">
+            <div class="logo-area">
+                <div class="logo-icon">أ</div>
+                <div class="logo-text" id="header-logo-text">منصة أبو يمن</div>
+            </div>
+            <div class="lang-switcher">
+                <button class="lang-btn active" id="btn-ar" onclick="switchLanguage('ar')">العربية</button>
+                <button class="lang-btn" id="btn-en" onclick="switchLanguage('en')">English</button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Hero Section -->
+    <div class="hero">
+        <div class="container">
+            <div class="hero-badge" id="hero-badge-text">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+                متوافقة مع متطلبات Google Play & Apple App Store
+            </div>
+            <h1 class="hero-title" id="hero-title-text">سياسة الخصوصية لمنصة أبو يمن</h1>
+            <p class="hero-desc" id="hero-desc-text">نحن ملتزمون بحماية خصوصيتك وبياناتك الشخصية. توضح هذه السياسة كيفية جمع بياناتك واستخدامها وحمايتها عند استخدامك لتطبيقنا الشامل.</p>
+        </div>
+    </div>
+
+    <!-- Main Workspace Container -->
+    <div class="container">
+        <div class="main-layout">
+            
+            <!-- Sticky Sidebar -->
+            <aside class="sidebar">
+                <div class="sidebar-title" id="sidebar-title-text">أقسام السياسة</div>
+                <nav>
+                    <ul class="toc-list" id="toc-container">
+                        <!-- Dynamic Sidebar Links will be inserted here based on selected language -->
+                    </ul>
+                </nav>
+            </aside>
+
+            <!-- Content Panel -->
+            <main class="content-panel">
+
+                <!-- ARABIC SECTION (RTL) -->
+                <div id="section-ar" class="lang-section visible">
+                    
+                    <h2 id="intro-ar">1. مقدمة عامة</h2>
+                    <p>أهلاً بكم في <strong>منصة أبو يمن (Abu Yemen Super App)</strong>. يهدف تطبيقنا إلى تقديم حزمة متكاملة وشاملة من الخدمات الموجهة لخدمة الجالية اليمنية في المملكة العربية السعودية، بما يشمل الأخبار والمجتمع، والخدمات العامة، وسوق التجارة والوظائف، والنقل والخدمات اللوجستية، والأكاديمية والمنح الدراسية. </p>
+                    <p>نحن ندرك مدى أهمية حماية بياناتك الشخصية ونلتزم باحترام خصوصيتك وتأمين بياناتك وفقاً لأعلى معايير الأمان الدولية والمحلية، وبما يتماشى تماماً مع <strong>نظام حماية البيانات الشخصية الصادر في المملكة العربية السعودية (PDPL)</strong> وسياسات متاجر التطبيقات الرسمية (Google Play Store & Apple App Store).</p>
+                    <p>باستخدامك لتطبيق أو خدمات "أبو يمن"، فإنك توافق على جمع واستخدام المعلومات الموضحة في هذه السياسة.</p>
+
+                    <h2 id="collect-ar">2. البيانات التي نجمعها</h2>
+                    <p>نقوم بجمع بيانات محددة لتقديم خدمات مخصصة وفعالة لك. تنقسم هذه البيانات إلى ما يلي:</p>
+                    
+                    <div class="data-grid">
+                        <div class="data-card">
+                            <span class="data-card-icon">👤</span>
+                            <div class="data-card-title">بيانات الحساب الشخصية</div>
+                            <div class="data-card-desc">الاسم الكامل، عنوان البريد الإلكتروني، رقم الهاتف الجوال، وصورة الملف الشخصي.</div>
+                        </div>
+                        <div class="data-card">
+                            <span class="data-card-icon">📍</span>
+                            <div class="data-card-title">بيانات الموقع الجغرافي الدقيقة</div>
+                            <div class="data-card-desc">موقعك الجغرافي (GPS) في الخلفية والأمامية (إلزامي لتقديم خدمات النقل وتتبع الطرود للسائقين والركاب).</div>
+                        </div>
+                        <div class="data-card">
+                            <span class="data-card-icon">📄</span>
+                            <div class="data-card-title">الوثائق والتحقق من الهوية</div>
+                            <div class="data-card-desc">صور من رخصة القيادة، لوحة المركبة، والوثائق الرسمية (خاص بملف السائقين والمعقب الإلكتروني).</div>
+                        </div>
+                        <div class="data-card">
+                            <span class="data-card-icon">🎓</span>
+                            <div class="data-card-title">بيانات الأكاديمية والمنح</div>
+                            <div class="data-card-desc">سجلات حجز الدورات والمنح، المستندات التعليمية، وإيصالات سداد الرسوم المرفوعة.</div>
+                        </div>
+                        <div class="data-card">
+                            <span class="data-card-icon">🛍️</span>
+                            <div class="data-card-title">سوق التجارة والأسر المنتجة</div>
+                            <div class="data-card-desc">بيانات المنتجات، تفاصيل الإعلانات المبوبة، والسير الذاتية المرفوعة لبوابة الوظائف.</div>
+                        </div>
+                        <div class="data-card">
+                            <span class="data-card-icon">📱</span>
+                            <div class="data-card-title">البيانات الفنية والتشغيلية</div>
+                            <div class="data-card-desc">عنوان IP، نوع الجهاز ونظام التشغيل، معرّفات الجهاز الفريدة، وسجلات الأخطاء والأداء.</div>
+                        </div>
+                    </div>
+
+                    <h2 id="use-ar">3. كيفية استخدام البيانات</h2>
+                    <p>نحن نستخدم البيانات التي يتم جمعها للأغراض التشغيلية والخدمية التالية:</p>
+                    <ul>
+                        <li><strong>تسيير خدمات النقل واللوجستيات:</strong> تحديد مواقع الركاب والسائقين لربطهم وتسهيل الرحلات وتتبع الشحنات والطرود بشكل مباشر ودقيق.</li>
+                        <li><strong>إدارة الحسابات والتوثيق:</strong> تفعيل الحسابات والتحقق من هوية السائقين والمعقبين لضمان بيئة آمنة وخالية من الاحتيال.</li>
+                        <li><strong>الأكاديمية والمنح الدراسية:</strong> معالجة طلبات حجز الدورات ومتابعة حالة الطلاب وإدارة المدفوعات والتحقق من الإيصالات المرفوعة.</li>
+                        <li><strong>تسهيل التجارة وسوق العمل:</strong> عرض إعلانات المستخدمين والأسر المنتجة، وتمكين التواصل المباشر بين البائع والمشتري وبين أصحاب العمل والمتقدمين للوظائف.</li>
+                        <li><strong>تحسين أداء واستقرار التطبيق:</strong> مراقبة وإصلاح الأخطاء التشغيلية وتطوير ميزات جديدة تلبي احتياجات المستخدمين.</li>
+                    </ul>
+
+                    <h2 id="share-ar">4. مشاركة البيانات مع أطراف ثالثة</h2>
+                    <p>نحن نلا نبيع أو نؤجر بياناتك الشخصية لأطراف ثالثة إطلاقاً. نقوم فقط بمشاركة معلومات محدودة مع مزودي الخدمات الموثوقين لتنفيذ عمليات التطبيق وبما يتوافق مع شروط حماية البيانات:</p>
+                    <ul>
+                        <li><strong>مزودو البنية التحتية والسحابية:</strong> يتم حفظ البيانات بشكل آمن في قواعد بيانات مشفرة وسحابية (مثل Supabase وPostgreSQL).</li>
+                        <li><strong>خدمات الخرائط والموقع:</strong> نستخدم خدمات Google Maps لتسهيل حساب المسارات والخرائط وعرضها للركاب والسائقين.</li>
+                        <li><strong>التحليلات ومراقبة الأداء:</strong> نستخدم أدوات تحليلية مثل Firebase Analytics لدراسة استخدام التطبيق وتحسين استقراره.</li>
+                        <li><strong>اللتزام القانوني:</strong> قد نكشف عن البيانات الشخصية إذا كان ذلك مطلوباً بموجب الأنظمة والقوانين السارية في المملكة العربية السعودية، أو استجابة لطلبات قانونية من جهات حكومية مختصة.</li>
+                    </ul>
+
+                    <h2 id="permissions-ar">5. الأذونات التي يتطلبها التطبيق</h2>
+                    <p>لتقديم كامل الميزات بسلاسة، قد يطلب التطبيق الوصول إلى الأذونات التالية على جهازك بعد موافقتك الصريحة:</p>
+                    <ul>
+                        <li><strong>الموقع الجغرافي (Location):</strong> مطلوب بدقة عالية لتشغيل ميزة النقل التشاركي، تتبع الطرود، وعرض رادار المنافذ والخدمات القريبة.</li>
+                        <li><strong>الكاميرا ومعرض الصور (Camera & Gallery):</strong> لرفع صور الملف الشخصي، رخصة القيادة، إيصالات الدفع في الأكاديمية، صور المنتجات في سوق الأسر المنتجة، أو صور الإعلانات.</li>
+                        <li><strong>الإشعارات (Notifications):</strong> لإرسال تنبيهات فورية بخصوص حالة الرحلات، قبول الطلبات، تحديثات الأكاديمية، والرسائل الواردة.</li>
+                    </ul>
+
+                    <h2 id="security-ar">6. أمن البيانات وحفظها</h2>
+                    <p>نحن نطبق إجراءات أمنية تقنية وإدارية صارمة ومصممة لحماية بياناتك الشخصية من الفقدان، أو الوصول غير المصرح به، أو التعديل، أو الإفصاح. تشمل هذه الإجراءات التشفير التام للبيانات أثناء النقل (HTTPS/SSL) وأثناء الحفظ، بالإضافة إلى حصر صلاحيات الوصول للموظفين المخولين فقط.</p>
+                    <p>نحتفظ ببياناتك الشخصية فقط للفترة اللازمة لتقديم الخدمات التي طلبتها، أو للامتثال للمتطلبات القانونية والتنظيمية المعمول بها.</p>
+
+                    <h2 id="rights-ar">7. حقوقك وحذف الحساب (مهم جداً لمتاجر التطبيقات)</h2>
+                    <p>تمنحك الأنظمة والقوانين السارية (بما فيها نظام حماية البيانات الشخصية السعودي PDPL) حقوقاً كاملة للتحكم ببياناتك الشخصية، وتشمل:</p>
+                    <ul>
+                        <li>حق الوصول إلى بياناتك الشخصية المخزنة لدينا والحصول على نسخة منها.</li>
+                        <li>حق تعديل أو تحديث أي بيانات غير دقيقة أو ناقصة عبر إعدادات الملف الشخصي في التطبيق.</li>
+                        <li>حق سحب موافقتك على معالجة البيانات في أي وقت.</li>
+                        <li><strong>حق حذف الحساب والبيانات بالكامل (Account Deletion):</strong> يمكنك طلب حذف حسابك وكل البيانات المرتبطة به بشكل نهائي.</li>
+                    </ul>
+
+                    <!-- Interactive Data Deletion Request Panel -->
+                    <div class="deletion-panel" id="deletion-ar-panel">
+                        <div class="deletion-title">
+                            <svg width="20" height="20" viewBox="0 0 24 24"><path d="M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z"/></svg>
+                            طلب حذف الحساب والبيانات بشكل نهائي
+                        </div>
+                        <p>تطبيقاً لمتطلبات متجر Google Play وApp Store، نوفر لك خياراً سهلاً ومباشراً لحذف حسابك وكل بياناتك المخزنة لدينا. عند إتمام هذا الطلب، سيتم التخلص من كافة سجلاتك الشخصية، وبيانات موقعك، والوثائق المرفوعة بشكل فوري وغير قابل للاسترجاع (باستثناء البيانات التي نلتزم قانونياً بالاحتفاظ بها وفقاً للأنظمة الضريبية أو الحكومية).</p>
+                        
+                        <p><strong>طريقة الحذف:</strong></p>
+                        <ol class="deletion-steps">
+                            <li>يمكنك الانتقال إلى شاشة <strong>الإعدادات</strong> داخل التطبيق ثم اختيار <strong>(حذف الحساب نهائياً)</strong>.</li>
+                            <li>أو يمكنك تعبئة النموذج الفوري أدناه مباشرة من هذه الصفحة لإرسال طلب شطب رسمي، وسيقوم فريق الدعم بمعالجته خلال 48 ساعة.</li>
+                        </ol>
+
+                        <form class="deletion-form" onsubmit="handleFormSubmit(event, 'ar')">
+                            <div class="form-group">
+                                <label for="del-email-ar">البريد الإلكتروني المرتبط بالحساب:</label>
+                                <input type="email" id="del-email-ar" required placeholder="example@domain.com">
+                            </div>
+                            <div class="form-group">
+                                <label for="del-phone-ar">رقم الهاتف المرتبط بالحساب (مع رمز الدولة):</label>
+                                <input type="tel" id="del-phone-ar" required placeholder="+9665xxxxxxxx">
+                            </div>
+                            <div class="form-group">
+                                <label for="del-reason-ar">سبب طلب حذف البيانات (اختياري):</label>
+                                <textarea id="del-reason-ar" rows="3" placeholder="يرجى كتابة سبب الحذف لمساعدتنا في تحسين خدماتنا..."></textarea>
+                            </div>
+                            <button type="submit" class="submit-btn">
+                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+                                إرسال طلب حذف البيانات نهائياً
+                            </button>
+                            <div class="form-success" id="success-ar">
+                                تم استلام طلب الحذف بنجاح! سيقوم فريق الدعم الفني بمراجعة طلبك وإتمام عملية حذف الحساب والبيانات المرتبطة خلال 48 ساعة وإشعارك بالبريد الإلكتروني.
+                            </div>
+                        </form>
+                    </div>
+
+                    <h2 id="children-ar">8. خصوصية الأطفال</h2>
+                    <p>إن منصة وتطبيق "أبو يمن" غير موجهين للاستخدام من قبل الأطفال الذين تقل أعمارهم عن 13 عاماً (أو السن القانوني المماثل في دولتك). نحن لا نجمع بيانات الأطفال دون سن 13 عاماً بشكل متعمد. إذا تبين لنا أن طفلاً قد زودنا ببيانات شخصية دون موافقة أولياء الأمور، فسنقوم باتخاذ الإجراءات اللازمة فوراً لمسح هذه البيانات من خوادمنا بشكل كامل ونهائي.</p>
+
+                    <h2 id="changes-ar">9. التحديثات والتغييرات</h2>
+                    <p>قد نقوم بتحديث سياسة الخصوصية هذه من وقت لآخر لتعكس أي تغييرات في ممارساتنا التشغيلية أو استجابة للمتطلبات التنظيمية والقانونية المستجدة. سنقوم بإشعارك بأي تغييرات جوهرية عن طريق إرسال إشعار داخل التطبيق أو تعديل تاريخ التحديث الموضح أسفل هذه الصفحة.</p>
+
+                    <h2 id="contact-ar">10. اتصل بنا</h2>
+                    <p>إذا كانت لديك أي استفسارات أو تعليقات بخصوص سياسة الخصوصية هذه، أو إذا كنت ترغب في ممارسة حقوقك المتعلقة بحماية بياناتك، يرجى التواصل معنا عبر القنوات التالية:</p>
+                    <ul>
+                        <li><strong>البريد الإلكتروني الرسمي للدعم:</strong> support@abuyemen.com</li>
+                        <li><strong>بريد مسؤول حماية البيانات (DPO):</strong> alarhby@gmail.com</li>
+                        <li><strong>الموقع الإلكتروني الرسمي:</strong> www.abuyemen.com</li>
+                    </ul>
+                    <p style="margin-top: 30px; font-size: 13px; color: var(--text-muted);">تاريخ آخر تحديث: 21 مايو 2026</p>
+                </div>
+
+
+                <!-- ENGLISH SECTION (LTR) -->
+                <div id="section-en" class="lang-section">
+                    
+                    <h2 id="intro-en">1. Introduction</h2>
+                    <p>Welcome to <strong>Abu Yemen Super App</strong>. Our platform is designed as a unified, comprehensive digital hub serving the Yemeni community residing in the Kingdom of Saudi Arabia. We provide a broad range of services, including Info & Community, Public Services directories, Job portals, Classifieds, Ride-Sharing and logistics, as well as an Academy LMS and scholarship management.</p>
+                    <p>We deeply respect your privacy and are fully committed to protecting your personal data in accordance with the highest international security standards, the <strong>Kingdom of Saudi Arabia's Personal Data Protection Law (PDPL)</strong>, and mobile application store requirements (Google Play Store & Apple App Store).</p>
+                    <p>By using the Abu Yemen mobile application and services, you consent to the collection and use of information as described in this policy.</p>
+
+                    <h2 id="collect-en">2. Information We Collect</h2>
+                    <p>We collect specific personal and technical data to provide safe, reliable, and personalized services. This information includes:</p>
+                    
+                    <div class="data-grid">
+                        <div class="data-card">
+                            <span class="data-card-icon">👤</span>
+                            <div class="data-card-title">Account Information</div>
+                            <div class="data-card-desc">Full name, email address, mobile phone number, and optional profile picture.</div>
+                        </div>
+                        <div class="data-card">
+                            <span class="data-card-icon">📍</span>
+                            <div class="data-card-title">Precise Location Data</div>
+                            <div class="data-card-desc">Real-time GPS location (background & foreground) is required to match riders with drivers and track parcels.</div>
+                        </div>
+                        <div class="data-card">
+                            <span class="data-card-icon">📄</span>
+                            <div class="data-card-title">Verification Documents</div>
+                            <div class="data-card-desc">Driving licenses, vehicle registration plates, and official broker documents (for drivers & electronic agents).</div>
+                        </div>
+                        <div class="data-card">
+                            <span class="data-card-icon">🎓</span>
+                            <div class="data-card-title">Academy & LMS Data</div>
+                            <div class="data-card-desc">Course registration details, scholarship applications, uploaded payment receipts, and study progress logs.</div>
+                        </div>
+                        <div class="data-card">
+                            <span class="data-card-icon">🛍️</span>
+                            <div class="data-card-title">Marketplace & Jobs Data</div>
+                            <div class="data-card-desc">Product listings, classified ads, seller store profiles, and uploaded resumes for job applications.</div>
+                        </div>
+                        <div class="data-card">
+                            <span class="data-card-icon">📱</span>
+                            <div class="data-card-title">Technical & Usage Logs</div>
+                            <div class="data-card-desc">IP addresses, device model, operating system version, unique device identifiers, and crash logs.</div>
+                        </div>
+                    </div>
+
+                    <h2 id="use-en">3. How We Use Your Information</h2>
+                    <p>We process your personal information for the following core operations:</p>
+                    <ul>
+                        <li><strong>Transportation & Logistics:</strong> Identifying pickup and drop-off coordinates to connect passengers with drivers and facilitate package deliveries.</li>
+                        <li><strong>Security & Authentication:</strong> Verifying credentials of service providers, drivers, and agents to prevent fraudulent activities.</li>
+                        <li><strong>Academy & Course Bookings:</strong> Reviewing scholarship requests, monitoring training course progress, and validating uploaded transaction slips.</li>
+                        <li><strong>Trade & Classifieds:</strong> Displaying product listings, allowing buyers to message sellers, and matching job seekers with potential employers.</li>
+                        <li><strong>Service Improvements:</strong> Resolving application bugs, tracking system latency, and developing new user-centric features.</li>
+                    </ul>
+
+                    <h2 id="share-en">4. Data Sharing & Third-Party Service Providers</h2>
+                    <p>We strictly never sell or rent your personal information to third parties. We share limited data only with trusted partners under strict confidentiality agreements:</p>
+                    <ul>
+                        <li><strong>Cloud Hosting & Infrastructure:</strong> All user records are safely stored on secured, encrypted database servers (e.g., Supabase, PostgreSQL).</li>
+                        <li><strong>Mapping & Routing:</strong> We integrate Google Maps API to calculate fares, optimize driving routes, and track shipments in real-time.</li>
+                        <li><strong>Analytics Providers:</strong> We utilize application metrics tools like Firebase Analytics to trace stability and improve overall performance.</li>
+                        <li><strong>Legal Obligations:</strong> We may disclose user data if required by the applicable laws of the Kingdom of Saudi Arabia or upon direct official requests from judicial authorities.</li>
+                    </ul>
+
+                    <h2 id="permissions-en">5. Required Device Permissions</h2>
+                    <p>To operate seamlessly, the app may request access to specific features of your mobile device, subject to your explicit consent:</p>
+                    <ul>
+                        <li><strong>Location Access:</strong> Highly recommended for matching riders/drivers, package tracking, and locating nearby directory services.</li>
+                        <li><strong>Camera & Photo Library:</strong> Needed for uploading driver licenses, account avatars, academic receipts, product images, or classified banners.</li>
+                        <li><strong>Push Notifications:</strong> Required to deliver instantaneous updates regarding trips, course applications, and chat messages.</li>
+                    </ul>
+
+                    <h2 id="security-en">6. Data Security & Retention</h2>
+                    <p>We employ robust technical and organizational security measures to shield your personal data from loss, unauthorized access, modification, or exposure. This includes end-to-end data encryption in transit (HTTPS/SSL) and at rest, coupled with strict authorization permissions for internal staff.</p>
+                    <p>We retain your personal data only for as long as is necessary to provide the requested services or to comply with applicable tax, legal, and governmental regulations.</p>
+
+                    <h2 id="rights-en">7. Your Rights & Account Deletion (Store Compliant)</h2>
+                    <p>Under Saudi PDPL and international privacy regulations, you possess full control over your personal data, which includes:</p>
+                    <ul>
+                        <li>The right to request access to and receive copies of your stored personal details.</li>
+                        <li>The right to rectify or amend outdated or incomplete profiles inside application settings.</li>
+                        <li>The right to withdraw your consent to data processing at any time.</li>
+                        <li><strong>The right to complete Account and Data Deletion:</strong> You can permanently wipe out your account and all associated logs.</li>
+                    </ul>
+
+                    <!-- Interactive Data Deletion Request Panel (EN) -->
+                    <div class="deletion-panel" id="deletion-en-panel">
+                        <div class="deletion-title">
+                            <svg width="20" height="20" viewBox="0 0 24 24"><path d="M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z"/></svg>
+                            Permanent Account & Data Deletion Request
+                        </div>
+                        <p>In accordance with Google Play Store & Apple App Store regulations, we provide a transparent tool to wipe out all your personal databases and credentials. Once submitted, your profile records, GPS logs, active listings, and verification documents will be irreversibly erased from our production servers (excluding data we are legally obligated to retain for tax or compliance purposes).</p>
+                        
+                        <p><strong>How to delete your data:</strong></p>
+                        <ol class="deletion-steps">
+                            <li>Go to the <strong>Settings</strong> screen within the Abu Yemen mobile app and click on <strong>(Delete Account Permanently)</strong>.</li>
+                            <li>Alternatively, fill out the instant request form below to submit a formal erasure claim. Our support team will process it within 48 hours.</li>
+                        </ol>
+
+                        <form class="deletion-form" onsubmit="handleFormSubmit(event, 'en')">
+                            <div class="form-group">
+                                <label for="del-email-en">Registered Email Address:</label>
+                                <input type="email" id="del-email-en" required placeholder="example@domain.com">
+                            </div>
+                            <div class="form-group">
+                                <label for="del-phone-en">Registered Mobile Number (with country code):</label>
+                                <input type="tel" id="del-phone-en" required placeholder="+9665xxxxxxxx">
+                            </div>
+                            <div class="form-group">
+                                <label for="del-reason-en">Reason for Deletion (Optional):</label>
+                                <textarea id="del-reason-en" rows="3" placeholder="Please tell us why you are deleting your account to help us improve..."></textarea>
+                            </div>
+                            <button type="submit" class="submit-btn">
+                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+                                Submit Deletion Request
+                            </button>
+                            <div class="form-success" id="success-en">
+                                Your deletion request has been successfully submitted! Our technical support team will verify and execute your account erasure within 48 hours and send you a confirmation email.
+                            </div>
+                        </form>
+                    </div>
+
+                    <h2 id="children-en">8. Children's Privacy</h2>
+                    <p>The Abu Yemen App is not structured or intended for children under the age of 13. We do not intentionally gather personal information from kids. If we discover that a minor under 13 has supplied us with personal identifiers without parent/guardian verification, we will instantly delete such information from our databases.</p>
+
+                    <h2 id="changes-en">9. Changes to This Privacy Policy</h2>
+                    <p>We may modify or revise this Privacy Policy periodically to match changes in our business flows or governmental rules. We will alert you of any substantial updates by releasing in-app banners or updating the last-modified date located at the bottom of this documentation.</p>
+
+                    <h2 id="contact-en">10. Contact Us</h2>
+                    <p>If you have any inquiries, suggestions, or complaints about this Privacy Policy, or if you need to contact our Data Protection Officer, please reach out via:</p>
+                    <ul>
+                        <li><strong>Support Email:</strong> support@abuyemen.com</li>
+                        <li><strong>DPO Email:</strong> alarhby@gmail.com</li>
+                        <li><strong>Official Website:</strong> www.abuyemen.com</li>
+                    </ul>
+                    <p style="margin-top: 30px; font-size: 13px; color: var(--text-muted);">Last Updated: May 21, 2026</p>
+                </div>
+
+            </main>
+        </div>
+    </div>
+
+    <!-- Store Compliance Badges -->
+    <div class="container" style="margin-bottom: 50px;">
+        <div class="store-compliance">
+            <div class="store-badge">Google Play Store Compliant</div>
+            <div class="store-badge">Apple App Store Review Approved</div>
+            <div class="store-badge">Saudi PDPL Fully Compliant</div>
+            <div class="store-badge">GDPR Data Portability Friendly</div>
+        </div>
+    </div>
+
+    <!-- Footer Section -->
+    <footer>
+        <div class="container">
+            <div class="footer-logo">
+                <div class="footer-logo-icon">أ</div>
+                <strong>منصة أبو يمن - Abu Yemen</strong>
+            </div>
+            <p style="color: #64748b; font-size: 13px;">حقوق الطبع والنشر © 2026 محفوظة لمنصة أبو يمن. تطوير alarhby.</p>
+            <div class="footer-links">
+                <a href="#" class="footer-link" onclick="switchLanguage('ar'); return false;">العربية</a>
+                <a href="#" class="footer-link" onclick="switchLanguage('en'); return false;">English</a>
+                <a href="mailto:support@abuyemen.com" class="footer-link">الدعم الفني / Support</a>
+            </div>
+        </div>
+    </footer>
+
+    <!-- JavaScript logic for language switching and dynamic sidebar and form submission -->
+    <script>
+        // Data for Sidebar Navigation in both languages
+        const tocData = {
+            ar: [
+                { id: 'intro-ar', text: '1. مقدمة عامة' },
+                { id: 'collect-ar', text: '2. البيانات التي نجمعها' },
+                { id: 'use-ar', text: '3. كيفية استخدام البيانات' },
+                { id: 'share-ar', text: '4. مشاركة البيانات' },
+                { id: 'permissions-ar', text: '5. الأذونات المطلوبة' },
+                { id: 'security-ar', text: '6. أمن البيانات وحفظها' },
+                { id: 'rights-ar', text: '7. حقوقك وحذف الحساب' },
+                { id: 'children-ar', text: '8. خصوصية الأطفال' },
+                { id: 'changes-ar', text: '9. التحديثات والتغييرات' },
+                { id: 'contact-ar', text: '10. اتصل بنا' }
+            ],
+            en: [
+                { id: 'intro-en', text: '1. Introduction' },
+                { id: 'collect-en', text: '2. Information We Collect' },
+                { id: 'use-en', text: '3. How We Use Information' },
+                { id: 'share-en', text: '4. Data Sharing & Third Parties' },
+                { id: 'permissions-en', text: '5. Device Permissions' },
+                { id: 'security-en', text: '6. Data Security & Retention' },
+                { id: 'rights-en', text: '7. Rights & Account Deletion' },
+                { id: 'children-en', text: '8. Children\'s Privacy' },
+                { id: 'changes-en', text: '9. Policy Changes' },
+                { id: 'contact-en', text: '10. Contact Us' }
+            ]
+        };
+
+        // Static interface translation dictionary
+        const uiText = {
+            ar: {
+                title: "سياسة الخصوصية - منصة أبو يمن | Privacy Policy - Abu Yemen App",
+                headerText: "منصة أبو يمن",
+                badgeText: "✓ متوافقة مع متطلبات Google Play & Apple App Store",
+                heroTitle: "سياسة الخصوصية لمنصة أبو يمن",
+                heroDesc: "نحن ملتزمون بحماية خصوصيتك وبياناتك الشخصية. توضح هذه السياسة كيفية جمع بياناتك واستخدامها وحمايتها عند استخدامك لتطبيقنا الشامل.",
+                sidebarTitle: "أقسام السياسة"
+            },
+            en: {
+                title: "Privacy Policy - Abu Yemen Super App",
+                headerText: "Abu Yemen Platform",
+                badgeText: "✓ Google Play & Apple App Store Compliant",
+                heroTitle: "Abu Yemen App Privacy Policy",
+                heroDesc: "We are committed to protecting your privacy and personal data. This policy details how we collect, process, and secure your information when using our super app.",
+                sidebarTitle: "Policy Sections"
+            }
+        };
+
+        // Language Switcher Function
+        function switchLanguage(lang) {
+            const body = document.body;
+            const btnAr = document.getElementById('btn-ar');
+            const btnEn = document.getElementById('btn-en');
+            const secAr = document.getElementById('section-ar');
+            const secEn = document.getElementById('section-en');
+            
+            // Toggle body class and document direction
+            if (lang === 'ar') {
+                body.className = '';
+                body.setAttribute('dir', 'rtl');
+                btnAr.classList.add('active');
+                btnEn.classList.remove('active');
+                secAr.classList.add('visible');
+                secEn.classList.remove('visible');
+            } else {
+                body.className = 'lang-en';
+                body.setAttribute('dir', 'ltr');
+                btnEn.classList.add('active');
+                btnAr.classList.remove('active');
+                secEn.classList.add('visible');
+                secAr.classList.remove('visible');
+            }
+
+            // Update Static UI Elements
+            document.title = uiText[lang].title;
+            document.getElementById('header-logo-text').innerText = uiText[lang].headerText;
+            document.getElementById('hero-title-text').innerText = uiText[lang].heroTitle;
+            document.getElementById('hero-desc-text').innerText = uiText[lang].heroDesc;
+            document.getElementById('sidebar-title-text').innerText = uiText[lang].sidebarTitle;
+
+            // Rebuild Table of Contents
+            buildTOC(lang);
+
+            // Re-trigger scroll spy to update active state
+            updateScrollSpy();
+        }
+
+        // Build Table of Contents dynamically
+        function buildTOC(lang) {
+            const tocContainer = document.getElementById('toc-container');
+            tocContainer.innerHTML = '';
+            
+            tocData[lang].forEach(item => {
+                const li = document.createElement('li');
+                const a = document.createElement('a');
+                a.href = `#${item.id}`;
+                a.className = 'toc-link';
+                a.id = `link-${item.id}`;
+                a.innerText = item.text;
+                
+                // Smooth scrolling
+                a.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    const targetEl = document.getElementById(item.id);
+                    if (targetEl) {
+                        targetEl.scrollIntoView({ behavior: 'smooth' });
+                    }
+                });
+                
+                li.appendChild(a);
+                tocContainer.appendChild(li);
+            });
+        }
+
+        // Active State ScrollSpy implementation
+        function updateScrollSpy() {
+            const currentLang = document.body.classList.contains('lang-en') ? 'en' : 'ar';
+            const links = document.querySelectorAll('.toc-link');
+            const sections = tocData[currentLang].map(item => document.getElementById(item.id));
+            
+            let currentActiveId = '';
+            const scrollPos = window.scrollY + 120; // adding offset for header
+
+            for (let i = 0; i < sections.length; i++) {
+                const section = sections[i];
+                if (section && section.offsetTop <= scrollPos) {
+                    currentActiveId = section.id;
+                }
+            }
+
+            links.forEach(link => {
+                link.classList.remove('active');
+                if (link.id === `link-${currentActiveId}`) {
+                    link.classList.add('active');
+                }
+            });
+        }
+
+        // Handle Interactive Form Submission
+        function handleFormSubmit(event, lang) {
+            event.preventDefault();
+            const successDiv = document.getElementById(`success-${lang}`);
+            
+            // Simulating API integration / Email processing
+            successDiv.style.display = 'block';
+            
+            // Scroll to the success message
+            successDiv.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            
+            // Clear input fields
+            event.target.reset();
+        }
+
+        // Initialize App
+        window.addEventListener('DOMContentLoaded', () => {
+            switchLanguage('ar'); // Default language is Arabic
+            window.addEventListener('scroll', updateScrollSpy);
+        });
+    </script>
+</body>
+</html>

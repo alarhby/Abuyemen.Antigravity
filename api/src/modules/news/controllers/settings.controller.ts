@@ -26,6 +26,10 @@ export class SettingsController {
       nightStartHour?: number;
       nightEndHour?: number;
       nightInterval?: number;
+      androidMinVersion?: string;
+      androidStoreUrl?: string;
+      iosMinVersion?: string;
+      iosStoreUrl?: string;
     },
   ) {
     return this.settingsService.updateSettings(data);

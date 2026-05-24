@@ -1,13 +1,33 @@
 import { Injectable } from '@nestjs/common';
 import { PrismaService } from '../../../prisma/prisma.service';
 import { Prisma } from '@prisma/client';
+import { NotificationsService } from '../../../notifications/notifications.service';
 
 @Injectable()
 export class NewsService {
-  constructor(private prisma: PrismaService) {}
+  constructor(
+    private prisma: PrismaService,
+    private notificationsService: NotificationsService,
+  ) {}
 
   async create(data: Prisma.NewsItemUncheckedCreateInput) {
-    return this.prisma.newsItem.create({ data });
+    const newsItem = await this.prisma.newsItem.create({ data });
+
+    // Automatically trigger a push notification if the news item is breaking news!
+    if (newsItem.isBreaking) {
+      try {
+        console.log(`[Push Notification] Broadcasting breaking news: "${newsItem.title}"`);
+        await this.notificationsService.broadcastPushNotification(
+          'خبر عاجل 🚨',
+          newsItem.title,
+          { newsId: newsItem.id }
+        );
+      } catch (error) {
+        console.error('Failed to trigger breaking news push notification:', error);
+      }
+    }
+
+    return newsItem;
   }
 
   async findAll(
@@ -16,6 +36,8 @@ export class NewsService {
     sourceId?: string,
     q?: string,
     sortBy: 'latest' | 'popular' | 'oldest' = 'latest',
+    breaking?: boolean,
+    timeRange?: string,
   ) {
     try {
       const skip = (page - 1) * limit;
@@ -45,6 +67,45 @@ export class NewsService {
           { title: { contains: q, mode: 'insensitive' } },
           { summary: { contains: q, mode: 'insensitive' } },
         ];
+      }
+      if (breaking) {
+        where.isBreaking = true;
+      }
+
+      if (timeRange && timeRange !== 'all') {
+        const now = new Date();
+        let gte: Date | undefined;
+        let lte: Date | undefined;
+
+        if (timeRange === 'today') {
+          gte = new Date();
+          gte.setHours(0, 0, 0, 0);
+        } else if (timeRange === 'yesterday') {
+          gte = new Date();
+          gte.setDate(gte.getDate() - 1);
+          gte.setHours(0, 0, 0, 0);
+
+          lte = new Date();
+          lte.setHours(0, 0, 0, 0);
+        } else if (timeRange === 'week') {
+          gte = new Date();
+          gte.setDate(gte.getDate() - 7);
+          gte.setHours(0, 0, 0, 0);
+        } else if (timeRange === 'month') {
+          gte = new Date();
+          gte.setMonth(gte.getMonth() - 1);
+          gte.setHours(0, 0, 0, 0);
+        }
+
+        if (gte || lte) {
+          where.publishedAt = {};
+          if (gte) {
+            where.publishedAt.gte = gte;
+          }
+          if (lte) {
+            where.publishedAt.lte = lte;
+          }
+        }
       }
 
       // Build orderBy clause

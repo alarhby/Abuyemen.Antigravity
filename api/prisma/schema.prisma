@@ -65,6 +65,7 @@ model User {
   lmsReviews           LmsReview[]       @relation("StudentReviews")
 
   notifications        Notification[]
+  expoPushTokens       ExpoPushToken[]
 }
 
 model Role {
@@ -277,6 +278,13 @@ model NewsSettings {
   nightStartHour        Int      @default(22)
   nightEndHour          Int      @default(8)
   nightInterval         Int      @default(60)
+  
+  // Software Update Enforcement
+  androidMinVersion     String   @default("1.0.0")
+  androidStoreUrl       String   @default("market://details?id=com.abuyemen.app")
+  iosMinVersion         String   @default("1.0.0")
+  iosStoreUrl           String   @default("itms-apps://itunes.apple.com/app/id6470000000")
+
   updatedAt             DateTime @updatedAt
 }
 
@@ -1496,5 +1504,16 @@ model Notification {
   @@index([userId])
   @@index([isRead])
   @@index([createdAt(sort: Desc)])
+}
+
+model ExpoPushToken {
+  id        String   @id @default(uuid())
+  token     String   @unique
+  userId    String?  
+  user      User?    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([userId])
 }
 
