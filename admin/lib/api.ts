@@ -857,6 +857,10 @@ class ApiService {
     });
   }
 
+  async getRegisteredDevices(): Promise<any[]> {
+    return this.fetchApi('/v1/notifications/devices');
+  }
+
   // ==================== GENERIC HTTP METHODS ====================
 
   async get(endpoint: string): Promise<any> {

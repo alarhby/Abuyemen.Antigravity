@@ -34,4 +34,9 @@ export class NotificationsController {
   async broadcast(@Body() body: { title: string; body: string; data?: any }) {
     return this.notificationsService.broadcastPushNotification(body.title, body.body, body.data);
   }
+
+  @Get('devices')
+  async getAllDevices() {
+    return this.notificationsService.getAllDevices();
+  }
 }

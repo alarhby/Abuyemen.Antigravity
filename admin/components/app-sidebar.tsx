@@ -92,6 +92,10 @@ const data = {
           title: "إعدادات العاجل",
           url: "/news/breaking-settings",
         },
+        {
+          title: "الأجهزة المسجلة",
+          url: "/news/devices",
+        },
       ],
     },
     {
