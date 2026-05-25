@@ -77,6 +77,7 @@ export interface NewsSource {
   isActive: boolean;
   lastFetch?: string;
   fetchStatus?: string;
+  lastFetchLog?: string;
   errorCount: number;
   createdAt: string;
   updatedAt: string;
