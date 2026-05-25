@@ -362,41 +362,56 @@ export class FetcherService {
     breakingKeywords: string[] = [],
     signal?: AbortSignal,
   ) {
-    try {
-      this.logger.log(`Fetching ${source.name}...`);
-      const xml = await this.fetchText(source.url, signal);
-      const feed = await this.parser.parseString(xml);
+    const logLines: string[] = [];
+    const addLog = (msg: string) => {
+      const timestamp = new Date().toLocaleTimeString('ar-YE', { hour12: false });
+      logLines.push(`[${timestamp}] ${msg}`);
+      this.logger.log(`[${source.name}] ${msg}`);
+    };
 
+    try {
+      addLog(`بدء جلب الأخبار للمصدر: "${source.name}"`);
+      addLog(`رابط التغذية (URL): ${source.url}`);
+      
+      const xml = await this.fetchText(source.url, signal);
+      addLog(`تم جلب مستند XML بنجاح. الحجم: ${xml.length} بايت`);
+
+      const feed = await this.parser.parseString(xml);
       if (signal?.aborted) throw new Error('Aborted');
 
-      this.logger.log(
-        `Found ${feed.items?.length || 0} items in feed for ${source.name}`,
-      );
+      const feedCount = feed.items?.length || 0;
+      addLog(`تم تحليل التغذية بنجاح. عدد المقالات المتوفرة: ${feedCount}`);
 
       if (!feed.items || feed.items.length === 0) {
-        this.logger.warn(
-          `No items found for ${source.name}. XML length: ${xml.length}`,
-        );
+        addLog(`تنبيه: لم يتم العثور على أي مقالات في هذا التغذية!`);
+        
+        await this.prisma.newsSource.update({
+          where: { id: source.id },
+          data: {
+            lastFetch: new Date(),
+            fetchStatus: 'SUCCESS',
+            errorCount: 0,
+            lastFetchLog: logLines.join('\n'),
+          },
+        });
         return { success: true, count: 0 };
       }
+
       // Pre-compute normalized links for existing check
       const feedItemsWithLinks = feed.items.map((item) => {
-        const title = item.title || 'No Title';
+        const title = item.title || 'بدون عنوان';
         let link = item.link || item.guid;
 
-        // Fallback for missing link: generate a source-specific unique URL from title hash
         if (!link) {
           const titleHash = this.generateId(title);
           link = `${source.url}#item-${titleHash}`;
         }
 
-        // Normalize relative URLs
         if (link.startsWith('/')) {
           try {
             const baseUrl = new URL(source.url);
             link = `${baseUrl.origin}${link}`;
           } catch {
-            // fallback if source.url is invalid (unlikely)
             link = source.url + link;
           }
         }
@@ -410,8 +425,8 @@ export class FetcherService {
         select: { url: true, id: true, sourceId: true },
       });
       const existingUrlMap = new Map(existingItems.map((i) => [i.url, i]));
+      addLog(`عدد المقالات المتطابقة بالرابط (موجودة مسبقاً): ${existingItems.length}`);
 
-      // Build a set of normalized titles from existing items for duplicate detection
       const feedTitles = feedItemsWithLinks
         .map((i) => i.title.trim())
         .filter(Boolean);
@@ -433,20 +448,17 @@ export class FetcherService {
 
         const existing = existingUrlMap.get(link);
         if (existing) {
-          // If it exists but with a different sourceId, mark it for update
           if (existing.sourceId !== source.id) {
             itemsToUpdateSource.push(existing.id);
           }
           continue;
         }
 
-        // Check for duplicate title across all sources
         const normalizedTitle = this.normalizeTitle(title);
         if (normalizedTitle && existingTitleSet.has(normalizedTitle)) {
           duplicateTitleCount++;
           continue;
         }
-        // Add to set so we don't save duplicates within the same batch
         if (normalizedTitle) {
           existingTitleSet.add(normalizedTitle);
         }
@@ -454,17 +466,14 @@ export class FetcherService {
         let rssContent =
           item.contentEncoded || item.content || item.summary || '';
 
-        // Extract image from inline HTML content (e.g. Mareb Press embeds <img> in <description>)
         let inlineImageUrl: string | null = null;
         const imgRegex = /<img[^>]+src=["']?([^"'\s>]+)["']?[^>]*\/?>/i;
         const imgMatch = rssContent.match(imgRegex);
         if (imgMatch) {
           inlineImageUrl = imgMatch[1] || null;
-          // Remove the image tag from content to avoid duplication
           rssContent = rssContent.replace(imgMatch[0], '').trim();
         }
 
-        // Clean RSS content to remove scripts, styles, and other unwanted elements
         if (rssContent) {
           rssContent = this.cleanHtmlContent(rssContent);
         }
@@ -477,11 +486,14 @@ export class FetcherService {
               source.contentXPath,
               signal,
             );
+            if (fullContent) {
+              addLog(`[نجاح XPath]: تم استخراج النص الكامل لـ "${title.substring(0, 30)}..."`);
+            } else {
+              addLog(`[تنبيه XPath]: لم يتم العثور على محتوى لـ "${title.substring(0, 30)}..." عبر XPath. تم الاعتماد على محتوى RSS.`);
+            }
           } catch (e) {
             const errorMsg = e instanceof Error ? e.message : String(e);
-            this.logger.warn(
-              `Failed to fetch full content for ${link}: ${errorMsg}`,
-            );
+            addLog(`[خطأ XPath]: مقال "${title.substring(0, 30)}..." - فشل استخراج XPath: ${errorMsg}`);
           }
         }
 
@@ -489,7 +501,6 @@ export class FetcherService {
         const summary =
           item.contentSnippet || this.stripHtml(rssContent).substring(0, 200);
 
-        // Priority: extractImage (enclosure/media) > inline image from description > source logo
         const imageUrl =
           this.extractImage(item) || inlineImageUrl || source.logoUrl;
 
@@ -508,46 +519,34 @@ export class FetcherService {
         });
       }
 
-      // Log duplicate titles skipped
       if (duplicateTitleCount > 0) {
-        this.logger.log(
-          `Skipped ${duplicateTitleCount} duplicate title(s) for ${source.name}`,
-        );
+        addLog(`تم تخطي عدد ${duplicateTitleCount} مقال مكرر بالعنوان لتفادي تكرار الأخبار.`);
       }
 
-      // Update source IDs for existing items if they changed
       if (itemsToUpdateSource.length > 0) {
-        this.logger.log(
-          `Refactoring ${itemsToUpdateSource.length} items to new sourceId for ${source.name}`,
-        );
+        addLog(`تحديث مصدر عدد ${itemsToUpdateSource.length} مقال موجود مسبقاً.`);
         await this.prisma.newsItem.updateMany({
           where: { id: { in: itemsToUpdateSource } },
           data: { sourceId: source.id },
         });
       }
 
-      // Save new items
       let count = 0;
       if (itemsToSave.length > 0) {
-        this.logger.log(
-          `Attempting to save ${itemsToSave.length} new items for ${source.name}`,
-        );
+        addLog(`جاري حفظ عدد ${itemsToSave.length} خبر جديد في قاعدة البيانات...`);
         for (const item of itemsToSave) {
           try {
             await this.newsService.create(item);
             count++;
           } catch (e) {
             const errorMsg = e instanceof Error ? e.message : String(e);
-            this.logger.error(
-              `Failed to save item "${item.title}" from ${source.name}: ${errorMsg}`,
-            );
+            addLog(`[خطأ قاعدة البيانات]: فشل حفظ الخبر "${item.title.substring(0, 30)}...": ${errorMsg}`);
           }
         }
       }
 
-      // Total count including updated ones?
-      // Let's return the count of NEWLY created plus updated if we want to show progress
       const totalProcessed = count + itemsToUpdateSource.length;
+      addLog(`اكتمل جلب الأخبار بنجاح! إجمالي المقالات الجديدة المحفوظة: ${count}`);
 
       await this.prisma.newsSource.update({
         where: { id: source.id },
@@ -555,6 +554,7 @@ export class FetcherService {
           lastFetch: new Date(),
           fetchStatus: 'SUCCESS',
           errorCount: 0,
+          lastFetchLog: logLines.join('\n'),
         },
       });
 
@@ -566,12 +566,13 @@ export class FetcherService {
         (e.name === 'AbortError' || e.message === 'Aborted');
 
       if (!isAbort) {
-        this.logger.error(`Error fetching ${source.name}: ${errorMsg}`);
+        addLog(`خطأ فادح أثناء جلب الأخبار: ${errorMsg}`);
         await this.prisma.newsSource.update({
           where: { id: source.id },
           data: {
             fetchStatus: 'ERROR',
             errorCount: { increment: 1 },
+            lastFetchLog: logLines.join('\n'),
           },
         });
       }

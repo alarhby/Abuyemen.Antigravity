@@ -25,6 +25,8 @@ import {
   Eraser,
   Eye,
   EyeOff,
+  FileText,
+  Terminal,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
@@ -94,10 +96,13 @@ export default function SourcesPage() {
   const [isLoading, setIsLoading] = useState(true);
   const [searchTerm, setSearchTerm] = useState("");
   const [selectedCategory, setSelectedCategory] = useState<string>("all");
+  const [selectedFetchStatus, setSelectedFetchStatus] = useState<string>("all");
   const [sortOption, setSortOption] = useState<string>("added_desc");
   
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [selectedSource, setSelectedSource] = useState<NewsSource | null>(null);
+  const [logDialogOpen, setLogDialogOpen] = useState(false);
+  const [logSource, setLogSource] = useState<NewsSource | null>(null);
   const [isDeleting, setIsDeleting] = useState(false);
   const [isCleaning, setIsCleaning] = useState(false);
   const [isFetchingAll, setIsFetchingAll] = useState(false);
@@ -145,7 +150,11 @@ export default function SourcesPage() {
         const matchesSearch = source.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
             source.url.toLowerCase().includes(searchTerm.toLowerCase());
         const matchesCategory = selectedCategory === 'all' || source.category === selectedCategory;
-        return matchesSearch && matchesCategory;
+        const matchesFetchStatus = selectedFetchStatus === 'all' || 
+            (selectedFetchStatus === 'success' && source.fetchStatus === 'SUCCESS') ||
+            (selectedFetchStatus === 'error' && source.fetchStatus === 'ERROR') ||
+            (selectedFetchStatus === 'inactive' && !source.isActive);
+        return matchesSearch && matchesCategory && matchesFetchStatus;
     });
 
     // Sorting
@@ -162,7 +171,7 @@ export default function SourcesPage() {
     });
 
     return result;
-  }, [sources, searchTerm, selectedCategory, sortOption]);
+  }, [sources, searchTerm, selectedCategory, selectedFetchStatus, sortOption]);
 
   const handleFetch = async (id: string, name: string) => {
     setFetchingSources(prev => ({ ...prev, [id]: true }));
@@ -521,6 +530,18 @@ export default function SourcesPage() {
                     ))}
                 </SelectContent>
             </Select>
+            <Select value={selectedFetchStatus} onValueChange={setSelectedFetchStatus}>
+                <SelectTrigger className="h-12 w-[160px] rounded-xl border-border/50 bg-background/50">
+                    <Filter className="ml-2 h-4 w-4 text-muted-foreground" />
+                    <SelectValue placeholder="حالة الجلب" />
+                </SelectTrigger>
+                <SelectContent>
+                    <SelectItem value="all">جميع الحالات</SelectItem>
+                    <SelectItem value="success">محدث بنجاح</SelectItem>
+                    <SelectItem value="error">خطأ في الجلب</SelectItem>
+                    <SelectItem value="inactive">معطل</SelectItem>
+                </SelectContent>
+            </Select>
             <Select value={sortOption} onValueChange={setSortOption}>
                 <SelectTrigger className="h-12 w-[160px] rounded-xl border-border/50 bg-background/50">
                     <ArrowUpDown className="ml-2 h-4 w-4 text-muted-foreground" />
@@ -613,18 +634,32 @@ export default function SourcesPage() {
                         </TableCell>
                         <TableCell>
                           <div className="flex flex-col gap-1">
-                            <Badge 
-                                variant="outline"
-                                className={cn(
-                                    "w-fit font-bold",
-                                    source.fetchStatus === 'SUCCESS' ? "bg-green-500/10 text-green-600 border-green-500/20" :
-                                    source.fetchStatus === 'ERROR' ? "bg-red-500/10 text-red-600 border-red-500/20" :
-                                    "bg-blue-500/10 text-blue-600 border-blue-500/20"
-                                )}
-                            >
-                                {source.fetchStatus === 'SUCCESS' ? 'محدث بنجاح' : 
-                                 source.fetchStatus === 'ERROR' ? 'خطأ في الجلب' : 'قيد المعالجة'}
-                            </Badge>
+                            <div className="flex items-center gap-1.5">
+                              <Badge 
+                                  variant="outline"
+                                  className={cn(
+                                      "w-fit font-bold",
+                                      source.fetchStatus === 'SUCCESS' ? "bg-green-500/10 text-green-600 border-green-500/20" :
+                                      source.fetchStatus === 'ERROR' ? "bg-red-500/10 text-red-600 border-red-500/20" :
+                                      "bg-blue-500/10 text-blue-600 border-blue-500/20"
+                                  )}
+                              >
+                                  {source.fetchStatus === 'SUCCESS' ? 'محدث بنجاح' : 
+                                   source.fetchStatus === 'ERROR' ? 'خطأ في الجلب' : 'قيد المعالجة'}
+                              </Badge>
+                              <Button
+                                variant="ghost"
+                                size="icon"
+                                className="h-6 w-6 rounded-md hover:bg-muted text-muted-foreground hover:text-foreground"
+                                onClick={() => {
+                                  setLogSource(source);
+                                  setLogDialogOpen(true);
+                                }}
+                                title="عرض سجل الجلب التفصيلي"
+                              >
+                                <FileText size={12} />
+                              </Button>
+                            </div>
                             {source.lastFetch && (
                                 <span className="text-[10px] text-muted-foreground flex items-center gap-1 font-medium">
                                     <Clock size={10} />
@@ -769,6 +804,78 @@ export default function SourcesPage() {
           </div>
         </CardContent>
       </Card>
+
+      {/* ==================== FETCH LOG DIALOG ==================== */}
+      <Dialog open={logDialogOpen} onOpenChange={setLogDialogOpen}>
+        <DialogContent className="sm:max-w-[650px] border-border/50 text-right">
+          <DialogHeader>
+            <DialogTitle className="text-xl font-bold flex items-center gap-2 justify-start">
+              <Terminal className="w-5 h-5 text-emerald-500" />
+              <span>سجل جلب الأخبار: {logSource?.name}</span>
+            </DialogTitle>
+            <DialogDescription className="text-right text-xs">
+              السجل التفصيلي لآخر محاولة جلب آلي أو يدوي للمقالات من هذا المصدر الإخباري.
+            </DialogDescription>
+          </DialogHeader>
+
+          {logSource && (
+            <div className="space-y-4 pt-3">
+              {/* Summary details */}
+              <div className="grid grid-cols-2 gap-3 bg-muted/30 p-3 rounded-xl border border-border/50 text-xs">
+                <div>
+                  <span className="text-muted-foreground block">حالة آخر عملية جلب:</span>
+                  <span className={cn(
+                    "font-bold block mt-0.5",
+                    logSource.fetchStatus === 'SUCCESS' ? "text-emerald-600" :
+                    logSource.fetchStatus === 'ERROR' ? "text-rose-600" : "text-blue-600"
+                  )}>
+                    {logSource.fetchStatus === 'SUCCESS' ? "ناجحة (SUCCESS)" :
+                     logSource.fetchStatus === 'ERROR' ? "فاشلة (ERROR)" : "غير معروفة"}
+                  </span>
+                </div>
+                <div>
+                  <span className="text-muted-foreground block">تاريخ آخر جلب:</span>
+                  <span className="font-bold block mt-0.5 text-foreground">
+                    {logSource.lastFetch ? new Date(logSource.lastFetch).toLocaleString('ar-YE') : "لا يوجد"}
+                  </span>
+                </div>
+                <div>
+                  <span className="text-muted-foreground block">إجمالي عدد أخطاء التغذية:</span>
+                  <span className={cn(
+                    "font-bold block mt-0.5",
+                    logSource.errorCount > 0 ? "text-amber-600" : "text-muted-foreground"
+                  )}>
+                    {logSource.errorCount} خطأ
+                  </span>
+                </div>
+                <div>
+                  <span className="text-muted-foreground block">عدد المقالات المخزنة حالياً:</span>
+                  <span className="font-bold block mt-0.5 text-foreground">
+                    {logSource._count?.items || 0} مقال
+                  </span>
+                </div>
+              </div>
+
+              {/* Log terminal */}
+              <div className="space-y-1">
+                <span className="text-xs font-bold text-foreground block">تفاصيل سجل الأحداث (Logs):</span>
+                <pre 
+                  className="bg-zinc-950 text-emerald-400 p-4 rounded-xl font-mono text-xs overflow-auto max-h-[300px] whitespace-pre-wrap text-left border border-zinc-800"
+                  dir="ltr"
+                >
+                  {logSource.lastFetchLog || "لا توجد سجلات متوفرة حالياً لهذا المصدر.\nقم ببدء جلب يدوي (اضغط زر تشغيل) لإنشاء التقرير الأول."}
+                </pre>
+              </div>
+            </div>
+          )}
+
+          <DialogFooter className="pt-2 sm:justify-start">
+            <Button variant="outline" className="rounded-xl h-10 px-6 font-semibold" onClick={() => setLogDialogOpen(false)}>
+              إغلاق النافذة
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </motion.div>
   );
 }
