@@ -1,4 +1,4 @@
-name: Build Android APK
+name: Build Android APK & AAB
 
 on:
   workflow_dispatch:  # Allows manual trigger from GitHub Actions tab
@@ -6,6 +6,7 @@ on:
     branches:
       - main
       - master
+      - News
     paths:
       - 'app/**'
       - '.github/workflows/build-android.yml'
@@ -25,12 +26,13 @@ jobs:
           cache: 'npm'
           cache-dependency-path: app/package-lock.json
       
-      - name: Setup Java
+      - name: Setup Java & Gradle Cache
         uses: actions/setup-java@v4
         with:
           distribution: 'temurin'
           java-version: '17'
-      
+          cache: 'gradle' # <--- CRITICAL: Caches Gradle dependencies, wrapper, and builds
+
       - name: Setup Android SDK
         uses: android-actions/setup-android@v3
       
@@ -46,9 +48,12 @@ jobs:
         working-directory: ./app/android
         run: chmod +x gradlew
       
-      - name: Build Release APK
+      # Combined step to build Release APK, Debug APK, and Release AAB in parallel tasks
+      - name: Build Android Artifacts (APK & AAB)
         working-directory: ./app/android
-        run: ./gradlew assembleRelease --no-daemon
+        run: ./gradlew assembleRelease assembleDebug bundleRelease
+        env:
+          NODE_OPTIONS: "--max-old-space-size=4096" # Prevents Node out-of-memory crashes during Expo bundling
       
       - name: Upload Release APK
         uses: actions/upload-artifact@v4
@@ -57,20 +62,24 @@ jobs:
           path: app/android/app/build/outputs/apk/release/app-release.apk
           retention-days: 30
       
-      - name: Build Debug APK
-        working-directory: ./app/android
-        run: ./gradlew assembleDebug --no-daemon
-      
       - name: Upload Debug APK
         uses: actions/upload-artifact@v4
         with:
           name: app-debug-apk
           path: app/android/app/build/outputs/apk/debug/app-debug.apk
           retention-days: 30
+
+      # NEW STEP: Uploads the App Bundle (.aab) for Google Play Store
+      - name: Upload Release AAB (Bundle)
+        uses: actions/upload-artifact@v4
+        with:
+          name: app-release-aab
+          path: app/android/app/build/outputs/bundle/release/app-release.aab
+          retention-days: 30
       
       - name: Create Release
         if: github.event_name == 'push' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/master')
-        uses: softprops/action-gh-release@v1
+        uses: softprops/action-gh-release@v2 # Updated from v1 to modern v2
         with:
           tag_name: v1.0.0-${{ github.run_number }}
           name: Release v1.0.0-${{ github.run_number }}
@@ -79,5 +88,6 @@ jobs:
           files: |
             app/android/app/build/outputs/apk/release/app-release.apk
             app/android/app/build/outputs/apk/debug/app-debug.apk
+            app/android/app/build/outputs/bundle/release/app-release.aab
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
