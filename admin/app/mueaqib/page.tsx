@@ -27,7 +27,7 @@ import {
 } from "@/components/ui/select";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 
-const API_URL = process.env.NEXT_PUBLIC_API_URL || 'https://abuyemen-api.vercel.app';
+const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001';
 
 export default function MueaqibAdmin() {
   const [services, setServices] = useState<any[]>([]);

@@ -1,4 +1,4 @@
-const API_URL = 'https://abuyemen-api.vercel.app';
+const API_URL = process.env.API_URL || 'http://localhost:3001';
 const ADMIN_USER_ID = '00000000-0000-0000-0000-000000000000';
 
 async function runTests() {

@@ -27,9 +27,10 @@ const getApiUrl = () => {
     return fallbackLocalUrl;
   }
   
-  // Fallback to Vercel API
-  const fallbackUrl = 'https://abuyemen-api.vercel.app';
-  console.log(`🔗 Using Vercel API URL: ${fallbackUrl}`);
+  // Fallback when EXPO_PUBLIC_API_URL is not configured
+  const fallbackUrl =
+    Platform.OS === 'android' ? 'http://10.0.2.2:3001' : 'http://localhost:3001';
+  console.log(`🔗 Using fallback API URL: ${fallbackUrl}`);
   return fallbackUrl;
 };
 
@@ -43,7 +44,7 @@ console.log('✅ Final API URL:', API_URL);
  */
 export const fixImageUrl = (url: string | null | undefined): string => {
   if (!url) return '';
-  // If the URL is already absolute (e.g. from Supabase), return it as is
+  // If the URL is already absolute, return it as is
   if (url.startsWith('http://') || url.startsWith('https://')) {
     return url;
   }

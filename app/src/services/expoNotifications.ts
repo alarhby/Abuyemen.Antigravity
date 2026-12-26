@@ -10,6 +10,8 @@ import { useNotificationStore } from './notificationStore';
 Notifications.setNotificationHandler({
   handleNotification: async () => ({
     shouldShowAlert: true,
+    shouldShowBanner: true,
+    shouldShowList: true,
     shouldPlaySound: true,
     shouldSetBadge: true,
   }),
@@ -86,8 +88,8 @@ export function setupNotificationListeners(router: any) {
     console.log('🔔 [Notifications] Notification received in foreground:', notification);
     const content = notification.request.content;
     const data = content.data || {};
-    const title = content.title || data.title || 'إشعار جديد';
-    const body = content.body || data.body || '';
+    const title = String(content.title || data.title || 'إشعار جديد');
+    const body = String(content.body || data.body || '');
 
     // Add to Zustand local store
     useNotificationStore.getState().addNotification({
@@ -104,8 +106,8 @@ export function setupNotificationListeners(router: any) {
     const { notification } = response;
     const content = notification.request.content;
     const data = content.data || {};
-    const title = content.title || data.title || 'إشعار جديد';
-    const body = content.body || data.body || '';
+    const title = String(content.title || data.title || 'إشعار جديد');
+    const body = String(content.body || data.body || '');
 
     // Add to Zustand local store and mark as read
     const store = useNotificationStore.getState();
@@ -135,7 +137,7 @@ export function setupNotificationListeners(router: any) {
   });
 
   return () => {
-    Notifications.removeNotificationSubscription(notificationListener);
-    Notifications.removeNotificationSubscription(responseListener);
+    notificationListener.remove();
+    responseListener.remove();
   };
 }

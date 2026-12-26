@@ -189,7 +189,7 @@ export default function LoginPage() {
             variant="ghost" 
             size="sm" 
             className="text-muted-foreground hover:text-primary gap-2 font-bold"
-            onClick={() => window.location.href = "https://abuyemen.vercel.app"}
+            onClick={() => window.location.href = process.env.NEXT_PUBLIC_APP_URL || "/"}
           >
             <ArrowLeft className="w-4 h-4" />
             العودة للتطبيق الرئيسي

@@ -5,9 +5,13 @@ import { join } from 'path';
 import { ExpressAdapter } from '@nestjs/platform-express';
 import express from 'express';
 
+const extraOrigins = (process.env.CORS_ORIGINS || '')
+  .split(',')
+  .map((o) => o.trim())
+  .filter(Boolean);
+
 const allowedOrigins = [
-  'https://abuyemen.vercel.app',
-  'https://abuyemen-admin.vercel.app',
+  ...extraOrigins,
   'http://localhost:3000',
   'http://127.0.0.1:3000',
   'http://localhost:3001',

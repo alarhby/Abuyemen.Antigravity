@@ -2,7 +2,7 @@ const fetch = require('node-fetch');
 
 async function testApi() {
   try {
-    const url = `https://abuyemen-api.vercel.app/v1`;
+    const url = `${process.env.API_URL || 'http://localhost:3001'}/v1`;
     console.log('Testing Live API...');
     const coursesRes = await fetch(`${url}/courses`);
     console.log(`Courses status:`, coursesRes.status);

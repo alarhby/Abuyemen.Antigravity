@@ -16,8 +16,9 @@ export function formatNumber(num: number): string {
 }
 export function fixImageUrl(url: string | null | undefined): string {
   if (!url) return "";
-  if (url.includes("localhost:3001")) {
-    return url.replace("http://localhost:3001", "https://abuyemen-api.vercel.app");
+  const apiUrl = process.env.NEXT_PUBLIC_API_URL;
+  if (apiUrl && url.includes("localhost:3001")) {
+    return url.replace("http://localhost:3001", apiUrl);
   }
   return url;
 }
