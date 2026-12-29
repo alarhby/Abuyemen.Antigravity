@@ -17,5 +17,7 @@
   "androidStoreUrl": "market://details?id=com.abuyemen.app",
   "iosMinVersion": "1.0.0",
   "iosStoreUrl": "itms-apps://itunes.apple.com/app/id6470000000",
+  "homeScreenEnabled": true,
+  "homeScreenPage": "/",
   "updatedAt": "2026-01-31T20:00:01.519Z"
 }

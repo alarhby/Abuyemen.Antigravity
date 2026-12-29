@@ -1,18 +1,17 @@
-import { Platform } from 'react-native';
 import Constants from 'expo-constants';
 
-// Get the API URL from environment variable or fallback for local development
+// Get the VPS API URL from environment variable or fallback for local Android development
 const getApiUrl = () => {
-  // 1. Priority: Use environment variable if available (Honoring the EXPO_PUBLIC_API_URL environment config first)
-  const envApiUrl = process.env.EXPO_PUBLIC_API_URL;
+  // 1. Priority: Use VPS API URL from EXPO_PUBLIC_API_URL (e.g. https://api.yourdomain.com)
+  const envApiUrl = process.env.EXPO_PUBLIC_API_URL?.trim();
   if (envApiUrl) {
-    console.log(`✅ Using API URL from environment: ${envApiUrl}`);
-    return envApiUrl;
+    const normalized = envApiUrl.replace(/\/+$/, '');
+    console.log(`✅ Using VPS API URL from environment: ${normalized}`);
+    return normalized;
   }
 
-  // 2. In development mode, dynamically connect to the local NestJS server if no env var is set
+  // 2. In development mode, dynamically connect to the local NestJS server
   if (__DEV__) {
-    // Attempt to get the Metro bundler IP to connect from real devices on the same network
     const hostUri = Constants.expoConfig?.hostUri;
     if (hostUri) {
       const host = hostUri.split(':')[0];
@@ -20,17 +19,15 @@ const getApiUrl = () => {
       console.log(`🔗 [DEV] Dynamic Local API URL detected from hostUri: ${localUrl}`);
       return localUrl;
     }
-    
-    // Fallback local IP addresses for simulators/emulators
-    const fallbackLocalUrl = Platform.OS === 'android' ? 'http://10.0.2.2:3001' : 'http://localhost:3001';
-    console.log(`🔗 [DEV] Fallback Local API URL: ${fallbackLocalUrl}`);
-    return fallbackLocalUrl;
+
+    const emulatorUrl = 'http://10.0.2.2:3001';
+    console.log(`🔗 [DEV] Android Emulator Local API URL: ${emulatorUrl}`);
+    return emulatorUrl;
   }
-  
-  // Fallback when EXPO_PUBLIC_API_URL is not configured
-  const fallbackUrl =
-    Platform.OS === 'android' ? 'http://10.0.2.2:3001' : 'http://localhost:3001';
-  console.log(`🔗 Using fallback API URL: ${fallbackUrl}`);
+
+  // 3. Fallback if EXPO_PUBLIC_API_URL was not set at build time
+  const fallbackUrl = 'http://10.0.2.2:3001';
+  console.warn(`⚠️ EXPO_PUBLIC_API_URL is not set! Falling back to: ${fallbackUrl}`);
   return fallbackUrl;
 };
 

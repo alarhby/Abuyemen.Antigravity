@@ -36,6 +36,5 @@ yarn-error.*
 # typescript
 *.tsbuildinfo
 
-# generated native folders
+# iOS is not used (Android-only native project; android/ is tracked in Git)
 /ios
-/android

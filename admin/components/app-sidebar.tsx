@@ -231,6 +231,10 @@ const data = {
       icon: Settings,
       items: [
         {
+          title: "الشاشة الرئيسية للتطبيق",
+          url: "/settings/home-screen",
+        },
+        {
           title: "إعدادات العاجل",
           url: "/news/breaking-settings",
         },

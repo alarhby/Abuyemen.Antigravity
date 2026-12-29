@@ -286,6 +286,10 @@ model NewsSettings {
   iosMinVersion         String   @default("1.0.0")
   iosStoreUrl           String   @default("itms-apps://itunes.apple.com/app/id6470000000")
 
+  // App Home Screen Configuration
+  homeScreenEnabled     Boolean  @default(true)
+  homeScreenPage        String   @default("/")
+
   updatedAt             DateTime @updatedAt
 }
 

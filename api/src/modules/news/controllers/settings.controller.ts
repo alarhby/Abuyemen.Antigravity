@@ -14,6 +14,11 @@ export class SettingsController {
     return this.settingsService.getSettings();
   }
 
+  @Get('home-screen')
+  getHomeScreenConfig() {
+    return this.settingsService.getHomeScreenConfig();
+  }
+
   @Put()
   updateSettings(
     @Body()
@@ -30,6 +35,8 @@ export class SettingsController {
       androidStoreUrl?: string;
       iosMinVersion?: string;
       iosStoreUrl?: string;
+      homeScreenEnabled?: boolean;
+      homeScreenPage?: string;
     },
   ) {
     return this.settingsService.updateSettings(data);

@@ -3,6 +3,7 @@
     "name": "Abuyemen News",
     "slug": "app",
     "version": "1.0.3",
+    "platforms": ["android"],
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "light",
@@ -11,11 +12,6 @@
       "image": "./assets/splash.png",
       "resizeMode": "contain",
       "backgroundColor": "#ffffff"
-    },
-    "ios": {
-      "supportsTablet": true,
-      "bundleIdentifier": "com.abuyemen.app",
-      "supportsRTL": true
     },
     "android": {
       "adaptiveIcon": {
@@ -26,9 +22,6 @@
       "predictiveBackGestureEnabled": false,
       "package": "com.abuyemen.app",
       "supportsRTL": true
-    },
-    "web": {
-      "favicon": "./assets/favicon.png"
     },
     "plugins": [
       "expo-router",
