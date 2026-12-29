@@ -54,41 +54,108 @@ export class FetcherService {
 
   // --- Decoding & Fetching Helpers ---
 
-  private async fetchText(url: string, signal?: AbortSignal): Promise<string> {
-    const response = await fetch(url, {
-      signal,
-      headers: {
-        'User-Agent':
-          'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/91.0.4472.124 Safari/537.36',
-        Accept:
-          'text/html,application/xhtml+xml,application/xml;q=0.9,image/webp,*/*;q=0.8',
-        'Accept-Language': 'ar,en-US;q=0.7,en;q=0.3',
-      },
-    });
+  private decodeBuffer(buffer: ArrayBuffer, contentType: string, url: string): string {
+    const bytes = new Uint8Array(buffer);
+    const headAscii = Buffer.from(bytes.subarray(0, Math.min(bytes.length, 4096))).toString('latin1');
 
-    if (!response.ok) throw new Error(`Fetch failed: ${response.status}`);
-
-    const buffer = await response.arrayBuffer();
-    const contentType = response.headers.get('content-type') || '';
-
-    // Check for charset in headers
-    let charset = 'utf-8';
-    const charsetMatch = contentType.match(/charset=([^;]+)/i);
-    if (charsetMatch) {
-      charset = charsetMatch[1].trim().toLowerCase();
+    // 1. Detect declared charset from HTTP header, XML declaration, or HTML meta tag
+    let charset = '';
+    const headerMatch = contentType.match(/charset=([^;\s"']+)/i);
+    if (headerMatch) {
+      charset = headerMatch[1].trim().toLowerCase();
+    }
+    if (!charset) {
+      const xmlMatch = headAscii.match(/<\?xml[^>]+encoding=["']([^"']+)["']/i);
+      if (xmlMatch) {
+        charset = xmlMatch[1].trim().toLowerCase();
+      }
+    }
+    if (!charset) {
+      const metaMatch = headAscii.match(/<meta[^>]+charset=["']?([^"'\s/>;]+)/i);
+      if (metaMatch) {
+        charset = metaMatch[1].trim().toLowerCase();
+      }
     }
 
-    // Special case for known legacy sites
-    if (url.includes('marebpress.net')) {
+    // Normalize common Arabic charset aliases
+    if (charset === 'cp1256' || charset === 'arabic') {
+      charset = 'windows-1256';
+    } else if (charset === 'utf8') {
+      charset = 'utf-8';
+    }
+
+    // Known legacy windows-1256 Yemeni news sites
+    if (!charset && (url.includes('marebpress.net') || url.includes('yemensky.com'))) {
       charset = 'windows-1256';
     }
 
+    const tryDecode = (enc: string): string => {
+      try {
+        return new TextDecoder(enc).decode(buffer);
+      } catch {
+        return new TextDecoder('utf-8').decode(buffer);
+      }
+    };
+
+    const primary = tryDecode(charset || 'utf-8');
+
+    // 2. Auto-rescue: if primary decoding produced replacement characters (U+FFFD),
+    // try windows-1256 and pick whichever produces cleaner Arabic text with fewer U+FFFD.
+    const countBad = (s: string) => (s.match(/\uFFFD/g) || []).length;
+    const countArabic = (s: string) => (s.match(/[\u0600-\u06FF]/g) || []).length;
+
+    const primaryBad = countBad(primary);
+    if (primaryBad > 0 && charset !== 'windows-1256') {
+      const win1256 = tryDecode('windows-1256');
+      const winBad = countBad(win1256);
+      if (winBad < primaryBad && countArabic(win1256) > countArabic(primary)) {
+        this.logger.log(`Auto-detected windows-1256 encoding for ${url} (rescued ${primaryBad} replacement chars)`);
+        return win1256;
+      }
+    }
+
+    return primary;
+  }
+
+  private async fetchText(
+    url: string,
+    signal?: AbortSignal,
+    timeoutMs = 15000,
+  ): Promise<string> {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), timeoutMs);
+    const onAbort = () => controller.abort();
+    if (signal) {
+      if (signal.aborted) {
+        clearTimeout(timer);
+        throw new Error('Aborted');
+      }
+      signal.addEventListener('abort', onAbort, { once: true });
+    }
+
     try {
-      const decoder = new TextDecoder(charset);
-      return decoder.decode(buffer);
-    } catch {
-      // Fallback to utf-8 if the charset is invalid
-      return new TextDecoder('utf-8').decode(buffer);
+      const response = await fetch(url, {
+        signal: controller.signal,
+        redirect: 'follow',
+        headers: {
+          'User-Agent':
+            'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36',
+          Accept:
+            'text/html,application/xhtml+xml,application/xml;q=0.9,image/webp,*/*;q=0.8',
+          'Accept-Language': 'ar-YE,ar;q=0.9,en-US;q=0.7,en;q=0.3',
+        },
+      });
+
+      if (!response.ok) throw new Error(`Fetch failed: ${response.status}`);
+
+      const buffer = await response.arrayBuffer();
+      const contentType = response.headers.get('content-type') || '';
+      return this.decodeBuffer(buffer, contentType, url);
+    } finally {
+      clearTimeout(timer);
+      if (signal) {
+        signal.removeEventListener('abort', onAbort);
+      }
     }
   }
 
@@ -310,48 +377,219 @@ export class FetcherService {
     return null;
   }
 
-  private async fetchFullContent(
+  private removeNoiseElements(root: Element): void {
+    const noiseSelectors = [
+      'script',
+      'style',
+      'noscript',
+      'iframe',
+      'form',
+      'nav',
+      'header',
+      'footer',
+      'aside',
+      '.sidebar',
+      '.related',
+      '.related-posts',
+      '.related-news',
+      '.comments',
+      '#comments',
+      '.share',
+      '.social',
+      '.social-share',
+      '.tags',
+      '.post-tags',
+      '.breadcrumb',
+      '.breadcrumbs',
+      '.author-box',
+      '.newsletter',
+      '[class*="related"]',
+      '[class*="comment"]',
+      '[class*="share"]',
+      '[class*="social"]',
+      '[class*="sidebar"]',
+      '[class*="widget"]',
+      '[class*="ad-"]',
+      '[class*="advertisement"]',
+      '[id*="ad-"]',
+      '.adsbygoogle',
+    ];
+    noiseSelectors.forEach((selector) => {
+      try {
+        root.querySelectorAll(selector).forEach((el) => el.remove());
+      } catch {
+        // ignore invalid selector
+      }
+    });
+  }
+
+  private extractArticleFromDoc(doc: Document, xpath?: string | null): string | null {
+    // Strategy 1: Custom XPath (only if it looks like a valid XPath expression)
+    if (xpath && (xpath.trim().startsWith('/') || xpath.trim().startsWith('('))) {
+      try {
+        const result = doc.evaluate(
+          xpath.trim(),
+          doc,
+          null,
+          doc.defaultView?.XPathResult?.FIRST_ORDERED_NODE_TYPE ?? 9,
+          null,
+        );
+        const node = result.singleNodeValue as Element | null;
+        if (node) {
+          const clone = node.cloneNode(true) as Element;
+          this.removeNoiseElements(clone);
+          const cleaned = this.cleanHtmlContent(clone.innerHTML.trim());
+          if (this.stripHtml(cleaned).trim().length >= 120) {
+            return cleaned;
+          }
+        }
+      } catch (e) {
+        this.logger.warn(`Invalid or failed XPath "${xpath}": ${e instanceof Error ? e.message : String(e)}`);
+      }
+    }
+
+    // Strategy 2: Common Arabic / Yemeni news CMS & WordPress article containers
+    const contentSelectors = [
+      'article .entry-content',
+      'article .post-content',
+      'article .article-body',
+      '.entry-content',
+      '.post-content',
+      '.post-body',
+      '.article-content',
+      '.article-body',
+      '.article_body',
+      '#article-body',
+      '#article_body',
+      '#news-body',
+      '#news_body',
+      '.news-content',
+      '.news_content',
+      '.news-details',
+      '.news_details',
+      '.news-body',
+      '.news_body',
+      '.news-text',
+      '.news_text',
+      '.story-body',
+      '.story-content',
+      '.details-content',
+      '.details_content',
+      '.subject-content',
+      '.single-content',
+      '.post-details',
+      '.td-post-content',
+      '.tdb-block-inner',
+      '[itemprop="articleBody"]',
+      'article',
+      'main',
+    ];
+
+    let bestHtml: string | null = null;
+    let bestLen = 0;
+
+    for (const selector of contentSelectors) {
+      try {
+        const el = doc.querySelector(selector);
+        if (!el) continue;
+        const clone = el.cloneNode(true) as Element;
+        this.removeNoiseElements(clone);
+        const cleaned = this.cleanHtmlContent(clone.innerHTML.trim());
+        const textLen = this.stripHtml(cleaned).trim().length;
+        if (textLen >= 180 && textLen > bestLen) {
+          bestHtml = cleaned;
+          bestLen = textLen;
+          // Stop early on specific article body selectors with substantial text
+          if (selector !== 'article' && selector !== 'main' && textLen >= 300) {
+            return bestHtml;
+          }
+        }
+      } catch {
+        // ignore selector errors
+      }
+    }
+
+    if (bestHtml && bestLen >= 180) {
+      return bestHtml;
+    }
+
+    // Strategy 3: Paragraph-density scoring fallback (Readability-style)
+    if (doc.body) {
+      const bodyClone = doc.body.cloneNode(true) as Element;
+      this.removeNoiseElements(bodyClone);
+      const candidates = Array.from(bodyClone.querySelectorAll('div, section, article, td'));
+      let topEl: Element | null = null;
+      let topScore = 0;
+
+      for (const el of candidates) {
+        const paragraphs = Array.from(el.querySelectorAll(':scope > p, :scope > div > p'));
+        if (paragraphs.length === 0) continue;
+        let score = 0;
+        for (const p of paragraphs) {
+          const t = (p.textContent || '').trim();
+          if (t.length >= 35) {
+            score += t.length;
+          }
+        }
+        // Prefer more focused containers over huge page wrappers
+        const linkTextLen = Array.from(el.querySelectorAll('a'))
+          .map((a) => (a.textContent || '').trim().length)
+          .reduce((a, b) => a + b, 0);
+        if (score > 0 && linkTextLen / Math.max(score, 1) > 0.5) {
+          continue;
+        }
+        if (score > topScore) {
+          topScore = score;
+          topEl = el;
+        }
+      }
+
+      if (topEl && topScore >= 180) {
+        const cleaned = this.cleanHtmlContent(topEl.innerHTML.trim());
+        if (this.stripHtml(cleaned).trim().length >= 180) {
+          return cleaned;
+        }
+      }
+    }
+
+    return bestHtml;
+  }
+
+  private async fetchFullArticle(
     url: string,
-    xpath: string,
+    xpath?: string | null,
     signal?: AbortSignal,
-  ): Promise<string | null> {
-    if (!xpath) return null;
+  ): Promise<{ content: string | null; ogImage: string | null }> {
+    if (!url || !/^https?:\/\//i.test(url)) {
+      return { content: null, ogImage: null };
+    }
     try {
-      const html = await this.fetchText(url, signal);
-      const dom = new JSDOM(html);
+      const html = await this.fetchText(url, signal, 12000);
+      const dom = new JSDOM(html, { url });
       const doc = dom.window.document;
 
-      const result = doc.evaluate(
-        xpath,
-        doc,
-        null,
-        dom.window.XPathResult.FIRST_ORDERED_NODE_TYPE,
-        null,
-      );
-      const node = result.singleNodeValue as Element;
+      // Extract og:image / twitter:image as fallback cover image
+      let ogImage: string | null = null;
+      const ogMeta =
+        doc.querySelector('meta[property="og:image"]') ||
+        doc.querySelector('meta[name="twitter:image"]');
+      const ogVal = ogMeta?.getAttribute('content')?.trim();
+      if (ogVal && /^https?:\/\//i.test(ogVal)) {
+        ogImage = ogVal;
+      }
 
-      if (node) {
-        this.logger.log(`Successfully extracted content via XPath for ${url}`);
-        const rawContent = node.innerHTML.trim();
-        // Clean the content before returning
-        return this.cleanHtmlContent(rawContent);
-      } else {
-        this.logger.warn(`No node found for XPath "${xpath}" on ${url}`);
-      }
-      return null;
+      const content = this.extractArticleFromDoc(doc, xpath);
+      return { content, ogImage };
     } catch (e) {
-      if (e instanceof Error && e.name !== 'AbortError') {
-        this.logger.error(
-          `Error fetching full content from ${url}: ${e.message}`,
-        );
-      } else if (!(e instanceof Error)) {
-        this.logger.error(
-          `Error fetching full content from ${url}: ${String(e)}`,
-        );
+      if (e instanceof Error && e.name === 'AbortError') {
+        if (signal?.aborted) throw e;
+        this.logger.warn(`Timeout fetching full article from ${url}`);
       } else {
-        throw e;
+        this.logger.warn(
+          `Error fetching full article from ${url}: ${e instanceof Error ? e.message : String(e)}`,
+        );
       }
-      return null;
+      return { content: null, ogImage: null };
     }
   }
 
@@ -478,31 +716,39 @@ export class FetcherService {
           rssContent = this.cleanHtmlContent(rssContent);
         }
 
+        const rssTextLen = this.stripHtml(rssContent).trim().length;
         let fullContent: string | null = null;
-        if (source.contentXPath) {
+        let ogImage: string | null = null;
+
+        // Always fetch full article from the source page unless RSS already provides a full-length article (>= 1500 chars)
+        if (rssTextLen < 1500 || source.contentXPath) {
           try {
-            fullContent = await this.fetchFullContent(
+            const scraped = await this.fetchFullArticle(
               link,
               source.contentXPath,
               signal,
             );
-            if (fullContent) {
-              addLog(`[نجاح XPath]: تم استخراج النص الكامل لـ "${title.substring(0, 30)}..."`);
-            } else {
-              addLog(`[تنبيه XPath]: لم يتم العثور على محتوى لـ "${title.substring(0, 30)}..." عبر XPath. تم الاعتماد على محتوى RSS.`);
+            ogImage = scraped.ogImage;
+            if (scraped.content) {
+              const scrapedTextLen = this.stripHtml(scraped.content).trim().length;
+              if (scrapedTextLen > rssTextLen) {
+                fullContent = scraped.content;
+                addLog(`[نص كامل]: تم جلب تفاصيل الخبر كاملة (${scrapedTextLen} حرف) لـ "${title.substring(0, 30)}..."`);
+              }
             }
           } catch (e) {
             const errorMsg = e instanceof Error ? e.message : String(e);
-            addLog(`[خطأ XPath]: مقال "${title.substring(0, 30)}..." - فشل استخراج XPath: ${errorMsg}`);
+            addLog(`[تنبيه جلب التفاصيل]: "${title.substring(0, 30)}..." - ${errorMsg}`);
           }
         }
 
         const content = fullContent || rssContent;
         const summary =
-          item.contentSnippet || this.stripHtml(rssContent).substring(0, 200);
+          item.contentSnippet ||
+          this.stripHtml(content || rssContent).substring(0, 220);
 
         const imageUrl =
-          this.extractImage(item) || inlineImageUrl || source.logoUrl;
+          this.extractImage(item) || inlineImageUrl || ogImage || source.logoUrl;
 
         itemsToSave.push({
           sourceId: source.id,
