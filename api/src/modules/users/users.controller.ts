@@ -20,6 +20,15 @@ import { ModuleAccessGuard } from '../../common/guards/module-access.guard';
 export class UsersController {
   constructor(private readonly usersService: UsersService) {}
 
+  @Get('check-phone')
+  async checkPhone(@Query('phone') phone?: string): Promise<{ exists: boolean }> {
+    if (!phone || !phone.trim()) {
+      return { exists: false };
+    }
+    const exists = await this.usersService.checkPhoneExists(phone);
+    return { exists };
+  }
+
   @ModuleAccess('USERS')
   @Get()
   async findAll(
@@ -27,10 +36,13 @@ export class UsersController {
     @Query('take') take?: string,
     @Query('phone') phone?: string,
   ): Promise<User[]> {
+    if (phone) {
+      const found = await this.usersService.findByPhone(phone);
+      return found ? [found] : [];
+    }
     return this.usersService.findAll({
       skip: Number(skip) || 0,
       take: Number(take) || 20,
-      where: phone ? { phone } : undefined,
       orderBy: { createdAt: 'desc' },
     });
   }

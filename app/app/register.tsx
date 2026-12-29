@@ -100,17 +100,51 @@ export default function RegisterScreen() {
 
     setLoading(true);
     try {
+      // Check if phone is already registered so we don't waste an SMS OTP
+      const check = await authService.checkUserExists(phone);
+      if (check.error) {
+        setErrors(prev => ({ ...prev, general: check.error || 'فشل التحقق من الرقم' }));
+        return;
+      }
+      if (check.exists) {
+        setErrors(prev => ({ ...prev, phone: 'هذا الرقم مسجل مسبقاً. يرجى تسجيل الدخول' }));
+        Alert.alert(
+          'الرقم مسجل مسبقاً',
+          'لديك حساب بهذا الرقم بالفعل. هل ترغب في تسجيل الدخول؟',
+          [
+            { text: 'إلغاء', style: 'cancel' },
+            { text: 'تسجيل الدخول', onPress: () => router.push('/signin') },
+          ],
+        );
+        return;
+      }
+
       const result = await authService.sendOTP(phone);
       if (result.success) {
         setStep('otp');
         startCountdown();
-        if (Platform.OS !== 'web') {
-           Alert.alert('نجح', result.message || 'تم إرسال رمز التحقق');
-        } else {
-           window.alert(result.message || 'تم إرسال رمز التحقق');
-        }
+        Alert.alert('نجح', result.message || 'تم إرسال رمز التحقق');
       } else {
         setErrors(prev => ({ ...prev, general: result.error || 'فشل إرسال رمز التحقق' }));
+      }
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  // Resend OTP during registration
+  const handleResendOTP = async () => {
+    if (countdown > 0 || loading) return;
+    setLoading(true);
+    setErrors(prev => ({ ...prev, otp: '', general: '' }));
+    try {
+      const result = await authService.sendOTP(phone);
+      if (result.success) {
+        setOtp('');
+        startCountdown();
+        Alert.alert('نجح', 'تم إعادة إرسال رمز التحقق');
+      } else {
+        setErrors(prev => ({ ...prev, general: result.error || 'فشل إعادة إرسال رمز التحقق' }));
       }
     } finally {
       setLoading(false);
@@ -392,6 +426,20 @@ export default function RegisterScreen() {
               />
             </View>
             {errors.otp ? <Text style={styles.errorText}>{errors.otp}</Text> : null}
+
+            <View style={{ alignItems: 'center', marginTop: 8 }}>
+              {countdown > 0 ? (
+                <Text style={{ color: '#6B7280', fontSize: 13 }}>
+                  يمكنك إعادة إرسال الرمز خلال {countdown} ثانية
+                </Text>
+              ) : (
+                <TouchableOpacity onPress={handleResendOTP} disabled={loading}>
+                  <Text style={{ color: '#10B981', fontWeight: '600', fontSize: 14 }}>
+                    إعادة إرسال رمز التحقق
+                  </Text>
+                </TouchableOpacity>
+              )}
+            </View>
           </View>
         )}
 

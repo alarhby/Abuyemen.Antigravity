@@ -38,37 +38,45 @@ export default function SignInScreen() {
     }, 1000);
   };
 
-  // Send OTP
+  // Send OTP (only if phone number is already registered)
   const handleSendOTP = async () => {
     if (!phone || phone.length < 9) {
-      if (Platform.OS === 'web') {
-        window.alert('يرجى إدخال رقم هاتف صحيح');
-      } else {
-        Alert.alert('خطأ', 'يرجى إدخال رقم هاتف صحيح');
-      }
+      Alert.alert('خطأ', 'يرجى إدخال رقم هاتف صحيح');
       return;
     }
 
     setLoading(true);
     try {
+      // 1. Check if this phone number is registered before sending any SMS OTP
+      const check = await authService.checkUserExists(phone);
+      if (check.error) {
+        Alert.alert('خطأ في الاتصال', check.error);
+        return;
+      }
+      if (!check.exists) {
+        Alert.alert(
+          'الرقم غير مسجل',
+          'هذا الرقم غير مسجل في التطبيق. يرجى إنشاء حساب جديد أولاً.',
+          [
+            { text: 'إلغاء', style: 'cancel' },
+            { text: 'إنشاء حساب', onPress: () => router.push('/register') },
+          ],
+        );
+        return;
+      }
+
+      // 2. Phone is registered — proceed to send OTP
       const result = await authService.sendOTP(phone);
       if (result.success) {
         setStep('otp');
         startCountdown();
-        if (Platform.OS === 'web') {
-          window.alert(result.message || 'تم إرسال رمز التحقق');
-        } else {
-          Alert.alert('نجح', result.message || 'تم إرسال رمز التحقق');
-        }
+        Alert.alert('نجح', result.message || 'تم إرسال رمز التحقق');
       } else {
-        if (Platform.OS === 'web') {
-          window.alert(result.error || 'فشل إرسال رمز التحقق');
-        } else {
-          Alert.alert('خطأ', result.error || 'فشل إرسال رمز التحقق');
-        }
+        Alert.alert('خطأ', result.error || 'فشل إرسال رمز التحقق');
       }
     } catch (error) {
-       console.error('Send OTP Error:', error);
+      console.error('Send OTP Error:', error);
+      Alert.alert('خطأ', 'حدث خطأ غير متوقع. يرجى المحاولة مرة أخرى');
     } finally {
       setLoading(false);
     }

@@ -68,14 +68,18 @@ class AuthService {
     }
   }
 
+  private toAsciiDigits(input: string): string {
+    return input
+      .replace(/[٠-٩]/g, (d) => String(d.charCodeAt(0) - 0x0660))
+      .replace(/[۰-۹]/g, (d) => String(d.charCodeAt(0) - 0x06f0));
+  }
+
   // Verify OTP
   async verifyOTP(phone: string, otp: string): Promise<VerifyOTPResponse> {
     try {
       const formattedPhone = this.formatPhoneNumber(phone);
-      
-      // Authentica requires email field, using a fallback since we only collect phone
-      const fallbackEmail = `${formattedPhone.replace(/\+/g, '')}@temp.authentica.sa`;
-      
+      const cleanOtp = this.toAsciiDigits(otp).replace(/[^0-9]/g, '').trim();
+
       const response = await fetch(`${AUTHENTICA_API_URL}/verify-otp`, {
         method: 'POST',
         headers: {
@@ -85,17 +89,22 @@ class AuthService {
         },
         body: JSON.stringify({
           phone: formattedPhone,
-          otp: otp,
+          otp: cleanOtp,
         }),
       });
 
-      const data = await response.json();
+      const data = await response.json().catch(() => ({}));
       console.log('Verify OTP Response:', { status: response.status, data });
 
-      if (response.ok) {
+      if (response.ok && data?.status !== false) {
         return { success: true, message: 'تم التحقق بنجاح' };
       } else {
-        return { success: false, error: data.message || 'رمز التحقق غير صحيح' };
+        const rawMsg = typeof data?.message === 'string' ? data.message : '';
+        const friendlyError =
+          !rawMsg || rawMsg.toLowerCase().includes('failed to verify otp')
+            ? 'رمز التحقق غير صحيح أو منتهي الصلاحية، يرجى التأكد من الرمز والمحاولة مرة أخرى'
+            : rawMsg;
+        return { success: false, error: friendlyError };
       }
     } catch (error) {
       console.error('Verify OTP Error:', error);
@@ -105,8 +114,8 @@ class AuthService {
 
   // Format phone number to international format
   private formatPhoneNumber(phone: string): string {
-    // Remove any spaces, dashes, or parentheses
-    let cleaned = phone.replace(/[\s\-\(\)]/g, '');
+    // Normalize Arabic-Indic digits and strip spaces/dashes/parentheses
+    let cleaned = this.toAsciiDigits(phone).replace(/[\s\-\(\)]/g, '');
     
     // If it starts with 0, remove it
     if (cleaned.startsWith('0')) {
@@ -115,8 +124,11 @@ class AuthService {
     
     // Add country code if not present
     if (!cleaned.startsWith('+')) {
-      // Assume Saudi if starts with 5, Yemen if starts with 7
-      if (cleaned.startsWith('5')) {
+      if (cleaned.startsWith('966') && cleaned.length >= 12) {
+        cleaned = '+' + cleaned;
+      } else if (cleaned.startsWith('967') && cleaned.length >= 12) {
+        cleaned = '+' + cleaned;
+      } else if (cleaned.startsWith('5')) {
         cleaned = '+966' + cleaned;
       } else if (cleaned.startsWith('7')) {
         cleaned = '+967' + cleaned;
@@ -128,11 +140,11 @@ class AuthService {
 
   // Detect country from phone number
   detectCountry(phone: string): 'yemen' | 'saudi' | null {
-    const cleaned = phone.replace(/[\s\-\(\)]/g, '');
+    const cleaned = this.toAsciiDigits(phone).replace(/[\s\-\(\)]/g, '');
     
-    if (cleaned.startsWith('+966') || cleaned.startsWith('966') || cleaned.startsWith('05')) {
+    if (cleaned.startsWith('+966') || cleaned.startsWith('966') || cleaned.startsWith('05') || cleaned.startsWith('5')) {
       return 'saudi';
-    } else if (cleaned.startsWith('+967') || cleaned.startsWith('967') || cleaned.startsWith('07')) {
+    } else if (cleaned.startsWith('+967') || cleaned.startsWith('967') || cleaned.startsWith('07') || cleaned.startsWith('7')) {
       return 'yemen';
     }
     
@@ -157,7 +169,7 @@ class AuthService {
 
       const formattedPhone = this.formatPhoneNumber(phone);
       
-      // Create user in backend database
+      // Create user in backend database (only send fields supported by backend User schema)
       try {
         const response = await fetch(`${API_URL}/users`, {
           method: 'POST',
@@ -166,15 +178,20 @@ class AuthService {
             email: `${formattedPhone.replace(/\+/g, '')}@abuyemen.app`,
             phone: formattedPhone,
             password: 'oauth-user', // Placeholder since we use OTP
-            name,
+            name: name.trim(),
             role: 'USER',
-            ...extraData
           })
         });
 
         if (!response.ok) {
           const errorData = await response.json().catch(() => ({}));
           console.error('Failed to create user in database', { status: response.status, errorData });
+          if (response.status === 409) {
+            return {
+              success: false,
+              error: 'هذا الرقم مسجل مسبقاً. يرجى تسجيل الدخول بدلاً من إنشاء حساب جديد',
+            };
+          }
           return { 
             success: false, 
             error: errorData.message || 'فشل إنشاء الحساب في قاعدة البيانات' 
@@ -188,8 +205,8 @@ class AuthService {
           name: dbUser.name,
           phone: dbUser.phone,
           country,
-          gender: dbUser.gender,
-          birthDate: dbUser.birthDate,
+          gender: extraData?.gender || dbUser.gender,
+          birthDate: extraData?.birthday || dbUser.birthDate,
           age: dbUser.age,
           avatar: dbUser.avatar,
           createdAt: dbUser.createdAt,
@@ -212,26 +229,27 @@ class AuthService {
     }
   }
 
-  // Check if user exists
-  async checkUserExists(phone: string): Promise<boolean> {
+  // Check if user exists on backend before sending OTP
+  async checkUserExists(phone: string): Promise<{ exists: boolean; error?: string }> {
     try {
       const formattedPhone = this.formatPhoneNumber(phone);
-      
-      const response = await fetch(`${API_URL}/users?phone=${encodeURIComponent(formattedPhone)}`);
+      const response = await fetch(`${API_URL}/users/check-phone?phone=${encodeURIComponent(formattedPhone)}`);
       if (response.ok) {
-        const users = await response.json();
-        // Strict check: Ensure one of the returned users has the EXACT phone number
-        return Array.isArray(users) && users.some((u: any) => this.formatPhoneNumber(u.phone) === formattedPhone);
+        const data = await response.json();
+        return { exists: Boolean(data?.exists) };
       }
-      return false;
+
+      // Fallback for older API versions
+      const fallback = await fetch(`${API_URL}/users?phone=${encodeURIComponent(formattedPhone)}`);
+      if (fallback.ok) {
+        const users = await fallback.json();
+        const exists = Array.isArray(users) && users.some((u: any) => u?.phone && this.formatPhoneNumber(u.phone) === formattedPhone);
+        return { exists };
+      }
+      return { exists: false, error: 'تعذر التحقق من رقم الهاتف على الخادم' };
     } catch (error) {
       console.error('Check User Exists Error:', error);
-      // Fail open (assume user exists to avoid blocking login flow on API error) or handle appropriately
-      // But here we want to direct "new" users to register, so false might be safer?
-      // Actually if error, we might not want to block, but typically this is used for "Sign In" flow.
-      // Let's return false on error for now or handle it in UI. 
-      // But wait, if network fails, we can't verify.
-      return false; 
+      return { exists: false, error: 'فشل الاتصال بالخادم للتحقق من رقم الهاتف' };
     }
   }
 

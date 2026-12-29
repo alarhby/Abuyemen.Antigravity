@@ -1,5 +1,5 @@
 import React, { useRef, useState, useEffect } from 'react';
-import { View, Text, TextInput, StyleSheet, TouchableOpacity, ViewStyle } from 'react-native';
+import { View, Text, TextInput, StyleSheet, TouchableOpacity, I18nManager } from 'react-native';
 
 interface OTPInputProps {
   length: number;
@@ -7,6 +7,12 @@ interface OTPInputProps {
   onChange: (value: string) => void;
   error?: boolean;
 }
+
+const toAsciiDigits = (text: string) =>
+  text
+    .replace(/[٠-٩]/g, (d) => String(d.charCodeAt(0) - 0x0660))
+    .replace(/[۰-۹]/g, (d) => String(d.charCodeAt(0) - 0x06f0))
+    .replace(/[^0-9]/g, '');
 
 export const OTPInput: React.FC<OTPInputProps> = ({ length, value, onChange, error }) => {
   const inputRef = useRef<TextInput>(null);
@@ -31,8 +37,7 @@ export const OTPInput: React.FC<OTPInputProps> = ({ length, value, onChange, err
         style={styles.hiddenInput}
         value={value}
         onChangeText={(text) => {
-          // Allow only numeric input
-          const numericValue = text.replace(/[^0-9]/g, '');
+          const numericValue = toAsciiDigits(text);
           if (numericValue.length <= length) {
             onChange(numericValue);
           }
@@ -41,7 +46,7 @@ export const OTPInput: React.FC<OTPInputProps> = ({ length, value, onChange, err
         maxLength={length}
         onFocus={() => setIsFocused(true)}
         onBlur={() => setIsFocused(false)}
-        textContentType="oneTimeCode" // iOS Auto-fill support
+        textContentType="oneTimeCode"
       />
       <TouchableOpacity 
         style={styles.slotsContainer} 
@@ -51,8 +56,6 @@ export const OTPInput: React.FC<OTPInputProps> = ({ length, value, onChange, err
         {Array.from({ length }).map((_, index) => {
           const char = value[index] || '';
           const isSlotFocused = isFocused && index === value.length;
-          // If value is full, keep last slot focused-looking if focused? Or just highlighted?
-          // Usually just highlight the generic container or specific slot.
           
           return (
             <View 
@@ -61,7 +64,6 @@ export const OTPInput: React.FC<OTPInputProps> = ({ length, value, onChange, err
                 styles.slot, 
                 isSlotFocused && styles.slotFocused,
                 error && styles.slotError,
-                // If filled, maybe styling?
                 char ? styles.slotFilled : {}
               ]}
             >
@@ -86,9 +88,9 @@ const styles = StyleSheet.create({
     height: 1,
   },
   slotsContainer: {
-    flexDirection: 'row',
+    flexDirection: I18nManager.isRTL ? 'row-reverse' : 'row',
     gap: 8,
-    writingDirection: 'ltr', // Ensure LTR for numbers
+    writingDirection: 'ltr',
   },
   slot: {
     width: 48,
