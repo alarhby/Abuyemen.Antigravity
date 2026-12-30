@@ -210,17 +210,17 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
       {...props}
       className="border-l border-border/50 bg-sidebar/95 backdrop-blur-xl"
     >
-      <SidebarHeader className="p-4 border-b border-border/40 space-y-3">
+      <SidebarHeader className="p-4 border-b border-border/60 space-y-3 bg-card">
         <Link href="/" className="flex items-center gap-3 group">
-          <div className="flex aspect-square size-10 items-center justify-center rounded-xl bg-gradient-to-br from-emerald-500 to-teal-600 text-white shadow-md shadow-emerald-500/20 group-hover:scale-105 transition-transform">
-            <Home className="size-5" />
+          <div className="flex aspect-square size-10 items-center justify-center rounded-[14px] bg-[#006945] text-[#C9FFDF] group-hover:scale-105 transition-transform">
+            <LayoutDashboard className="size-5" />
           </div>
           <div className="flex flex-col leading-tight">
             <span className="font-bold text-base tracking-tight text-foreground">
-              أبو يمن
+              لوحة أبو يمن
             </span>
             <span className="text-[11px] text-muted-foreground font-medium">
-              لوحة الإدارة المركزية
+              الإدارة المركزية
             </span>
           </div>
         </Link>
@@ -231,15 +231,15 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="بحث سريع في القوائم..."
-            className="h-8 pr-8 text-xs bg-muted/40 border-border/50 focus-visible:ring-emerald-500/30"
+            className="h-9 pr-8 text-xs bg-muted/70 border-border/70 rounded-[10px] focus-visible:ring-primary/40"
           />
         </div>
       </SidebarHeader>
 
-      <SidebarContent className="px-2 py-2 space-y-1">
+      <SidebarContent className="px-2 py-2 space-y-1 bg-card">
         {filteredSections.map((section) => (
           <SidebarGroup key={section.sectionLabel} className="py-1.5">
-            <SidebarGroupLabel className="text-[11px] font-bold text-muted-foreground/80 px-3 mb-1">
+            <SidebarGroupLabel className="text-[11px] font-bold text-muted-foreground px-3 mb-1">
               {section.sectionLabel}
             </SidebarGroupLabel>
             <SidebarMenu className="space-y-0.5">
@@ -263,9 +263,9 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
                         asChild
                         isActive={active}
                         className={cn(
-                          "rounded-lg transition-all",
+                          "rounded-[10px] transition-all",
                           active &&
-                            "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 font-semibold"
+                            "bg-[#006945] text-[#C9FFDF] hover:bg-[#006945]/95 hover:text-[#C9FFDF] font-bold"
                         )}
                       >
                         <Link href={only.url} className="flex items-center gap-2.5">
@@ -287,9 +287,9 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
                       <CollapsibleTrigger asChild>
                         <SidebarMenuButton
                           className={cn(
-                            "rounded-lg transition-all hover:bg-muted/70",
+                            "rounded-[10px] transition-all hover:bg-muted/80",
                             isGroupActive &&
-                              "bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 font-semibold"
+                              "bg-[#00FEAD]/20 text-[#005C3C] dark:text-[#AFFFD3] font-bold"
                           )}
                         >
                           <group.icon className="size-4 shrink-0" />
@@ -298,7 +298,7 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
                         </SidebarMenuButton>
                       </CollapsibleTrigger>
                       <CollapsibleContent>
-                        <SidebarMenuSub className="mr-3 border-r border-border/50 pr-2 mt-1 space-y-0.5">
+                        <SidebarMenuSub className="mr-3 border-r border-border pr-2 mt-1 space-y-0.5">
                           {group.items.map((item) => {
                             const active =
                               item.url === "/"
@@ -310,9 +310,9 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
                                   asChild
                                   isActive={active}
                                   className={cn(
-                                    "rounded-md text-xs transition-colors",
+                                    "rounded-[8px] text-xs transition-colors",
                                     active
-                                      ? "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 font-bold"
+                                      ? "bg-[#006945] text-[#C9FFDF] hover:bg-[#006945]/95 hover:text-[#C9FFDF] font-bold"
                                       : "text-muted-foreground hover:text-foreground"
                                   )}
                                 >

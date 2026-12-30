@@ -171,7 +171,7 @@ export default function SignInScreen() {
         {/* Icon */}
         <View style={styles.iconContainer}>
           <View style={styles.iconCircle}>
-            <Ionicons name="phone-portrait-outline" size={48} color="#10B981" />
+            <Ionicons name="phone-portrait-outline" size={48} color="#006945" />
           </View>
         </View>
 
@@ -188,7 +188,7 @@ export default function SignInScreen() {
           <View style={styles.inputContainer}>
             <Text style={styles.label}>رقم الهاتف</Text>
             <View style={styles.phoneInputWrapper}>
-              <Ionicons name="call-outline" size={20} color="#10B981" style={styles.inputIcon} />
+              <Ionicons name="call-outline" size={20} color="#006945" style={styles.inputIcon} />
               <TextInput
                 style={styles.input}
                 placeholder="5XXXXXXXX أو 7XXXXXXXX"
@@ -211,7 +211,7 @@ export default function SignInScreen() {
           <View style={styles.inputContainer}>
             <Text style={styles.label}>رمز التحقق</Text>
             <View style={styles.phoneInputWrapper}>
-              <Ionicons name="lock-closed-outline" size={20} color="#10B981" style={styles.inputIcon} />
+              <Ionicons name="lock-closed-outline" size={20} color="#006945" style={styles.inputIcon} />
               <TextInput
                 style={styles.input}
                 placeholder="أدخل رمز التحقق"
@@ -372,16 +372,16 @@ const styles = StyleSheet.create({
   },
   resendText: {
     fontSize: 14,
-    color: '#10B981',
+    color: '#006945',
     fontWeight: '600',
   },
   button: {
-    backgroundColor: '#10B981',
+    backgroundColor: '#006945',
     paddingVertical: 16,
     borderRadius: 12,
     alignItems: 'center',
     marginTop: 8,
-    shadowColor: '#10B981',
+    shadowColor: '#006945',
     shadowOffset: { width: 0, height: 4 },
     shadowOpacity: 0.3,
     shadowRadius: 8,
@@ -407,7 +407,7 @@ const styles = StyleSheet.create({
   },
   registerLink: {
     fontSize: 14,
-    color: '#10B981',
+    color: '#006945',
     fontWeight: '600',
   },
 });

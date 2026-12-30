@@ -16,7 +16,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="ar" dir="rtl" suppressHydrationWarning>
-      <body className="mesh-bg min-h-screen font-arabic" suppressHydrationWarning>
+      <body className="bg-background text-foreground min-h-screen font-arabic" suppressHydrationWarning>
         <ThemeProvider
             attribute="class"
             defaultTheme="system"

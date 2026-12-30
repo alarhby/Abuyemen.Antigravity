@@ -4,48 +4,50 @@
 
 @layer base {
   :root {
-    --background: 0 0% 100%;
-    --foreground: 240 10% 3.9%;
+    /* Stitch Vibrant Oasis — Light Mode */
+    --background: 229 100% 98%;
+    --foreground: 213 36% 20%;
     --card: 0 0% 100%;
-    --card-foreground: 240 10% 3.9%;
+    --card-foreground: 213 36% 20%;
     --popover: 0 0% 100%;
-    --popover-foreground: 240 10% 3.9%;
-    --primary: 240 5.9% 10%;
-    --primary-foreground: 0 0% 98%;
-    --secondary: 240 4.8% 95.9%;
-    --secondary-foreground: 240 5.9% 10%;
-    --muted: 240 4.8% 95.9%;
-    --muted-foreground: 240 3.8% 46.1%;
-    --accent: 240 4.8% 95.9%;
-    --accent-foreground: 240 5.9% 10%;
-    --destructive: 0 84.2% 60.2%;
-    --destructive-foreground: 0 0% 98%;
-    --border: 240 5.9% 90%;
-    --input: 240 5.9% 90%;
-    --ring: 240 10% 3.9%;
-    --radius: 0.5rem;
+    --popover-foreground: 213 36% 20%;
+    --primary: 159 100% 21%;
+    --primary-foreground: 144 100% 89%;
+    --secondary: 220 100% 96%;
+    --secondary-foreground: 217 100% 42%;
+    --muted: 220 100% 96%;
+    --muted-foreground: 215 20% 38%;
+    --accent: 218 100% 93%;
+    --accent-foreground: 213 36% 20%;
+    --destructive: 354 100% 36%;
+    --destructive-foreground: 7 100% 97%;
+    --border: 216 100% 91%;
+    --input: 216 100% 89%;
+    --ring: 159 100% 21%;
+    --radius: 0.875rem;
   }
 
   .dark {
-    --background: 240 10% 3.9%;
-    --foreground: 0 0% 98%;
-    --card: 240 10% 3.9%;
-    --card-foreground: 0 0% 98%;
-    --popover: 240 10% 3.9%;
-    --popover-foreground: 0 0% 98%;
-    --primary: 0 0% 98%;
-    --primary-foreground: 240 5.9% 10%;
-    --secondary: 240 3.7% 15.9%;
-    --secondary-foreground: 0 0% 98%;
-    --muted: 240 3.7% 15.9%;
-    --muted-foreground: 240 5% 64.9%;
-    --accent: 240 3.7% 15.9%;
-    --accent-foreground: 0 0% 98%;
-    --destructive: 0 62.8% 30.6%;
-    --destructive-foreground: 0 0% 98%;
-    --border: 240 3.7% 15.9%;
-    --input: 240 3.7% 15.9%;
-    --ring: 240 4.9% 83.9%;
+    /* Stitch Vibrant Oasis — Dark Mode */
+    --background: 213 100% 6%;
+    --foreground: 218 100% 92%;
+    --card: 211 95% 8%;
+    --card-foreground: 218 100% 92%;
+    --popover: 211 85% 11%;
+    --popover-foreground: 218 100% 92%;
+    --primary: 147 100% 84%;
+    --primary-foreground: 159 100% 20%;
+    --secondary: 211 85% 11%;
+    --secondary-foreground: 225 100% 73%;
+    --muted: 211 85% 11%;
+    --muted-foreground: 217 27% 69%;
+    --accent: 211 78% 13%;
+    --accent-foreground: 218 100% 92%;
+    --destructive: 5 100% 70%;
+    --destructive-foreground: 358 100% 15%;
+    --border: 214 24% 30%;
+    --input: 214 24% 30%;
+    --ring: 147 100% 84%;
   }
 }
 

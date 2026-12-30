@@ -210,7 +210,7 @@ export default function RegisterScreen() {
         {/* Icon */}
         <View style={styles.iconContainer}>
           <View style={styles.iconCircle}>
-            <Ionicons name="person-add-outline" size={48} color="#10B981" />
+            <Ionicons name="person-add-outline" size={48} color="#006945" />
           </View>
         </View>
 
@@ -231,7 +231,7 @@ export default function RegisterScreen() {
             <Text style={styles.stepLabel}>البيانات</Text>
           </View>
           
-          <View style={{ width: 60, height: 2, backgroundColor: step === 'otp' ? '#10B981' : '#E5E7EB', marginHorizontal: 12, marginBottom: 20 }} />
+          <View style={{ width: 60, height: 2, backgroundColor: step === 'otp' ? '#006945' : '#E5E7EB', marginHorizontal: 12, marginBottom: 20 }} />
           
           <View style={styles.stepItem}>
             <View style={[styles.stepCircle, step === 'otp' && styles.stepCircleActive]}>
@@ -256,7 +256,7 @@ export default function RegisterScreen() {
               </Text>
               <View style={styles.rowInputWrapper}>
                 <View style={[styles.phoneInputWrapper, errors.name ? styles.inputError : null]}>
-                  <Ionicons name="person-outline" size={18} color="#10B981" style={styles.inputIcon} />
+                  <Ionicons name="person-outline" size={18} color="#006945" style={styles.inputIcon} />
                   <TextInput
                     style={styles.compactInput}
                     placeholder="محمد صالح أحمد"
@@ -279,7 +279,7 @@ export default function RegisterScreen() {
               </Text>
               <View style={styles.rowInputWrapper}>
                 <View style={[styles.phoneInputWrapper, errors.phone ? styles.inputError : null]}>
-                  <Ionicons name="call-outline" size={18} color="#10B981" style={styles.inputIcon} />
+                  <Ionicons name="call-outline" size={18} color="#006945" style={styles.inputIcon} />
                   <TextInput
                     style={styles.compactInput}
                     placeholder="05XXXXXXXX"
@@ -309,7 +309,7 @@ export default function RegisterScreen() {
                       if (errors.gender) setErrors(prev => ({ ...prev, gender: '' }));
                     }}
                   >
-                    <Ionicons name="male" size={16} color={gender === 'male' ? "#fff" : "#10B981"} />
+                    <Ionicons name="male" size={16} color={gender === 'male' ? "#fff" : "#006945"} />
                     <Text style={[styles.genderButtonText, gender === 'male' && styles.genderButtonTextActive]}>ذكر</Text>
                   </TouchableOpacity>
                   <TouchableOpacity 
@@ -319,7 +319,7 @@ export default function RegisterScreen() {
                       if (errors.gender) setErrors(prev => ({ ...prev, gender: '' }));
                     }}
                   >
-                    <Ionicons name="female" size={16} color={gender === 'female' ? "#fff" : "#10B981"} />
+                    <Ionicons name="female" size={16} color={gender === 'female' ? "#fff" : "#006945"} />
                     <Text style={[styles.genderButtonText, gender === 'female' && styles.genderButtonTextActive]}>أنثى</Text>
                   </TouchableOpacity>
                 </View>
@@ -332,7 +332,7 @@ export default function RegisterScreen() {
               <View style={styles.rowInputWrapper}>
                 {Platform.OS === 'web' ? (
                   <View style={[styles.phoneInputWrapper, errors.birthday ? styles.inputError : null]}>
-                    <Ionicons name="calendar-outline" size={18} color="#10B981" style={styles.inputIcon} />
+                    <Ionicons name="calendar-outline" size={18} color="#006945" style={styles.inputIcon} />
                     <TextInput
                       style={[styles.compactInput, { textAlign: 'right' }]}
                       // @ts-ignore
@@ -352,7 +352,7 @@ export default function RegisterScreen() {
                       style={[styles.phoneInputWrapper, errors.birthday ? styles.inputError : null]}
                       onPress={() => setShowDatePicker(true)}
                     >
-                      <Ionicons name="calendar-outline" size={18} color="#10B981" style={styles.inputIcon} />
+                      <Ionicons name="calendar-outline" size={18} color="#006945" style={styles.inputIcon} />
                       <View style={[styles.compactInput, { justifyContent: 'center' }]}>
                         <Text style={{ textAlign: 'center', color: '#1F2937', fontSize: 14 }}>
                           {birthday.toLocaleDateString('ar-SA')}
@@ -391,7 +391,7 @@ export default function RegisterScreen() {
                     setCity(val);
                     if (errors.city) setErrors(prev => ({ ...prev, city: '' }));
                   }}
-                  primaryColor="#10B981"
+                  primaryColor="#006945"
                   containerStyle={{ marginBottom: 0 }}
                   triggerStyle={{ backgroundColor: '#fff', height: 45 }}
                 />
@@ -404,7 +404,7 @@ export default function RegisterScreen() {
         {step === 'otp' && (
           <View style={styles.inputContainer}>
             <View style={styles.otpInfoCard}>
-              <Ionicons name="checkmark-circle" size={24} color="#10B981" />
+              <Ionicons name="checkmark-circle" size={24} color="#006945" />
               <View style={styles.otpInfoText}>
                 <Text style={styles.otpInfoTitle}>تم إرسال الرمز</Text>
                 <Text style={styles.otpInfoSubtitle}>
@@ -434,7 +434,7 @@ export default function RegisterScreen() {
                 </Text>
               ) : (
                 <TouchableOpacity onPress={handleResendOTP} disabled={loading}>
-                  <Text style={{ color: '#10B981', fontWeight: '600', fontSize: 14 }}>
+                  <Text style={{ color: '#006945', fontWeight: '600', fontSize: 14 }}>
                     إعادة إرسال رمز التحقق
                   </Text>
                 </TouchableOpacity>
@@ -526,7 +526,7 @@ const styles = StyleSheet.create({
     marginBottom: 6,
   },
   stepCircleActive: {
-    backgroundColor: '#10B981',
+    backgroundColor: '#006945',
   },
   stepNumber: {
     fontSize: 16,
@@ -598,12 +598,12 @@ const styles = StyleSheet.create({
     color: '#059669',
   },
   button: {
-    backgroundColor: '#10B981',
+    backgroundColor: '#006945',
     paddingVertical: 16,
     borderRadius: 12,
     alignItems: 'center',
     marginTop: 8,
-    shadowColor: '#10B981',
+    shadowColor: '#006945',
     shadowOffset: { width: 0, height: 4 },
     shadowOpacity: 0.3,
     shadowRadius: 8,
@@ -630,7 +630,7 @@ const styles = StyleSheet.create({
   },
   registerLink: {
     fontSize: 14,
-    color: '#10B981',
+    color: '#006945',
     fontWeight: '600',
     marginRight: 4,
   },
@@ -681,8 +681,8 @@ const styles = StyleSheet.create({
     gap: 6,
   },
   genderButtonActive: {
-    backgroundColor: '#10B981',
-    borderColor: '#10B981',
+    backgroundColor: '#006945',
+    borderColor: '#006945',
   },
   genderButtonText: {
     fontSize: 14,
