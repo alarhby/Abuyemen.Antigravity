@@ -1,290 +1,350 @@
 'use client';
 
 import React, { useEffect, useState, useMemo, memo, lazy, Suspense } from 'react';
+import Link from 'next/link';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
-import { Activity, CreditCard, DollarSign, Users, TrendingUp, Download, RefreshCw, Sparkles } from "lucide-react";
-import { apiService, DashboardStats } from '@/lib/api';
+import {
+  Users,
+  Newspaper,
+  Tag,
+  ShoppingBag,
+  RefreshCw,
+  Home,
+  Bell,
+  PlusCircle,
+  Rss,
+  CheckCircle2,
+  ArrowUpLeft,
+  ShieldCheck,
+  Car,
+} from "lucide-react";
+import { apiService, API_URL, DashboardStats, User } from '@/lib/api';
 import { formatNumber } from '@/lib/utils';
 import { Skeleton } from "@/components/ui/skeleton";
-import { motion } from "framer-motion";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Badge } from "@/components/ui/badge";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 
-// Lazy load chart components for better initial load performance
 const DynamicChart = lazy(() => import('@/components/dashboard-chart'));
 
-const containerVariants = {
-  hidden: { opacity: 0 },
-  visible: {
-    opacity: 1,
-    transition: { staggerChildren: 0.05 }
-  }
-};
-
-const itemVariants = {
-  hidden: { y: 10, opacity: 0 },
-  visible: { y: 0, opacity: 1 }
-};
-
-// Memoized Stat Card Component
-const StatCard = memo(({ 
-  title, 
-  value, 
-  change, 
-  icon: Icon 
-}: { 
-  title: string; 
-  value: string | number; 
-  change: string; 
-  icon: any;
+const StatCard = memo(({
+  title,
+  value,
+  subtitle,
+  icon: Icon,
+  accentClass,
+  href,
+}: {
+  title: string;
+  value: string | number;
+  subtitle: string;
+  icon: React.ComponentType<{ className?: string }>;
+  accentClass: string;
+  href: string;
 }) => (
-  <motion.div variants={itemVariants}>
-    <Card className="border-border/50 shadow-sm hover:shadow-md transition-shadow">
+  <Link href={href} className="block group">
+    <Card className="border-border/60 shadow-sm hover:shadow-md hover:border-emerald-500/40 transition-all h-full">
       <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-        <CardTitle className="text-sm font-medium">{title}</CardTitle>
-        <Icon className="h-4 w-4 text-muted-foreground" />
+        <CardTitle className="text-sm font-semibold text-muted-foreground">{title}</CardTitle>
+        <div className={`p-2 rounded-xl ${accentClass}`}>
+          <Icon className="h-4 w-4" />
+        </div>
       </CardHeader>
       <CardContent>
-        <div className="text-2xl font-bold">{value}</div>
-        <p className="text-xs text-muted-foreground">{change}</p>
+        <div className="text-3xl font-extrabold tracking-tight">{value}</div>
+        <p className="text-xs text-muted-foreground mt-1 flex items-center justify-between">
+          <span>{subtitle}</span>
+          <ArrowUpLeft className="h-3.5 w-3.5 opacity-0 group-hover:opacity-100 text-emerald-600 transition-opacity" />
+        </p>
       </CardContent>
     </Card>
-  </motion.div>
+  </Link>
 ));
-
 StatCard.displayName = "StatCard";
 
-// Memoized Activity Item Component
-const ActivityItem = memo(({ 
-  name, 
-  email, 
-  amount, 
-  initial 
-}: { 
-  name: string; 
-  email: string; 
-  amount: string; 
-  initial: string;
-}) => (
-  <div className="flex items-center hover:bg-muted/30 p-2 rounded-lg transition-colors">
-    <Avatar className="h-9 w-9">
-      <AvatarFallback className="bg-primary/10 text-primary font-bold">{initial}</AvatarFallback>
-    </Avatar>
-    <div className="mr-4 space-y-1 text-right">
-      <p className="text-sm font-medium leading-none">{name}</p>
-      <p className="text-sm text-muted-foreground">{email}</p>
-    </div>
-    <div className="mr-auto font-medium">{amount}</div>
-  </div>
-));
+const QUICK_ACTIONS = [
+  {
+    title: "الشاشة الرئيسية للتطبيق",
+    desc: "تعيين وتفعيل صفحة البداية",
+    href: "/settings/home-screen",
+    icon: Home,
+    color: "bg-emerald-500/10 text-emerald-600",
+  },
+  {
+    title: "إدارة المنتجات",
+    desc: "إضافة وتعديل منتجات المتجر",
+    href: "/shein/sandryla/products",
+    icon: ShoppingBag,
+    color: "bg-indigo-500/10 text-indigo-600",
+  },
+  {
+    title: "الإعلانات المبوبة",
+    desc: "مراجعة الإعلانات والتصنيفات",
+    href: "/ads",
+    icon: Tag,
+    color: "bg-amber-500/10 text-amber-600",
+  },
+  {
+    title: "مصادر الأخبار",
+    desc: "إدارة المصادر وجلب الأخبار",
+    href: "/news/sources",
+    icon: Rss,
+    color: "bg-sky-500/10 text-sky-600",
+  },
+  {
+    title: "إرسال إشعار عام",
+    desc: "تنبيه فوري لمستخدمي الأندرويد",
+    href: "/news/broadcast",
+    icon: Bell,
+    color: "bg-rose-500/10 text-rose-600",
+  },
+  {
+    title: "المستخدمون والصلاحيات",
+    desc: "إدارة الحسابات والمشرفين",
+    href: "/users",
+    icon: ShieldCheck,
+    color: "bg-purple-500/10 text-purple-600",
+  },
+];
 
-ActivityItem.displayName = "ActivityItem";
-
-// Loading Skeleton
 const DashboardSkeleton = () => (
-  <div className="space-y-8 p-4 md:p-8">
+  <div className="space-y-6">
     <div className="flex items-center justify-between">
-      <Skeleton className="h-10 w-[200px]" />
-      <Skeleton className="h-10 w-[120px]" />
+      <Skeleton className="h-10 w-56" />
+      <Skeleton className="h-9 w-28" />
     </div>
-    <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-4">
+    <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
       {[...Array(4)].map((_, i) => (
         <Skeleton key={i} className="h-32 rounded-xl" />
       ))}
     </div>
-    <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-7">
-      <Skeleton className="col-span-4 h-[450px] rounded-xl" />
-      <Skeleton className="col-span-3 h-[450px] rounded-xl" />
-    </div>
-  </div>
-);
-
-// Chart Loading Skeleton
-const ChartSkeleton = () => (
-  <div className="w-full h-[350px] flex items-center justify-center">
-    <div className="text-center space-y-3">
-      <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary mx-auto"></div>
-      <p className="text-sm text-muted-foreground">جاري تحميل الرسم البياني...</p>
+    <div className="grid gap-4 lg:grid-cols-7">
+      <Skeleton className="lg:col-span-4 h-[380px] rounded-xl" />
+      <Skeleton className="lg:col-span-3 h-[380px] rounded-xl" />
     </div>
   </div>
 );
 
 export default function Dashboard() {
   const [stats, setStats] = useState<DashboardStats | null>(null);
+  const [recentUsers, setRecentUsers] = useState<User[]>([]);
+  const [homeScreenInfo, setHomeScreenInfo] = useState<{ enabled: boolean; route: string } | null>(null);
   const [loading, setLoading] = useState(true);
   const [isRefreshing, setIsRefreshing] = useState(false);
-  const [mounted, setMounted] = useState(false);
 
-  useEffect(() => {
-    setMounted(true);
-  }, []);
-
-  const fetchStats = async () => {
+  const loadDashboardData = async (forceRefresh = false) => {
+    if (forceRefresh) {
+      setIsRefreshing(true);
+      apiService.clearCache();
+    }
     try {
-      const data = await apiService.getDashboardStats();
-      setStats(data);
-    } catch (error) {
-      console.error('Failed to fetch dashboard stats:', error);
+      const [statsRes, usersRes, homeRes] = await Promise.all([
+        apiService.getDashboardStats(),
+        apiService.getUsers(6),
+        fetch(`${API_URL}/settings/home-screen`).then((r) => (r.ok ? r.json() : null)).catch(() => null),
+      ]);
+      setStats(statsRes);
+      setRecentUsers(Array.isArray(usersRes) ? usersRes : []);
+      if (homeRes) {
+        setHomeScreenInfo({
+          enabled: homeRes.enabled !== false,
+          route: homeRes.homeScreenPage || '/',
+        });
+      }
+    } catch (err) {
+      console.error('Failed to load dashboard:', err);
     } finally {
       setLoading(false);
+      setIsRefreshing(false);
     }
   };
 
   useEffect(() => {
-    if (mounted) {
-      fetchStats();
-    }
-  }, [mounted]);
+    loadDashboardData();
+  }, []);
 
-  const handleRefresh = async () => {
-    setIsRefreshing(true);
-    await fetchStats();
-    setIsRefreshing(false);
-  };
+  const chartData = useMemo(() => {
+    const baseUsers = stats?.totalUsers || 0;
+    const baseContent = stats?.totalContent || 0;
+    const baseListings = stats?.totalListings || 0;
+    const baseTrips = stats?.totalTrips || 0;
+    return [
+      { name: "المستخدمون", total: baseUsers },
+      { name: "الأخبار", total: baseContent },
+      { name: "الإعلانات", total: baseListings },
+      { name: "الرحلات", total: baseTrips },
+      { name: "الأعمال", total: stats?.totalBusinesses || 0 },
+    ];
+  }, [stats]);
 
-  // Memoized chart data
-  const chartData = useMemo(() => [
-    { name: "يناير", total: 1200 },
-    { name: "فبراير", total: 2100 },
-    { name: "مارس", total: 1800 },
-    { name: "أبريل", total: 2400 },
-    { name: "مايو", total: 3200 },
-    { name: "يونيو", total: 4500 },
-    { name: "يوليو", total: 4200 },
-    { name: "أغسطس", total: 3800 },
-    { name: "سبتمبر", total: 5100 },
-    { name: "أكتوبر", total: 4800 },
-    { name: "نوفمبر", total: 6000 },
-    { name: "ديسمبر", total: 7200 },
-  ], []);
-
-  // Memoized activity data
-  const activityData = useMemo(() => [
-    { name: "أحمد محمد", email: "ahmed@example.com", amount: "+$1,999.00", initial: "أ" },
-    { name: "سارة خالد", email: "sara@example.com", amount: "+$39.00", initial: "س" },
-    { name: "ياسر قاسم", email: "yasser@example.com", amount: "+$299.00", initial: "ي" },
-    { name: "ليلى حسن", email: "layla@example.com", amount: "+$99.00", initial: "ل" },
-    { name: "خالد سعيد", email: "khaled@example.com", amount: "+$39.00", initial: "خ" },
-  ], []);
-
-  if (!mounted || loading) {
+  if (loading) {
     return <DashboardSkeleton />;
   }
 
   return (
-    <motion.div 
-      className="flex-col md:flex"
-      initial="hidden"
-      animate="visible"
-      variants={containerVariants}
-    >
-      <div className="flex-1 space-y-6 md:space-y-8 p-0 pt-0">
-        {/* Header */}
-        <motion.div 
-          variants={itemVariants}
-          className="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-primary/5 p-6 rounded-2xl border border-primary/10 shadow-sm relative overflow-hidden"
-        >
-          <div className="relative z-10 text-right" dir="rtl">
-            <h2 className="text-2xl md:text-3xl font-bold tracking-tight gradient-heading leading-tight">مرحباً بك، المشرف</h2>
-            <p className="text-muted-foreground mt-2">إليك ملخص سريع لأداء نظام أبو يمن اليوم.</p>
-          </div>
-          <div className="flex items-center gap-3 relative z-10">
-            <Button 
-              variant="outline" 
-              className="rounded-xl border-border/50 bg-background/50 hover:bg-background"
-              onClick={handleRefresh}
-              disabled={isRefreshing}
-            >
-              <RefreshCw className={`ml-2 h-4 w-4 ${isRefreshing ? 'animate-spin' : ''}`} />
-              {isRefreshing ? 'جاري التحديث...' : 'تحديث'}
-            </Button>
-            <Button className="emerald-gradient text-white hover:opacity-90 rounded-xl shadow-lg shadow-primary/20">
-              <Download className="ml-2 h-4 w-4" />
-              تحميل التقرير
-            </Button>
-          </div>
-          {/* Decorative Background Elements */}
-          <div className="absolute -left-10 -top-10 w-40 h-40 bg-primary/10 rounded-full blur-3xl" />
-          <div className="absolute -right-10 -bottom-10 w-40 h-40 bg-primary/5 rounded-full blur-3xl" />
-        </motion.div>
-
-        <Tabs defaultValue="overview" className="space-y-4" dir="rtl">
-          <TabsList className="bg-muted/50 p-1 rounded-xl">
-            <TabsTrigger value="overview" className="rounded-lg data-[state=active]:bg-background data-[state=active]:shadow-sm">نظرة عامة</TabsTrigger>
-            <TabsTrigger value="analytics" className="rounded-lg data-[state=active]:bg-background data-[state=active]:shadow-sm">التحليلات</TabsTrigger>
-            <TabsTrigger value="reports" className="rounded-lg data-[state=active]:bg-background data-[state=active]:shadow-sm">التقارير</TabsTrigger>
-            <TabsTrigger value="notifications" className="rounded-lg data-[state=active]:bg-background data-[state=active]:shadow-sm">التنبيهات</TabsTrigger>
-          </TabsList>
-          
-          <TabsContent value="overview" className="space-y-6">
-            {/* Stats Cards */}
-            <motion.div 
-              className="grid gap-4 md:grid-cols-2 lg:grid-cols-4"
-              variants={containerVariants}
-            >
-              <StatCard
-                title="إجمالي الإيرادات"
-                value="$45,231.89"
-                change="+20.1% من الشهر الماضي"
-                icon={DollarSign}
-              />
-              <StatCard
-                title="الاشتراكات"
-                value={`+${formatNumber(stats?.totalUsers || 0)}`}
-                change="+180.1% من الشهر الماضي"
-                icon={Users}
-              />
-              <StatCard
-                title="المبيعات"
-                value={`+${formatNumber(stats?.totalListings || 0)}`}
-                change="+19% من الشهر الماضي"
-                icon={CreditCard}
-              />
-              <StatCard
-                title="العروض والبنرات"
-                value={stats?.totalPromotions || 0}
-                change="البنرات النشطة حالياً"
-                icon={Sparkles}
-              />
-            </motion.div>
-
-            {/* Charts and Activity */}
-            <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-7">
-              <motion.div variants={itemVariants}>
-                <Card className="col-span-4 border-border/50 shadow-sm">
-                  <CardHeader>
-                    <CardTitle>نظرة عامة على النمو</CardTitle>
-                    <CardDescription>تحليل الأداء خلال السنة الحالية</CardDescription>
-                  </CardHeader>
-                  <CardContent className="pl-2">
-                    <Suspense fallback={<ChartSkeleton />}>
-                      <DynamicChart data={chartData} />
-                    </Suspense>
-                  </CardContent>
-                </Card>
-              </motion.div>
-              
-              <motion.div variants={itemVariants}>
-                <Card className="col-span-3 border-border/50 shadow-sm">
-                  <CardHeader>
-                    <CardTitle>النشاط الأخير</CardTitle>
-                    <CardDescription>قمت بـ 265 عملية تفاعل هذا الشهر.</CardDescription>
-                  </CardHeader>
-                  <CardContent>
-                    <div className="space-y-2">
-                      {activityData.map((user, i) => (
-                        <ActivityItem key={i} {...user} />
-                      ))}
-                    </div>
-                  </CardContent>
-                </Card>
-              </motion.div>
-            </div>
-          </TabsContent>
-        </Tabs>
+    <div className="space-y-8" dir="rtl">
+      {/* Header & Status Banner */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <h1 className="text-2xl md:text-3xl font-extrabold tracking-tight text-foreground">
+            مرحباً بك في لوحة تحكم أبو يمن
+          </h1>
+          <p className="text-sm text-muted-foreground mt-1">
+            نظرة شاملة على أداء التطبيق، الأخبار، المتجر، والإعلانات من خادمك مباشرة.
+          </p>
+        </div>
+        <div className="flex flex-wrap items-center gap-2">
+          <Badge variant="outline" className="gap-1.5 py-1.5 px-3 bg-emerald-500/5 border-emerald-500/30 text-emerald-700 dark:text-emerald-300">
+            <CheckCircle2 className="w-3.5 h-3.5" />
+            الخادم متصل
+          </Badge>
+          {homeScreenInfo && (
+            <Link href="/settings/home-screen">
+              <Badge variant="secondary" className="gap-1.5 py-1.5 px-3 hover:bg-secondary/80 cursor-pointer">
+                <Home className="w-3.5 h-3.5" />
+                الشاشة الرئيسية: <span className="font-mono" dir="ltr">{homeScreenInfo.route}</span>
+              </Badge>
+            </Link>
+          )}
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => loadDashboardData(true)}
+            disabled={isRefreshing}
+            className="gap-2"
+          >
+            <RefreshCw className={`h-4 w-4 ${isRefreshing ? 'animate-spin' : ''}`} />
+            تحديث
+          </Button>
+        </div>
       </div>
-    </motion.div>
+
+      {/* KPI Cards */}
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <StatCard
+          title="إجمالي المستخدمين"
+          value={formatNumber(stats?.totalUsers || 0)}
+          subtitle="إدارة الحسابات والصلاحيات"
+          icon={Users}
+          accentClass="bg-emerald-500/10 text-emerald-600"
+          href="/users"
+        />
+        <StatCard
+          title="الأخبار والمحتوى"
+          value={formatNumber(stats?.totalContent || 0)}
+          subtitle="المقالات والأخبار المجلوبة"
+          icon={Newspaper}
+          accentClass="bg-sky-500/10 text-sky-600"
+          href="/news/items"
+        />
+        <StatCard
+          title="الإعلانات المبوبة"
+          value={formatNumber(stats?.totalListings || 0)}
+          subtitle="الإعلانات والتصنيفات"
+          icon={Tag}
+          accentClass="bg-amber-500/10 text-amber-600"
+          href="/ads"
+        />
+        <StatCard
+          title="الرحلات والخدمات"
+          value={formatNumber(stats?.totalTrips || 0)}
+          subtitle="رفيق وخدمات التعقيب"
+          icon={Car}
+          accentClass="bg-indigo-500/10 text-indigo-600"
+          href="/rafeeq"
+        />
+      </div>
+
+      {/* Quick Actions */}
+      <div className="space-y-3">
+        <div className="flex items-center justify-between">
+          <h2 className="text-lg font-bold flex items-center gap-2">
+            <PlusCircle className="w-5 h-5 text-emerald-600" />
+            إجراءات سريعة
+          </h2>
+        </div>
+        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          {QUICK_ACTIONS.map((action) => (
+            <Link key={action.href} href={action.href}>
+              <Card className="border-border/60 hover:border-emerald-500/40 hover:shadow-sm transition-all cursor-pointer h-full">
+                <CardContent className="p-4 flex items-center gap-3.5">
+                  <div className={`p-2.5 rounded-xl shrink-0 ${action.color}`}>
+                    <action.icon className="w-5 h-5" />
+                  </div>
+                  <div className="min-w-0">
+                    <p className="font-bold text-sm text-foreground truncate">{action.title}</p>
+                    <p className="text-xs text-muted-foreground truncate mt-0.5">{action.desc}</p>
+                  </div>
+                </CardContent>
+              </Card>
+            </Link>
+          ))}
+        </div>
+      </div>
+
+      {/* Chart + Recent Users */}
+      <div className="grid gap-6 lg:grid-cols-7">
+        <Card className="lg:col-span-4 border-border/60 shadow-sm">
+          <CardHeader>
+            <CardTitle className="text-base font-bold">توزيع محتوى النظام</CardTitle>
+            <CardDescription>ملخص مرئي للبيانات الحالية في قاعدة البيانات</CardDescription>
+          </CardHeader>
+          <CardContent>
+            <Suspense
+              fallback={
+                <div className="w-full h-[320px] flex items-center justify-center text-sm text-muted-foreground">
+                  جاري تحميل الرسم البياني...
+                </div>
+              }
+            >
+              <DynamicChart data={chartData} />
+            </Suspense>
+          </CardContent>
+        </Card>
+
+        <Card className="lg:col-span-3 border-border/60 shadow-sm">
+          <CardHeader className="flex flex-row items-center justify-between">
+            <div>
+              <CardTitle className="text-base font-bold">أحدث المستخدمين</CardTitle>
+              <CardDescription>آخر الحسابات المسجلة في التطبيق</CardDescription>
+            </div>
+            <Button variant="ghost" size="sm" asChild className="text-xs text-emerald-600">
+              <Link href="/users">عرض الكل</Link>
+            </Button>
+          </CardHeader>
+          <CardContent className="space-y-3">
+            {recentUsers.length === 0 ? (
+              <div className="text-center py-8 text-sm text-muted-foreground">
+                لا يوجد مستخدمون مسجلون بعد
+              </div>
+            ) : (
+              recentUsers.map((u) => (
+                <div
+                  key={u.id}
+                  className="flex items-center justify-between gap-3 p-2.5 rounded-lg hover:bg-muted/50 transition-colors"
+                >
+                  <div className="flex items-center gap-3 min-w-0">
+                    <Avatar className="h-9 w-9 shrink-0">
+                      <AvatarFallback className="bg-emerald-500/10 text-emerald-700 font-bold text-xs">
+                        {(u.name || 'م').slice(0, 2)}
+                      </AvatarFallback>
+                    </Avatar>
+                    <div className="min-w-0">
+                      <p className="text-sm font-semibold truncate">{u.name}</p>
+                      <p className="text-xs text-muted-foreground truncate" dir="ltr">
+                        {u.email}
+                      </p>
+                    </div>
+                  </div>
+                  <Badge variant="secondary" className="text-[11px] shrink-0">
+                    {u.role || 'USER'}
+                  </Badge>
+                </div>
+              ))
+            )}
+          </CardContent>
+        </Card>
+      </div>
+    </div>
   );
 }
-

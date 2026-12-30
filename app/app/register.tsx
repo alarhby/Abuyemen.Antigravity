@@ -119,7 +119,7 @@ export default function RegisterScreen() {
         return;
       }
 
-      const result = await authService.sendOTP(phone);
+      const result = await authService.sendOTP(phone, 'register');
       if (result.success) {
         setStep('otp');
         startCountdown();
@@ -138,7 +138,7 @@ export default function RegisterScreen() {
     setLoading(true);
     setErrors(prev => ({ ...prev, otp: '', general: '' }));
     try {
-      const result = await authService.sendOTP(phone);
+      const result = await authService.sendOTP(phone, 'register');
       if (result.success) {
         setOtp('');
         startCountdown();

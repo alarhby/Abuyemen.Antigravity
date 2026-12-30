@@ -65,12 +65,21 @@ export default function SignInScreen() {
         return;
       }
 
-      // 2. Phone is registered — proceed to send OTP
-      const result = await authService.sendOTP(phone);
+      // 2. Phone is registered — proceed to send OTP (also double-checked inside sendOTP)
+      const result = await authService.sendOTP(phone, 'signin');
       if (result.success) {
         setStep('otp');
         startCountdown();
         Alert.alert('نجح', result.message || 'تم إرسال رمز التحقق');
+      } else if (result.notRegistered) {
+        Alert.alert(
+          'الرقم غير مسجل',
+          result.error || 'هذا الرقم غير مسجل في التطبيق. يرجى إنشاء حساب جديد أولاً.',
+          [
+            { text: 'إلغاء', style: 'cancel' },
+            { text: 'إنشاء حساب', onPress: () => router.push('/register') },
+          ],
+        );
       } else {
         Alert.alert('خطأ', result.error || 'فشل إرسال رمز التحقق');
       }
@@ -82,26 +91,18 @@ export default function SignInScreen() {
     }
   };
 
-  // Resend OTP
+  // Resend OTP (also enforces registered phone check)
   const handleResendOTP = async () => {
     if (countdown > 0) return;
     
     setLoading(true);
     try {
-      const result = await authService.sendOTP(phone);
+      const result = await authService.sendOTP(phone, 'signin');
       if (result.success) {
         startCountdown();
-        if (Platform.OS === 'web') {
-          window.alert('تم إعادة إرسال رمز التحقق');
-        } else {
-          Alert.alert('نجح', 'تم إعادة إرسال رمز التحقق');
-        }
+        Alert.alert('نجح', 'تم إعادة إرسال رمز التحقق');
       } else {
-        if (Platform.OS === 'web') {
-          window.alert(result.error || 'فشل إرسال رمز التحقق');
-        } else {
-          Alert.alert('خطأ', result.error || 'فشل إرسال رمز التحقق');
-        }
+        Alert.alert('خطأ', result.error || 'فشل إرسال رمز التحقق');
       }
     } finally {
       setLoading(false);

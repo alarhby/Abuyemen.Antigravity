@@ -21,6 +21,8 @@ interface SendOTPResponse {
   success: boolean;
   message?: string;
   error?: string;
+  notRegistered?: boolean;
+  alreadyRegistered?: boolean;
 }
 
 interface VerifyOTPResponse {
@@ -32,9 +34,34 @@ interface VerifyOTPResponse {
 class AuthService {
   private currentUser: User | null = null;
 
-  // Send OTP to phone number
-  async sendOTP(phone: string): Promise<SendOTPResponse> {
+  // Send OTP to phone number (strictly checks registration status when purpose is 'signin' or 'register')
+  async sendOTP(
+    phone: string,
+    purpose: 'signin' | 'register' | 'verify' = 'verify',
+  ): Promise<SendOTPResponse> {
     try {
+      // Strictly verify account existence on backend BEFORE sending any SMS OTP
+      if (purpose === 'signin' || purpose === 'register') {
+        const check = await this.checkUserExists(phone);
+        if (check.error) {
+          return { success: false, error: check.error };
+        }
+        if (purpose === 'signin' && !check.exists) {
+          return {
+            success: false,
+            notRegistered: true,
+            error: 'هذا الرقم غير مسجل في التطبيق. يرجى إنشاء حساب جديد أولاً.',
+          };
+        }
+        if (purpose === 'register' && check.exists) {
+          return {
+            success: false,
+            alreadyRegistered: true,
+            error: 'هذا الرقم مسجل مسبقاً. يرجى تسجيل الدخول بدلاً من إنشاء حساب جديد.',
+          };
+        }
+      }
+
       // Format phone number (should include country code)
       const formattedPhone = this.formatPhoneNumber(phone);
       

@@ -21,7 +21,8 @@ import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { toast } from "sonner";
 import { apiService } from "@/lib/api";
-import { Plus, Pencil, Trash2, ExternalLink, Image as ImageIcon, Upload, X } from "lucide-react";
+import Link from "next/link";
+import { Plus, Pencil, Trash2, ExternalLink, Image as ImageIcon, Upload, X, FolderPlus } from "lucide-react";
 import { fixImageUrl } from "@/lib/utils";
 
 const SIZES = [
@@ -211,22 +212,45 @@ export default function SandrylaProductsPage() {
                   />
                 </div>
                 <div className="space-y-2">
-                  <Label>التصنيف *</Label>
-                  <Select 
-                    value={formData.category} 
-                    onValueChange={(val) => setFormData({...formData, category: val})}
-                  >
-                    <SelectTrigger>
-                      <SelectValue placeholder="اختر التصنيف" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {categories.map((cat) => (
-                        <SelectItem key={cat.id} value={cat.name}>
-                          {cat.nameAr || cat.name}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
+                  <div className="flex items-center justify-between">
+                    <Label>التصنيف *</Label>
+                    <Link
+                      href="/shein/sandryla/categories"
+                      className="text-xs text-emerald-600 hover:underline flex items-center gap-1"
+                    >
+                      <FolderPlus className="w-3.5 h-3.5" />
+                      إضافة تصنيف جديد
+                    </Link>
+                  </div>
+                  {categories.length === 0 ? (
+                    <div className="rounded-lg border border-amber-300 bg-amber-50 dark:bg-amber-950/30 dark:border-amber-800 p-3 space-y-2">
+                      <p className="text-xs text-amber-800 dark:text-amber-200 font-medium">
+                        لا توجد تصنيفات سابقة للمنتجات. يجب إضافة تصنيف واحد على الأقل أولاً.
+                      </p>
+                      <Button asChild size="sm" variant="default" className="w-full gap-1.5">
+                        <Link href="/shein/sandryla/categories">
+                          <FolderPlus className="w-4 h-4" />
+                          الانتقال لإضافة اسم تصنيف جديد
+                        </Link>
+                      </Button>
+                    </div>
+                  ) : (
+                    <Select 
+                      value={formData.category} 
+                      onValueChange={(val) => setFormData({...formData, category: val})}
+                    >
+                      <SelectTrigger>
+                        <SelectValue placeholder="اختر التصنيف" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {categories.map((cat) => (
+                          <SelectItem key={cat.id} value={cat.name}>
+                            {cat.nameAr || cat.name}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  )}
                 </div>
               </div>
 

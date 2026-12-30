@@ -13,8 +13,9 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import Link from "next/link";
 import { toast } from "sonner";
-import { Loader2, Wand2, Trash2, CheckCircle, Save } from "lucide-react";
+import { Loader2, Wand2, Trash2, CheckCircle, Save, FolderPlus } from "lucide-react";
 import { GoogleGenerativeAI } from "@google/generative-ai";
 
 interface Category {
@@ -254,14 +255,39 @@ export default function AiAdsPage() {
 
   return (
     <div className="flex flex-col gap-6 p-6" dir="rtl">
-      <div className="flex items-center justify-between">
+      <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
           <h1 className="text-3xl font-bold tracking-tight">إنشاء إعلانات ذكي (AI)</h1>
           <p className="text-muted-foreground mt-2">
-            قم بلصق محتوى غير منظم (مثل رسائل واتساب) وسيقوم الذكاء الاصطناعي بتحويله إلى إعلانات منظمة.
+            أضف الإعلانات بسهولة مع تصنيفها التلقائي
           </p>
         </div>
+        <Button asChild variant="outline" className="gap-2">
+          <Link href="/ads/categories">
+            <FolderPlus className="w-4 h-4" />
+            إدارة / إضافة تصنيف جديد
+          </Link>
+        </Button>
       </div>
+
+      {categories.length === 0 && (
+        <div className="rounded-xl border border-amber-300 bg-amber-50 dark:bg-amber-950/30 dark:border-amber-800 p-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+          <div>
+            <p className="font-bold text-amber-900 dark:text-amber-200 text-sm">
+              لا توجد تصنيفات إعلانات سابقة حالياً
+            </p>
+            <p className="text-xs text-amber-800 dark:text-amber-300 mt-0.5">
+              يجب إضافة تصنيف واحد على الأقل قبل إنشاء أو نشر أي إعلان جديد.
+            </p>
+          </div>
+          <Button asChild size="sm" className="gap-2 shrink-0">
+            <Link href="/ads/categories">
+              <FolderPlus className="w-4 h-4" />
+              الانتقال لإضافة اسم تصنيف جديد
+            </Link>
+          </Button>
+        </div>
+      )}
 
       <Card>
         <CardHeader>

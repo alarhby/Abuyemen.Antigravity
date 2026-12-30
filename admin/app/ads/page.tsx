@@ -19,8 +19,9 @@ import { Input } from "@/components/ui/input";
 import { Dialog, DialogContent, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { toast } from "sonner";
+import Link from "next/link";
 import { apiService } from "@/lib/api";
-import { Eye, CheckCircle, XCircle, Star, Trash2, Search } from "lucide-react";
+import { Eye, CheckCircle, XCircle, Star, Trash2, Search, FolderPlus } from "lucide-react";
 
 interface ClassifiedAd {
   id: string;
@@ -77,11 +78,22 @@ export default function ClassifiedAdsPage() {
     active: 0,
     sold: 0,
   });
+  const [categoriesCount, setCategoriesCount] = useState<number | null>(null);
 
   useEffect(() => {
     fetchAds();
     fetchStats();
+    fetchCategoriesCount();
   }, [statusFilter]);
+
+  const fetchCategoriesCount = async () => {
+    try {
+      const cats = await apiService.getClassifiedAdsCategories(true);
+      setCategoriesCount(Array.isArray(cats) ? cats.length : 0);
+    } catch {
+      setCategoriesCount(0);
+    }
+  };
 
   const fetchStats = async () => {
     try {
@@ -147,15 +159,49 @@ export default function ClassifiedAdsPage() {
 
   return (
     <div className="p-8 space-y-8" dir="rtl">
-      <div className="flex items-center justify-between">
+      <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
           <h1 className="text-3xl font-bold tracking-tight text-foreground">إدارة الإعلانات المبوبة</h1>
           <p className="text-muted-foreground mt-1">إدارة ومراقبة الإعلانات المنشورة في السوق</p>
         </div>
-        <Button onClick={() => apiService.seedClassifiedAdsCategories()} variant="outline">
-          تهيئة التصنيفات
-        </Button>
+        <div className="flex items-center gap-2">
+          <Button asChild variant="default" className="gap-2">
+            <Link href="/ads/categories">
+              <FolderPlus className="w-4 h-4" />
+              إضافة تصنيف جديد
+            </Link>
+          </Button>
+          <Button
+            onClick={async () => {
+              await apiService.seedClassifiedAdsCategories();
+              toast.success("تمت تهيئة التصنيفات الافتراضية");
+              fetchCategoriesCount();
+            }}
+            variant="outline"
+          >
+            تهيئة التصنيفات
+          </Button>
+        </div>
       </div>
+
+      {categoriesCount === 0 && (
+        <div className="rounded-xl border border-amber-300 bg-amber-50 dark:bg-amber-950/30 dark:border-amber-800 p-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+          <div>
+            <p className="font-bold text-amber-900 dark:text-amber-200 text-sm">
+              لا توجد تصنيفات سابقة للإعلانات
+            </p>
+            <p className="text-xs text-amber-800 dark:text-amber-300 mt-0.5">
+              يرجى إضافة تصنيف جديد أولاً ليتمكن المستخدمون والمشرفون من إضافة الإعلانات.
+            </p>
+          </div>
+          <Button asChild size="sm" className="gap-2 shrink-0">
+            <Link href="/ads/categories">
+              <FolderPlus className="w-4 h-4" />
+              الانتقال لإضافة اسم تصنيف جديد
+            </Link>
+          </Button>
+        </div>
+      )}
 
       {/* Stats */}
       <div className="grid grid-cols-4 gap-4">
