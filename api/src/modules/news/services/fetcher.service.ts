@@ -99,16 +99,34 @@ export class FetcherService {
 
     const primary = tryDecode(charset || 'utf-8');
 
-    // 2. Auto-rescue: if primary decoding produced replacement characters (U+FFFD),
-    // try windows-1256 and pick whichever produces cleaner Arabic text with fewer U+FFFD.
     const countBad = (s: string) => (s.match(/\uFFFD/g) || []).length;
     const countArabic = (s: string) => (s.match(/[\u0600-\u06FF]/g) || []).length;
+    // Detect UTF-8 Arabic bytes mistakenly decoded as windows-1256 (0xD8='ط', 0xD9='ظ' followed by symbols/Urdu chars)
+    const countWin1256Mojibake = (s: string) =>
+      (s.match(/[طظ][§£µ°±©®„…ƒ^¨´¬¹²³«»•·–—پٹچڈڑژکگںھے]/g) || []).length;
 
+    // 2. If primary was decoded as windows-1256 (e.g. server falsely declared windows-1256 on a UTF-8 feed),
+    // rescue by switching back to UTF-8 whenever mojibake patterns appear.
+    if (charset === 'windows-1256' && countWin1256Mojibake(primary) >= 3) {
+      const utf8 = tryDecode('utf-8');
+      if (countWin1256Mojibake(utf8) < countWin1256Mojibake(primary)) {
+        this.logger.log(`Rescued UTF-8 feed falsely declared as windows-1256 for ${url}`);
+        return utf8;
+      }
+    }
+
+    // 3. Auto-rescue: if UTF-8 decoding produced substantial replacement chars (>= 5 U+FFFD),
+    // try windows-1256 ONLY if it produces clean Arabic without UTF-8-as-win1256 mojibake.
     const primaryBad = countBad(primary);
-    if (primaryBad > 0 && charset !== 'windows-1256') {
+    if (primaryBad >= 5 && charset !== 'windows-1256') {
       const win1256 = tryDecode('windows-1256');
       const winBad = countBad(win1256);
-      if (winBad < primaryBad && countArabic(win1256) > countArabic(primary)) {
+      const winMojibake = countWin1256Mojibake(win1256);
+      if (
+        winBad < primaryBad &&
+        winMojibake < 3 &&
+        countArabic(win1256) > countArabic(primary)
+      ) {
         this.logger.log(`Auto-detected windows-1256 encoding for ${url} (rescued ${primaryBad} replacement chars)`);
         return win1256;
       }
