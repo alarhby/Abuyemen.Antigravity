@@ -1,5 +1,5 @@
-import { useState, useEffect } from 'react';
-import { Platform } from 'react-native';
+import { useState, useEffect, useRef, useCallback } from 'react';
+import { Platform, AppState, AppStateStatus } from 'react-native';
 import Constants from 'expo-constants';
 import { api } from '../services/api';
 
@@ -17,6 +17,7 @@ export interface AppVersionInfo {
 export interface UpdateCheckResult {
   updateAvailable: boolean;
   isRequired: boolean;
+  currentVersion: string;
   latestVersion: string;
   playStoreUrl: string;
   appStoreUrl: string;
@@ -32,15 +33,15 @@ export interface UpdateCheckResult {
 
 // Fallback Store URLs for Suhail App
 const FALLBACK_PLAY_STORE_URL = 'market://details?id=com.suhail.myapp';
-const FALLBACK_APP_STORE_URL = 'itms-apps://itunes.apple.com/app/id6470000000'; // Replace with actual iOS App ID when live
+const FALLBACK_APP_STORE_URL = 'itms-apps://itunes.apple.com/app/id6470000000';
 
 /**
- * Parses and compares two semantic version strings (e.g., '1.0.2' and '1.1.0')
+ * Parses and compares two semantic version strings (e.g., '1.0.9' and '1.0.10')
  * Returns true if local version is strictly older than remote version.
  */
 export function isVersionOlder(local: string, remote: string): boolean {
-  const localParts = local.replace(/[^0-9.]/g, '').split('.').map(Number);
-  const remoteParts = remote.replace(/[^0-9.]/g, '').split('.').map(Number);
+  const localParts = local.replace(/[^0-9.]/g, '').split('.').map((n) => parseInt(n, 10) || 0);
+  const remoteParts = remote.replace(/[^0-9.]/g, '').split('.').map((n) => parseInt(n, 10) || 0);
 
   for (let i = 0; i < Math.max(localParts.length, remoteParts.length); i++) {
     const localPart = localParts[i] ?? 0;
@@ -56,37 +57,28 @@ export function useAppUpdateCheck(): UpdateCheckResult {
   const [error, setError] = useState<Error | null>(null);
   const [updateAvailable, setUpdateAvailable] = useState<boolean>(false);
   const [isRequired, setIsRequired] = useState<boolean>(false);
-  const [latestVersion, setLatestVersion] = useState<string>('1.0.0');
+  const [latestVersion, setLatestVersion] = useState<string>('1.0.10');
   const [playStoreUrl, setPlayStoreUrl] = useState<string>(FALLBACK_PLAY_STORE_URL);
   const [appStoreUrl, setAppStoreUrl] = useState<string>(FALLBACK_APP_STORE_URL);
   const [releaseNotes, setReleaseNotes] = useState<AppVersionInfo['releaseNotes']>();
 
-  const localVersion = Constants.expoConfig?.version ?? '1.0.0';
+  const dismissedVersionRef = useRef<string | null>(null);
+  const lastCheckTimeRef = useRef<number>(0);
 
-  const checkVersion = async () => {
+  const localVersion = Constants.expoConfig?.version ?? '1.0.10';
+
+  const checkVersion = useCallback(async (force = false) => {
+    const now = Date.now();
+    // Avoid spamming the endpoint when switching apps rapidly (5 min cooldown unless forced)
+    if (!force && now - lastCheckTimeRef.current < 5 * 60 * 1000 && lastCheckTimeRef.current > 0) {
+      return;
+    }
+    lastCheckTimeRef.current = now;
+
     setIsLoading(true);
     setError(null);
     try {
-      console.log(`🔍 Checking app version. Local version: ${localVersion}`);
-      
-      // Fetch version config from the backend
-      const response = await api.get(`/app/version?platform=${Platform.OS}`).catch(() => {
-        // Fallback gracefully without triggering mock updates when offline or endpoint is not ready
-        console.warn('⚠️ Version check endpoint failed. Using local version as fallback.');
-        return {
-          ok: true,
-          data: {
-            latestVersion: localVersion,
-            minimumVersion: localVersion,
-            playStoreUrl: FALLBACK_PLAY_STORE_URL,
-            appStoreUrl: FALLBACK_APP_STORE_URL,
-            releaseNotes: {
-              ar: '',
-              en: ''
-            }
-          }
-        };
-      });
+      const response = await api.get(`/app/version?platform=${Platform.OS}`).catch(() => null);
 
       if (response && response.ok && response.data) {
         const {
@@ -97,48 +89,61 @@ export function useAppUpdateCheck(): UpdateCheckResult {
           releaseNotes: remoteNotes,
         } = response.data as AppVersionInfo;
 
-        const isOptionalUpdate = isVersionOlder(localVersion, remoteLatest);
-        const isForceUpdate = isVersionOlder(localVersion, remoteMin);
+        const effectiveLatest = remoteLatest || remoteMin || localVersion;
+        const effectiveMin = remoteMin || '1.0.0';
 
-        if (isForceUpdate) {
-          setIsRequired(true);
-          setUpdateAvailable(true);
-        } else if (isOptionalUpdate) {
-          setIsRequired(false);
-          setUpdateAvailable(true);
+        const hasNewerVersion = isVersionOlder(localVersion, effectiveLatest);
+        const isForceUpdate = isVersionOlder(localVersion, effectiveMin);
+
+        setLatestVersion(effectiveLatest);
+        setPlayStoreUrl(remotePlayStore || FALLBACK_PLAY_STORE_URL);
+        setAppStoreUrl(remoteAppStore || FALLBACK_APP_STORE_URL);
+        setReleaseNotes(remoteNotes);
+
+        if (hasNewerVersion || isForceUpdate) {
+          // If user already skipped this exact version during this session, don't nag again
+          if (dismissedVersionRef.current === effectiveLatest && !force) {
+            setUpdateAvailable(false);
+          } else {
+            setIsRequired(isForceUpdate);
+            setUpdateAvailable(true);
+          }
         } else {
           setUpdateAvailable(false);
           setIsRequired(false);
         }
-
-        setLatestVersion(remoteLatest);
-        setPlayStoreUrl(remotePlayStore || FALLBACK_PLAY_STORE_URL);
-        setAppStoreUrl(remoteAppStore || FALLBACK_APP_STORE_URL);
-        setReleaseNotes(remoteNotes);
-      } else {
-        throw new Error('Invalid version response from server');
       }
     } catch (err: any) {
-      console.error('❌ Failed checking app version:', err);
       setError(err instanceof Error ? err : new Error(String(err)));
-      // Fail silently for user so the app remains usable even if backend is offline
       setUpdateAvailable(false);
     } finally {
       setIsLoading(false);
     }
-  };
+  }, [localVersion]);
 
   useEffect(() => {
-    checkVersion();
-  }, []);
+    checkVersion(true);
 
-  const dismissModal = () => {
+    const subscription = AppState.addEventListener('change', (nextState: AppStateStatus) => {
+      if (nextState === 'active') {
+        checkVersion(false);
+      }
+    });
+
+    return () => {
+      subscription.remove();
+    };
+  }, [checkVersion]);
+
+  const dismissModal = useCallback(() => {
+    dismissedVersionRef.current = latestVersion;
     setUpdateAvailable(false);
-  };
+  }, [latestVersion]);
 
   return {
     updateAvailable,
     isRequired,
+    currentVersion: localVersion,
     latestVersion,
     playStoreUrl,
     appStoreUrl,
@@ -146,6 +151,6 @@ export function useAppUpdateCheck(): UpdateCheckResult {
     isLoading,
     error,
     dismissModal,
-    triggerCheck: checkVersion,
+    triggerCheck: () => checkVersion(true),
   };
 }

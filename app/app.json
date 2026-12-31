@@ -2,7 +2,7 @@
   "expo": {
     "name": "سُهيل Suhail",
     "slug": "app",
-    "version": "1.0.9",
+    "version": "1.0.10",
     "platforms": ["android"],
     "orientation": "portrait",
     "icon": "./assets/icon.png",

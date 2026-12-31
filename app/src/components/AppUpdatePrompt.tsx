@@ -7,16 +7,15 @@ import {
   Platform,
   Linking,
   ActivityIndicator,
-  I18nManager,
   StyleSheet,
 } from 'react-native';
-import { Feather } from '@expo/vector-icons';
+import { Ionicons } from '@expo/vector-icons';
 import { useAppUpdateCheck } from '../hooks/useAppUpdateCheck';
 
 export const AppUpdatePrompt: React.FC = () => {
   const {
     updateAvailable,
-    isRequired,
+    currentVersion,
     latestVersion,
     playStoreUrl,
     appStoreUrl,
@@ -27,25 +26,16 @@ export const AppUpdatePrompt: React.FC = () => {
 
   const [isRedirecting, setIsRedirecting] = useState(false);
 
-  // Strictly Arabic Content
-  const content = {
-    title: 'تحديث جديد متوفر!',
-    subTitle: `الإصدار الجديد ${latestVersion} متوفر الآن.`,
-    requiredDesc: 'هذا التحديث إلزامي لمواصلة استخدام التطبيق بأمان وضمان عمل جميع الخدمات.',
-    optionalDesc: 'يرجى تحديث التطبيق للاستمتاع بأحدث الميزات وتحسينات الأداء العامة.',
-    updateBtn: 'تحديث الآن',
-    skipBtn: 'تخطي',
-    loading: 'جاري الانتقال لمتجر التطبيقات...',
-  };
-
   const handleUpdatePress = async () => {
     setIsRedirecting(true);
     const storeUrl = Platform.OS === 'ios' ? appStoreUrl : playStoreUrl;
-    
-    // Web Fallbacks
-    const webFallbackUrl = Platform.OS === 'ios'
-      ? appStoreUrl.replace('itms-apps://', 'https://')
-      : playStoreUrl.replace('market://', 'https://play.google.com/store/apps/');
+
+    const webFallbackUrl =
+      Platform.OS === 'ios'
+        ? appStoreUrl.replace('itms-apps://', 'https://')
+        : playStoreUrl.startsWith('market://')
+        ? playStoreUrl.replace('market://', 'https://play.google.com/store/apps/')
+        : 'https://play.google.com/store/apps/details?id=com.suhail.myapp';
 
     try {
       const supported = await Linking.canOpenURL(storeUrl);
@@ -54,16 +44,13 @@ export const AppUpdatePrompt: React.FC = () => {
       } else {
         await Linking.openURL(webFallbackUrl);
       }
-    } catch (error) {
-      console.error('❌ Failed to open app store link:', error);
-      // Failover to web fallback
+    } catch {
       try {
         await Linking.openURL(webFallbackUrl);
-      } catch (fallbackError) {
-        console.error('❌ Failed to open web fallback URL:', fallbackError);
+      } catch {
+        // ignore
       }
     } finally {
-      // Small timeout to allow user to return smoothly
       setTimeout(() => {
         setIsRedirecting(false);
       }, 1500);
@@ -83,70 +70,67 @@ export const AppUpdatePrompt: React.FC = () => {
       onRequestClose={dismissModal}
     >
       <View style={styles.overlay}>
-        {/* Modal Card */}
         <View style={styles.card}>
-          
-          {/* Header Accent Ring */}
+          {/* Top Icon Badge */}
           <View style={styles.iconRing}>
-            <Feather 
-              name={isRequired ? "alert-circle" : "download-cloud"} 
-              size={32} 
-              color="#00D285" // Brand primary accent (Abu Yemen emerald)
-            />
+            <Ionicons name="cloud-download" size={34} color="#006945" />
           </View>
 
           {/* Title */}
-          <Text style={styles.title}>
-            {content.title}
-          </Text>
+          <Text style={styles.title}>تحديث جديد متوفر لتطبيق سُهيل</Text>
 
-          {/* Subtitle / Version */}
-          <Text style={styles.versionTag}>
-            {content.subTitle}
-          </Text>
+          {/* Version Comparison Pill */}
+          <View style={styles.versionPill}>
+            <Ionicons name="sparkles" size={14} color="#006945" />
+            <Text style={styles.versionTag}>
+              الإصدار الجديد v{latestVersion} (الحالي v{currentVersion})
+            </Text>
+          </View>
 
           {/* Description */}
           <Text style={styles.description}>
-            {isRequired ? content.requiredDesc : content.optionalDesc}
+            يتوفر إصدار جديد من تطبيق سُهيل Suhail يتضمن تحسينات ومزايا جديدة. يمكنك التحديث الآن من متجر Google Play أو التجاوز حالياً.
           </Text>
 
+          {/* Release Notes */}
+          {!!releaseNotes?.ar && (
+            <View style={styles.releaseNotesContainer}>
+              <View style={styles.releaseNotesHeader}>
+                <Ionicons name="list-outline" size={15} color="#006945" />
+                <Text style={styles.releaseNotesTitle}>ما الجديد في هذا الإصدار:</Text>
+              </View>
+              <Text style={styles.releaseNotesText}>{releaseNotes.ar}</Text>
+            </View>
+          )}
 
-
-          {/* Action Buttons */}
+          {/* Action Buttons: Update Now OR Skip for Now */}
           <View style={styles.buttonContainer}>
             <TouchableOpacity
               onPress={handleUpdatePress}
               disabled={isRedirecting}
-              activeOpacity={0.8}
+              activeOpacity={0.85}
               style={styles.primaryButton}
             >
               {isRedirecting ? (
                 <>
-                  <ActivityIndicator color="#09090b" size="small" style={{ marginRight: 8 }} />
-                  <Text style={styles.primaryButtonText}>
-                    {content.loading}
-                  </Text>
+                  <ActivityIndicator color="#FFFFFF" size="small" />
+                  <Text style={styles.primaryButtonText}>جاري فتح متجر Google Play...</Text>
                 </>
               ) : (
                 <>
-                  <Feather name="refresh-cw" size={18} color="#09090b" style={{ marginRight: 8 }} />
-                  <Text style={styles.primaryButtonText}>
-                    {content.updateBtn}
-                  </Text>
+                  <Ionicons name="download-outline" size={20} color="#FFFFFF" />
+                  <Text style={styles.primaryButtonText}>تحديث الآن</Text>
                 </>
               )}
             </TouchableOpacity>
 
-            {/* Update Skip Button */}
             <TouchableOpacity
               onPress={dismissModal}
               disabled={isRedirecting}
-              activeOpacity={0.7}
+              activeOpacity={0.75}
               style={styles.skipButton}
             >
-              <Text style={styles.skipButtonText}>
-                {content.skipBtn}
-              </Text>
+              <Text style={styles.skipButtonText}>تجاوز حالياً</Text>
             </TouchableOpacity>
           </View>
         </View>
@@ -160,119 +144,130 @@ const styles = StyleSheet.create({
     flex: 1,
     justifyContent: 'center',
     alignItems: 'center',
-    paddingHorizontal: 24,
-    backgroundColor: 'rgba(0, 0, 0, 0.75)', // Semi-transparent overlay backdrop
+    paddingHorizontal: 22,
+    backgroundColor: 'rgba(15, 23, 42, 0.62)',
   },
   card: {
     width: '100%',
     maxWidth: 360,
-    backgroundColor: '#171717', // Neutral-900 shadcn/ui background
-    borderColor: '#262626', // Neutral-800 border
+    backgroundColor: '#FFFFFF',
+    borderColor: '#C9DEFF',
     borderWidth: 1,
     borderRadius: 24,
     padding: 24,
     alignItems: 'center',
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 10 },
-    shadowOpacity: 0.4,
-    shadowRadius: 20,
-    elevation: 8,
+    shadowColor: '#006945',
+    shadowOffset: { width: 0, height: 12 },
+    shadowOpacity: 0.16,
+    shadowRadius: 24,
+    elevation: 10,
   },
   iconRing: {
-    width: 64,
-    height: 64,
-    borderRadius: 32,
-    backgroundColor: 'rgba(0, 210, 133, 0.1)', // Emerald/Primary tint
-    borderWidth: 1,
-    borderColor: 'rgba(0, 210, 133, 0.2)',
+    width: 68,
+    height: 68,
+    borderRadius: 34,
+    backgroundColor: '#E6FFF5',
+    borderWidth: 1.5,
+    borderColor: '#00FEAD',
     justifyContent: 'center',
     alignItems: 'center',
-    marginBottom: 20,
+    marginBottom: 16,
   },
   title: {
-    fontSize: 20,
-    fontWeight: 'bold',
-    color: '#ffffff',
+    fontSize: 19,
+    fontWeight: '800',
+    color: '#203044',
     textAlign: 'center',
-    marginBottom: 8,
+    marginBottom: 10,
+  },
+  versionPill: {
+    flexDirection: 'row-reverse',
+    alignItems: 'center',
+    gap: 6,
+    backgroundColor: '#E6FFF5',
+    paddingHorizontal: 14,
+    paddingVertical: 6,
+    borderRadius: 999,
+    borderWidth: 1,
+    borderColor: '#B8F5DF',
+    marginBottom: 14,
   },
   versionTag: {
-    fontSize: 14,
-    fontWeight: '600',
-    color: '#006945', // emerald-400
-    backgroundColor: 'rgba(16, 185, 129, 0.1)', // emerald-500/10
-    paddingHorizontal: 12,
-    paddingVertical: 4,
-    borderRadius: 9999,
-    borderWidth: 1,
-    borderColor: 'rgba(16, 185, 129, 0.2)',
-    marginBottom: 16,
+    fontSize: 12.5,
+    fontWeight: '700',
+    color: '#006945',
   },
   description: {
     fontSize: 14,
-    color: '#a3a3a3', // neutral-400
+    color: '#4D5D73',
     textAlign: 'center',
-    lineHeight: 20,
-    marginBottom: 20,
+    lineHeight: 22,
+    marginBottom: 16,
   },
   releaseNotesContainer: {
     width: '100%',
-    backgroundColor: '#0a0a0a', // neutral-955
-    borderColor: '#262626', // neutral-800
+    backgroundColor: '#F4F6FF',
+    borderColor: '#C9DEFF',
     borderWidth: 1,
-    borderRadius: 16,
-    padding: 16,
-    marginBottom: 24,
+    borderRadius: 14,
+    padding: 12,
+    marginBottom: 18,
+  },
+  releaseNotesHeader: {
+    flexDirection: 'row-reverse',
+    alignItems: 'center',
+    gap: 6,
+    marginBottom: 6,
   },
   releaseNotesTitle: {
-    fontSize: 12,
-    fontWeight: 'bold',
-    color: '#737373', // neutral-500
-    textTransform: 'uppercase',
-    letterSpacing: 0.5,
-    marginBottom: 8,
+    fontSize: 12.5,
+    fontWeight: '800',
+    color: '#006945',
+    textAlign: 'right',
   },
   releaseNotesText: {
-    fontSize: 12,
-    color: '#d4d4d4', // neutral-300
-    lineHeight: 18,
+    fontSize: 13,
+    color: '#203044',
+    lineHeight: 20,
+    textAlign: 'right',
   },
   buttonContainer: {
     width: '100%',
-    gap: 12,
+    gap: 10,
   },
   primaryButton: {
     width: '100%',
-    backgroundColor: '#00D285', // Abu Yemen primary emerald green
+    backgroundColor: '#006945',
     paddingVertical: 14,
-    borderRadius: 16,
+    borderRadius: 14,
     justifyContent: 'center',
     alignItems: 'center',
-    flexDirection: 'row',
-    shadowColor: '#00D285',
+    flexDirection: 'row-reverse',
+    gap: 8,
+    shadowColor: '#006945',
     shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.2,
+    shadowOpacity: 0.22,
     shadowRadius: 8,
     elevation: 4,
   },
   primaryButtonText: {
-    color: '#09090b', // neutral-950 high contrast dark
-    fontWeight: 'bold',
-    fontSize: 16,
+    color: '#FFFFFF',
+    fontWeight: '800',
+    fontSize: 15.5,
   },
   skipButton: {
     width: '100%',
-    backgroundColor: 'transparent',
+    backgroundColor: '#F4F6FF',
     borderWidth: 1,
-    borderColor: '#262626', // neutral-800
-    paddingVertical: 14,
-    borderRadius: 16,
+    borderColor: '#C9DEFF',
+    paddingVertical: 13,
+    borderRadius: 14,
     justifyContent: 'center',
     alignItems: 'center',
   },
   skipButtonText: {
-    color: '#a3a3a3', // neutral-400
-    fontWeight: '600',
-    fontSize: 16,
+    color: '#4D5D73',
+    fontWeight: '700',
+    fontSize: 14.5,
   },
 });

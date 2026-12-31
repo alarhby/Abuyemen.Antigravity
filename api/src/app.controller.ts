@@ -29,9 +29,11 @@ export class AppController {
     @Query('min') min?: string,
     @Query('latest') latest?: string,
   ) {
-    let androidMin = '1.0.2';
+    let androidLatest = '1.0.10';
+    let androidMin = '1.0.0';
     let androidUrl = 'market://details?id=com.suhail.myapp';
-    let iosMin = '1.0.2';
+    let iosLatest = '1.0.10';
+    let iosMin = '1.0.0';
     let iosUrl = 'itms-apps://itunes.apple.com/app/id6470000000';
 
     try {
@@ -39,29 +41,21 @@ export class AppController {
         where: { id: 'main' },
       });
       if (settings) {
-        androidMin = settings.androidMinVersion || androidMin;
+        if (settings.androidMinVersion) {
+          androidLatest = settings.androidMinVersion;
+        }
         androidUrl = settings.androidStoreUrl || androidUrl;
-        iosMin = settings.iosMinVersion || iosMin;
+        if (settings.iosMinVersion) {
+          iosLatest = settings.iosMinVersion;
+        }
         iosUrl = settings.iosStoreUrl || iosUrl;
       }
     } catch (error) {
       console.warn('⚠️ Failed to fetch app version from DB, falling back to default values:', error.message);
     }
 
-    // Determine values based on requesting platform
-    let resMinVersion = min || '1.0.2';
-    let resLatestVersion = latest || '1.0.2';
-
-    if (platform === 'android') {
-      resMinVersion = androidMin;
-      resLatestVersion = androidMin;
-    } else if (platform === 'ios') {
-      resMinVersion = iosMin;
-      resLatestVersion = iosMin;
-    } else {
-      resMinVersion = androidMin;
-      resLatestVersion = androidMin;
-    }
+    const resMinVersion = min || (platform === 'ios' ? iosMin : androidMin);
+    const resLatestVersion = latest || (platform === 'ios' ? iosLatest : androidLatest);
 
     return {
       latestVersion: resLatestVersion,
@@ -69,9 +63,9 @@ export class AppController {
       playStoreUrl: androidUrl,
       appStoreUrl: iosUrl,
       releaseNotes: {
-        ar: 'تم تحسين الأداء العام وحل بعض المشاكل التقنية في تسجيل الدخول والدفع.',
-        en: 'Performance enhancements and critical bug fixes in login and checkout processes.'
-      }
+        ar: 'تحسينات جديدة في الأداء وتجربة المستخدم وإضافة التحقق التلقائي من التحديثات.',
+        en: 'New performance improvements, UI enhancements, and automatic update checks.',
+      },
     };
   }
 }
