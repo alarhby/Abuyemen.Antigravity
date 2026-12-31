@@ -30,8 +30,8 @@ export interface UpdateCheckResult {
   triggerCheck: () => Promise<void>;
 }
 
-// Fallback Store URLs for Abu Yemen App
-const FALLBACK_PLAY_STORE_URL = 'market://details?id=com.abuyemen.app';
+// Fallback Store URLs for Suhail App
+const FALLBACK_PLAY_STORE_URL = 'market://details?id=com.suhail.app';
 const FALLBACK_APP_STORE_URL = 'itms-apps://itunes.apple.com/app/id6470000000'; // Replace with actual iOS App ID when live
 
 /**

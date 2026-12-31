@@ -12,3 +12,7 @@ coverage
 .vercel
 public/uploads/*
 !public/uploads/.gitkeep
+
+# Android release signing keys (backed up on VPS)
+app/android/app/suhail-upload-key.keystore
+app/android/keystore.properties

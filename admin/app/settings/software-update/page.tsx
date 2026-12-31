@@ -37,7 +37,7 @@ const itemVariants = {
 export default function SoftwareUpdateSettingsPage() {
   const [settings, setSettings] = useState<SoftwareUpdateSettings>({
     androidMinVersion: '1.0.0',
-    androidStoreUrl: 'market://details?id=com.abuyemen.app',
+    androidStoreUrl: 'market://details?id=com.suhail.app',
     iosMinVersion: '1.0.0',
     iosStoreUrl: 'itms-apps://itunes.apple.com/app/id6470000000',
   });
@@ -56,7 +56,7 @@ export default function SoftwareUpdateSettingsPage() {
         const data = await response.json();
         setSettings({
           androidMinVersion: data.androidMinVersion || '1.0.0',
-          androidStoreUrl: data.androidStoreUrl || 'market://details?id=com.abuyemen.app',
+          androidStoreUrl: data.androidStoreUrl || 'market://details?id=com.suhail.app',
           iosMinVersion: data.iosMinVersion || '1.0.0',
           iosStoreUrl: data.iosStoreUrl || 'itms-apps://itunes.apple.com/app/id6470000000',
         });
