@@ -1,4 +1,4 @@
-package com.suhail.app
+package com.suhail.myapp
 
 import android.os.Build
 import android.os.Bundle

@@ -99,7 +99,7 @@ export class SettingsService {
       nightEndHour: 8,
       nightInterval: 60,
       androidMinVersion: '1.0.0',
-      androidStoreUrl: 'market://details?id=com.suhail.app',
+      androidStoreUrl: 'market://details?id=com.suhail.myapp',
       iosMinVersion: '1.0.0',
       iosStoreUrl: 'itms-apps://itunes.apple.com/app/id6470000000',
       homeScreenEnabled: true,
@@ -150,7 +150,7 @@ export class SettingsService {
             nightEndHour: 8,
             nightInterval: 60,
             androidMinVersion: '1.0.0',
-            androidStoreUrl: 'market://details?id=com.suhail.app',
+            androidStoreUrl: 'market://details?id=com.suhail.myapp',
             iosMinVersion: '1.0.0',
             iosStoreUrl: 'itms-apps://itunes.apple.com/app/id6470000000',
             homeScreenEnabled: true,
@@ -251,7 +251,7 @@ export class SettingsService {
           nightInterval: data.nightInterval || 60,
           androidMinVersion: data.androidMinVersion || '1.0.0',
           androidStoreUrl:
-            data.androidStoreUrl || 'market://details?id=com.suhail.app',
+            data.androidStoreUrl || 'market://details?id=com.suhail.myapp',
           iosMinVersion: data.iosMinVersion || '1.0.0',
           iosStoreUrl:
             data.iosStoreUrl ||

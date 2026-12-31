@@ -1,4 +1,4 @@
-package com.suhail.app
+package com.suhail.myapp
 
 import android.app.Application
 import android.content.res.Configuration

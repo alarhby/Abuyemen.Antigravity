@@ -30,7 +30,7 @@ export class AppController {
     @Query('latest') latest?: string,
   ) {
     let androidMin = '1.0.2';
-    let androidUrl = 'market://details?id=com.suhail.app';
+    let androidUrl = 'market://details?id=com.suhail.myapp';
     let iosMin = '1.0.2';
     let iosUrl = 'itms-apps://itunes.apple.com/app/id6470000000';
 
