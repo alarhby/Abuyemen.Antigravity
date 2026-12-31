@@ -66,16 +66,30 @@ export class LearningScraperService {
       // Cut off text that is too long to save tokens (first 20000 chars is usually enough for scholarships)
       const sanitizedText = rawTextContent.substring(0, 20000);
 
-      // Use Gemini to structure the data perfectly
-      const structuredData = await this.parseWithGemini(url, titleEn, sanitizedText);
+      // Use Gemini if configured, otherwise (or on failure) use smart Cheerio structured parser
+      let structuredData: ScrapedScholarship;
+      if (process.env.GEMINI_API_KEY) {
+        try {
+          structuredData = await this.parseWithGemini(url, titleEn, sanitizedText);
+        } catch (geminiErr: any) {
+          this.logger.warn(
+            `Gemini parsing failed (${geminiErr.message}); falling back to Cheerio structured parser`,
+          );
+          structuredData = this.parseWithCheerio($, url, titleEn, sanitizedText);
+        }
+      } else {
+        this.logger.log('GEMINI_API_KEY not set — using built-in Cheerio structured parser');
+        structuredData = this.parseWithCheerio($, url, titleEn, sanitizedText);
+      }
 
       const result: ScrapedScholarship = {
         ...structuredData,
+        titleEn: structuredData.titleEn || titleEn || 'Scholarship Opportunity',
         imageUrl: structuredData.imageUrl || imageUrl,
         applyUrl: structuredData.applyUrl || applyUrl || url,
       };
 
-      this.logger.log(`Successfully scraped using Gemini: ${result.titleEn}`);
+      this.logger.log(`Successfully scraped scholarship: ${result.titleEn}`);
       return result;
     } catch (error) {
       this.logger.error(`Failed to scrape ${url}:`, error.message);
@@ -83,14 +97,175 @@ export class LearningScraperService {
     }
   }
 
+  private parseWithCheerio(
+    $: cheerio.CheerioAPI,
+    url: string,
+    fallbackTitle: string,
+    rawText: string,
+  ): ScrapedScholarship {
+    const cleanText = (s: string) => s.replace(/\s+/g, ' ').trim();
+
+    const ogTitle = $('meta[property="og:title"]').attr('content')?.trim() || '';
+    const ogDesc =
+      $('meta[property="og:description"]').attr('content')?.trim() ||
+      $('meta[name="description"]').attr('content')?.trim() ||
+      '';
+
+    const titleEn = cleanText(fallbackTitle || ogTitle || $('title').text() || '');
+
+    // Collect sections by heading (h2 / h3)
+    const sections: Array<{ heading: string; body: string }> = [];
+    $('h2, h3').each((_, headingEl) => {
+      const headingText = cleanText($(headingEl).text());
+      if (!headingText || headingText.length < 3) return;
+      const lowerH = headingText.toLowerCase();
+      if (
+        lowerH.includes('similar opportunities') ||
+        lowerH.includes('not ready to apply') ||
+        lowerH.includes('send it to a friend') ||
+        lowerH.includes('get new opportunities') ||
+        lowerH.includes('explore') ||
+        lowerH.includes('legal')
+      ) {
+        return;
+      }
+
+      const parts: string[] = [];
+      let sibling = $(headingEl).next();
+      let steps = 0;
+      while (sibling.length && steps < 12) {
+        const tag = sibling.get(0)?.tagName?.toLowerCase();
+        if (tag === 'h1' || tag === 'h2') break;
+        if (tag === 'ul' || tag === 'ol') {
+          sibling.find('li').each((__, li) => {
+            const t = cleanText($(li).text());
+            if (t) parts.push(`• ${t}`);
+          });
+        } else {
+          const t = cleanText(sibling.text());
+          if (t && t.length > 3) parts.push(t);
+        }
+        sibling = sibling.next();
+        steps++;
+      }
+
+      // If heading was inside a wrapper div, also check parent's next sibling
+      if (parts.length === 0) {
+        const parentNext = $(headingEl).parent().next();
+        if (parentNext.length) {
+          const lis: string[] = [];
+          parentNext.find('li').each((__, li) => {
+            const t = cleanText($(li).text());
+            if (t) lis.push(`• ${t}`);
+          });
+          if (lis.length > 0) {
+            parts.push(...lis);
+          } else {
+            const t = cleanText(parentNext.text());
+            if (t && t.length > 10 && t.length < 3000) parts.push(t);
+          }
+        }
+      }
+
+      if (parts.length > 0) {
+        sections.push({ heading: headingText, body: parts.join('\n') });
+      }
+    });
+
+    const pickSection = (keywords: string[]) => {
+      const matched = sections.filter((s) =>
+        keywords.some((kw) => s.heading.toLowerCase().includes(kw)),
+      );
+      return matched.map((m) => m.body).join('\n\n').trim();
+    };
+
+    const overviewEn =
+      pickSection(['what this opportunity offers', 'overview', 'about', 'summary', 'description', 'introduction']) ||
+      ogDesc ||
+      rawText.split('\n').filter((l) => l.length > 40).slice(0, 5).join('\n');
+
+    const benefitsEn = pickSection(['funding', 'benefit', 'financial', 'coverage', 'award', 'value', 'stipend']);
+    const eligibilityEn = pickSection(['who can apply', 'eligib', 'requirement', 'criteria', 'qualif']);
+    const documentsEn = pickSection(['document', 'paper', 'checklist', 'required files']);
+    const howToApplyEn = pickSection(['how to apply', 'application process', 'apply', 'steps']);
+    const faqEn = pickSection(['faq', 'frequently asked', 'questions']);
+
+    // Extract deadline
+    const combinedMeta = `${ogDesc}\n${rawText.substring(0, 4000)}`;
+    let deadline = '';
+    const deadlineMatch =
+      combinedMeta.match(/(?:apply by|deadline|closing date|closes on|due date)[:\s\-]*([A-Za-z0-9,\s]{4,35}?(?:202\d|203\d))/i) ||
+      combinedMeta.match(/(\d{1,2}\s+(?:January|February|March|April|May|June|July|August|September|October|November|December)\s+20\d\d)/i) ||
+      combinedMeta.match(/((?:January|February|March|April|May|June|July|August|September|October|November|December)\s+\d{1,2},?\s+20\d\d)/i);
+    if (deadlineMatch) {
+      deadline = cleanText(deadlineMatch[1]);
+    }
+
+    // Extract funding type
+    let fundingEn = 'Scholarship';
+    if (/fully\s*funded|full\s*funding|100%\s*tuition|full\s*scholarship/i.test(combinedMeta)) {
+      fundingEn = 'Fully Funded';
+    } else if (/partial|tuition\s*fee|tuition\s*reduction|lowers or removes/i.test(combinedMeta)) {
+      fundingEn = 'Partial Funding';
+    }
+
+    // Extract degree levels
+    const degrees: string[] = [];
+    if (/\bbachelor|undergraduate/i.test(combinedMeta)) degrees.push('Bachelor');
+    if (/\bmaster|postgraduate|graduate/i.test(combinedMeta)) degrees.push('Master');
+    if (/\bphd|doctoral|doctorate/i.test(combinedMeta)) degrees.push('PhD');
+    const degreeEn = degrees.length > 0 ? degrees.join(', ') : 'All Degrees';
+
+    // Extract country
+    const knownCountries = [
+      'France', 'Germany', 'United Kingdom', 'UK', 'United States', 'USA', 'Canada',
+      'Australia', 'Netherlands', 'Sweden', 'Switzerland', 'Italy', 'Spain', 'Turkey',
+      'Japan', 'South Korea', 'China', 'Malaysia', 'Saudi Arabia', 'UAE', 'Qatar',
+      'Hungary', 'Denmark', 'Norway', 'Finland', 'Belgium', 'Austria', 'Taiwan',
+      'Singapore', 'New Zealand', 'Ireland', 'Poland', 'Czech Republic', 'Russia',
+    ];
+    let countryEn = 'International';
+    for (const c of knownCountries) {
+      if (new RegExp(`\\b${c}\\b`, 'i').test(combinedMeta)) {
+        countryEn = c;
+        break;
+      }
+    }
+
+    // Extract nationality
+    let nationalityEn = 'International Students';
+    if (/outside the eu|non-eu/i.test(combinedMeta)) {
+      nationalityEn = 'Non-EU International Students';
+    } else if (/all nationalities|open to all/i.test(combinedMeta)) {
+      nationalityEn = 'All Nationalities';
+    }
+
+    return {
+      titleEn,
+      countryEn,
+      fundingEn,
+      nationalityEn,
+      degreeEn,
+      deadline,
+      imageUrl: this.extractImage($, url),
+      applyUrl: this.extractApplyUrl($, url),
+      overviewEn,
+      benefitsEn,
+      eligibilityEn,
+      documentsEn,
+      howToApplyEn,
+      faqEn,
+    };
+  }
+
   private async parseWithGemini(url: string, fallbackTitle: string, rawText: string): Promise<ScrapedScholarship> {
     const apiKey = process.env.GEMINI_API_KEY;
     if (!apiKey) {
-      throw new Error('GEMINI_API_KEY is missing in the environment variables. Please add it to your .env file.');
+      throw new Error('GEMINI_API_KEY is missing in the environment variables.');
     }
 
     const genAI = new GoogleGenerativeAI(apiKey);
-    const model = genAI.getGenerativeModel({ model: "gemini-2.5-flash" }); // Fast and cheap model suited for parsing
+    const model = genAI.getGenerativeModel({ model: "gemini-2.5-flash" });
 
     const prompt = `
     You are a professional scholarship data extraction engine.
@@ -132,12 +307,11 @@ export class LearningScraperService {
       const result = await model.generateContent(prompt);
       const outputText = result.response.text().trim();
       
-      // Clean up markdown block if Gemini returns it
       let jsonStr = outputText;
-      if (jsonStr.startsWith('\`\`\`json')) {
-        jsonStr = jsonStr.replace(/^\`\`\`json/, '').replace(/\`\`\`$/, '');
-      } else if (jsonStr.startsWith('\`\`\`')) {
-        jsonStr = jsonStr.replace(/^\`\`\`/, '').replace(/\`\`\`$/, '');
+      if (jsonStr.startsWith('```json')) {
+        jsonStr = jsonStr.replace(/^```json/, '').replace(/```$/, '');
+      } else if (jsonStr.startsWith('```')) {
+        jsonStr = jsonStr.replace(/^```/, '').replace(/```$/, '');
       }
 
       const parsed = JSON.parse(jsonStr.trim()) as ScrapedScholarship;
