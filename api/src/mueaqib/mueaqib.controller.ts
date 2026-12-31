@@ -88,8 +88,8 @@ export class MueaqibController {
   }
 
   @Get('marketplace')
-  findAvailableTasks() {
-    return this.mueaqibService.findAvailableTasks();
+  findAvailableTasks(@Headers('x-user-id') userId?: string) {
+    return this.mueaqibService.findAvailableTasks(userId);
   }
 
   @Get('moaqeb/tasks')
@@ -113,6 +113,7 @@ export class MueaqibController {
     if (!userId) throw new UnauthorizedException('User ID required');
     return this.mueaqibService.updateStatus(id, userId, body.status, body.note);
   }
+
   @Get('admin/requests')
   findAllRequestsAdmin() {
     return this.mueaqibService.findAllRequestsAdmin();
@@ -125,5 +126,34 @@ export class MueaqibController {
   ) {
     if (!body.moaqebId) throw new BadRequestException('Moaqeb ID required');
     return this.mueaqibService.assignRequestAdmin(id, body.moaqebId);
+  }
+
+  @Get('admin/moaqebs')
+  findAllMoaqebsAdmin() {
+    return this.mueaqibService.findAllMoaqebsAdmin();
+  }
+
+  @Get('admin/users')
+  findAssignableUsersAdmin() {
+    return this.mueaqibService.findAssignableUsersAdmin();
+  }
+
+  @Post('admin/moaqebs')
+  addMoaqebAdmin(@Body() body: { userId: string; serviceIds: string[] }) {
+    if (!body.userId) throw new BadRequestException('User ID required');
+    return this.mueaqibService.upsertMoaqebAdmin(body.userId, body.serviceIds || []);
+  }
+
+  @Put('admin/moaqebs/:userId')
+  updateMoaqebAdmin(
+    @Param('userId') userId: string,
+    @Body() body: { serviceIds: string[] },
+  ) {
+    return this.mueaqibService.upsertMoaqebAdmin(userId, body.serviceIds || []);
+  }
+
+  @Delete('admin/moaqebs/:userId')
+  removeMoaqebAdmin(@Param('userId') userId: string) {
+    return this.mueaqibService.removeMoaqebAdmin(userId);
   }
 }

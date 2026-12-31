@@ -50,6 +50,10 @@ import {
   EyeOff,
   Briefcase,
   RefreshCw,
+  UserCheck,
+  UserPlus,
+  UserMinus,
+  Check,
 } from 'lucide-react';
 import { format } from 'date-fns';
 import { ar } from 'date-fns/locale';
@@ -75,8 +79,10 @@ export default function MueaqibAdmin() {
   const [services, setServices] = useState<any[]>([]);
   const [requests, setRequests] = useState<any[]>([]);
   const [moaqebs, setMoaqebs] = useState<any[]>([]);
+  const [allUsers, setAllUsers] = useState<any[]>([]);
   const [loadingServices, setLoadingServices] = useState(false);
   const [loadingRequests, setLoadingRequests] = useState(false);
+  const [loadingMoaqebs, setLoadingMoaqebs] = useState(false);
 
   // Filters for requests
   const [requestSearch, setRequestSearch] = useState('');
@@ -100,10 +106,19 @@ export default function MueaqibAdmin() {
   const [savingService, setSavingService] = useState(false);
   const [reordering, setReordering] = useState(false);
 
+  // Moaqeb Assign / Edit Services modal
+  const [isMoaqebDialogOpen, setIsMoaqebDialogOpen] = useState(false);
+  const [editingMoaqeb, setEditingMoaqeb] = useState<any | null>(null);
+  const [moaqebUserId, setMoaqebUserId] = useState<string>('');
+  const [moaqebServiceIds, setMoaqebServiceIds] = useState<string[]>([]);
+  const [userSearchQuery, setUserSearchQuery] = useState<string>('');
+  const [savingMoaqeb, setSavingMoaqeb] = useState(false);
+
   useEffect(() => {
     fetchServices();
     fetchAllRequests();
     fetchMoaqebs();
+    fetchAllUsers();
   }, []);
 
   const fetchServices = async () => {
@@ -114,7 +129,6 @@ export default function MueaqibAdmin() {
       const data = await res.json();
       setServices(Array.isArray(data) ? data : []);
     } catch {
-      // Fallback to public services endpoint if needed
       try {
         const res = await fetch(`${API_URL}/mueaqib/services`);
         const data = await res.json();
@@ -141,14 +155,119 @@ export default function MueaqibAdmin() {
   };
 
   const fetchMoaqebs = async () => {
+    setLoadingMoaqebs(true);
     try {
-      const res = await fetch(`${API_URL}/users?isMoaqeb=true`);
+      const res = await fetch(`${API_URL}/mueaqib/admin/moaqebs`);
       const data = await res.json();
       setMoaqebs(Array.isArray(data) ? data : []);
     } catch (error) {
       console.error('Failed to fetch moaqebs:', error);
+    } finally {
+      setLoadingMoaqebs(false);
     }
   };
+
+  const fetchAllUsers = async () => {
+    try {
+      const res = await fetch(`${API_URL}/mueaqib/admin/users`);
+      const data = await res.json();
+      setAllUsers(Array.isArray(data) ? data : []);
+    } catch (error) {
+      console.error('Failed to fetch users:', error);
+    }
+  };
+
+  const openAddMoaqeb = () => {
+    setEditingMoaqeb(null);
+    setMoaqebUserId('');
+    setMoaqebServiceIds([]);
+    setUserSearchQuery('');
+    setIsMoaqebDialogOpen(true);
+  };
+
+  const openEditMoaqeb = (m: any) => {
+    setEditingMoaqeb(m);
+    setMoaqebUserId(m.id);
+    setMoaqebServiceIds((m.moaqebServices || []).map((ms: any) => ms.serviceId));
+    setUserSearchQuery('');
+    setIsMoaqebDialogOpen(true);
+  };
+
+  const toggleMoaqebService = (serviceId: string) => {
+    setMoaqebServiceIds((prev) =>
+      prev.includes(serviceId)
+        ? prev.filter((id) => id !== serviceId)
+        : [...prev, serviceId],
+    );
+  };
+
+  const handleSaveMoaqeb = async () => {
+    const targetUserId = editingMoaqeb ? editingMoaqeb.id : moaqebUserId;
+    if (!targetUserId) {
+      toast.error('يرجى اختيار مستخدم مسجّل لتعيينه كمعقّب');
+      return;
+    }
+    if (moaqebServiceIds.length === 0) {
+      toast.error('يرجى تحديد خدمة واحدة على الأقل لهذا المعقّب');
+      return;
+    }
+    setSavingMoaqeb(true);
+    try {
+      const url = editingMoaqeb
+        ? `${API_URL}/mueaqib/admin/moaqebs/${targetUserId}`
+        : `${API_URL}/mueaqib/admin/moaqebs`;
+      const method = editingMoaqeb ? 'PUT' : 'POST';
+      const body = editingMoaqeb
+        ? { serviceIds: moaqebServiceIds }
+        : { userId: targetUserId, serviceIds: moaqebServiceIds };
+
+      const res = await fetch(url, {
+        method,
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(body),
+      });
+      if (!res.ok) throw new Error('Failed to save moaqeb');
+      toast.success(
+        editingMoaqeb
+          ? 'تم تحديث خدمات المعقّب بنجاح'
+          : 'تم تعيين المستخدم كمعقّب وتحديد خدماته بنجاح',
+      );
+      setIsMoaqebDialogOpen(false);
+      await Promise.all([fetchMoaqebs(), fetchAllUsers()]);
+    } catch {
+      toast.error('حدث خطأ أثناء حفظ بيانات المعقّب');
+    } finally {
+      setSavingMoaqeb(false);
+    }
+  };
+
+  const handleRemoveMoaqeb = async (m: any) => {
+    if (!confirm(`هل أنت متأكد من إلغاء صفة المعقّب عن "${m.name}"؟ (سيبقى حسابه كمستخدم عادي)`)) {
+      return;
+    }
+    try {
+      const res = await fetch(`${API_URL}/mueaqib/admin/moaqebs/${m.id}`, {
+        method: 'DELETE',
+      });
+      if (!res.ok) throw new Error('Failed');
+      toast.success('تم إلغاء صفة المعقّب بنجاح');
+      await Promise.all([fetchMoaqebs(), fetchAllUsers()]);
+    } catch {
+      toast.error('فشل إلغاء صفة المعقّب');
+    }
+  };
+
+  const filteredAssignableUsers = useMemo(() => {
+    const q = userSearchQuery.trim().toLowerCase();
+    return allUsers.filter((u) => {
+      if (!q) return true;
+      return [u.name, u.phone, u.email]
+        .filter(Boolean)
+        .join(' ')
+        .toLowerCase()
+        .includes(q);
+    });
+  }, [allUsers, userSearchQuery]);
 
   const openCreateService = () => {
     setEditingService(null);
@@ -359,10 +478,16 @@ export default function MueaqibAdmin() {
             onClick={() => {
               fetchServices();
               fetchAllRequests();
+              fetchMoaqebs();
+              fetchAllUsers();
             }}
           >
             <RefreshCw className="w-4 h-4 ml-1.5" />
             تحديث
+          </Button>
+          <Button variant="outline" size="sm" onClick={openAddMoaqeb}>
+            <UserPlus className="w-4 h-4 ml-1.5" />
+            تعيين معقّب
           </Button>
           <Button size="sm" onClick={openCreateService}>
             <Plus className="w-4 h-4 ml-1.5" />
@@ -398,11 +523,11 @@ export default function MueaqibAdmin() {
         <Card>
           <CardContent className="p-4 flex items-center justify-between">
             <div>
-              <p className="text-xs font-semibold text-muted-foreground">الطلبات المكتملة</p>
-              <p className="text-2xl font-mono font-bold mt-1 text-primary">{stats.completed}</p>
+              <p className="text-xs font-semibold text-muted-foreground">المعقّبون المعتمدون</p>
+              <p className="text-2xl font-mono font-bold mt-1 text-primary">{moaqebs.length}</p>
             </div>
             <div className="w-10 h-10 rounded-[12px] bg-[#C9FFDF] text-[#005C3C] flex items-center justify-center">
-              <CheckCircle2 className="w-5 h-5" />
+              <UserCheck className="w-5 h-5" />
             </div>
           </CardContent>
         </Card>
@@ -423,10 +548,14 @@ export default function MueaqibAdmin() {
 
       {/* Main Tabs */}
       <Tabs defaultValue="services" className="w-full space-y-4">
-        <TabsList className="bg-card border border-border/80 p-1 rounded-[12px] inline-flex">
+        <TabsList className="bg-card border border-border/80 p-1 rounded-[12px] inline-flex flex-wrap h-auto">
           <TabsTrigger value="services" className="rounded-[9px] px-5 py-2 data-[state=active]:bg-primary data-[state=active]:text-primary-foreground">
             <FileText className="ml-2 h-4 w-4" />
             إدارة الخدمات والترتيب ({services.length})
+          </TabsTrigger>
+          <TabsTrigger value="moaqebs" className="rounded-[9px] px-5 py-2 data-[state=active]:bg-primary data-[state=active]:text-primary-foreground">
+            <UserCheck className="ml-2 h-4 w-4" />
+            إدارة المعقّبين ({moaqebs.length})
           </TabsTrigger>
           <TabsTrigger value="requests" className="rounded-[9px] px-5 py-2 data-[state=active]:bg-primary data-[state=active]:text-primary-foreground">
             <ClipboardList className="ml-2 h-4 w-4" />
@@ -548,6 +677,116 @@ export default function MueaqibAdmin() {
                               title="حذف الخدمة"
                             >
                               <Trash2 className="w-4 h-4" />
+                            </Button>
+                          </div>
+                        </TableCell>
+                      </TableRow>
+                    ))}
+                  </TableBody>
+                </Table>
+              )}
+            </CardContent>
+          </Card>
+        </TabsContent>
+
+        {/* MOAQEBS MANAGEMENT TAB */}
+        <TabsContent value="moaqebs">
+          <Card>
+            <CardHeader className="flex flex-row items-center justify-between pb-4 border-b border-border/60">
+              <div>
+                <CardTitle className="text-lg">إدارة المعقّبين المعتمدين</CardTitle>
+                <p className="text-xs text-muted-foreground mt-1">
+                  اختر أي مستخدم مسجّل في التطبيق لتعيينه كمعقّب وحدد الخدمات التي يُسمح له بتصفح طلباتها وإكمالها والتواصل مع أصحابها
+                </p>
+              </div>
+              <Button size="sm" onClick={openAddMoaqeb}>
+                <UserPlus className="w-4 h-4 ml-1.5" />
+                تعيين معقّب جديد
+              </Button>
+            </CardHeader>
+            <CardContent className="p-0">
+              {loadingMoaqebs ? (
+                <div className="py-12 text-center text-muted-foreground">جاري تحميل قائمة المعقّبين...</div>
+              ) : moaqebs.length === 0 ? (
+                <div className="py-12 text-center space-y-3">
+                  <p className="text-muted-foreground">لا يوجد معقّبون معيّنون حالياً</p>
+                  <Button size="sm" onClick={openAddMoaqeb}>
+                    <UserPlus className="w-4 h-4 ml-1.5" />
+                    تعيين أول معقّب
+                  </Button>
+                </div>
+              ) : (
+                <Table>
+                  <TableHeader>
+                    <TableRow>
+                      <TableHead className="text-right">المعقّب</TableHead>
+                      <TableHead className="text-right">رقم الجوال / البريد</TableHead>
+                      <TableHead className="text-right">الخدمات المصرّح بها</TableHead>
+                      <TableHead className="text-right w-28">الطلبات المسندة</TableHead>
+                      <TableHead className="text-right w-36">الإجراءات</TableHead>
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody>
+                    {moaqebs.map((m) => (
+                      <TableRow key={m.id}>
+                        <TableCell>
+                          <div className="flex items-center gap-2.5">
+                            <div className="w-9 h-9 rounded-[10px] bg-[#E6FFF5] text-[#006945] flex items-center justify-center font-bold text-sm">
+                              {(m.name || 'م').charAt(0)}
+                            </div>
+                            <div>
+                              <div className="font-bold text-foreground">{m.name}</div>
+                              <Badge variant="outline" className="text-[10px] bg-[#C9FFDF] text-[#005C3C] border-[#006945]/20 mt-0.5">
+                                معقّب معتمد
+                              </Badge>
+                            </div>
+                          </div>
+                        </TableCell>
+                        <TableCell>
+                          <div className="text-sm font-mono">{m.phone || '—'}</div>
+                          <div className="text-xs text-muted-foreground">{m.email}</div>
+                        </TableCell>
+                        <TableCell>
+                          <div className="flex flex-wrap gap-1.5 max-w-md">
+                            {(m.moaqebServices || []).length > 0 ? (
+                              m.moaqebServices.map((ms: any) => (
+                                <Badge
+                                  key={ms.id || ms.serviceId}
+                                  variant="secondary"
+                                  className="bg-[#EAF1FF] text-[#003EA9] border border-[#C9DEFF] text-xs"
+                                >
+                                  {ms.service?.name || 'خدمة'}
+                                </Badge>
+                              ))
+                            ) : (
+                              <span className="text-xs text-muted-foreground">لم يتم تحديد خدمات بعد</span>
+                            )}
+                          </div>
+                        </TableCell>
+                        <TableCell>
+                          <Badge variant="secondary" className="font-mono">
+                            {m._count?.moaqebTasks ?? 0}
+                          </Badge>
+                        </TableCell>
+                        <TableCell>
+                          <div className="flex items-center gap-1">
+                            <Button
+                              size="sm"
+                              variant="outline"
+                              onClick={() => openEditMoaqeb(m)}
+                              title="تعديل الخدمات المصرّح بها"
+                            >
+                              <Pencil className="w-3.5 h-3.5 ml-1" />
+                              الخدمات
+                            </Button>
+                            <Button
+                              size="icon"
+                              variant="ghost"
+                              className="text-[#B90035] hover:bg-[#FFEFEF]"
+                              onClick={() => handleRemoveMoaqeb(m)}
+                              title="إلغاء صفة المعقّب"
+                            >
+                              <UserMinus className="w-4 h-4" />
                             </Button>
                           </div>
                         </TableCell>
@@ -745,6 +984,162 @@ export default function MueaqibAdmin() {
             </Button>
             <Button onClick={handleSaveService} disabled={savingService}>
               {savingService ? 'جاري الحفظ...' : editingService ? 'حفظ التعديلات' : 'إضافة الخدمة'}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      {/* Designate / Edit Moaqeb Dialog */}
+      <Dialog open={isMoaqebDialogOpen} onOpenChange={setIsMoaqebDialogOpen}>
+        <DialogContent className="sm:max-w-[580px] max-h-[88vh] overflow-y-auto" dir="rtl">
+          <DialogHeader>
+            <DialogTitle>
+              {editingMoaqeb ? `تعديل خدمات المعقّب: ${editingMoaqeb.name}` : 'تعيين مستخدم مسجّل كمعقّب'}
+            </DialogTitle>
+            <DialogDescription>
+              حدد المستخدم المسجّل في التطبيق والخدمات التي يُسمح له بتصفح طلباتها وإكمالها والتواصل مع طالب الخدمة.
+            </DialogDescription>
+          </DialogHeader>
+
+          <div className="space-y-5 py-2">
+            {/* Step 1: Select registered user (only when creating) */}
+            {!editingMoaqeb ? (
+              <div className="space-y-2">
+                <Label>1. اختر المستخدم المسجّل في التطبيق *</Label>
+                <div className="relative">
+                  <Search className="w-4 h-4 text-muted-foreground absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                  <Input
+                    value={userSearchQuery}
+                    onChange={(e) => setUserSearchQuery(e.target.value)}
+                    placeholder="ابحث بالاسم أو رقم الجوال أو البريد..."
+                    className="pr-9"
+                  />
+                </div>
+                <div className="max-h-44 overflow-y-auto rounded-[12px] border border-border divide-y divide-border/60 bg-card">
+                  {filteredAssignableUsers.length === 0 ? (
+                    <div className="p-4 text-center text-xs text-muted-foreground">
+                      لا يوجد مستخدمون مطابقون للبحث
+                    </div>
+                  ) : (
+                    filteredAssignableUsers.map((u) => {
+                      const selected = moaqebUserId === u.id;
+                      return (
+                        <button
+                          type="button"
+                          key={u.id}
+                          onClick={() => setMoaqebUserId(u.id)}
+                          className={`w-full text-right px-3.5 py-2.5 flex items-center justify-between transition-colors ${
+                            selected
+                              ? 'bg-[#E6FFF5] text-[#005C3C]'
+                              : 'hover:bg-secondary/50'
+                          }`}
+                        >
+                          <div>
+                            <div className="font-semibold text-sm flex items-center gap-1.5">
+                              <span>{u.name}</span>
+                              {u.isMoaqeb && (
+                                <Badge variant="secondary" className="text-[10px] px-1.5 py-0">
+                                  معقّب حالياً
+                                </Badge>
+                              )}
+                            </div>
+                            <div className="text-xs text-muted-foreground font-mono">
+                              {u.phone || u.email}
+                            </div>
+                          </div>
+                          {selected && (
+                            <div className="w-6 h-6 rounded-full bg-primary text-primary-foreground flex items-center justify-center">
+                              <Check className="w-3.5 h-3.5" />
+                            </div>
+                          )}
+                        </button>
+                      );
+                    })
+                  )}
+                </div>
+              </div>
+            ) : (
+              <div className="p-3.5 rounded-[12px] bg-secondary/60 border border-border/70 flex items-center justify-between">
+                <div>
+                  <div className="font-bold text-sm">{editingMoaqeb.name}</div>
+                  <div className="text-xs font-mono text-muted-foreground">
+                    {editingMoaqeb.phone || editingMoaqeb.email}
+                  </div>
+                </div>
+                <Badge variant="outline" className="bg-[#C9FFDF] text-[#005C3C] border-[#006945]/20">
+                  معقّب معتمد
+                </Badge>
+              </div>
+            )}
+
+            {/* Step 2: Select allowed services */}
+            <div className="space-y-2">
+              <div className="flex items-center justify-between">
+                <Label>
+                  {editingMoaqeb ? 'الخدمات المصرّح بها للمعقّب *' : '2. حدد الخدمات المصرّح بها *'}
+                </Label>
+                <div className="flex items-center gap-2">
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="ghost"
+                    className="h-7 text-xs text-primary"
+                    onClick={() => setMoaqebServiceIds(services.map((s) => s.id))}
+                  >
+                    تحديد الكل
+                  </Button>
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="ghost"
+                    className="h-7 text-xs text-muted-foreground"
+                    onClick={() => setMoaqebServiceIds([])}
+                  >
+                    إلغاء التحديد
+                  </Button>
+                </div>
+              </div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                {services.map((svc) => {
+                  const checked = moaqebServiceIds.includes(svc.id);
+                  return (
+                    <button
+                      type="button"
+                      key={svc.id}
+                      onClick={() => toggleMoaqebService(svc.id)}
+                      className={`text-right p-3 rounded-[11px] border transition-all flex items-center justify-between gap-2 ${
+                        checked
+                          ? 'bg-[#E6FFF5] border-primary text-[#005C3C]'
+                          : 'bg-card border-border hover:bg-secondary/40'
+                      }`}
+                    >
+                      <span className="text-sm font-semibold truncate">{svc.name}</span>
+                      <div
+                        className={`w-5 h-5 rounded-[6px] border flex items-center justify-center shrink-0 ${
+                          checked
+                            ? 'bg-primary border-primary text-primary-foreground'
+                            : 'border-border bg-background'
+                        }`}
+                      >
+                        {checked && <Check className="w-3.5 h-3.5" />}
+                      </div>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          </div>
+
+          <DialogFooter className="gap-2">
+            <Button variant="outline" onClick={() => setIsMoaqebDialogOpen(false)}>
+              إلغاء
+            </Button>
+            <Button onClick={handleSaveMoaqeb} disabled={savingMoaqeb}>
+              {savingMoaqeb
+                ? 'جاري الحفظ...'
+                : editingMoaqeb
+                  ? 'حفظ الخدمات'
+                  : 'تعيين كمعقّب'}
             </Button>
           </DialogFooter>
         </DialogContent>

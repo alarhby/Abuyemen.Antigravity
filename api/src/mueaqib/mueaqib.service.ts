@@ -218,15 +218,37 @@ export class MueaqibService {
     });
   }
 
-  async findAvailableTasks() {
+  async findAvailableTasks(userId?: string) {
+    let serviceFilter: any = {};
+
+    if (userId) {
+      const user = await this.prisma.user.findUnique({
+        where: { id: userId },
+        include: { moaqebServices: true },
+      });
+      if (user) {
+        const isAdmin =
+          user.role?.toLowerCase() === 'admin' || user.role?.toLowerCase() === 'super_admin';
+        if (!user.isMoaqeb && !isAdmin) {
+          return [];
+        }
+        if (user.isMoaqeb && user.moaqebServices.length > 0) {
+          serviceFilter = {
+            serviceId: { in: user.moaqebServices.map((ms) => ms.serviceId) },
+          };
+        }
+      }
+    }
+
     return this.prisma.mueaqibRequest.findMany({
       where: {
         status: MueaqibRequestStatus.PENDING,
         moaqebId: null,
+        ...serviceFilter,
       },
       include: {
         service: true,
-        user: { select: { id: true, name: true } },
+        user: { select: { id: true, name: true, phone: true } },
         attachments: true,
       },
       orderBy: { createdAt: 'desc' },
@@ -234,15 +256,6 @@ export class MueaqibService {
   }
 
   async findMoaqebTasks(moaqebId: string) {
-    // Fallback for local testing if user not found
-    const user = await this.prisma.user.findUnique({ where: { id: moaqebId } });
-    if (!user) {
-      const anyUser = await this.prisma.user.findFirst();
-      if (anyUser) {
-        moaqebId = anyUser.id;
-      }
-    }
-
     return this.prisma.mueaqibRequest.findMany({
       where: { moaqebId },
       include: {
@@ -255,23 +268,32 @@ export class MueaqibService {
   }
 
   async acceptTask(requestId: string, moaqebId: string) {
-    // Local fallback for moaqebUser
     const moaqeb = await this.prisma.user.findUnique({
       where: { id: moaqebId },
+      include: { moaqebServices: true },
     });
-    if (!moaqeb) {
-      const anyUser = await this.prisma.user.findFirst();
-      if (anyUser) {
-        moaqebId = anyUser.id;
-      }
+    if (!moaqeb) throw new NotFoundException('المستخدم غير موجود');
+
+    const isAdmin =
+      moaqeb.role?.toLowerCase() === 'admin' || moaqeb.role?.toLowerCase() === 'super_admin';
+    if (!moaqeb.isMoaqeb && !isAdmin) {
+      throw new BadRequestException('حسابك غير معيّن كمعقّب معتمد');
     }
 
     const request = await this.prisma.mueaqibRequest.findUnique({
       where: { id: requestId },
     });
-    if (!request) throw new NotFoundException('Request not found');
+    if (!request) throw new NotFoundException('الطلب غير موجود');
     if (request.moaqebId)
-      throw new BadRequestException('Request already assigned');
+      throw new BadRequestException('تم استلام هذا الطلب مسبقاً من معقّب آخر');
+
+    if (
+      moaqeb.isMoaqeb &&
+      moaqeb.moaqebServices.length > 0 &&
+      !moaqeb.moaqebServices.some((ms) => ms.serviceId === request.serviceId)
+    ) {
+      throw new BadRequestException('هذه الخدمة غير ضمن صلاحياتك كمعقّب');
+    }
 
     try {
       const updated = await this.prisma.mueaqibRequest.update({
@@ -282,11 +304,12 @@ export class MueaqibService {
           logs: {
             create: {
               status: MueaqibRequestStatus.ACCEPTED,
-              note: 'Task accepted by Moaqeb',
+              note: `تم قبول الطلب بواسطة المعقّب ${moaqeb.name}`,
             },
           },
         },
         include: {
+          service: true,
           user: { select: { id: true, name: true, phone: true } },
           moaqeb: { select: { id: true, name: true, phone: true } },
         },
@@ -304,18 +327,6 @@ export class MueaqibService {
     status: MueaqibRequestStatus,
     note?: string,
   ) {
-    // Local fallback for moaqebUser
-    const moaqeb = await this.prisma.user.findUnique({
-      where: { id: moaqebId },
-    });
-    if (!moaqeb) {
-      const anyUser = await this.prisma.user.findFirst();
-      if (anyUser) {
-        moaqebId = anyUser.id;
-      }
-    }
-
-    // Verify moaqeb owns the task
     const request = await this.prisma.mueaqibRequest.findFirst({
       where: { id: requestId, moaqebId },
     });
@@ -335,6 +346,7 @@ export class MueaqibService {
       },
     });
   }
+
   async findAllRequestsAdmin() {
     return this.prisma.mueaqibRequest.findMany({
       include: {
@@ -348,28 +360,25 @@ export class MueaqibService {
   }
 
   async assignRequestAdmin(requestId: string, moaqebId: string) {
-    // Validate request existence
     const request = await this.prisma.mueaqibRequest.findUnique({
       where: { id: requestId },
     });
     if (!request) throw new NotFoundException('Request not found');
 
-    // Validate moaqeb existence
     const moaqeb = await this.prisma.user.findUnique({
       where: { id: moaqebId },
     });
     if (!moaqeb) throw new NotFoundException('Moaqeb user not found');
 
-    // Update request
     return this.prisma.mueaqibRequest.update({
       where: { id: requestId },
       data: {
         moaqebId,
-        status: MueaqibRequestStatus.ACCEPTED, // Move to ACCEPTED when assigned
+        status: MueaqibRequestStatus.ACCEPTED,
         logs: {
           create: {
             status: MueaqibRequestStatus.ACCEPTED,
-            note: `Assigned to ${moaqeb.name} by Admin`,
+            note: `تم إسناد الطلب للمعقّب ${moaqeb.name} بواسطة الإدارة`,
           },
         },
       },
@@ -377,5 +386,99 @@ export class MueaqibService {
         moaqeb: { select: { id: true, name: true } },
       },
     });
+  }
+
+  // --- ADMIN MOAQEB MANAGEMENT ---
+
+  async findAllMoaqebsAdmin() {
+    return this.prisma.user.findMany({
+      where: { isMoaqeb: true },
+      select: {
+        id: true,
+        name: true,
+        phone: true,
+        email: true,
+        isMoaqeb: true,
+        createdAt: true,
+        moaqebServices: {
+          include: {
+            service: {
+              select: { id: true, name: true, icon: true, isActive: true },
+            },
+          },
+        },
+        _count: {
+          select: { moaqebTasks: true },
+        },
+      },
+      orderBy: { createdAt: 'desc' },
+    });
+  }
+
+  async findAssignableUsersAdmin() {
+    return this.prisma.user.findMany({
+      select: {
+        id: true,
+        name: true,
+        phone: true,
+        email: true,
+        isMoaqeb: true,
+        role: true,
+      },
+      orderBy: { createdAt: 'desc' },
+    });
+  }
+
+  async upsertMoaqebAdmin(userId: string, serviceIds: string[]) {
+    const user = await this.prisma.user.findUnique({ where: { id: userId } });
+    if (!user) throw new NotFoundException('المستخدم غير موجود');
+
+    const uniqueServiceIds = Array.from(new Set((serviceIds || []).filter(Boolean)));
+
+    await this.prisma.$transaction(async (tx) => {
+      await tx.user.update({
+        where: { id: userId },
+        data: { isMoaqeb: true },
+      });
+      await tx.moaqebService.deleteMany({ where: { userId } });
+      if (uniqueServiceIds.length > 0) {
+        await tx.moaqebService.createMany({
+          data: uniqueServiceIds.map((serviceId) => ({ userId, serviceId })),
+          skipDuplicates: true,
+        });
+      }
+    });
+
+    return this.prisma.user.findUnique({
+      where: { id: userId },
+      select: {
+        id: true,
+        name: true,
+        phone: true,
+        email: true,
+        isMoaqeb: true,
+        moaqebServices: {
+          include: {
+            service: { select: { id: true, name: true, icon: true } },
+          },
+        },
+        _count: { select: { moaqebTasks: true } },
+      },
+    });
+  }
+
+  async removeMoaqebAdmin(userId: string) {
+    const user = await this.prisma.user.findUnique({ where: { id: userId } });
+    if (!user) throw new NotFoundException('المستخدم غير موجود');
+
+    await this.prisma.$transaction(async (tx) => {
+      await tx.moaqebService.deleteMany({ where: { userId } });
+      await tx.user.update({
+        where: { id: userId },
+        data: { isMoaqeb: false },
+      });
+    });
+
+    return { removed: true, userId };
   }
 }

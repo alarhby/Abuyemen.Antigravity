@@ -128,14 +128,16 @@ export const mueaqibService = {
   },
 
   getMarketplaceRequests: async () => {
-      try {
-        // Assuming anyone can see marketplace for now, or check if user is moaqeb
-        const response = await api.get('/mueaqib/marketplace');
-        return response.data || [];
-      } catch (error) {
-          console.error('Fetch Marketplace Error:', error);
-          return [];
-      }
+    try {
+      const user = await authService.getCurrentUser();
+      const headers: Record<string, string> = {};
+      if (user?.id) headers['x-user-id'] = user.id;
+      const response = await api.get('/mueaqib/marketplace', { headers });
+      return response.data || [];
+    } catch (error) {
+      console.error('Fetch Marketplace Error:', error);
+      return [];
+    }
   },
 
   getMoaqebTasks: async () => {
