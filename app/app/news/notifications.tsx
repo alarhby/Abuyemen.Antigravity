@@ -5,7 +5,7 @@ import { useRouter } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { theme } from '../../theme';
 import { useNotificationStore, AppNotification } from '../../src/services/notificationStore';
-import { BottomNavNews } from '../../components/mycomponent/BottomNavNews';
+import { BottomNav } from '../../components/mycomponent/BottomNav';
 import { LinearGradient } from 'expo-linear-gradient';
 
 export default function NotificationsScreen() {
@@ -206,7 +206,7 @@ export default function NotificationsScreen() {
       </ScrollView>
 
       {/* Bottom Nav */}
-      <BottomNavNews />
+      <BottomNav />
     </View>
   );
 }

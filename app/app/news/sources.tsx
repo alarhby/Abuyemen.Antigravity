@@ -4,7 +4,7 @@ import { useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { API_URL, fixImageUrl } from '../../src/services/api';
 import { StatusBar } from 'expo-status-bar';
-import { BottomNavNews } from '../../components/mycomponent/BottomNavNews';
+import { BottomNav } from '../../components/mycomponent/BottomNav';
 
 interface NewsSource {
   id: string;
@@ -163,7 +163,7 @@ export default function NewsSourcesScreen() {
       )}
 
       {/* Bottom Nav Bar */}
-      <BottomNavNews />
+      <BottomNav />
     </View>
   );
 }

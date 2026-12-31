@@ -11,7 +11,6 @@ export const BottomNav = () => {
   const navItems = [
     { id: 'home', label: 'الرئيسية', icon: 'home-outline', activeIcon: 'home', route: '/' },
     { id: 'news', label: 'الأخبار', icon: 'newspaper-outline', activeIcon: 'newspaper', route: '/news' },
-    { id: 'sources', label: 'المصادر', icon: 'grid-outline', activeIcon: 'grid', route: '/news/sources' },
     { id: 'services', label: 'إعلانات', icon: 'megaphone-outline', activeIcon: 'megaphone', route: '/ads' },
     { id: 'orders', label: 'سوق الملح', icon: 'storefront-outline', activeIcon: 'storefront', route: '/shein/souq-almalah' },
     { id: 'account', label: 'حسابي', icon: 'person-outline', activeIcon: 'person', route: '/account' },
@@ -21,7 +20,7 @@ export const BottomNav = () => {
     if (route === '/' && pathname === '/') return true;
     if (route !== '/') {
       if (route === '/news') {
-        return pathname === '/news' || (pathname.startsWith('/news/') && !pathname.startsWith('/news/sources'));
+        return pathname === '/news' || pathname.startsWith('/news/');
       }
       return pathname.startsWith(route);
     }

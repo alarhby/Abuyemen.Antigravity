@@ -3,7 +3,7 @@ import { View, Text, StyleSheet, Image, TouchableOpacity, Linking, Platform, Scr
 import { useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { StatusBar } from 'expo-status-bar';
-import { BottomNavNews } from '../../components/mycomponent/BottomNavNews';
+import { BottomNav } from '../../components/mycomponent/BottomNav';
 
 export default function AboutScreen() {
   const router = useRouter();
@@ -135,7 +135,7 @@ export default function AboutScreen() {
       </ScrollView>
 
       {/* Bottom Nav Capsule */}
-      <BottomNavNews />
+      <BottomNav />
     </View>
   );
 }

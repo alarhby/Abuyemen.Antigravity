@@ -5,7 +5,7 @@ import { useLocalSearchParams, useRouter } from 'expo-router';
 import { theme } from '../../theme';
 import { API_URL, fixImageUrl } from '../../src/services/api';
 import { StatusBar } from 'expo-status-bar';
-import { BottomNavNews } from '../../components/mycomponent/BottomNavNews';
+import { BottomNav } from '../../components/mycomponent/BottomNav';
 
 
 import { Ionicons } from '@expo/vector-icons';
@@ -209,7 +209,7 @@ export default function NewsDetailScreen() {
           </View>
         </View>
       </ScrollView>
-      <BottomNavNews />
+      <BottomNav />
     </View>
   );
 }
