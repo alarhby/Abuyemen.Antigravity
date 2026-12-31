@@ -22,8 +22,18 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { toast } from "sonner";
 import { apiService } from "@/lib/api";
 import Link from "next/link";
-import { Plus, Pencil, Trash2, ExternalLink, Image as ImageIcon, Upload, X, FolderPlus } from "lucide-react";
+import { Plus, Pencil, Trash2, ExternalLink, Image as ImageIcon, Upload, X, FolderPlus, Search, ChevronRight, ChevronLeft } from "lucide-react";
 import { fixImageUrl } from "@/lib/utils";
+
+const getThumbUrl = (rawUrl: string) => {
+  const url = fixImageUrl(rawUrl);
+  if (url.includes("cdn.shopify.com")) {
+    return url.includes("?") ? `${url}&width=120` : `${url}?width=120`;
+  }
+  return url;
+};
+
+const PAGE_SIZE = 25;
 
 const SIZES = [
   { label: "S", value: "S" },
@@ -42,17 +52,23 @@ export default function SandrylaProductsPage() {
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [editingProduct, setEditingProduct] = useState<any>(null);
   const [uploading, setUploading] = useState(false);
-  const [marketTypeFilter, setMarketTypeFilter] = useState<string>(""); // New filter
+  const [marketTypeFilter, setMarketTypeFilter] = useState<string>("");
+  const [categoryFilter, setCategoryFilter] = useState<string>("");
+  const [searchInput, setSearchInput] = useState<string>("");
+  const [debouncedSearch, setDebouncedSearch] = useState<string>("");
+  const [page, setPage] = useState<number>(1);
+  const [total, setTotal] = useState<number>(0);
+  const [totalPages, setTotalPages] = useState<number>(1);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   // Form State
   const [formData, setFormData] = useState({
     name: "",
     description: "",
-    marketType: "شي ان", // New field - default to "شي ان"
+    marketType: "شي ان",
     category: "",
     size: "",
-    weight: undefined, // New field - weight in Kg
+    weight: undefined,
     quantity: 1,
     price: 0,
     shippingFeeKsa: 0,
@@ -61,19 +77,34 @@ export default function SandrylaProductsPage() {
   });
 
   useEffect(() => {
-    fetchProducts();
     fetchCategories();
-  }, [marketTypeFilter]); // Refetch when filter changes
+  }, []);
+
+  useEffect(() => {
+    const t = setTimeout(() => {
+      setDebouncedSearch(searchInput);
+      setPage(1);
+    }, 300);
+    return () => clearTimeout(t);
+  }, [searchInput]);
+
+  useEffect(() => {
+    fetchProducts();
+  }, [page, marketTypeFilter, categoryFilter, debouncedSearch]);
 
   const fetchProducts = async () => {
     setLoading(true);
     try {
-      let data = await apiService.getSandrylaAdminProducts();
-      // Filter by market type if selected
-      if (marketTypeFilter) {
-        data = data.filter((p: any) => p.marketType === marketTypeFilter);
-      }
-      setProducts(data);
+      const res = await apiService.getSandrylaAdminProductsPaginated({
+        page,
+        limit: PAGE_SIZE,
+        search: debouncedSearch,
+        category: categoryFilter,
+        marketType: marketTypeFilter,
+      });
+      setProducts(res.items || []);
+      setTotal(res.total || 0);
+      setTotalPages(res.totalPages || 1);
     } catch (e) {
       console.error(e);
       toast.error("فشل تحميل المنتجات");
@@ -378,113 +409,209 @@ export default function SandrylaProductsPage() {
       </div>
 
       <Card>
-        <CardHeader>
-          <div className="flex items-center justify-between">
-            <div className="w-48">
-              <Label className="text-sm">تصفية حسب نوع السوق</Label>
-              <Select 
-                value={marketTypeFilter || "all"} 
-                onValueChange={(val) => setMarketTypeFilter(val === "all" ? "" : val)}
-              >
-                <SelectTrigger>
-                  <SelectValue placeholder="جميع أنواع السوق" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="all">جميع أنواع السوق</SelectItem>
-                  <SelectItem value="شي ان">شي ان</SelectItem>
-                  <SelectItem value="سوق الملح">سوق الملح</SelectItem>
-                </SelectContent>
-              </Select>
+        <CardHeader className="space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div className="flex items-center gap-2">
+              <CardTitle>قائمة المنتجات</CardTitle>
+              <Badge variant="secondary" className="font-mono">
+                {total.toLocaleString("en-US")} منتج
+              </Badge>
             </div>
-            <CardTitle>قائمة المنتجات</CardTitle>
+            <div className="flex flex-wrap items-center gap-3">
+              <div className="relative w-64">
+                <Search className="w-4 h-4 text-muted-foreground absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                <Input
+                  value={searchInput}
+                  onChange={(e) => setSearchInput(e.target.value)}
+                  placeholder="بحث باسم المنتج أو الوصف..."
+                  className="pr-9"
+                />
+              </div>
+              <div className="w-44">
+                <Select
+                  value={categoryFilter || "all"}
+                  onValueChange={(val) => {
+                    setCategoryFilter(val === "all" ? "" : val);
+                    setPage(1);
+                  }}
+                >
+                  <SelectTrigger>
+                    <SelectValue placeholder="جميع التصنيفات" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="all">جميع التصنيفات</SelectItem>
+                    {categories.map((cat) => (
+                      <SelectItem key={cat.id} value={cat.name}>
+                        {cat.nameAr || cat.name}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+              <div className="w-40">
+                <Select
+                  value={marketTypeFilter || "all"}
+                  onValueChange={(val) => {
+                    setMarketTypeFilter(val === "all" ? "" : val);
+                    setPage(1);
+                  }}
+                >
+                  <SelectTrigger>
+                    <SelectValue placeholder="جميع الأسواق" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="all">جميع الأسواق</SelectItem>
+                    <SelectItem value="شي ان">شي ان</SelectItem>
+                    <SelectItem value="سوق الملح">سوق الملح</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+            </div>
           </div>
         </CardHeader>
         <CardContent>
           {loading ? (
-            <div className="text-center py-8">جاري التحميل...</div>
+            <div className="text-center py-8 text-muted-foreground">جاري التحميل...</div>
           ) : (
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead className="text-right">الصورة</TableHead>
-                  <TableHead className="text-right">المنتج</TableHead>
-                  <TableHead className="text-right">السوق</TableHead>
-                  <TableHead className="text-right">التصنيف</TableHead>
-                  <TableHead className="text-right">المقاس</TableHead>
-                  <TableHead className="text-right">الوزن (كغ)</TableHead>
-                  <TableHead className="text-right">المخزون</TableHead>
-                  <TableHead className="text-right">السعر</TableHead>
-                  <TableHead className="text-right">الشحن (KSA)</TableHead>
-                  <TableHead className="text-right">الإجراءات</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {products.length === 0 ? (
+            <>
+              <Table>
+                <TableHeader>
                   <TableRow>
-                     <TableCell colSpan={11} className="text-center py-8 text-muted-foreground">لا توجد منتجات حالياً</TableCell>
+                    <TableHead className="text-right">الصورة</TableHead>
+                    <TableHead className="text-right">المنتج</TableHead>
+                    <TableHead className="text-right">السوق</TableHead>
+                    <TableHead className="text-right">التصنيف</TableHead>
+                    <TableHead className="text-right">المقاس</TableHead>
+                    <TableHead className="text-right">الوزن (كغ)</TableHead>
+                    <TableHead className="text-right">المخزون</TableHead>
+                    <TableHead className="text-right">السعر</TableHead>
+                    <TableHead className="text-right">الشحن (KSA)</TableHead>
+                    <TableHead className="text-right">الإجراءات</TableHead>
                   </TableRow>
-                ) : (
-                  products.map((p) => (
-                    <TableRow key={p.id}>
-                      <TableCell>
-                        {p.images?.[0] ? (
-                          <img src={fixImageUrl(p.images[0].url)} className="w-12 h-16 object-cover rounded" alt="" />
-                        ) : (
-                          <div className="w-12 h-16 bg-muted flex items-center justify-center rounded">
-                            <ImageIcon className="w-4 h-4 text-muted-foreground" />
-                          </div>
-                        )}
-                      </TableCell>
-                      <TableCell className="font-medium">{p.name}</TableCell>
-                      <TableCell><Badge variant="outline">{p.marketType}</Badge></TableCell>
-                      <TableCell><Badge variant="outline">{p.category}</Badge></TableCell>
-                      <TableCell>{p.size}</TableCell>
-                      <TableCell>{p.weight ? `${p.weight} كغ` : "-"}</TableCell>
-                      <TableCell>
-                        <Badge variant={p.quantity > 5 ? "secondary" : "destructive"}>
-                          {p.quantity}
-                        </Badge>
-                      </TableCell>
-                      <TableCell>{p.price} ر.س</TableCell>
-                      <TableCell>{p.shippingFeeKsa} ر.س</TableCell>
-                      <TableCell>
-                        <div className="flex gap-2">
-                          <Button size="icon" variant="ghost" onClick={() => {
-                              setEditingProduct(p);
-                              setFormData({
-                                  name: p.name,
-                                  description: p.description || "",
-                                  marketType: p.marketType || "شي ان",
-                                  category: p.category,
-                                  size: p.size,
-                                  weight: p.weight,
-                                  quantity: p.quantity,
-                                  price: p.price,
-                                  shippingFeeKsa: p.shippingFeeKsa,
-                                  sheinLink: p.sheinLink || "",
-                                  images: p.images.map((img: any) => img.url),
-                              });
-                              setIsDialogOpen(true);
-                          }}>
-                            <Pencil className="w-4 h-4" />
-                          </Button>
-                          <Button size="icon" variant="ghost" className="text-destructive" onClick={() => handleDeleteProduct(p.id)}>
-                            <Trash2 className="w-4 h-4" />
-                          </Button>
-                          {p.sheinLink && (
-                            <Button size="icon" variant="ghost" asChild>
-                              <a href={p.sheinLink} target="_blank" rel="noopener noreferrer">
-                                <ExternalLink className="w-4 h-4" />
-                              </a>
-                            </Button>
-                          )}
-                        </div>
-                      </TableCell>
+                </TableHeader>
+                <TableBody>
+                  {products.length === 0 ? (
+                    <TableRow>
+                       <TableCell colSpan={10} className="text-center py-8 text-muted-foreground">لا توجد منتجات مطابقة</TableCell>
                     </TableRow>
-                  ))
-                )}
-              </TableBody>
-            </Table>
+                  ) : (
+                    products.map((p) => (
+                      <TableRow key={p.id}>
+                        <TableCell>
+                          {p.images?.[0] ? (
+                            <img
+                              src={getThumbUrl(p.images[0].url)}
+                              loading="lazy"
+                              decoding="async"
+                              className="w-12 h-14 object-cover rounded-[8px] border border-border/60 bg-secondary"
+                              alt=""
+                            />
+                          ) : (
+                            <div className="w-12 h-14 bg-muted flex items-center justify-center rounded-[8px]">
+                              <ImageIcon className="w-4 h-4 text-muted-foreground" />
+                            </div>
+                          )}
+                        </TableCell>
+                        <TableCell className="font-medium max-w-[260px] truncate" title={p.name}>{p.name}</TableCell>
+                        <TableCell><Badge variant="outline">{p.marketType}</Badge></TableCell>
+                        <TableCell><Badge variant="outline">{p.category}</Badge></TableCell>
+                        <TableCell className="max-w-[120px] truncate" title={p.size}>{p.size}</TableCell>
+                        <TableCell>{p.weight ? `${p.weight} كغ` : "-"}</TableCell>
+                        <TableCell>
+                          <Badge variant={p.quantity > 5 ? "secondary" : "destructive"}>
+                            {p.quantity}
+                          </Badge>
+                        </TableCell>
+                        <TableCell className="font-mono whitespace-nowrap">{p.price} ر.س</TableCell>
+                        <TableCell className="font-mono whitespace-nowrap">{p.shippingFeeKsa} ر.س</TableCell>
+                        <TableCell>
+                          <div className="flex gap-1">
+                            <Button size="icon" variant="ghost" onClick={() => {
+                                setEditingProduct(p);
+                                setFormData({
+                                    name: p.name,
+                                    description: p.description || "",
+                                    marketType: p.marketType || "شي ان",
+                                    category: p.category,
+                                    size: p.size,
+                                    weight: p.weight,
+                                    quantity: p.quantity,
+                                    price: p.price,
+                                    shippingFeeKsa: p.shippingFeeKsa,
+                                    sheinLink: p.sheinLink || "",
+                                    images: (p.images || []).map((img: any) => img.url),
+                                });
+                                setIsDialogOpen(true);
+                            }}>
+                              <Pencil className="w-4 h-4" />
+                            </Button>
+                            <Button size="icon" variant="ghost" className="text-destructive" onClick={() => handleDeleteProduct(p.id)}>
+                              <Trash2 className="w-4 h-4" />
+                            </Button>
+                            {p.sheinLink && (
+                              <Button size="icon" variant="ghost" asChild>
+                                <a href={p.sheinLink} target="_blank" rel="noopener noreferrer">
+                                  <ExternalLink className="w-4 h-4" />
+                                </a>
+                              </Button>
+                            )}
+                          </div>
+                        </TableCell>
+                      </TableRow>
+                    ))
+                  )}
+                </TableBody>
+              </Table>
+
+              {totalPages > 1 && (
+                <div className="flex flex-wrap items-center justify-between gap-3 pt-4 mt-4 border-t border-border/70">
+                  <div className="text-sm text-muted-foreground">
+                    عرض <span className="font-mono font-semibold text-foreground">{(page - 1) * PAGE_SIZE + 1}</span> -{" "}
+                    <span className="font-mono font-semibold text-foreground">{Math.min(page * PAGE_SIZE, total)}</span> من{" "}
+                    <span className="font-mono font-semibold text-foreground">{total.toLocaleString("en-US")}</span> منتج
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      disabled={page <= 1}
+                      onClick={() => setPage(1)}
+                    >
+                      الأولى
+                    </Button>
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      disabled={page <= 1}
+                      onClick={() => setPage((p) => Math.max(1, p - 1))}
+                    >
+                      <ChevronRight className="w-4 h-4" />
+                      السابق
+                    </Button>
+                    <span className="text-sm font-mono px-2">
+                      {page} / {totalPages}
+                    </span>
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      disabled={page >= totalPages}
+                      onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
+                    >
+                      التالي
+                      <ChevronLeft className="w-4 h-4" />
+                    </Button>
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      disabled={page >= totalPages}
+                      onClick={() => setPage(totalPages)}
+                    >
+                      الأخيرة
+                    </Button>
+                  </div>
+                </div>
+              )}
+            </>
           )}
         </CardContent>
       </Card>

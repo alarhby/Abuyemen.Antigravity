@@ -598,6 +598,27 @@ class ApiService {
     }
   }
 
+  async getSandrylaAdminProductsPaginated(params: {
+    page?: number;
+    limit?: number;
+    search?: string;
+    category?: string;
+    marketType?: string;
+  }): Promise<{ items: any[]; total: number; page: number; limit: number; totalPages: number }> {
+    try {
+      const qs = new URLSearchParams();
+      qs.set('page', String(params.page || 1));
+      qs.set('limit', String(params.limit || 25));
+      if (params.search?.trim()) qs.set('search', params.search.trim());
+      if (params.category && params.category !== 'all') qs.set('category', params.category);
+      if (params.marketType && params.marketType !== 'all') qs.set('marketType', params.marketType);
+      return await this.fetchApi(`/sandryla/admin/products?${qs.toString()}`);
+    } catch (error) {
+      console.error('Failed to fetch paginated sandryla products:', error);
+      return { items: [], total: 0, page: 1, limit: 25, totalPages: 1 };
+    }
+  }
+
   async createSandrylaProduct(data: any): Promise<any> {
     return this.fetchApi('/sandryla/admin/products', {
       method: 'POST',

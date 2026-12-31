@@ -91,7 +91,22 @@ export class SandrylaController {
   @UseGuards(ModuleAccessGuard)
   @ModuleAccess('SANDRYLA')
   @Get('admin/products')
-  getAdminAllProducts() {
+  getAdminAllProducts(
+    @Query('page') page?: string,
+    @Query('limit') limit?: string,
+    @Query('search') search?: string,
+    @Query('category') category?: string,
+    @Query('marketType') marketType?: string,
+  ) {
+    if (page || limit || search || category || marketType) {
+      return this.sandrylaService.getAdminProductsPaginated({
+        page: page ? Number(page) : 1,
+        limit: limit ? Number(limit) : 25,
+        search,
+        category,
+        marketType,
+      });
+    }
     return this.sandrylaService.getAllProducts(true);
   }
 

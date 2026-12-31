@@ -41,6 +41,57 @@ export class SandrylaService {
     });
   }
 
+  async getAdminProductsPaginated(params: {
+    page?: number;
+    limit?: number;
+    search?: string;
+    category?: string;
+    marketType?: string;
+  }) {
+    const page = Math.max(1, Number(params.page) || 1);
+    const limit = Math.min(100, Math.max(1, Number(params.limit) || 25));
+    const skip = (page - 1) * limit;
+
+    const where: any = {};
+    if (params.marketType && params.marketType !== 'all') {
+      where.marketType = params.marketType;
+    }
+    if (params.category && params.category !== 'all') {
+      where.category = params.category;
+    }
+    if (params.search && params.search.trim()) {
+      const q = params.search.trim();
+      where.OR = [
+        { name: { contains: q, mode: 'insensitive' } },
+        { description: { contains: q, mode: 'insensitive' } },
+        { category: { contains: q, mode: 'insensitive' } },
+      ];
+    }
+
+    const [items, total] = await Promise.all([
+      this.prisma.sandrylaProduct.findMany({
+        where,
+        include: {
+          images: {
+            orderBy: { order: 'asc' },
+          },
+        },
+        orderBy: { createdAt: 'desc' },
+        skip,
+        take: limit,
+      }),
+      this.prisma.sandrylaProduct.count({ where }),
+    ]);
+
+    return {
+      items,
+      total,
+      page,
+      limit,
+      totalPages: Math.max(1, Math.ceil(total / limit)),
+    };
+  }
+
   async getProductById(id: string): Promise<SandrylaProduct> {
     const product = await this.prisma.sandrylaProduct.findUnique({
       where: { id },
