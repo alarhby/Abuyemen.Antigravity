@@ -132,7 +132,7 @@ export default function BroadcastNotificationPage() {
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center justify-between">
                       <span className="font-bold text-xs text-foreground truncate block">
-                        {title.trim() || 'أبو يمن'}
+                        {title.trim() || 'سُهيل'}
                       </span>
                       <span className="text-[9px] text-muted-foreground">الآن</span>
                     </div>

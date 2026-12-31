@@ -46,7 +46,7 @@ export default function PostDetails() {
 
     try {
       await Share.share({
-        message: `${post.title}\n\nاقرأ المزيد في تطبيق أبو يمن`,
+        message: `${post.title}\n\nاقرأ المزيد في تطبيق سُهيل`,
         title: post.title,
       });
     } catch (error) {

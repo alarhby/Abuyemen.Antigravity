@@ -187,7 +187,7 @@ export default function Dashboard() {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <h1 className="text-2xl md:text-3xl font-extrabold tracking-tight text-foreground">
-            مرحباً بك في لوحة تحكم أبو يمن
+            مرحباً بك في لوحة تحكم سُهيل
           </h1>
           <p className="text-sm text-muted-foreground mt-1">
             نظرة شاملة على أداء التطبيق، الأخبار، المتجر، والإعلانات من خادمك مباشرة.

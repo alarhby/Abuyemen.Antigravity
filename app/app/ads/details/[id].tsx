@@ -61,13 +61,13 @@ export default function AdDetailsPage() {
     try {
       const appUrl = `https://abuyemen.com/ads/details/${id}`;
       const description = ad?.description ? `\nالتفاصيل:\n${ad.description}\n` : '';
-      const message = `شاهد هذا الإعلان المميز في أبو يمن: ${ad?.title}
+      const message = `شاهد هذا الإعلان المميز في سُهيل: ${ad?.title}
 السعر: ${formatPrice(ad?.price ?? null, ad?.currency || '')}
 ${description}
 للتفاصيل والصور:
 ${appUrl}
 
-تمت المشاركة عبر تطبيق أبو يمن`;
+تمت المشاركة عبر تطبيق سُهيل`;
 
       await Share.share({
         message: message,
@@ -320,7 +320,7 @@ ${appUrl}
                   </View>
                 </View>
                 <View style={styles.mobileSellerInfo}>
-                  <Text style={styles.mobileSellerName}>{ad.user?.name || 'مستخدم أبويمن'}</Text>
+                  <Text style={styles.mobileSellerName}>{ad.user?.name || 'مستخدم سُهيل'}</Text>
                   <View style={styles.mobileRatingRow}>
                     <Ionicons name="star" size={14} color="#904D00" />
                     <Text style={styles.mobileRatingText}>4.8</Text>

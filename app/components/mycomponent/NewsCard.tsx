@@ -61,7 +61,7 @@ export const NewsCard: React.FC<NewsCardProps> = ({ item }) => {
           <Image source={{ uri: fixImageUrl(item.imageUrl) }} style={styles.image} />
         ) : (
           <View style={styles.placeholderImage}>
-            <Text style={styles.placeholderText}>أبو يمن</Text>
+            <Text style={styles.placeholderText}>سُهيل</Text>
           </View>
         )}
       </View>

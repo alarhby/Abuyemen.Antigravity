@@ -52,7 +52,7 @@ export default function LoginPage() {
             <ShieldCheck className="w-8 h-8" />
           </div>
           <h1 className="text-2xl font-extrabold tracking-tight text-foreground">
-            لوحة إدارة أبو يمن
+            لوحة إدارة سُهيل
           </h1>
           <p className="text-sm text-muted-foreground">
             سجّل الدخول بحساب المشرف للوصول إلى الإدارة المركزية
@@ -118,7 +118,7 @@ export default function LoginPage() {
         </form>
 
         <div className="pt-3 border-t border-border/60 flex items-center justify-between text-xs text-muted-foreground">
-          <span>نظام إدارة آمن لمشرفي أبو يمن</span>
+          <span>نظام إدارة آمن لمشرفي سُهيل</span>
           <Link
             href={process.env.NEXT_PUBLIC_APP_URL || '/'}
             className="inline-flex items-center gap-1 text-primary font-semibold hover:underline"

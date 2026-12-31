@@ -203,7 +203,7 @@ export default function UsersPage() {
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
           <h1 className="text-3xl font-bold tracking-tight gradient-heading leading-tight">إدارة المستخدمين</h1>
-          <p className="text-muted-foreground mt-1">إضافة وتعديل وحذف مستخدمي نظام أبو يمن وتعيين أدوارهم.</p>
+          <p className="text-muted-foreground mt-1">إضافة وتعديل وحذف مستخدمي نظام سُهيل وتعيين أدوارهم.</p>
         </div>
         <div className="flex items-center gap-3">
           <Button 

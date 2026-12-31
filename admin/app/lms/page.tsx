@@ -291,7 +291,7 @@ export default function LmsAdminPage() {
   return (
     <div className="p-6 space-y-6 pb-24">
       <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
-        <h1 className="text-3xl font-bold">Abu Yemen Academy (LMS)</h1>
+        <h1 className="text-3xl font-bold">Suhail Academy (LMS)</h1>
         
         <div className="flex items-center gap-2">
           <Button 
@@ -791,7 +791,7 @@ export default function LmsAdminPage() {
             <div className="space-y-2 col-span-1 md:col-span-2">
               <Label>Institute Name <span className="text-[#B90035]">*</span></Label>
               <Input 
-                placeholder="e.g. Abu Yemen Academy HQ" 
+                placeholder="e.g. Suhail Academy HQ" 
                 value={instituteForm.name}
                 onChange={(e) => setInstituteForm({...instituteForm, name: e.target.value})}
               />

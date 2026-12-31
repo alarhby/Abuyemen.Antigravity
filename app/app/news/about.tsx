@@ -56,10 +56,10 @@ export default function AboutScreen() {
             </View>
           </View>
 
-          <Text style={styles.appName}>منصة أبو يمن للأخبار</Text>
+          <Text style={styles.appName}>منصة سُهيل للأخبار</Text>
           <Text style={styles.appSubtitle}>نجلب لك الأخبار من مصادر موثوقة وبدون اعلانات</Text>
           <View style={styles.versionBadge}>
-            <Text style={styles.versionText}>الإصدار 1.0.0</Text>
+            <Text style={styles.versionText}>Suhail • الإصدار 1.0.7</Text>
           </View>
         </View>
 
@@ -71,7 +71,7 @@ export default function AboutScreen() {
           </View>
 
           <Text style={styles.sectionBody}>
-            أُنشئ هذا القسم الإخباري الخاص بمنصة أبو يمن لتقديم تغطية إخبارية شاملة ومباشرة على مدار الساعة، تلبي رغبة القارئ العربي واليمني في متابعة الأحداث الجارية فور وقوعها.
+            أُنشئ هذا القسم الإخباري الخاص بمنصة سُهيل (Suhail) لتقديم تغطية إخبارية شاملة ومباشرة على مدار الساعة، تلبي رغبة القارئ العربي واليمني في متابعة الأحداث الجارية فور وقوعها.
           </Text>
           <Text style={styles.sectionBody}>
             نسعى جاهدين لجمع وتصنيف المقالات الإخبارية من أهم المصادر الرسمية والموثوقة وعرضها بأسلوب ذكي ومنسق، لتوفير وقت البحث وتيسير قراءة المستجدات من خلال تجربة مستخدم سلسة وعصرية تحاكي أحدث المعايير العالمية.
@@ -119,7 +119,7 @@ export default function AboutScreen() {
             activeOpacity={0.8}
           >
             <Ionicons name="open-outline" size={18} color="#fff" style={{ marginLeft: 8 }} />
-            <Text style={styles.webButtonText}>abuyemen.com/news</Text>
+            <Text style={styles.webButtonText}>زيارة الموقع الرسمي</Text>
           </TouchableOpacity>
         </View>
 
@@ -130,7 +130,7 @@ export default function AboutScreen() {
             style={styles.miniIcon}
             resizeMode="contain"
           />
-          <Text style={styles.footerCopyright}>جميع الحقوق محفوظة © منصة أبو يمن ٢٠٢٦</Text>
+          <Text style={styles.footerCopyright}>جميع الحقوق محفوظة © منصة سُهيل Suhail ٢٠٢٦</Text>
         </View>
       </ScrollView>
 

@@ -215,7 +215,7 @@ export default function LearningPage() {
     } else if (digits.startsWith('00')) {
       digits = digits.slice(2);
     }
-    const text = `مرحباً ${userName || ''}، نتواصل معك من تطبيق أبو يمن بخصوص طلب المساعدة في التقديم على منحة: ${scholarshipTitle || ''}`;
+    const text = `مرحباً ${userName || ''}، نتواصل معك من تطبيق سُهيل بخصوص طلب المساعدة في التقديم على منحة: ${scholarshipTitle || ''}`;
     return `https://wa.me/${digits}?text=${encodeURIComponent(text)}`;
   };
 

@@ -102,7 +102,7 @@ export function LatestNewslist() {
               <Image source={{ uri: fixImageUrl(item.imageUrl) }} style={styles.image} />
             ) : (
               <View style={styles.placeholderImage}>
-                <Text style={styles.placeholderText}>أبو يمن</Text>
+                <Text style={styles.placeholderText}>سُهيل</Text>
               </View>
             )}
           </View>

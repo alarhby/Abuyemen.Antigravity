@@ -120,7 +120,7 @@ export default function MyPlacesScreen() {
         <View style={styles.center}>
           <Ionicons name="location-outline" size={64} color="#C9DEFF" />
           <Text style={styles.emptyTitle}>لم تقم بإضافة أي مكان بعد</Text>
-          <Text style={styles.emptySubtitle}>أضف نشاطك التجاري الآن لتظهر في دليل أبو يمن</Text>
+          <Text style={styles.emptySubtitle}>أضف نشاطك التجاري الآن لتظهر في دليل سُهيل</Text>
           <TouchableOpacity 
             style={styles.addButton}
             onPress={() => router.push('/place/add')}

@@ -55,7 +55,7 @@ export const HorizontalCarouselNewsCard: React.FC<HorizontalCarouselNewsCardProp
           <Image source={{ uri: fixImageUrl(item.imageUrl) }} style={styles.carouselImage} />
         ) : (
           <View style={styles.carouselPlaceholder}>
-            <Text style={styles.carouselPlaceholderText}>أبو يمن للأخبار</Text>
+            <Text style={styles.carouselPlaceholderText}>سُهيل للأخبار</Text>
           </View>
         )}
 

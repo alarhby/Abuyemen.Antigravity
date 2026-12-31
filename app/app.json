@@ -1,8 +1,8 @@
 {
   "expo": {
-    "name": "Abuyemen News",
+    "name": "سُهيل Suhail",
     "slug": "app",
-    "version": "1.0.6",
+    "version": "1.0.7",
     "platforms": ["android"],
     "orientation": "portrait",
     "icon": "./assets/icon.png",

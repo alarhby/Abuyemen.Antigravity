@@ -5,8 +5,8 @@ import { Toaster } from "sonner"
 import { MainLayout } from "@/components/main-layout"
 
 export const metadata: Metadata = {
-  title: "أبو يمن - لوحة التحكم",
-  description: "لوحة تحكم احترافية لإدارة نظام أبو يمن",
+  title: "سُهيل Suhail - لوحة التحكم",
+  description: "لوحة تحكم احترافية لإدارة نظام سُهيل (Suhail)",
 };
 
 export default function RootLayout({

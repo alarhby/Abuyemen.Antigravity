@@ -33,7 +33,7 @@ export class WebhooksService {
 
       // Example FCM payload structure:
       const notification = {
-        title: 'محتوى جديد في أبو يمن',
+        title: 'محتوى جديد في سُهيل',
         body: post.title,
         data: {
           type: 'post',

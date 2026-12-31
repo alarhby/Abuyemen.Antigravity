@@ -106,7 +106,7 @@ export default function LmsIndex() {
         <TouchableOpacity onPress={() => router.back()} style={styles.backButton}>
           <Ionicons name="arrow-back" size={24} color="#203044" />
         </TouchableOpacity>
-        <Text style={styles.headerTitle}>Abu Yemen Academy</Text>
+        <Text style={styles.headerTitle}>أكاديمية سُهيل - Suhail Academy</Text>
         <TouchableOpacity onPress={() => router.push('/lms/my-courses')} style={styles.myCoursesBtn}>
           <Ionicons name="book-outline" size={24} color="#203044" />
         </TouchableOpacity>

@@ -95,7 +95,7 @@ export function LatestNewsCarousel() {
           <Image source={{ uri: fixImageUrl(item.imageUrl) }} style={styles.image} />
         ) : (
           <View style={styles.placeholderImage}>
-            <Text style={styles.placeholderText}>أبو يمن للأخبار</Text>
+            <Text style={styles.placeholderText}>سُهيل للأخبار</Text>
           </View>
         )}
         

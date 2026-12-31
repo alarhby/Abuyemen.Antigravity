@@ -52,7 +52,7 @@ export default function Home() {
         </TouchableOpacity>
         
         <View style={styles.headerCenter}>
-          <Text style={styles.headerSubtitle}>{user ? 'مرحباً بك' : 'مرحباً بك في أبو يمن'}</Text>
+          <Text style={styles.headerSubtitle}>{user ? 'مرحباً بك' : 'مرحباً بك في سُهيل'}</Text>
           <Text style={styles.headerTitle}>{user ? user.name : 'ضيفنا العزيز'}</Text>
         </View>
         

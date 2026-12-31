@@ -1,4 +1,4 @@
-// AbuYemen — Stitch "Vibrant Oasis" Design System Tokens
+// Suhail (سُهيل) — Stitch "Vibrant Oasis" Design System Tokens
 export const oasisColors = {
   primary: '#006945',
   onPrimary: '#C9FFDF',

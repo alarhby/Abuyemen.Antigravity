@@ -249,7 +249,7 @@ export default function Home() {
         {/* 10-Service Vibrant Oasis Bento Grid */}
         <View style={styles.section}>
           <View style={styles.sectionHeader}>
-            <Text style={styles.sectionTitle}>خدمات أبو يمن</Text>
+            <Text style={styles.sectionTitle}>خدمات سُهيل</Text>
             <View style={styles.countPill}>
               <Text style={styles.countPillText}>10 خدمات متاحة</Text>
             </View>

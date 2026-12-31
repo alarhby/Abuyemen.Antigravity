@@ -22,7 +22,7 @@ const DEFAULT_PAGES: HomeScreenOption[] = [
     route: '/',
     labelAr: 'الصفحة الرئيسية الشاملة',
     labelEn: 'Super App Home',
-    description: 'الواجهة الرئيسية التي تعرض جميع أقسام وخدمات تطبيق أبو يمن',
+    description: 'الواجهة الرئيسية التي تعرض جميع أقسام وخدمات تطبيق سُهيل',
   },
   {
     route: '/news',

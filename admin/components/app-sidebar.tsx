@@ -217,7 +217,7 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
           </div>
           <div className="flex flex-col leading-tight">
             <span className="font-bold text-base tracking-tight text-foreground">
-              لوحة أبو يمن
+              لوحة سُهيل
             </span>
             <span className="text-[11px] text-muted-foreground font-medium">
               الإدارة المركزية
