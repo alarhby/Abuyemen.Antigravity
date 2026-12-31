@@ -863,10 +863,10 @@ class ApiService {
     }
   }
 
-  async updateScholarshipRequestStatus(id: string, status: string): Promise<any> {
+  async updateScholarshipRequestStatus(id: string, status: string, adminNotes?: string): Promise<any> {
     return this.fetchApi(`/learning/admin/requests/${id}`, {
       method: 'PATCH',
-      body: JSON.stringify({ status }),
+      body: JSON.stringify({ status, ...(adminNotes !== undefined ? { adminNotes } : {}) }),
     });
   }
 

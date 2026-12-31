@@ -22,7 +22,8 @@ import {
 } from '@/components/ui/tabs';
 import {
   GraduationCap, Plus, Trash2, Eye, EyeOff, Star, StarOff,
-  Loader2, Globe, Users, Clock, ExternalLink, Search, Pencil, MessageCircle
+  Loader2, Globe, Users, Clock, ExternalLink, Search, Pencil, MessageCircle,
+  Phone, Mail, User, Calendar,
 } from 'lucide-react';
 
 interface Scholarship {
@@ -93,6 +94,12 @@ export default function LearningPage() {
   const [showEditDialog, setShowEditDialog] = useState(false);
   const [editData, setEditData] = useState<Scholarship | null>(null);
   const [saving, setSaving] = useState(false);
+
+  // Request details dialog
+  const [selectedRequest, setSelectedRequest] = useState<ScholarshipRequest | null>(null);
+  const [requestStatusDraft, setRequestStatusDraft] = useState<string>('PENDING');
+  const [adminNotesDraft, setAdminNotesDraft] = useState<string>('');
+  const [savingRequest, setSavingRequest] = useState(false);
 
   const [searchQuery, setSearchQuery] = useState('');
 
@@ -177,11 +184,56 @@ export default function LearningPage() {
     } catch (e) { console.error(e); }
   };
 
-  const handleUpdateRequestStatus = async (id: string, status: string) => {
+  const handleUpdateRequestStatus = async (id: string, status: string, adminNotes?: string) => {
     try {
-      await apiService.updateScholarshipRequestStatus(id, status);
-      setRequests(prev => prev.map(r => r.id === id ? { ...r, status } : r));
+      await apiService.updateScholarshipRequestStatus(id, status, adminNotes);
+      setRequests(prev =>
+        prev.map(r =>
+          r.id === id
+            ? { ...r, status, ...(adminNotes !== undefined ? { adminNotes } : {}) }
+            : r
+        )
+      );
+      if (selectedRequest?.id === id) {
+        setSelectedRequest(prev =>
+          prev
+            ? { ...prev, status, ...(adminNotes !== undefined ? { adminNotes } : {}) }
+            : null
+        );
+      }
     } catch (e) { console.error(e); }
+  };
+
+  const buildWhatsAppUrl = (phone: string, userName?: string, scholarshipTitle?: string) => {
+    let digits = (phone || '').replace(/[^0-9]/g, '');
+    if (digits.startsWith('05') && digits.length === 10) {
+      digits = '966' + digits.slice(1);
+    } else if (digits.startsWith('5') && digits.length === 9) {
+      digits = '966' + digits;
+    } else if (digits.startsWith('07') && digits.length === 10) {
+      digits = '967' + digits.slice(1);
+    } else if (digits.startsWith('00')) {
+      digits = digits.slice(2);
+    }
+    const text = `مرحباً ${userName || ''}، نتواصل معك من تطبيق أبو يمن بخصوص طلب المساعدة في التقديم على منحة: ${scholarshipTitle || ''}`;
+    return `https://wa.me/${digits}?text=${encodeURIComponent(text)}`;
+  };
+
+  const openRequestDetails = (req: ScholarshipRequest) => {
+    setSelectedRequest(req);
+    setRequestStatusDraft(req.status);
+    setAdminNotesDraft(req.adminNotes || '');
+  };
+
+  const handleSaveRequestDetails = async () => {
+    if (!selectedRequest) return;
+    setSavingRequest(true);
+    try {
+      await handleUpdateRequestStatus(selectedRequest.id, requestStatusDraft, adminNotesDraft);
+      setSelectedRequest(null);
+    } finally {
+      setSavingRequest(false);
+    }
   };
 
   const filteredScholarships = scholarships.filter(s =>
@@ -335,16 +387,24 @@ export default function LearningPage() {
               </TableHeader>
               <TableBody>
                 {requests.map((req) => (
-                  <TableRow key={req.id}>
+                  <TableRow
+                    key={req.id}
+                    onClick={() => openRequestDetails(req)}
+                    className="cursor-pointer hover:bg-secondary/50 transition-colors"
+                  >
                     <TableCell className="font-medium">{req.userName}</TableCell>
-                    <TableCell dir="ltr" className="text-sm">
+                    <TableCell dir="ltr" className="text-sm" onClick={(e) => e.stopPropagation()}>
                       <div className="flex items-center gap-2 justify-end">
                         <span>{req.userPhone}</span>
-                        <a 
-                          href={`https://wa.me/${req.userPhone.replace(/[^0-9+]/g, '')}`} 
-                          target="_blank" 
+                        <a
+                          href={buildWhatsAppUrl(
+                            req.userPhone,
+                            req.userName,
+                            req.scholarship.titleAr || req.scholarship.titleEn,
+                          )}
+                          target="_blank"
                           rel="noopener noreferrer"
-                          className="bg-green-100 text-green-600 p-1.5 rounded-md hover:bg-green-200 transition-colors"
+                          className="bg-[#C9FFDF] text-[#005C3C] p-1.5 rounded-md hover:bg-[#00FEAD] transition-colors"
                           title="مراسلة عبر واتساب"
                         >
                           <MessageCircle className="h-4 w-4" />
@@ -356,16 +416,26 @@ export default function LearningPage() {
                     <TableCell className="text-sm max-w-[200px] truncate">{req.message || '-'}</TableCell>
                     <TableCell>{getStatusBadge(req.status)}</TableCell>
                     <TableCell className="text-sm">{new Date(req.createdAt).toLocaleDateString('ar')}</TableCell>
-                    <TableCell>
-                      <Select value={req.status} onValueChange={(val) => handleUpdateRequestStatus(req.id, val)}>
-                        <SelectTrigger className="w-[130px]"><SelectValue /></SelectTrigger>
-                        <SelectContent>
-                          <SelectItem value="PENDING">قيد الانتظار</SelectItem>
-                          <SelectItem value="IN_PROGRESS">قيد التنفيذ</SelectItem>
-                          <SelectItem value="COMPLETED">مكتمل</SelectItem>
-                          <SelectItem value="CANCELLED">ملغي</SelectItem>
-                        </SelectContent>
-                      </Select>
+                    <TableCell onClick={(e) => e.stopPropagation()}>
+                      <div className="flex items-center gap-2">
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          onClick={() => openRequestDetails(req)}
+                        >
+                          <Eye className="h-3.5 w-3.5 ml-1" />
+                          التفاصيل
+                        </Button>
+                        <Select value={req.status} onValueChange={(val) => handleUpdateRequestStatus(req.id, val)}>
+                          <SelectTrigger className="w-[125px]"><SelectValue /></SelectTrigger>
+                          <SelectContent>
+                            <SelectItem value="PENDING">قيد الانتظار</SelectItem>
+                            <SelectItem value="IN_PROGRESS">قيد التنفيذ</SelectItem>
+                            <SelectItem value="COMPLETED">مكتمل</SelectItem>
+                            <SelectItem value="CANCELLED">ملغي</SelectItem>
+                          </SelectContent>
+                        </Select>
+                      </div>
                     </TableCell>
                   </TableRow>
                 ))}
@@ -378,6 +448,149 @@ export default function LearningPage() {
             </Table>
           </div>
         )}
+
+        {/* ===== Request Details & WhatsApp Contact Dialog ===== */}
+        <Dialog open={!!selectedRequest} onOpenChange={(open) => !open && setSelectedRequest(null)}>
+          <DialogContent className="sm:max-w-xl" dir="rtl">
+            <DialogHeader>
+              <DialogTitle className="flex items-center gap-2">
+                <GraduationCap className="h-5 w-5 text-primary" />
+                تفاصيل طلب المساعدة في التقديم
+              </DialogTitle>
+              <DialogDescription>
+                مراجعة بيانات المتقدم والتواصل معه مباشرة عبر الواتساب أو الهاتف
+              </DialogDescription>
+            </DialogHeader>
+
+            {selectedRequest && (
+              <div className="space-y-4 py-1">
+                {/* Scholarship Summary */}
+                <div className="p-4 rounded-[12px] bg-secondary/60 border border-border/70 space-y-2">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="font-bold text-base text-foreground">
+                      {selectedRequest.scholarship.titleAr || selectedRequest.scholarship.titleEn}
+                    </span>
+                    {getStatusBadge(selectedRequest.status)}
+                  </div>
+                  {selectedRequest.scholarship.countryEn && (
+                    <div className="text-xs text-muted-foreground flex items-center gap-1">
+                      <Globe className="h-3.5 w-3.5" />
+                      <span>{selectedRequest.scholarship.countryEn}</span>
+                    </div>
+                  )}
+                </div>
+
+                {/* Applicant Info */}
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 p-4 rounded-[12px] border border-border bg-card">
+                  <div className="flex items-center gap-2 text-sm">
+                    <User className="h-4 w-4 text-primary shrink-0" />
+                    <div>
+                      <div className="text-[11px] text-muted-foreground">الاسم</div>
+                      <div className="font-semibold">{selectedRequest.userName}</div>
+                    </div>
+                  </div>
+                  <div className="flex items-center gap-2 text-sm">
+                    <Phone className="h-4 w-4 text-primary shrink-0" />
+                    <div>
+                      <div className="text-[11px] text-muted-foreground">رقم الجوال</div>
+                      <div className="font-mono font-semibold" dir="ltr">{selectedRequest.userPhone}</div>
+                    </div>
+                  </div>
+                  <div className="flex items-center gap-2 text-sm">
+                    <Mail className="h-4 w-4 text-primary shrink-0" />
+                    <div>
+                      <div className="text-[11px] text-muted-foreground">البريد الإلكتروني</div>
+                      <div className="text-xs">{selectedRequest.userEmail || 'غير محدد'}</div>
+                    </div>
+                  </div>
+                  <div className="flex items-center gap-2 text-sm">
+                    <Calendar className="h-4 w-4 text-primary shrink-0" />
+                    <div>
+                      <div className="text-[11px] text-muted-foreground">تاريخ الطلب</div>
+                      <div className="text-xs">
+                        {new Date(selectedRequest.createdAt).toLocaleString('ar-SA')}
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Direct Contact Buttons (WhatsApp + Call + Email) */}
+                <div className="flex flex-wrap gap-2">
+                  <Button
+                    asChild
+                    className="flex-1 bg-[#25D366] hover:bg-[#1ebe5d] text-white font-bold"
+                  >
+                    <a
+                      href={buildWhatsAppUrl(
+                        selectedRequest.userPhone,
+                        selectedRequest.userName,
+                        selectedRequest.scholarship.titleAr || selectedRequest.scholarship.titleEn,
+                      )}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      <MessageCircle className="h-4 w-4 ml-1.5" />
+                      التواصل عبر واتساب
+                    </a>
+                  </Button>
+                  <Button asChild variant="outline" className="flex-1">
+                    <a href={`tel:${selectedRequest.userPhone}`}>
+                      <Phone className="h-4 w-4 ml-1.5" />
+                      اتصال هاتفي
+                    </a>
+                  </Button>
+                  {selectedRequest.userEmail && (
+                    <Button asChild variant="outline">
+                      <a href={`mailto:${selectedRequest.userEmail}`}>
+                        <Mail className="h-4 w-4 ml-1.5" />
+                        بريد
+                      </a>
+                    </Button>
+                  )}
+                </div>
+
+                {/* Full Request Message */}
+                <div className="space-y-1.5">
+                  <Label className="text-xs text-muted-foreground">رسالة وتفاصيل الطلب</Label>
+                  <div className="p-3.5 rounded-[10px] border border-border bg-background text-sm leading-relaxed whitespace-pre-wrap min-h-[70px]">
+                    {selectedRequest.message || 'لا توجد رسالة إضافية من مقدم الطلب.'}
+                  </div>
+                </div>
+
+                {/* Update Status & Admin Notes */}
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+                  <div className="space-y-1.5">
+                    <Label>حالة الطلب</Label>
+                    <Select value={requestStatusDraft} onValueChange={setRequestStatusDraft}>
+                      <SelectTrigger><SelectValue /></SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="PENDING">قيد الانتظار</SelectItem>
+                        <SelectItem value="IN_PROGRESS">قيد التنفيذ</SelectItem>
+                        <SelectItem value="COMPLETED">مكتمل</SelectItem>
+                        <SelectItem value="CANCELLED">ملغي</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
+                  <div className="space-y-1.5">
+                    <Label>ملاحظات الإدارة</Label>
+                    <Input
+                      value={adminNotesDraft}
+                      onChange={(e) => setAdminNotesDraft(e.target.value)}
+                      placeholder="ملاحظة داخلية حول متابعة الطلب..."
+                    />
+                  </div>
+                </div>
+              </div>
+            )}
+
+            <DialogFooter className="gap-2">
+              <Button variant="outline" onClick={() => setSelectedRequest(null)}>إغلاق</Button>
+              <Button onClick={handleSaveRequestDetails} disabled={savingRequest}>
+                {savingRequest ? 'جاري الحفظ...' : 'حفظ التحديثات'}
+              </Button>
+            </DialogFooter>
+          </DialogContent>
+        </Dialog>
 
         {/* ===== Add Scholarship Dialog ===== */}
         <Dialog open={showAddDialog} onOpenChange={setShowAddDialog}>
