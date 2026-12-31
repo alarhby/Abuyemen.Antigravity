@@ -1018,6 +1018,7 @@ model MueaqibService {
   name        String   // e.g., Jwazat, Ministry of Commerce
   description String?
   icon        String?  // Icon name for UI
+  sortOrder   Int      @default(0)
   isActive    Boolean  @default(true)
   requests    MueaqibRequest[]
   moaqebs     MoaqebService[]
@@ -1026,26 +1027,29 @@ model MueaqibService {
 }
 
 model MueaqibRequest {
-  id          String            @id @default(uuid())
-  userId      String
-  user        User              @relation("ClientRequests", fields: [userId], references: [id])
-  serviceId   String
-  service     MueaqibService    @relation(fields: [serviceId], references: [id])
-  description String
-  status      MueaqibRequestStatus @default(PENDING)
+  id           String            @id @default(uuid())
+  userId       String?
+  user         User?             @relation("ClientRequests", fields: [userId], references: [id])
+  contactName  String?
+  contactPhone String?
+  contactCity  String?
+  serviceId    String
+  service      MueaqibService    @relation(fields: [serviceId], references: [id])
+  description  String
+  status       MueaqibRequestStatus @default(PENDING)
   
   // Assigned Moaqeb
-  moaqebId    String?
-  moaqeb      User?             @relation("MoaqebTasks", fields: [moaqebId], references: [id])
+  moaqebId     String?
+  moaqeb       User?             @relation("MoaqebTasks", fields: [moaqebId], references: [id])
 
   // Attachments
-  attachments MueaqibAttachment[]
+  attachments  MueaqibAttachment[]
   
   // Status Log
-  logs        MueaqibLog[]
+  logs         MueaqibLog[]
 
-  createdAt   DateTime          @default(now())
-  updatedAt   DateTime          @updatedAt
+  createdAt    DateTime          @default(now())
+  updatedAt    DateTime          @updatedAt
 }
 
 model MueaqibAttachment {

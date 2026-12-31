@@ -13,6 +13,16 @@ export class MueaqibService {
   async findAllServices() {
     return this.prisma.mueaqibService.findMany({
       where: { isActive: true },
+      orderBy: [{ sortOrder: 'asc' }, { createdAt: 'asc' }],
+    });
+  }
+
+  async findAllServicesAdmin() {
+    return this.prisma.mueaqibService.findMany({
+      orderBy: [{ sortOrder: 'asc' }, { createdAt: 'asc' }],
+      include: {
+        _count: { select: { requests: true } },
+      },
     });
   }
 
@@ -20,51 +30,139 @@ export class MueaqibService {
     name: string;
     description?: string;
     icon?: string;
+    isActive?: boolean;
+    sortOrder?: number;
   }) {
+    let sortOrder = data.sortOrder;
+    if (sortOrder === undefined || sortOrder === null) {
+      const agg = await this.prisma.mueaqibService.aggregate({
+        _max: { sortOrder: true },
+      });
+      sortOrder = (agg._max.sortOrder ?? -1) + 1;
+    }
     return this.prisma.mueaqibService.create({
-      data,
+      data: {
+        name: data.name.trim(),
+        description: data.description?.trim() || null,
+        icon: data.icon?.trim() || 'document-text-outline',
+        isActive: data.isActive ?? true,
+        sortOrder,
+      },
     });
   }
 
-  async createRequest(
-    userId: string,
-    data: { serviceId: string; description: string; attachments?: string[] },
+  async updateService(
+    id: string,
+    data: {
+      name?: string;
+      description?: string;
+      icon?: string;
+      isActive?: boolean;
+      sortOrder?: number;
+    },
   ) {
-    const { serviceId, description, attachments } = data;
+    const existing = await this.prisma.mueaqibService.findUnique({ where: { id } });
+    if (!existing) throw new NotFoundException('الخدمة غير موجودة');
 
-    // Validate user - fallback for local testing
-    let user = await this.prisma.user.findUnique({ where: { id: userId } });
-    if (!user) {
-      console.warn(
-        `⚠️ User NOT found in database: ${userId}. Attempting fallback for local testing.`,
-      );
-      const anyUser = await this.prisma.user.findFirst();
-      if (anyUser) {
-        userId = anyUser.id;
-        user = anyUser;
-      } else {
-        throw new BadRequestException(
-          'No users found in database. Please register first.',
-        );
+    const safeData: any = {};
+    if (data.name !== undefined) safeData.name = data.name.trim();
+    if (data.description !== undefined) safeData.description = data.description.trim();
+    if (data.icon !== undefined) safeData.icon = data.icon.trim() || 'document-text-outline';
+    if (typeof data.isActive === 'boolean') safeData.isActive = data.isActive;
+    if (typeof data.sortOrder === 'number') safeData.sortOrder = data.sortOrder;
+
+    return this.prisma.mueaqibService.update({
+      where: { id },
+      data: safeData,
+    });
+  }
+
+  async deleteService(id: string) {
+    const existing = await this.prisma.mueaqibService.findUnique({
+      where: { id },
+      include: { _count: { select: { requests: true } } },
+    });
+    if (!existing) throw new NotFoundException('الخدمة غير موجودة');
+
+    if (existing._count.requests > 0) {
+      // Soft-disable if linked to existing requests so historical requests aren't broken
+      await this.prisma.mueaqibService.update({
+        where: { id },
+        data: { isActive: false },
+      });
+      return { deleted: false, deactivated: true, message: 'تم إخفاء الخدمة لارتباطها بطلبات سابقة' };
+    }
+
+    await this.prisma.moaqebService.deleteMany({ where: { serviceId: id } });
+    await this.prisma.mueaqibService.delete({ where: { id } });
+    return { deleted: true, deactivated: false };
+  }
+
+  async reorderServices(orderedIds: string[]) {
+    if (!Array.isArray(orderedIds) || orderedIds.length === 0) {
+      throw new BadRequestException('orderedIds array is required');
+    }
+    await this.prisma.$transaction(
+      orderedIds.map((id, index) =>
+        this.prisma.mueaqibService.update({
+          where: { id },
+          data: { sortOrder: index },
+        }),
+      ),
+    );
+    return this.findAllServicesAdmin();
+  }
+
+  async createRequest(
+    userId: string | undefined,
+    data: {
+      serviceId: string;
+      description: string;
+      attachments?: string[];
+      contactName?: string;
+      contactPhone?: string;
+      contactCity?: string;
+    },
+  ) {
+    const { serviceId, description, attachments, contactName, contactPhone, contactCity } = data;
+
+    // Resolve registered user if userId provided; otherwise allow guest request with contactName & contactPhone
+    let resolvedUserId: string | null = null;
+    let finalContactName = contactName?.trim() || null;
+    let finalContactPhone = contactPhone?.trim() || null;
+
+    if (userId) {
+      const user = await this.prisma.user.findUnique({ where: { id: userId } });
+      if (user) {
+        resolvedUserId = user.id;
+        if (!finalContactName) finalContactName = user.name;
+        if (!finalContactPhone) finalContactPhone = user.phone || null;
       }
+    }
+
+    if (!resolvedUserId && (!finalContactName || !finalContactPhone)) {
+      throw new BadRequestException('يرجى إدخال الاسم ورقم الجوال للتواصل');
     }
 
     // Validate service
     const service = await this.prisma.mueaqibService.findUnique({
       where: { id: serviceId },
     });
-    if (!service) throw new NotFoundException('Service not found');
+    if (!service) throw new NotFoundException('الخدمة غير موجودة');
 
     try {
       const request = await this.prisma.mueaqibRequest.create({
         data: {
-          userId,
+          userId: resolvedUserId,
+          contactName: finalContactName,
+          contactPhone: finalContactPhone,
+          contactCity: contactCity?.trim() || null,
           serviceId,
           description,
           logs: {
             create: {
               status: MueaqibRequestStatus.PENDING,
-              note: 'Request created',
+              note: resolvedUserId ? 'تم إنشاء الطلب' : 'تم إنشاء طلب جديد (زائر)',
             },
           },
         },

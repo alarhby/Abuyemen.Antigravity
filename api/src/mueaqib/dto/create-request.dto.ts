@@ -12,4 +12,16 @@ export class CreateMueaqibRequestDto {
   @IsArray()
   @IsOptional()
   attachments?: string[];
+
+  @IsString()
+  @IsOptional()
+  contactName?: string;
+
+  @IsString()
+  @IsOptional()
+  contactPhone?: string;
+
+  @IsString()
+  @IsOptional()
+  contactCity?: string;
 }

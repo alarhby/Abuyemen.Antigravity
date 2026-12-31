@@ -2,6 +2,8 @@ import {
   Controller,
   Get,
   Post,
+  Put,
+  Delete,
   Body,
   Param,
   Patch,
@@ -22,19 +24,55 @@ export class MueaqibController {
     return this.mueaqibService.findAllServices();
   }
 
+  @Get('admin/services')
+  findAllServicesAdmin() {
+    return this.mueaqibService.findAllServicesAdmin();
+  }
+
   @Post('services')
   createService(
-    @Body() body: { name: string; description?: string; icon?: string },
+    @Body()
+    body: {
+      name: string;
+      description?: string;
+      icon?: string;
+      isActive?: boolean;
+      sortOrder?: number;
+    },
   ) {
     return this.mueaqibService.createService(body);
+  }
+
+  @Put('services/reorder')
+  reorderServices(@Body() body: { orderedIds: string[] }) {
+    return this.mueaqibService.reorderServices(body.orderedIds);
+  }
+
+  @Put('services/:id')
+  updateService(
+    @Param('id') id: string,
+    @Body()
+    body: {
+      name?: string;
+      description?: string;
+      icon?: string;
+      isActive?: boolean;
+      sortOrder?: number;
+    },
+  ) {
+    return this.mueaqibService.updateService(id, body);
+  }
+
+  @Delete('services/:id')
+  deleteService(@Param('id') id: string) {
+    return this.mueaqibService.deleteService(id);
   }
 
   @Post('requests')
   async createRequest(
     @Body() dto: CreateMueaqibRequestDto,
-    @Headers('x-user-id') userId: string,
+    @Headers('x-user-id') userId?: string,
   ) {
-    if (!userId) throw new UnauthorizedException('User ID required');
     return this.mueaqibService.createRequest(userId, dto);
   }
 

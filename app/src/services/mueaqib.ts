@@ -50,18 +50,26 @@ export const mueaqibService = {
     }
   },
 
-  createRequest: async (data: { serviceId: string; description: string; attachments?: string[] }) => {
+  createRequest: async (data: {
+    serviceId: string;
+    description: string;
+    contactName?: string;
+    contactPhone?: string;
+    contactCity?: string;
+    attachments?: string[];
+  }) => {
     try {
       const user = await authService.getCurrentUser();
-      if (!user) throw new Error('يرجى تسجيل الدخول أولاً');
+      const headers: Record<string, string> = {};
+      if (user?.id) {
+        headers['x-user-id'] = user.id;
+      }
 
-      const response = await api.post('/mueaqib/requests', data, {
-           headers: { 'x-user-id': user.id }
-      });
+      const response = await api.post('/mueaqib/requests', data, { headers });
       return response.data;
     } catch (error) {
-       console.error('Create Request Error:', error);
-       throw error;
+      console.error('Create Request Error:', error);
+      throw error;
     }
   },
 
