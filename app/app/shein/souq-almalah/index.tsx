@@ -123,7 +123,7 @@ export default function SouqAlmalahCatalogPage() {
           <Image source={{ uri: item.images[0].url }} style={styles.productImage} />
         ) : (
           <View style={styles.placeholderImage}>
-            <Ionicons name="image-outline" size={40} color="#D1D5DB" />
+            <Ionicons name="image-outline" size={40} color="#C9DEFF" />
           </View>
         )}
         <View style={styles.categoryBadge}>
@@ -226,8 +226,8 @@ export default function SouqAlmalahCatalogPage() {
             <Switch
               value={tempOnlyInStock}
               onValueChange={setTempOnlyInStock}
-              trackColor={{ false: "#D1D5DB", true: "#FEF3C7" }}
-              thumbColor={tempOnlyInStock ? "#F59E0B" : "#F3F4F6"}
+              trackColor={{ false: "#C9DEFF", true: "#FFDCC3" }}
+              thumbColor={tempOnlyInStock ? "#904D00" : "#EAF1FF"}
             />
             <Text style={styles.filterLabel}>المتوفر في المخزن فقط</Text>
           </View>
@@ -252,7 +252,7 @@ export default function SouqAlmalahCatalogPage() {
       </View>
 
       {loading ? (
-        <ActivityIndicator size="large" color="#F59E0B" style={{ flex: 1 }} />
+        <ActivityIndicator size="large" color="#904D00" style={{ flex: 1 }} />
       ) : (
         <FlatList
           data={filteredProducts}
@@ -263,7 +263,7 @@ export default function SouqAlmalahCatalogPage() {
           columnWrapperStyle={styles.productRow}
           ListEmptyComponent={
             <View style={styles.emptyState}>
-              <MaterialCommunityIcons name="tag-off-outline" size={64} color="#D1D5DB" />
+              <MaterialCommunityIcons name="tag-off-outline" size={64} color="#C9DEFF" />
               <Text style={styles.emptyText}>لا توجد منتجات مطابقة</Text>
             </View>
           }
@@ -277,7 +277,7 @@ export default function SouqAlmalahCatalogPage() {
              style={styles.myOrdersButton}
              onPress={() => router.push('/shein/souq-almalah/my-orders')}
            >
-             <Ionicons name="list-outline" size={20} color="#F59E0B" />
+             <Ionicons name="list-outline" size={20} color="#904D00" />
              <Text style={styles.myOrdersText}>طلباتي في سوق الملح</Text>
            </TouchableOpacity>
         </View>
@@ -289,13 +289,13 @@ export default function SouqAlmalahCatalogPage() {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#fff' },
+  container: { flex: 1, backgroundColor: '#F4F6FF' },
   
   cartCircleButton: {
     width: 56,
     height: 56,
     borderRadius: 28,
-    backgroundColor: '#374151',
+    backgroundColor: '#203044',
     justifyContent: 'center',
     alignItems: 'center',
     shadowColor: '#000',
@@ -309,7 +309,7 @@ const styles = StyleSheet.create({
     position: 'absolute',
     top: 10,
     right: 10,
-    backgroundColor: '#EF4444',
+    backgroundColor: '#B90035',
     borderRadius: 10,
     minWidth: 18,
     height: 18,
@@ -317,7 +317,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     paddingHorizontal: 4,
     borderWidth: 2,
-    borderColor: '#374151',
+    borderColor: '#203044',
   },
   cartBadgeText: {
     color: '#fff',
@@ -331,7 +331,7 @@ const styles = StyleSheet.create({
   filterLabel: {
     fontSize: 16,
     fontWeight: 'bold',
-    color: '#374151',
+    color: '#203044',
     marginBottom: 12,
     textAlign: 'right',
   },
@@ -344,20 +344,20 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     paddingVertical: 8,
     borderRadius: 12,
-    backgroundColor: '#F3F4F6',
+    backgroundColor: '#EAF1FF',
     borderWidth: 1,
-    borderColor: '#E5E7EB',
+    borderColor: '#C9DEFF',
   },
   activeFilterGridItem: {
-    backgroundColor: '#FEF3C7',
-    borderColor: '#F59E0B',
+    backgroundColor: '#FFDCC3',
+    borderColor: '#904D00',
   },
   filterGridText: {
     fontSize: 14,
-    color: '#4B5563',
+    color: '#4D5D73',
   },
   activeFilterGridText: {
-    color: '#F59E0B',
+    color: '#904D00',
     fontWeight: 'bold',
   },
   priceInputsRow: {
@@ -368,18 +368,18 @@ const styles = StyleSheet.create({
   priceInput: {
     flex: 1,
     height: 48,
-    backgroundColor: '#F9FAFB',
+    backgroundColor: '#F4F6FF',
     borderRadius: 12,
     borderWidth: 1,
-    borderColor: '#E5E7EB',
+    borderColor: '#C9DEFF',
     paddingHorizontal: 16,
     fontSize: 14,
-    color: '#111827',
+    color: '#203044',
   },
   priceDash: {
     width: 12,
     height: 1,
-    backgroundColor: '#9CA3AF',
+    backgroundColor: '#68788F',
   },
   switchRow: {
     flexDirection: 'row',
@@ -393,11 +393,11 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     paddingVertical: 8,
     borderRadius: 20,
-    backgroundColor: '#F3F4F6',
+    backgroundColor: '#EAF1FF',
     marginRight: 8,
   },
-  activeCategoryTab: { backgroundColor: '#F59E0B' },
-  categoryTabText: { fontSize: 13, color: '#6B7280', fontWeight: '500' },
+  activeCategoryTab: { backgroundColor: '#904D00' },
+  categoryTabText: { fontSize: 13, color: '#4D5D73', fontWeight: '500' },
   activeCategoryTabText: { color: '#fff' },
 
   productList: { padding: 16, paddingBottom: 80 },
@@ -408,10 +408,10 @@ const styles = StyleSheet.create({
     borderRadius: 16,
     marginBottom: 20,
     borderWidth: 1,
-    borderColor: '#F3F4F6',
+    borderColor: '#EAF1FF',
     overflow: 'hidden',
   },
-  imageContainer: { width: '100%', height: COLUMN_WIDTH, backgroundColor: '#F9FAFB' },
+  imageContainer: { width: '100%', height: COLUMN_WIDTH, backgroundColor: '#F4F6FF' },
   productImage: { width: '100%', height: '100%', resizeMode: 'cover' },
   placeholderImage: { flex: 1, justifyContent: 'center', alignItems: 'center' },
   categoryBadge: {
@@ -423,18 +423,18 @@ const styles = StyleSheet.create({
     paddingVertical: 4,
     borderRadius: 8,
   },
-  categoryBadgeText: { fontSize: 10, fontWeight: 'bold', color: '#F59E0B' },
+  categoryBadgeText: { fontSize: 10, fontWeight: 'bold', color: '#904D00' },
   
   productInfo: { padding: 12, alignItems: 'flex-end' },
-  productName: { fontSize: 14, fontWeight: 'bold', color: '#111827', marginBottom: 4 },
-  productSize: { fontSize: 11, color: '#6B7280', marginBottom: 8 },
+  productName: { fontSize: 14, fontWeight: 'bold', color: '#203044', marginBottom: 4 },
+  productSize: { fontSize: 11, color: '#4D5D73', marginBottom: 8 },
   priceRow: { flexDirection: 'row', justifyContent: 'space-between', width: '100%', alignItems: 'center' },
-  productPrice: { fontSize: 15, fontWeight: 'bold', color: '#F59E0B' },
-  productWeight: { fontSize: 12, fontWeight: 'normal', color: '#6B7280' },
-  lowStockText: { fontSize: 10, color: '#EF4444', fontWeight: 'bold' },
+  productPrice: { fontSize: 15, fontWeight: 'bold', color: '#904D00' },
+  productWeight: { fontSize: 12, fontWeight: 'normal', color: '#4D5D73' },
+  lowStockText: { fontSize: 10, color: '#B90035', fontWeight: 'bold' },
 
   emptyState: { alignItems: 'center', justifyContent: 'center', marginTop: 100 },
-  emptyText: { marginTop: 16, color: '#9CA3AF', fontSize: 15 },
+  emptyText: { marginTop: 16, color: '#68788F', fontSize: 15 },
 
   bottomActions: {
     position: 'absolute',
@@ -444,16 +444,16 @@ const styles = StyleSheet.create({
     padding: 16,
     backgroundColor: '#fff',
     borderTopWidth: 1,
-    borderTopColor: '#F3F4F6',
+    borderTopColor: '#EAF1FF',
   },
   myOrdersButton: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: '#FEF3C7',
+    backgroundColor: '#FFDCC3',
     paddingVertical: 12,
     borderRadius: 12,
     gap: 8,
   },
-  myOrdersText: { fontSize: 14, fontWeight: 'bold', color: '#92400E' },
+  myOrdersText: { fontSize: 14, fontWeight: 'bold', color: '#904D00' },
 });

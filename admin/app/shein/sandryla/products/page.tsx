@@ -216,7 +216,7 @@ export default function SandrylaProductsPage() {
                     <Label>التصنيف *</Label>
                     <Link
                       href="/shein/sandryla/categories"
-                      className="text-xs text-emerald-600 hover:underline flex items-center gap-1"
+                      className="text-xs text-primary hover:underline flex items-center gap-1"
                     >
                       <FolderPlus className="w-3.5 h-3.5" />
                       إضافة تصنيف جديد

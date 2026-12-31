@@ -241,11 +241,11 @@ export default function UserAdsPage() {
         {item.images && item.images.length > 0 ? (
           <Image source={{ uri: item.images[0].url }} style={styles.adImage} />
         ) : (
-          <View style={[styles.adImagePlaceholder, { backgroundColor: item.category?.color + '20' || '#E5E7EB' }]}>
+          <View style={[styles.adImagePlaceholder, { backgroundColor: item.category?.color + '20' || '#C9DEFF' }]}>
             <MaterialCommunityIcons 
               name={getCategoryIcon(item.category?.icon) as any} 
               size={40} 
-              color={item.category?.color || '#9CA3AF'} 
+              color={item.category?.color || '#68788F'} 
             />
           </View>
         )}
@@ -270,15 +270,15 @@ export default function UserAdsPage() {
         )}
         <View style={styles.adFooter}>
           <View style={styles.adLocation}>
-            <Ionicons name="location-outline" size={12} color="#6B7280" />
+            <Ionicons name="location-outline" size={12} color="#4D5D73" />
             <Text style={styles.adLocationText} numberOfLines={1}>{item.city}</Text>
           </View>
           <View style={styles.adViews}>
-            <Ionicons name="eye-outline" size={12} color="#6B7280" />
+            <Ionicons name="eye-outline" size={12} color="#4D5D73" />
             <Text style={styles.adViewsText}>{item.viewCount}</Text>
           </View>
           <View style={styles.adComments}>
-            <Ionicons name="chatbubble-outline" size={12} color="#6B7280" />
+            <Ionicons name="chatbubble-outline" size={12} color="#4D5D73" />
             <Text style={styles.adCommentsText}>{item._count?.comments || 0}</Text>
           </View>
         </View>
@@ -296,11 +296,11 @@ export default function UserAdsPage() {
         {item.images && item.images.length > 0 ? (
           <Image source={{ uri: item.images[0].url }} style={styles.adListImage} />
         ) : (
-          <View style={[styles.adListImagePlaceholder, { backgroundColor: item.category?.color + '20' || '#E5E7EB' }]}>
+          <View style={[styles.adListImagePlaceholder, { backgroundColor: item.category?.color + '20' || '#C9DEFF' }]}>
             <MaterialCommunityIcons 
               name={getCategoryIcon(item.category?.icon) as any} 
               size={32} 
-              color={item.category?.color || '#9CA3AF'} 
+              color={item.category?.color || '#68788F'} 
             />
           </View>
         )}
@@ -320,21 +320,21 @@ export default function UserAdsPage() {
         )}
         <View style={styles.adListFooter}>
           <View style={styles.adListLocation}>
-            <Ionicons name="location-outline" size={14} color="#6B7280" />
+            <Ionicons name="location-outline" size={14} color="#4D5D73" />
             <Text style={styles.adListLocationText}>{item.city}</Text>
           </View>
           <View style={styles.adListStats}>
-            <Ionicons name="eye-outline" size={14} color="#6B7280" />
+            <Ionicons name="eye-outline" size={14} color="#4D5D73" />
             <Text style={styles.adListStatsText}>{item.viewCount}</Text>
           </View>
           <View style={styles.adListStats}>
-            <Ionicons name="chatbubble-outline" size={14} color="#6B7280" />
+            <Ionicons name="chatbubble-outline" size={14} color="#4D5D73" />
             <Text style={styles.adListStatsText}>{item._count?.comments || 0}</Text>
           </View>
         </View>
       </View>
       
-      <Ionicons name="chevron-back" size={24} color="#D1D5DB" style={styles.adListArrow} />
+      <Ionicons name="chevron-back" size={24} color="#C9DEFF" style={styles.adListArrow} />
     </TouchableOpacity>
   );
 
@@ -350,7 +350,7 @@ export default function UserAdsPage() {
               />
             ) : (
               <View style={styles.userAvatarPlaceholder}>
-                <Ionicons name="person" size={40} color="#9CA3AF" />
+                <Ionicons name="person" size={40} color="#68788F" />
               </View>
             )}
             <Text style={styles.userName}>{targetUser.name}</Text>
@@ -374,13 +374,13 @@ export default function UserAdsPage() {
                 style={[styles.viewModeButton, viewMode === 'list' && styles.viewModeButtonActive]}
                 onPress={() => setViewMode('list')}
               >
-                <Ionicons name="list" size={20} color={viewMode === 'list' ? '#10B981' : '#6B7280'} />
+                <Ionicons name="list" size={20} color={viewMode === 'list' ? '#006945' : '#4D5D73'} />
               </TouchableOpacity>
               <TouchableOpacity 
                 style={[styles.viewModeButton, viewMode === 'grid' && styles.viewModeButtonActive]}
                 onPress={() => setViewMode('grid')}
               >
-                <Ionicons name="grid" size={20} color={viewMode === 'grid' ? '#10B981' : '#6B7280'} />
+                <Ionicons name="grid" size={20} color={viewMode === 'grid' ? '#006945' : '#4D5D73'} />
               </TouchableOpacity>
             </View>
           </View>
@@ -396,7 +396,7 @@ export default function UserAdsPage() {
 
       <View style={styles.header}>
         <TouchableOpacity style={styles.backButton} onPress={() => router.back()}>
-          <Ionicons name="arrow-back" size={24} color="#1F2937" style={{ transform: [{ scaleX: -1 }] }} />
+          <Ionicons name="arrow-back" size={24} color="#203044" style={{ transform: [{ scaleX: -1 }] }} />
         </TouchableOpacity>
         <Text style={styles.headerTitle}>إعلانات المستخدم</Text>
         <View style={{ width: 24 }} />
@@ -485,18 +485,18 @@ export default function UserAdsPage() {
         columnWrapperStyle={viewMode === 'grid' ? [styles.adsRow, { gap: 16 }] : undefined}
         ListHeaderComponent={renderHeader}
         refreshControl={
-          <RefreshControl refreshing={refreshing} onRefresh={onRefresh} colors={['#10B981']} />
+          <RefreshControl refreshing={refreshing} onRefresh={onRefresh} colors={['#006945']} />
         }
         onEndReached={loadMore}
         onEndReachedThreshold={0.5}
         ListEmptyComponent={
           loading ? (
             <View style={styles.loadingContainer}>
-              <ActivityIndicator size="large" color="#10B981" />
+              <ActivityIndicator size="large" color="#006945" />
             </View>
           ) : (
             <View style={styles.emptyContainer}>
-              <MaterialCommunityIcons name="tag-off" size={64} color="#D1D5DB" />
+              <MaterialCommunityIcons name="tag-off" size={64} color="#C9DEFF" />
               <Text style={styles.emptyText}>لا توجد إعلانات</Text>
               <Text style={styles.emptySubtext}>لم يقم هذا المستخدم بنشر أي إعلانات بعد</Text>
             </View>
@@ -504,7 +504,7 @@ export default function UserAdsPage() {
         }
         ListFooterComponent={
           hasMore && ads.length > 0 ? (
-            <ActivityIndicator style={styles.loadMoreIndicator} color="#10B981" />
+            <ActivityIndicator style={styles.loadMoreIndicator} color="#006945" />
           ) : null
         }
       />
@@ -516,7 +516,7 @@ export default function UserAdsPage() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#F9FAFB',
+    backgroundColor: '#F4F6FF',
   },
   header: {
     flexDirection: 'row-reverse',
@@ -526,7 +526,7 @@ const styles = StyleSheet.create({
     paddingVertical: 12,
     backgroundColor: '#fff',
     borderBottomWidth: 1,
-    borderBottomColor: '#E5E7EB',
+    borderBottomColor: '#C9DEFF',
   },
   backButton: {
     padding: 4,
@@ -534,7 +534,7 @@ const styles = StyleSheet.create({
   headerTitle: {
     fontSize: 18,
     fontWeight: 'bold',
-    color: '#1F2937',
+    color: '#203044',
   },
   userInfoSection: {
     backgroundColor: '#fff',
@@ -542,33 +542,33 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     alignItems: 'center',
     borderBottomWidth: 1,
-    borderBottomColor: '#E5E7EB',
+    borderBottomColor: '#C9DEFF',
   },
   userAvatar: {
     width: 80,
     height: 80,
     borderRadius: 40,
     marginBottom: 12,
-    backgroundColor: '#F3F4F6',
+    backgroundColor: '#EAF1FF',
   },
   userAvatarPlaceholder: {
     width: 80,
     height: 80,
     borderRadius: 40,
     marginBottom: 12,
-    backgroundColor: '#F3F4F6',
+    backgroundColor: '#EAF1FF',
     justifyContent: 'center',
     alignItems: 'center',
   },
   userName: {
     fontSize: 18,
     fontWeight: 'bold',
-    color: '#1F2937',
+    color: '#203044',
     marginBottom: 4,
   },
   userJoinedDate: {
     fontSize: 13,
-    color: '#6B7280',
+    color: '#4D5D73',
     marginBottom: 16,
   },
   userStatsContainer: {
@@ -583,12 +583,12 @@ const styles = StyleSheet.create({
   userStatValue: {
     fontSize: 18,
     fontWeight: 'bold',
-    color: '#10B981',
+    color: '#006945',
     marginBottom: 4,
   },
   userStatLabel: {
     fontSize: 12,
-    color: '#6B7280',
+    color: '#4D5D73',
   },
   viewModeContainer: {
     flexDirection: 'row',
@@ -598,11 +598,11 @@ const styles = StyleSheet.create({
     paddingVertical: 12,
     backgroundColor: '#fff',
     borderBottomWidth: 1,
-    borderBottomColor: '#E5E7EB',
+    borderBottomColor: '#C9DEFF',
   },
   resultsCount: {
     fontSize: 14,
-    color: '#6B7280',
+    color: '#4D5D73',
     fontWeight: '500',
   },
   viewModeButtons: {
@@ -613,12 +613,12 @@ const styles = StyleSheet.create({
     width: 36,
     height: 36,
     borderRadius: 8,
-    backgroundColor: '#F3F4F6',
+    backgroundColor: '#EAF1FF',
     justifyContent: 'center',
     alignItems: 'center',
   },
   viewModeButtonActive: {
-    backgroundColor: '#ECFDF5',
+    backgroundColor: '#E6FFF5',
   },
   loadingContainer: {
     flex: 1,
@@ -667,7 +667,7 @@ const styles = StyleSheet.create({
     position: 'absolute',
     top: 8,
     right: 8,
-    backgroundColor: '#F59E0B',
+    backgroundColor: '#904D00',
     paddingHorizontal: 8,
     paddingVertical: 4,
     borderRadius: 8,
@@ -695,7 +695,7 @@ const styles = StyleSheet.create({
   adTitle: {
     fontSize: 14,
     fontWeight: '600',
-    color: '#1F2937',
+    color: '#203044',
     marginBottom: 8,
     textAlign: 'right',
     height: 40,
@@ -703,7 +703,7 @@ const styles = StyleSheet.create({
   adPrice: {
     fontSize: 14,
     fontWeight: 'bold',
-    color: '#10B981',
+    color: '#006945',
     marginBottom: 8,
     textAlign: 'right',
   },
@@ -719,7 +719,7 @@ const styles = StyleSheet.create({
   },
   adLocationText: {
     fontSize: 11,
-    color: '#6B7280',
+    color: '#4D5D73',
     marginLeft: 4,
     flex: 1,
   },
@@ -729,7 +729,7 @@ const styles = StyleSheet.create({
   },
   adViewsText: {
     fontSize: 11,
-    color: '#6B7280',
+    color: '#4D5D73',
     marginLeft: 4,
   },
   adComments: {
@@ -739,7 +739,7 @@ const styles = StyleSheet.create({
   },
   adCommentsText: {
     fontSize: 11,
-    color: '#6B7280',
+    color: '#4D5D73',
     marginLeft: 4,
   },
   adListItem: {
@@ -776,7 +776,7 @@ const styles = StyleSheet.create({
     position: 'absolute',
     top: 4,
     right: 4,
-    backgroundColor: '#F59E0B',
+    backgroundColor: '#904D00',
     paddingHorizontal: 6,
     paddingVertical: 2,
     borderRadius: 6,
@@ -795,7 +795,7 @@ const styles = StyleSheet.create({
   adListTitle: {
     fontSize: 15,
     fontWeight: '600',
-    color: '#1F2937',
+    color: '#203044',
     marginBottom: 6,
     width: '100%',
     textAlign: 'right',
@@ -803,7 +803,7 @@ const styles = StyleSheet.create({
   adListPrice: {
     fontSize: 15,
     fontWeight: 'bold',
-    color: '#10B981',
+    color: '#006945',
     marginBottom: 8,
     width: '100%',
     textAlign: 'right',
@@ -821,7 +821,7 @@ const styles = StyleSheet.create({
   },
   adListLocationText: {
     fontSize: 12,
-    color: '#6B7280',
+    color: '#4D5D73',
     marginRight: 4,
   },
   adListStats: {
@@ -830,7 +830,7 @@ const styles = StyleSheet.create({
   },
   adListStatsText: {
     fontSize: 12,
-    color: '#6B7280',
+    color: '#4D5D73',
     marginRight: 4,
   },
   adListArrow: {
@@ -844,12 +844,12 @@ const styles = StyleSheet.create({
   emptyText: {
     fontSize: 18,
     fontWeight: 'bold',
-    color: '#6B7280',
+    color: '#4D5D73',
     marginTop: 16,
   },
   emptySubtext: {
     fontSize: 14,
-    color: '#9CA3AF',
+    color: '#68788F',
     marginTop: 8,
   },
   loadMoreIndicator: {
@@ -862,10 +862,10 @@ const styles = StyleSheet.create({
     width: 60,
     height: 60,
     borderRadius: 30,
-    backgroundColor: '#10B981',
+    backgroundColor: '#006945',
     justifyContent: 'center',
     alignItems: 'center',
-    shadowColor: '#10B981',
+    shadowColor: '#006945',
     shadowOffset: { width: 0, height: 4 },
     shadowOpacity: 0.3,
     shadowRadius: 8,
@@ -874,7 +874,7 @@ const styles = StyleSheet.create({
   filterLabel: {
     fontSize: 16,
     fontWeight: 'bold',
-    color: '#374151',
+    color: '#203044',
     marginBottom: 12,
     marginTop: 8,
     textAlign: 'center',
@@ -887,20 +887,20 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     paddingVertical: 8,
     borderRadius: 20,
-    backgroundColor: '#F3F4F6',
+    backgroundColor: '#EAF1FF',
     borderWidth: 1,
-    borderColor: '#E5E7EB',
+    borderColor: '#C9DEFF',
   },
   cityFilterItemActive: {
-    backgroundColor: '#ECFDF5',
-    borderColor: '#10B981',
+    backgroundColor: '#E6FFF5',
+    borderColor: '#006945',
   },
   cityFilterText: {
     fontSize: 14,
-    color: '#4B5563',
+    color: '#4D5D73',
   },
   cityFilterTextActive: {
-    color: '#10B981',
+    color: '#006945',
     fontWeight: 'bold',
   },
   priceFilterRow: {
@@ -912,14 +912,14 @@ const styles = StyleSheet.create({
   },
   priceLabel: {
     fontSize: 12,
-    color: '#6B7280',
+    color: '#4D5D73',
     marginBottom: 4,
     textAlign: 'right',
   },
   priceInput: {
-    backgroundColor: '#F9FAFB',
+    backgroundColor: '#F4F6FF',
     borderWidth: 1,
-    borderColor: '#E5E7EB',
+    borderColor: '#C9DEFF',
     borderRadius: 12,
     padding: 12,
     textAlign: 'center',

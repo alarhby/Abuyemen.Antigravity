@@ -41,7 +41,7 @@ export default function PassportServiceDetails() {
             <Text style={styles.heroSubtitle}>يتم فصل الأبناء من جواز السفر في حالة رغبة الوالدين في استخراج جواز سفر مستقل لكل طفل.</Text>
           </View>
           <View style={styles.heroIconContainer}>
-            <MaterialCommunityIcons name="account-minus-outline" size={32} color="#10B981" />
+            <MaterialCommunityIcons name="account-minus-outline" size={32} color="#006945" />
           </View>
         </View>
 
@@ -49,7 +49,7 @@ export default function PassportServiceDetails() {
         <View style={styles.sectionHeader}>
           <View style={styles.sectionHeaderRight}>
              <Text style={styles.sectionTitle}>شروط الخدمة</Text>
-             <MaterialCommunityIcons name="format-list-checks" size={24} color="#10B981" />
+             <MaterialCommunityIcons name="format-list-checks" size={24} color="#006945" />
           </View>
         </View>
 
@@ -57,7 +57,7 @@ export default function PassportServiceDetails() {
           <View key={index} style={styles.conditionCard}>
             <Text style={styles.conditionText}>{condition}</Text>
             <View style={styles.checkIcon}>
-              <Ionicons name="checkmark-circle" size={22} color="#10B981" />
+              <Ionicons name="checkmark-circle" size={22} color="#006945" />
             </View>
           </View>
         ))}
@@ -66,7 +66,7 @@ export default function PassportServiceDetails() {
         <View style={styles.warningBox}>
           <View style={styles.warningHeader}>
             <Text style={styles.warningHeaderText}>تنبيه هـام</Text>
-            <Ionicons name="alert-circle" size={20} color="#B45309" />
+            <Ionicons name="alert-circle" size={20} color="#A73A00" />
           </View>
           
           <View style={styles.warningItem}>
@@ -118,7 +118,7 @@ export default function PassportServiceDetails() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#F9FAFB',
+    backgroundColor: '#F4F6FF',
   },
   scrollView: {
     flex: 1,
@@ -142,12 +142,12 @@ const styles = StyleSheet.create({
   heroTitle: {
     fontSize: 22,
     fontWeight: 'bold',
-    color: '#1F2937',
+    color: '#203044',
     marginBottom: 8,
   },
   heroSubtitle: {
     fontSize: 14,
-    color: '#6B7280',
+    color: '#4D5D73',
     lineHeight: 20,
     textAlign: 'right',
   },
@@ -155,7 +155,7 @@ const styles = StyleSheet.create({
     width: 64,
     height: 64,
     borderRadius: 16,
-    backgroundColor: '#D1FAE5',
+    backgroundColor: '#C9FFDF',
     justifyContent: 'center',
     alignItems: 'center',
   },
@@ -173,7 +173,7 @@ const styles = StyleSheet.create({
   progressMainTitle: {
     fontSize: 16,
     fontWeight: 'bold',
-    color: '#1F2937',
+    color: '#203044',
     textAlign: 'right',
     marginBottom: 20,
   },
@@ -190,34 +190,34 @@ const styles = StyleSheet.create({
     width: 28,
     height: 28,
     borderRadius: 14,
-    backgroundColor: '#F3F4F6',
+    backgroundColor: '#EAF1FF',
     justifyContent: 'center',
     alignItems: 'center',
     marginBottom: 8,
   },
   activeStep: {
-    backgroundColor: '#10B981',
+    backgroundColor: '#006945',
   },
   completedStep: {
-    backgroundColor: '#9CA3AF',
+    backgroundColor: '#68788F',
   },
   stepText: {
     fontSize: 11,
-    color: '#9CA3AF',
+    color: '#68788F',
   },
   activeStepText: {
-    color: '#10B981',
+    color: '#006945',
     fontWeight: 'bold',
   },
   progressLine: {
     flex: 1,
     height: 2,
-    backgroundColor: '#F3F4F6',
+    backgroundColor: '#EAF1FF',
     marginHorizontal: -5,
     marginTop: -20,
   },
   activeLine: {
-    backgroundColor: '#10B981',
+    backgroundColor: '#006945',
   },
   sectionHeader: {
     flexDirection: 'row',
@@ -233,7 +233,7 @@ const styles = StyleSheet.create({
   sectionTitle: {
     fontSize: 18,
     fontWeight: 'bold',
-    color: '#1F2937',
+    color: '#203044',
     marginRight: 8,
   },
   conditionCard: {
@@ -252,7 +252,7 @@ const styles = StyleSheet.create({
   conditionText: {
     flex: 1,
     fontSize: 14,
-    color: '#1F2937',
+    color: '#203044',
     textAlign: 'right',
     marginRight: 12,
     lineHeight: 22,
@@ -263,7 +263,7 @@ const styles = StyleSheet.create({
   },
   primaryButton: {
     flexDirection: 'row',
-    backgroundColor: '#10B981',
+    backgroundColor: '#006945',
     borderRadius: 15,
     paddingVertical: 16,
     alignItems: 'center',
@@ -285,11 +285,11 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     borderWidth: 1,
-    borderColor: '#D1FAE5',
+    borderColor: '#C9FFDF',
     marginBottom: 24,
   },
   secondaryButtonText: {
-    color: '#10B981',
+    color: '#006945',
     fontSize: 15,
     fontWeight: 'bold',
     marginLeft: 8,
@@ -301,42 +301,42 @@ const styles = StyleSheet.create({
   },
   infoCard: {
     width: (width - 52) / 2,
-    backgroundColor: '#F3F4F6',
+    backgroundColor: '#EAF1FF',
     borderRadius: 15,
     padding: 16,
     alignItems: 'center',
   },
   infoCardGreen: {
-    backgroundColor: '#ECFDF5',
+    backgroundColor: '#E6FFF5',
     borderWidth: 1,
-    borderColor: '#D1FAE5',
+    borderColor: '#C9FFDF',
   },
   infoLabel: {
     fontSize: 12,
-    color: '#6B7280',
+    color: '#4D5D73',
     marginBottom: 4,
   },
   infoValue: {
     fontSize: 18,
     fontWeight: 'bold',
-    color: '#1F2937',
+    color: '#203044',
   },
   infoValueGreen: {
-    color: '#10B981',
+    color: '#006945',
   },
   noteBox: {
     flexDirection: 'row',
-    backgroundColor: '#FFFBEB',
+    backgroundColor: '#FFF3E8',
     borderRadius: 15,
     padding: 16,
     borderWidth: 1,
-    borderColor: '#FEF3C7',
+    borderColor: '#FFDCC3',
     alignItems: 'center',
   },
   noteText: {
     flex: 1,
     fontSize: 13,
-    color: '#92400E',
+    color: '#904D00',
     textAlign: 'right',
     marginRight: 12,
     lineHeight: 20,
@@ -357,12 +357,12 @@ const styles = StyleSheet.create({
     fontWeight: '500',
   },
   warningBox: {
-    backgroundColor: '#FFFBEB',
+    backgroundColor: '#FFF3E8',
     borderRadius: 15,
     padding: 16,
     marginBottom: 24,
     borderWidth: 1,
-    borderColor: '#FEF3C7',
+    borderColor: '#FFDCC3',
   },
   warningHeader: {
     flexDirection: 'row',
@@ -370,13 +370,13 @@ const styles = StyleSheet.create({
     justifyContent: 'flex-end',
     marginBottom: 12,
     borderBottomWidth: 1,
-    borderBottomColor: '#FEF3C7',
+    borderBottomColor: '#FFDCC3',
     paddingBottom: 8,
   },
   warningHeaderText: {
     fontSize: 16,
     fontWeight: 'bold',
-    color: '#B45309',
+    color: '#A73A00',
     marginRight: 8,
   },
   warningItem: {
@@ -384,7 +384,7 @@ const styles = StyleSheet.create({
   },
   warningText: {
     fontSize: 13,
-    color: '#92400E',
+    color: '#904D00',
     textAlign: 'right',
     lineHeight: 20,
   },

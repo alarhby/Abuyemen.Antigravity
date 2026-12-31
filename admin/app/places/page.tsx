@@ -272,7 +272,7 @@ export default function PlacesAdminPage() {
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-3xl font-bold tracking-tight text-foreground flex items-center gap-3">
-            <MapPin className="h-8 w-8 text-emerald-500" />
+            <MapPin className="h-8 w-8 text-primary" />
             إدارة دليل الأماكن
           </h1>
           <p className="text-muted-foreground mt-1">
@@ -281,7 +281,7 @@ export default function PlacesAdminPage() {
         </div>
         <div className="flex gap-3">
           <Button
-            className="bg-emerald-600 hover:bg-emerald-700 text-white"
+            className="bg-primary hover:bg-primary/90 text-white"
             onClick={() => {
               setAddDialogOpen(true);
               setAddUrl("");
@@ -316,12 +316,12 @@ export default function PlacesAdminPage() {
         }}>
           <DialogContent className="max-w-lg">
             <DialogTitle className="flex items-center gap-2">
-              <MapPin className="h-5 w-5 text-emerald-500" />
+              <MapPin className="h-5 w-5 text-primary" />
               إضافة مكان جديد
             </DialogTitle>
             <div className="space-y-5 pt-4" dir="rtl">
               {/* Instructions */}
-              <div className="bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-xl p-4">
+              <div className="bg-[#EAF1FF] dark:bg-[#0050D4]/15 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-xl p-4">
                 <h4 className="text-sm font-bold text-blue-800 dark:text-blue-300 mb-2">كيفية إضافة مكان:</h4>
                 <ol className="text-xs text-blue-700 dark:text-blue-400 space-y-1.5 list-decimal list-inside">
                   <li>افتح <strong>خرائط جوجل</strong> وابحث عن المكان</li>
@@ -362,7 +362,7 @@ export default function PlacesAdminPage() {
 
               {/* Success Message */}
               {addSuccess && (
-                <div className="flex items-center gap-2 bg-emerald-50 dark:bg-emerald-900/20 border border-emerald-200 dark:border-emerald-800 text-emerald-700 dark:text-emerald-400 rounded-lg px-4 py-3">
+                <div className="flex items-center gap-2 bg-primary/10 dark:bg-emerald-900/20 border border-primary/25 dark:border-emerald-800 text-primary dark:text-emerald-400 rounded-lg px-4 py-3">
                   <CheckCircle2 className="h-4 w-4 flex-shrink-0" />
                   <p className="text-sm font-medium">{addSuccess}</p>
                 </div>
@@ -373,7 +373,7 @@ export default function PlacesAdminPage() {
                 <Button
                   onClick={handleAddPlace}
                   disabled={addLoading || !addUrl.trim() || !!addSuccess}
-                  className="flex-1 bg-emerald-600 hover:bg-emerald-700"
+                  className="flex-1 bg-primary hover:bg-primary/90"
                 >
                   {addLoading ? (
                     <>
@@ -410,7 +410,7 @@ export default function PlacesAdminPage() {
             <CardTitle className="text-sm font-medium text-muted-foreground">
               إجمالي الأماكن
             </CardTitle>
-            <MapPin className="h-5 w-5 text-emerald-500" />
+            <MapPin className="h-5 w-5 text-primary" />
           </CardHeader>
           <CardContent>
             <div className="text-3xl font-bold">{stats.totalPlaces}</div>
@@ -421,10 +421,10 @@ export default function PlacesAdminPage() {
             <CardTitle className="text-sm font-medium text-muted-foreground">
               أماكن جديدة (٧ أيام)
             </CardTitle>
-            <TrendingUp className="h-5 w-5 text-blue-500" />
+            <TrendingUp className="h-5 w-5 text-[#0050D4]" />
           </CardHeader>
           <CardContent>
-            <div className="text-3xl font-bold text-blue-600">
+            <div className="text-3xl font-bold text-[#0050D4]">
               {stats.recentPlaces}
             </div>
           </CardContent>
@@ -467,7 +467,7 @@ export default function PlacesAdminPage() {
                 <Badge
                   key={cat.category}
                   variant="outline"
-                  className="px-4 py-2 text-sm bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-900/20 dark:text-emerald-400 dark:border-emerald-700"
+                  className="px-4 py-2 text-sm bg-primary/10 text-primary border-primary/25 dark:bg-emerald-900/20 dark:text-emerald-400 dark:border-emerald-700"
                 >
                   {translateCategory(cat.category)} ({cat.count})
                 </Badge>
@@ -513,7 +513,7 @@ export default function PlacesAdminPage() {
         <CardContent>
           {loading ? (
             <div className="text-center py-12 text-muted-foreground">
-              <RefreshCw className="h-8 w-8 animate-spin mx-auto mb-4 text-emerald-500" />
+              <RefreshCw className="h-8 w-8 animate-spin mx-auto mb-4 text-primary" />
               جاري تحميل الأماكن...
             </div>
           ) : (
@@ -547,8 +547,8 @@ export default function PlacesAdminPage() {
                     <TableRow key={place.id} className="group hover:bg-muted/50">
                       <TableCell>
                         <div className="flex items-center gap-3">
-                          <div className="w-10 h-10 rounded-xl bg-emerald-100 dark:bg-emerald-900/30 flex items-center justify-center flex-shrink-0">
-                            <MapPin className="h-5 w-5 text-emerald-600" />
+                          <div className="w-10 h-10 rounded-xl bg-primary/15 dark:bg-emerald-900/30 flex items-center justify-center flex-shrink-0">
+                            <MapPin className="h-5 w-5 text-primary" />
                           </div>
                           <div>
                             <div className="font-semibold text-sm">{place.name}</div>
@@ -566,7 +566,7 @@ export default function PlacesAdminPage() {
                       <TableCell>
                         <Badge
                           variant="outline"
-                          className="bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-900/20 dark:text-emerald-400"
+                          className="bg-primary/10 text-primary border-primary/25 dark:bg-emerald-900/20 dark:text-emerald-400"
                         >
                           {translateCategory(place.category)}
                         </Badge>
@@ -624,7 +624,7 @@ export default function PlacesAdminPage() {
                                 className="h-8 w-8"
                                 onClick={() => setSelectedPlace(place)}
                               >
-                                <Eye className="h-4 w-4 text-blue-500" />
+                                <Eye className="h-4 w-4 text-[#0050D4]" />
                               </Button>
                             </DialogTrigger>
                             <DialogContent className="max-w-2xl max-h-[80vh] overflow-y-auto">
@@ -639,7 +639,7 @@ export default function PlacesAdminPage() {
                                       </h3>
                                       <Badge
                                         variant="outline"
-                                        className="mt-2 bg-emerald-50 text-emerald-700 border-emerald-200"
+                                        className="mt-2 bg-primary/10 text-primary border-primary/25"
                                       >
                                         {translateCategory(selectedPlace.category)}
                                       </Badge>
@@ -656,8 +656,8 @@ export default function PlacesAdminPage() {
                                   </div>
 
                                   {/* Address */}
-                                  <div className="flex items-start gap-3 bg-gray-50 dark:bg-gray-900/50 p-4 rounded-xl">
-                                    <MapPin className="h-5 w-5 text-emerald-500 mt-0.5" />
+                                  <div className="flex items-start gap-3 bg-background dark:bg-gray-900/50 p-4 rounded-xl">
+                                    <MapPin className="h-5 w-5 text-primary mt-0.5" />
                                     <div>
                                       <p className="text-sm font-medium">
                                         {selectedPlace.address}
@@ -683,8 +683,8 @@ export default function PlacesAdminPage() {
 
                                   {/* Owner Info */}
                                   {selectedPlace.owner && (
-                                    <div className="flex items-center gap-3 bg-blue-50 dark:bg-blue-900/20 p-4 rounded-xl">
-                                      <Users className="h-5 w-5 text-blue-500" />
+                                    <div className="flex items-center gap-3 bg-[#EAF1FF] dark:bg-[#0050D4]/15 dark:bg-blue-900/20 p-4 rounded-xl">
+                                      <Users className="h-5 w-5 text-[#0050D4]" />
                                       <div>
                                         <p className="text-sm font-medium">
                                           {selectedPlace.owner.name}
@@ -703,7 +703,7 @@ export default function PlacesAdminPage() {
                                         <Clock className="h-4 w-4" />
                                         ساعات العمل
                                       </h4>
-                                      <div className="bg-gray-50 dark:bg-gray-900/50 p-4 rounded-xl space-y-1.5">
+                                      <div className="bg-background dark:bg-gray-900/50 p-4 rounded-xl space-y-1.5">
                                         {selectedPlace.metadata.openingHours.weekdayDescriptions.map(
                                           (desc: string, i: number) => (
                                             <p
@@ -732,7 +732,7 @@ export default function PlacesAdminPage() {
                                             .map((rev: any, i: number) => (
                                               <div
                                                 key={i}
-                                                className="bg-gray-50 dark:bg-gray-900/50 p-3 rounded-lg"
+                                                className="bg-background dark:bg-gray-900/50 p-3 rounded-lg"
                                               >
                                                 <div className="flex items-center justify-between mb-1">
                                                   <span className="text-sm font-medium">
@@ -858,7 +858,7 @@ export default function PlacesAdminPage() {
                                 <div className="flex gap-3 pt-2">
                                   <Button
                                     onClick={handleEditSave}
-                                    className="flex-1 bg-emerald-600 hover:bg-emerald-700"
+                                    className="flex-1 bg-primary hover:bg-primary/90"
                                   >
                                     حفظ التعديلات
                                   </Button>
@@ -881,7 +881,7 @@ export default function PlacesAdminPage() {
                             disabled={refreshingId === place.id}
                           >
                             <RefreshCw
-                              className={`h-4 w-4 text-emerald-500 ${
+                              className={`h-4 w-4 text-primary ${
                                 refreshingId === place.id ? "animate-spin" : ""
                               }`}
                             />
@@ -894,7 +894,7 @@ export default function PlacesAdminPage() {
                             className="h-8 w-8"
                             onClick={() => handleDelete(place.id)}
                           >
-                            <Trash2 className="h-4 w-4 text-red-500" />
+                            <Trash2 className="h-4 w-4 text-[#B90035]" />
                           </Button>
                         </div>
                       </TableCell>

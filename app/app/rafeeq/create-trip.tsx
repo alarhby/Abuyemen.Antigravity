@@ -215,7 +215,7 @@ export default function CreateTrip() {
                 <Ionicons 
                   name="calendar-outline" 
                   size={18} 
-                  color={isDark ? '#10B981' : '#3B82F6'} 
+                  color={isDark ? '#006945' : '#0050D4'} 
                   style={{ marginLeft: 10 }}
                 />
                 {isWeb ? (
@@ -234,7 +234,7 @@ export default function CreateTrip() {
                     style={{ flex: 1, paddingVertical: 12 }} 
                     onPress={() => setShowDatePicker(true)}
                   >
-                    <Text style={[styles.eventDateText, { fontSize: 16, color: isDark ? '#fff' : '#1F2937', textAlign: 'right' }]}>
+                    <Text style={[styles.eventDateText, { fontSize: 16, color: isDark ? '#fff' : '#203044', textAlign: 'right' }]}>
                       {displayDate}
                     </Text>
                   </TouchableOpacity>
@@ -261,7 +261,7 @@ export default function CreateTrip() {
                 <Ionicons 
                   name="time-outline" 
                   size={18} 
-                  color={isDark ? '#10B981' : '#3B82F6'} 
+                  color={isDark ? '#006945' : '#0050D4'} 
                   style={{ marginLeft: 10 }}
                 />
                 {isWeb ? (
@@ -277,7 +277,7 @@ export default function CreateTrip() {
                     style={{ flex: 1, paddingVertical: 12 }} 
                     onPress={() => setShowTimePicker(true)}
                   >
-                    <Text style={[styles.eventDateText, { fontSize: 16, color: isDark ? '#fff' : '#1F2937', textAlign: 'right' }]}>
+                    <Text style={[styles.eventDateText, { fontSize: 16, color: isDark ? '#fff' : '#203044', textAlign: 'right' }]}>
                       {formData.time || 'اختر الوقت'}
                     </Text>
                   </TouchableOpacity>
@@ -317,14 +317,14 @@ export default function CreateTrip() {
                 onPress={() => setFormData({ ...formData, seats: Math.max(1, formData.seats - 1) })}
                 style={styles.counterBtn}
               >
-                <Ionicons name="remove" size={32} color="#3B82F6" />
+                <Ionicons name="remove" size={32} color="#0050D4" />
               </TouchableOpacity>
               <Text style={styles.counterText}>{formData.seats}</Text>
               <TouchableOpacity
                 onPress={() => setFormData({ ...formData, seats: Math.min(8, formData.seats + 1) })}
                 style={styles.counterBtn}
               >
-                <Ionicons name="add" size={32} color="#3B82F6" />
+                <Ionicons name="add" size={32} color="#0050D4" />
               </TouchableOpacity>
             </View>
             <TouchableOpacity
@@ -350,7 +350,7 @@ export default function CreateTrip() {
               <Text style={styles.currencyTag}>ر.س</Text>
             </View>
             <View style={styles.infoBox}>
-              <Ionicons name="checkmark-circle" size={24} color="#10B981" />
+              <Ionicons name="checkmark-circle" size={24} color="#006945" />
               <Text style={styles.infoText}>سعر رائع! ستجد ركاباً بسرعة بهذا السعر.</Text>
             </View>
             <TouchableOpacity
@@ -394,7 +394,7 @@ export default function CreateTrip() {
                 <View style={styles.routeVisual}>
                   <View style={styles.dot} />
                   <View style={styles.line} />
-                  <View style={[styles.dot, { backgroundColor: '#fff', borderWidth: 2, borderColor: '#3B82F6' }]} />
+                  <View style={[styles.dot, { backgroundColor: '#fff', borderWidth: 2, borderColor: '#0050D4' }]} />
                 </View>
                 <View style={styles.routeDetails}>
                   <Text style={styles.confirmCity}>{formData.fromCity}</Text>
@@ -406,26 +406,26 @@ export default function CreateTrip() {
               
               <View style={styles.summaryGrid}>
                 <View style={styles.summaryItem}>
-                  <Ionicons name="calendar-outline" size={16} color="#666" />
+                  <Ionicons name="calendar-outline" size={16} color="#4D5D73" />
                   <Text style={styles.summaryText}>{formData.date}</Text>
                 </View>
                 <View style={styles.summaryItem}>
-                  <Ionicons name="time-outline" size={16} color="#666" />
+                  <Ionicons name="time-outline" size={16} color="#4D5D73" />
                   <Text style={styles.summaryText}>{formData.time}</Text>
                 </View>
                 <View style={styles.summaryItem}>
-                  <Ionicons name="people-outline" size={16} color="#666" />
+                  <Ionicons name="people-outline" size={16} color="#4D5D73" />
                   <Text style={styles.summaryText}>{formData.seats} مقاعد</Text>
                 </View>
                 <View style={styles.summaryItem}>
-                   <Text style={[styles.summaryText, { color: '#3B82F6', fontWeight: '900' }]}>{formData.price} ر.س</Text>
+                   <Text style={[styles.summaryText, { color: '#0050D4', fontWeight: '900' }]}>{formData.price} ر.س</Text>
                 </View>
               </View>
             </View>
             <TouchableOpacity
               onPress={handleSubmit}
               disabled={isSubmitting}
-              style={[styles.mainButton, { backgroundColor: '#3B82F6', shadowColor: '#3B82F6', flexDirection: 'row', gap: 10 }]}
+              style={[styles.mainButton, { backgroundColor: '#0050D4', shadowColor: '#0050D4', flexDirection: 'row', gap: 10 }]}
             >
               {isSubmitting && <ActivityIndicator color="#fff" />}
               <Text style={styles.mainButtonText}>{isSubmitting ? 'جاري النشر...' : 'نشر الرحلة الآن'}</Text>
@@ -436,9 +436,9 @@ export default function CreateTrip() {
       case 8:
         return (
           <View style={styles.successContainer}>
-            <LinearGradient colors={['#ECFDF5', '#fff']} style={styles.successBg} />
+            <LinearGradient colors={['#E6FFF5', '#fff']} style={styles.successBg} />
             <View style={styles.successIconBox}>
-                <Ionicons name="checkmark-circle" size={80} color="#10B981" />
+                <Ionicons name="checkmark-circle" size={80} color="#006945" />
             </View>
             <Text style={styles.successTitle}>تم النشر بنجاح!</Text>
             <Text style={styles.successDesc}>رحلتك الآن متاحة لآلاف المسافرين.</Text>
@@ -466,7 +466,7 @@ export default function CreateTrip() {
         {step < 8 && (
           <View style={styles.header}>
             <TouchableOpacity onPress={prevStep} style={styles.backBtn}>
-              <Ionicons name="arrow-forward" size={24} color="#333" />
+              <Ionicons name="arrow-forward" size={24} color="#203044" />
             </TouchableOpacity>
             <View style={styles.progressContainer}>
               <View style={[styles.progressBar, { width: `${(step / totalSteps) * 100}%` }]} />
@@ -484,67 +484,67 @@ export default function CreateTrip() {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#fff' },
+  container: { flex: 1, backgroundColor: '#F4F6FF' },
   header: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 20, paddingTop: 10, paddingBottom: 20, gap: 15 },
-  backBtn: { padding: 8, backgroundColor: '#F3F4F6', borderRadius: 20 },
-  progressContainer: { flex: 1, height: 8, backgroundColor: '#F3F4F6', borderRadius: 4, overflow: 'hidden' },
-  progressBar: { height: '100%', backgroundColor: '#3B82F6' },
-  stepCounter: { fontSize: 12, fontWeight: 'bold', color: '#999' },
+  backBtn: { padding: 8, backgroundColor: '#EAF1FF', borderRadius: 20 },
+  progressContainer: { flex: 1, height: 8, backgroundColor: '#EAF1FF', borderRadius: 4, overflow: 'hidden' },
+  progressBar: { height: '100%', backgroundColor: '#0050D4' },
+  stepCounter: { fontSize: 12, fontWeight: 'bold', color: '#68788F' },
   
   scrollContent: { padding: 20, flexGrow: 1 },
   stepContainer: { flex: 1, gap: 30 },
-  stepTitle: { fontSize: 24, fontWeight: '900', color: '#1F2937', textAlign: 'right' },
+  stepTitle: { fontSize: 24, fontWeight: '900', color: '#203044', textAlign: 'right' },
   
   inputGroup: { gap: 12 },
-  label: { fontSize: 14, color: '#6B7280', fontWeight: 'bold', textAlign: 'right' },
+  label: { fontSize: 14, color: '#4D5D73', fontWeight: 'bold', textAlign: 'right' },
   row: { flexDirection: 'row', gap: 10 },
-  countryButton: { flex: 1, padding: 15, borderRadius: 15, borderWidth: 1, borderColor: '#E5E7EB', alignItems: 'center' },
-  activeButton: { borderColor: '#3B82F6', backgroundColor: '#EFF6FF' },
-  buttonText: { fontSize: 14, color: '#4B5563', fontWeight: 'bold' },
-  activeButtonText: { color: '#3B82F6' },
+  countryButton: { flex: 1, padding: 15, borderRadius: 15, borderWidth: 1, borderColor: '#C9DEFF', alignItems: 'center' },
+  activeButton: { borderColor: '#0050D4', backgroundColor: '#EAF1FF' },
+  buttonText: { fontSize: 14, color: '#4D5D73', fontWeight: 'bold' },
+  activeButtonText: { color: '#0050D4' },
   
   cityScroll: { flexDirection: 'row' },
-  cityChip: { paddingHorizontal: 20, paddingVertical: 12, borderRadius: 25, borderWidth: 1, borderColor: '#E5E7EB', marginLeft: 10, backgroundColor: '#fff' },
-  activeChip: { backgroundColor: '#3B82F6', borderColor: '#3B82F6' },
-  chipText: { fontSize: 14, fontWeight: 'bold', color: '#4B5563' },
+  cityChip: { paddingHorizontal: 20, paddingVertical: 12, borderRadius: 25, borderWidth: 1, borderColor: '#C9DEFF', marginLeft: 10, backgroundColor: '#fff' },
+  activeChip: { backgroundColor: '#0050D4', borderColor: '#0050D4' },
+  chipText: { fontSize: 14, fontWeight: 'bold', color: '#4D5D73' },
   activeChipText: { color: '#fff' },
   
-  inputWrapper: { flexDirection: 'row', alignItems: 'center', backgroundColor: '#F9FAFB', borderRadius: 15, paddingHorizontal: 15, borderWidth: 1, borderColor: '#F3F4F6' },
+  inputWrapper: { flexDirection: 'row', alignItems: 'center', backgroundColor: '#F4F6FF', borderRadius: 15, paddingHorizontal: 15, borderWidth: 1, borderColor: '#EAF1FF' },
   inputIcon: { marginLeft: 10 },
-  input: { flex: 1, paddingVertical: 15, fontSize: 16, fontWeight: 'bold', color: '#1F2937', textAlign: 'right' },
+  input: { flex: 1, paddingVertical: 15, fontSize: 16, fontWeight: 'bold', color: '#203044', textAlign: 'right' },
   
-  mainButton: { backgroundColor: '#111827', padding: 20, borderRadius: 20, alignItems: 'center', marginTop: 'auto', shadowOpacity: 0.1, shadowRadius: 10, elevation: 5 },
+  mainButton: { backgroundColor: '#203044', padding: 20, borderRadius: 20, alignItems: 'center', marginTop: 'auto', shadowOpacity: 0.1, shadowRadius: 10, elevation: 5 },
   disabledButton: { opacity: 0.5 },
   mainButtonText: { color: '#fff', fontSize: 18, fontWeight: '900' },
   
-  counterContainer: { flexDirection: 'row', justifyContent: 'space-around', alignItems: 'center', backgroundColor: '#F9FAFB', padding: 30, borderRadius: 30 },
-  counterBtn: { width: 60, height: 60, borderRadius: 30, backgroundColor: '#fff', justifyContent: 'center', alignItems: 'center', borderWidth: 1, borderColor: '#E5E7EB' },
-  counterText: { fontSize: 40, fontWeight: '900', color: '#1F2937' },
+  counterContainer: { flexDirection: 'row', justifyContent: 'space-around', alignItems: 'center', backgroundColor: '#F4F6FF', padding: 30, borderRadius: 30 },
+  counterBtn: { width: 60, height: 60, borderRadius: 30, backgroundColor: '#fff', justifyContent: 'center', alignItems: 'center', borderWidth: 1, borderColor: '#C9DEFF' },
+  counterText: { fontSize: 40, fontWeight: '900', color: '#203044' },
   
   priceInputWrapper: { position: 'relative', alignItems: 'center' },
-  priceInput: { fontSize: 60, fontWeight: '900', color: '#1F2937', backgroundColor: '#F9FAFB', width: '100%', borderRadius: 30, padding: 40, textAlign: 'center' },
-  currencyTag: { position: 'absolute', right: 30, top: 20, fontSize: 20, fontWeight: 'bold', color: '#999' },
-  infoBox: { flexDirection: 'row', backgroundColor: '#ECFDF5', padding: 15, borderRadius: 15, gap: 10, alignItems: 'center' },
-  infoText: { color: '#065F46', fontWeight: 'bold', fontSize: 13 },
+  priceInput: { fontSize: 60, fontWeight: '900', color: '#203044', backgroundColor: '#F4F6FF', width: '100%', borderRadius: 30, padding: 40, textAlign: 'center' },
+  currencyTag: { position: 'absolute', right: 30, top: 20, fontSize: 20, fontWeight: 'bold', color: '#68788F' },
+  infoBox: { flexDirection: 'row', backgroundColor: '#E6FFF5', padding: 15, borderRadius: 15, gap: 10, alignItems: 'center' },
+  infoText: { color: '#005C3C', fontWeight: 'bold', fontSize: 13 },
   
-  reviewCard: { backgroundColor: '#fff', borderRadius: 25, padding: 20, borderWidth: 2, borderColor: '#F3F4F6', gap: 20 },
+  reviewCard: { backgroundColor: '#fff', borderRadius: 25, padding: 20, borderWidth: 2, borderColor: '#EAF1FF', gap: 20 },
   routeBox: { flexDirection: 'row', gap: 20 },
   routeVisual: { alignItems: 'center', width: 20 },
-  dot: { width: 12, height: 12, borderRadius: 6, backgroundColor: '#3B82F6' },
-  line: { width: 2, height: 40, backgroundColor: '#E5E7EB' },
+  dot: { width: 12, height: 12, borderRadius: 6, backgroundColor: '#0050D4' },
+  line: { width: 2, height: 40, backgroundColor: '#C9DEFF' },
   routeDetails: { flex: 1 },
-  confirmCity: { fontSize: 18, fontWeight: '900', color: '#1F2937', textAlign: 'right' },
-  detailsDivider: { height: 1, backgroundColor: '#F3F4F6' },
+  confirmCity: { fontSize: 18, fontWeight: '900', color: '#203044', textAlign: 'right' },
+  detailsDivider: { height: 1, backgroundColor: '#EAF1FF' },
   summaryGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
-  summaryItem: { flexDirection: 'row', alignItems: 'center', gap: 5, backgroundColor: '#F9FAFB', paddingHorizontal: 15, paddingVertical: 8, borderRadius: 20 },
-  summaryText: { fontSize: 13, fontWeight: 'bold', color: '#4B5563' },
+  summaryItem: { flexDirection: 'row', alignItems: 'center', gap: 5, backgroundColor: '#F4F6FF', paddingHorizontal: 15, paddingVertical: 8, borderRadius: 20 },
+  summaryText: { fontSize: 13, fontWeight: 'bold', color: '#4D5D73' },
   
   successContainer: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 20, minHeight: 400 },
   successBg: { ...StyleSheet.absoluteFillObject },
   successIconBox: { width: 120, height: 120, backgroundColor: '#fff', borderRadius: 60, justifyContent: 'center', alignItems: 'center', shadowOpacity: 0.1, shadowRadius: 20, elevation: 10 },
-  successTitle: { fontSize: 28, fontWeight: '900', color: '#1F2937' },
-  successDesc: { fontSize: 16, color: '#6B7280', textAlign: 'center', fontWeight: 'bold' },
-  dummyInput: { flex: 1, paddingVertical: 15, fontSize: 16, fontWeight: 'bold', color: '#1F2937', textAlign: 'right' },
+  successTitle: { fontSize: 28, fontWeight: '900', color: '#203044' },
+  successDesc: { fontSize: 16, color: '#4D5D73', textAlign: 'center', fontWeight: 'bold' },
+  dummyInput: { flex: 1, paddingVertical: 15, fontSize: 16, fontWeight: 'bold', color: '#203044', textAlign: 'right' },
   eventDateContainer: {
     flexDirection: 'row',
     alignItems: 'center',

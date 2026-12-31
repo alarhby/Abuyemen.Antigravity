@@ -66,7 +66,7 @@ export default function LmsCourseRoom() {
           <View style={styles.card}>
             <Text style={styles.cardTitle}>Next Session</Text>
             <View style={styles.meetingInfo}>
-              <Ionicons name="time-outline" size={24} color="#3B82F6" />
+              <Ionicons name="time-outline" size={24} color="#0050D4" />
               <Text style={styles.meetingTime}>
                 {course?.startDate ? new Date(course.startDate).toLocaleString() : 'TBA'}
               </Text>
@@ -83,7 +83,7 @@ export default function LmsCourseRoom() {
               <Text style={styles.helperText}>Meeting link will be available soon.</Text>
             )}
             {paymentStatus !== 'Paid' && (
-              <Text style={[styles.helperText, { color: '#B91C1C' }]}>
+              <Text style={[styles.helperText, { color: '#BA0012' }]}>
                 Meeting link is locked. Your booking status is: {paymentStatus?.toString().replace('_', ' ')}.
               </Text>
             )}
@@ -111,7 +111,7 @@ export default function LmsCourseRoom() {
       if (paymentStatus !== 'Paid') {
         return (
           <View style={styles.center}>
-            <Ionicons name="lock-closed" size={48} color="#9CA3AF" />
+            <Ionicons name="lock-closed" size={48} color="#68788F" />
             <Text style={styles.emptyText}>Materials are locked.</Text>
             <Text style={styles.helperText}>Please complete payment to access materials.</Text>
           </View>
@@ -126,13 +126,13 @@ export default function LmsCourseRoom() {
               <TouchableOpacity key={idx} style={styles.materialCard} onPress={() => Linking.openURL(mat.fileUrl)}>
                 <Ionicons 
                   name={mat.fileType === 'PDF' ? 'document-text' : mat.fileType === 'Video' ? 'play-circle' : 'link'} 
-                  size={24} color="#3B82F6" 
+                  size={24} color="#0050D4" 
                 />
                 <View style={styles.materialInfo}>
                   <Text style={styles.materialTitle}>{mat.title}</Text>
                   <Text style={styles.materialType}>{mat.fileType}</Text>
                 </View>
-                <Ionicons name="download-outline" size={20} color="#6B7280" />
+                <Ionicons name="download-outline" size={20} color="#4D5D73" />
               </TouchableOpacity>
             ))
           )}
@@ -144,7 +144,7 @@ export default function LmsCourseRoom() {
       if (paymentStatus !== 'Paid') {
         return (
           <View style={styles.center}>
-            <Ionicons name="lock-closed" size={48} color="#9CA3AF" />
+            <Ionicons name="lock-closed" size={48} color="#68788F" />
             <Text style={styles.emptyText}>Discussion group is locked.</Text>
             <Text style={styles.helperText}>Please complete payment to join the chat.</Text>
           </View>
@@ -185,7 +185,7 @@ export default function LmsCourseRoom() {
   if (loading) {
     return (
       <SafeAreaView style={styles.center}>
-        <ActivityIndicator size="large" color="#3B82F6" />
+        <ActivityIndicator size="large" color="#0050D4" />
       </SafeAreaView>
     );
   }
@@ -227,7 +227,7 @@ export default function LmsCourseRoom() {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#F9FAFB' },
+  container: { flex: 1, backgroundColor: '#F4F6FF' },
   center: { flex: 1, justifyContent: 'center', alignItems: 'center' },
   header: {
     flexDirection: 'row',
@@ -277,7 +277,7 @@ const styles = StyleSheet.create({
   cardTitle: {
     fontSize: 16,
     fontWeight: 'bold',
-    color: '#111827',
+    color: '#203044',
     marginBottom: 12,
   },
   meetingInfo: {
@@ -288,11 +288,11 @@ const styles = StyleSheet.create({
   },
   meetingTime: {
     fontSize: 16,
-    color: '#374151',
+    color: '#203044',
   },
   joinBtn: {
     flexDirection: 'row',
-    backgroundColor: '#2563EB',
+    backgroundColor: '#0050D4',
     paddingVertical: 14,
     borderRadius: 8,
     alignItems: 'center',
@@ -300,7 +300,7 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   disabledBtn: {
-    backgroundColor: '#9CA3AF',
+    backgroundColor: '#68788F',
   },
   joinBtnText: {
     color: '#FFF',
@@ -309,23 +309,23 @@ const styles = StyleSheet.create({
   },
   helperText: {
     textAlign: 'center',
-    color: '#6B7280',
+    color: '#4D5D73',
     fontSize: 12,
     marginTop: 8,
   },
   statusText: {
     fontSize: 16,
-    color: '#059669',
+    color: '#006945',
     fontWeight: 'bold',
   },
   infoText: {
     fontSize: 14,
-    color: '#374151',
+    color: '#203044',
     marginBottom: 4,
   },
   boldText: {
     fontWeight: 'bold',
-    color: '#111827',
+    color: '#203044',
   },
   materialCard: {
     flexDirection: 'row',
@@ -335,7 +335,7 @@ const styles = StyleSheet.create({
     borderRadius: 12,
     marginBottom: 12,
     borderWidth: 1,
-    borderColor: '#E5E7EB',
+    borderColor: '#C9DEFF',
   },
   materialInfo: {
     flex: 1,
@@ -344,23 +344,23 @@ const styles = StyleSheet.create({
   materialTitle: {
     fontSize: 16,
     fontWeight: '600',
-    color: '#111827',
+    color: '#203044',
   },
   materialType: {
     fontSize: 12,
-    color: '#6B7280',
+    color: '#4D5D73',
     marginTop: 4,
   },
   emptyText: {
     textAlign: 'center',
     marginTop: 40,
-    color: '#6B7280',
+    color: '#4D5D73',
   },
   
   // Chat
   chatContainer: {
     flex: 1,
-    backgroundColor: '#F3F4F6',
+    backgroundColor: '#EAF1FF',
   },
   chatList: {
     padding: 16,
@@ -373,7 +373,7 @@ const styles = StyleSheet.create({
   },
   myMessage: {
     alignSelf: 'flex-end',
-    backgroundColor: '#3B82F6',
+    backgroundColor: '#0050D4',
     borderBottomRightRadius: 4,
   },
   otherMessage: {
@@ -384,7 +384,7 @@ const styles = StyleSheet.create({
   chatSender: {
     fontSize: 12,
     fontWeight: 'bold',
-    color: '#6B7280',
+    color: '#4D5D73',
     marginBottom: 4,
   },
   myMessageText: {
@@ -392,12 +392,12 @@ const styles = StyleSheet.create({
     fontSize: 15,
   },
   otherMessageText: {
-    color: '#111827',
+    color: '#203044',
     fontSize: 15,
   },
   chatTime: {
     fontSize: 10,
-    color: '#9CA3AF',
+    color: '#68788F',
     alignSelf: 'flex-end',
     marginTop: 4,
   },
@@ -407,20 +407,20 @@ const styles = StyleSheet.create({
     backgroundColor: '#FFF',
     alignItems: 'center',
     borderTopWidth: 1,
-    borderTopColor: '#E5E7EB',
+    borderTopColor: '#C9DEFF',
   },
   chatInput: {
     flex: 1,
-    backgroundColor: '#F9FAFB',
+    backgroundColor: '#F4F6FF',
     borderWidth: 1,
-    borderColor: '#E5E7EB',
+    borderColor: '#C9DEFF',
     borderRadius: 20,
     paddingHorizontal: 16,
     paddingVertical: 10,
     marginRight: 12,
   },
   sendBtn: {
-    backgroundColor: '#3B82F6',
+    backgroundColor: '#0050D4',
     width: 40,
     height: 40,
     borderRadius: 20,

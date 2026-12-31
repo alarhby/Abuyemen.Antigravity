@@ -82,10 +82,10 @@ export default function Marketplace() {
 
   const getStatusColor = (status: string) => {
     switch (status) {
-        case 'ACCEPTED': return 'text-blue-600 bg-blue-50';
+        case 'ACCEPTED': return 'text-[#0050D4] bg-secondary';
         case 'IN_PROGRESS': return 'text-orange-600 bg-orange-50';
-        case 'COMPLETED': return 'text-green-600 bg-green-50';
-        default: return 'text-gray-600 bg-gray-50';
+        case 'COMPLETED': return 'text-primary bg-accent';
+        default: return 'text-muted-foreground bg-background';
     }
   };
 
@@ -101,18 +101,18 @@ export default function Marketplace() {
   const renderItem = ({ item }: { item: any }) => (
     <View className="bg-white p-4 rounded-xl mb-3 shadow-sm mx-4">
       <View className="flex-row justify-between items-center mb-2">
-         <View className="bg-green-50 px-2 py-1 rounded">
-             <Text className="text-green-800 text-xs font-bold">{item.service?.name}</Text>
+         <View className="bg-accent px-2 py-1 rounded">
+             <Text className="text-primary text-xs font-bold">{item.service?.name}</Text>
          </View>
-         <Text className="text-gray-400 text-xs">{new Date(item.createdAt).toLocaleDateString()}</Text>
+         <Text className="text-muted-foreground text-xs">{new Date(item.createdAt).toLocaleDateString()}</Text>
       </View>
       
-      <Text className="text-gray-800 text-right font-medium mb-2">{item.description}</Text>
+      <Text className="text-foreground text-right font-medium mb-2">{item.description}</Text>
       
-      <View className="flex-row justify-between items-center mt-2 border-t border-gray-100 pt-3">
+      <View className="flex-row justify-between items-center mt-2 border-t border-border pt-3">
           {activeTab === 'available' ? (
               <TouchableOpacity 
-                className="bg-green-600 px-4 py-2 rounded-lg flex-row items-center"
+                className="bg-primary px-4 py-2 rounded-lg flex-row items-center"
                 onPress={() => handleAccept(item.id)}
               >
                   <Text className="text-white font-bold text-sm ml-1">قبول المهمة</Text>
@@ -134,21 +134,21 @@ export default function Marketplace() {
           )}
           
           <TouchableOpacity onPress={() => router.push(`/mueaqib/${item.id}`)}>
-              <Text className="text-gray-500 text-sm">التفاصيل</Text>
+              <Text className="text-muted-foreground text-sm">التفاصيل</Text>
           </TouchableOpacity>
       </View>
     </View>
   );
 
   return (
-    <View className="flex-1 bg-gray-50">
+    <View className="flex-1 bg-background">
       {/* Tabs */}
       <View className="flex-row bg-white p-2 shadow-sm mb-2">
         <TouchableOpacity 
           className={`flex-1 py-3 border-b-2 ${activeTab === 'my_tasks' ? 'border-green-600' : 'border-transparent'}`}
           onPress={() => setActiveTab('my_tasks')}
         >
-          <Text className={`text-center font-bold ${activeTab === 'my_tasks' ? 'text-green-600' : 'text-gray-500'}`}>
+          <Text className={`text-center font-bold ${activeTab === 'my_tasks' ? 'text-primary' : 'text-muted-foreground'}`}>
             مهامي
           </Text>
         </TouchableOpacity>
@@ -156,7 +156,7 @@ export default function Marketplace() {
           className={`flex-1 py-3 border-b-2 ${activeTab === 'available' ? 'border-green-600' : 'border-transparent'}`}
           onPress={() => setActiveTab('available')}
         >
-          <Text className={`text-center font-bold ${activeTab === 'available' ? 'text-green-600' : 'text-gray-500'}`}>
+          <Text className={`text-center font-bold ${activeTab === 'available' ? 'text-primary' : 'text-muted-foreground'}`}>
             المهام المتاحة
           </Text>
         </TouchableOpacity>
@@ -173,7 +173,7 @@ export default function Marketplace() {
             contentContainerStyle={{ paddingTop: 8, paddingBottom: 20 }}
             ListEmptyComponent={
                 <View className="items-center mt-10">
-                    <Text className="text-gray-500">
+                    <Text className="text-muted-foreground">
                         {activeTab === 'available' ? 'لا يوجد طلبات متاحة حالياً' : 'لا يوجد مهام مقبولة لديك'}
                     </Text>
                 </View>
@@ -202,14 +202,14 @@ export default function Marketplace() {
                     key={status}
                     disabled={updating}
                     onPress={() => handleUpdateStatus(status)}
-                    className="flex-row justify-between items-center bg-gray-50 p-4 rounded-xl mb-3"
+                    className="flex-row justify-between items-center bg-background p-4 rounded-xl mb-3"
                 >
                     <Ionicons 
                         name={status === 'COMPLETED' ? 'checkmark-done' : status === 'IN_PROGRESS' ? 'time' : 'bookmark'} 
                         size={20} 
                         color={status === 'COMPLETED' ? 'green' : 'blue'}
                     />
-                    <Text className="font-bold text-gray-700">{getStatusLabel(status)}</Text>
+                    <Text className="font-bold text-foreground">{getStatusLabel(status)}</Text>
                 </TouchableOpacity>
             ))}
             

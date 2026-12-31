@@ -162,7 +162,7 @@ export default function BreakingNewsSettingsPage() {
             exit={{ opacity: 0, height: 0, y: -20 }}
             className="mb-6 overflow-hidden"
           >
-            <Alert className={`border-2 ${message.type === 'success' ? 'bg-green-500/10 border-green-500/50 text-green-600 dark:text-green-400' : 'bg-red-500/10 border-red-500/50 text-red-600 dark:text-red-400'} rounded-2xl`}>
+            <Alert className={`border-2 ${message.type === 'success' ? 'bg-green-500/10 border-green-500/50 text-green-600 dark:text-green-400' : 'bg-[#B90035]/10 border-red-500/50 text-[#B90035] dark:text-red-400'} rounded-2xl`}>
               <AlertCircle className="h-5 w-5" />
               <AlertDescription className="text-base font-bold mr-2">{message.text}</AlertDescription>
             </Alert>

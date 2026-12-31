@@ -54,7 +54,7 @@ export default function SouqAlmalahConfirmationPage() {
     Linking.openURL(url);
   };
 
-  if (loading) return <ActivityIndicator size="large" color="#F59E0B" style={{ flex: 1 }} />;
+  if (loading) return <ActivityIndicator size="large" color="#904D00" style={{ flex: 1 }} />;
 
   return (
     <SafeAreaView style={styles.container}>
@@ -64,7 +64,7 @@ export default function SouqAlmalahConfirmationPage() {
       <ScrollView contentContainerStyle={styles.scrollContent}>
         <View style={styles.content}>
           <View style={styles.successIcon}>
-            <Ionicons name="checkmark-circle" size={100} color="#F59E0B" />
+            <Ionicons name="checkmark-circle" size={100} color="#904D00" />
           </View>
           
           <Text style={styles.title}>شكراً لك! تم استلام طلبك</Text>
@@ -86,7 +86,7 @@ export default function SouqAlmalahConfirmationPage() {
                     <Text style={styles.productName} numberOfLines={1}>{item.product.name}</Text>
                     <Text style={styles.productMeta}>الكمية: {item.quantity} | المقاس: {item.product.size}</Text>
                   </View>
-                  <Ionicons name="chevron-back" size={16} color="#D1D5DB" />
+                  <Ionicons name="chevron-back" size={16} color="#C9DEFF" />
                 </TouchableOpacity>
               ))}
             </View>
@@ -127,7 +127,7 @@ export default function SouqAlmalahConfirmationPage() {
               </View>
               <View style={styles.bankDetail}>
                   <Text style={styles.bankLabel}>الآيبان:</Text>
-                  <Text style={[styles.bankValue, { color: '#3B82F6' }]}>{settings.iban}</Text>
+                  <Text style={[styles.bankValue, { color: '#0050D4' }]}>{settings.iban}</Text>
               </View>
               <View style={styles.bankDetail}>
                   <Text style={styles.bankLabel}>باسم:</Text>
@@ -149,32 +149,32 @@ export default function SouqAlmalahConfirmationPage() {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#fff' },
+  container: { flex: 1, backgroundColor: '#F4F6FF' },
   scrollContent: { paddingVertical: 20 },
   content: { flex: 1, alignItems: 'center', paddingHorizontal: 24 },
   successIcon: { marginBottom: 20 },
-  title: { fontSize: 24, fontWeight: 'bold', color: '#111827', marginBottom: 10, textAlign: 'center' },
-  orderNumber: { fontSize: 16, color: '#6B7280', marginBottom: 20 },
-  divider: { height: 1, backgroundColor: '#F3F4F6', width: '100%', marginBottom: 20 },
+  title: { fontSize: 24, fontWeight: 'bold', color: '#203044', marginBottom: 10, textAlign: 'center' },
+  orderNumber: { fontSize: 16, color: '#4D5D73', marginBottom: 20 },
+  divider: { height: 1, backgroundColor: '#EAF1FF', width: '100%', marginBottom: 20 },
   
   productsSection: { width: '100%', marginBottom: 20 },
-  productsTitle: { fontSize: 16, fontWeight: 'bold', color: '#374151', marginBottom: 12, textAlign: 'right' },
+  productsTitle: { fontSize: 16, fontWeight: 'bold', color: '#203044', marginBottom: 12, textAlign: 'right' },
   productRow: { 
     flexDirection: 'row', 
     alignItems: 'center', 
-    backgroundColor: '#F9FAFB', 
+    backgroundColor: '#F4F6FF', 
     padding: 12, 
     borderRadius: 12,
     marginBottom: 8,
     borderWidth: 1,
-    borderColor: '#F3F4F6'
+    borderColor: '#EAF1FF'
   },
   productImage: { width: 50, height: 60, borderRadius: 8, backgroundColor: '#fff' },
   productInfo: { flex: 1, marginRight: 12, alignItems: 'flex-end' },
-  productName: { fontSize: 14, fontWeight: 'bold', color: '#374151' },
-  productMeta: { fontSize: 12, color: '#9CA3AF', marginTop: 2 },
+  productName: { fontSize: 14, fontWeight: 'bold', color: '#203044' },
+  productMeta: { fontSize: 12, color: '#68788F', marginTop: 2 },
 
-  instruction: { fontSize: 15, color: '#4B5563', textAlign: 'center', lineHeight: 24, marginBottom: 30 },
+  instruction: { fontSize: 15, color: '#4D5D73', textAlign: 'center', lineHeight: 24, marginBottom: 30 },
   
   whatsappButton: {
     backgroundColor: '#25D366',
@@ -190,7 +190,7 @@ const styles = StyleSheet.create({
   },
   whatsappButtonText: { color: '#fff', fontSize: 18, fontWeight: 'bold' },
   paymentProofButton: {
-    backgroundColor: '#F59E0B',
+    backgroundColor: '#904D00',
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
@@ -204,22 +204,22 @@ const styles = StyleSheet.create({
   paymentProofButtonText: { color: '#fff', fontSize: 18, fontWeight: 'bold' },
 
   bankCard: {
-    backgroundColor: '#F9FAFB',
+    backgroundColor: '#F4F6FF',
     padding: 20,
     borderRadius: 16,
     width: '100%',
     marginBottom: 20,
     borderWidth: 1,
-    borderColor: '#F3F4F6',
+    borderColor: '#EAF1FF',
   },
-  bankTitle: { fontSize: 16, fontWeight: 'bold', color: '#111827', marginBottom: 12, textAlign: 'right' },
+  bankTitle: { fontSize: 16, fontWeight: 'bold', color: '#203044', marginBottom: 12, textAlign: 'right' },
   bankDetail: { flexDirection: 'row', justifyContent: 'space-between', marginBottom: 8 },
-  bankLabel: { fontSize: 14, color: '#6B7280' },
-  bankValue: { fontSize: 14, fontWeight: 'bold', color: '#111827' },
+  bankLabel: { fontSize: 14, color: '#4D5D73' },
+  bankValue: { fontSize: 14, fontWeight: 'bold', color: '#203044' },
 
   homeButton: {
     paddingVertical: 12,
     marginTop: 10,
   },
-  homeButtonText: { color: '#F59E0B', fontSize: 16, fontWeight: 'bold' },
+  homeButtonText: { color: '#904D00', fontSize: 16, fontWeight: 'bold' },
 });

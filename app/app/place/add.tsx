@@ -78,7 +78,7 @@ export default function AddPlaceScreen() {
         />
         <View style={styles.successContainer}>
           <View style={styles.successIconCircle}>
-            <Ionicons name="checkmark-circle" size={80} color="#10B981" />
+            <Ionicons name="checkmark-circle" size={80} color="#006945" />
           </View>
           <Text style={styles.successTitle}>تم بنجاح! 🎉</Text>
           <Text style={styles.successMessage}>
@@ -110,7 +110,7 @@ export default function AddPlaceScreen() {
           headerShadowVisible: false,
           headerLeft: () => (
             <TouchableOpacity onPress={() => router.back()} style={styles.backButton}>
-              <Ionicons name="arrow-forward" size={24} color="#1F2937" />
+              <Ionicons name="arrow-forward" size={24} color="#203044" />
             </TouchableOpacity>
           ),
         }} 
@@ -122,7 +122,7 @@ export default function AddPlaceScreen() {
       >
         <ScrollView contentContainerStyle={styles.content}>
           <View style={styles.iconCircle}>
-            <Ionicons name="map-outline" size={48} color="#10B981" />
+            <Ionicons name="map-outline" size={48} color="#006945" />
           </View>
           
           <Text style={styles.title}>أضف نشاطك إلى الدليل</Text>
@@ -133,7 +133,7 @@ export default function AddPlaceScreen() {
           <View style={styles.inputContainer}>
             <Text style={styles.label}>رابط خرائط جوجل</Text>
             <View style={styles.inputWrapper}>
-              <Ionicons name="link-outline" size={20} color="#10B981" style={styles.inputIcon} />
+              <Ionicons name="link-outline" size={20} color="#006945" style={styles.inputIcon} />
               <TextInput
                 style={styles.input}
                 placeholder="https://maps.google.com/..."
@@ -141,7 +141,7 @@ export default function AddPlaceScreen() {
                 onChangeText={setUrl}
                 autoCapitalize="none"
                 autoCorrect={false}
-                selectionColor="#10B981"
+                selectionColor="#006945"
               />
             </View>
             <Text style={styles.hint}>
@@ -165,7 +165,7 @@ export default function AddPlaceScreen() {
           </TouchableOpacity>
 
           <View style={styles.infoCard}>
-            <Ionicons name="information-circle-outline" size={20} color="#059669" />
+            <Ionicons name="information-circle-outline" size={20} color="#006945" />
             <Text style={styles.infoText}>
               يتم جلب البيانات تلقائياً (الصور، التقييمات، العنوان) من جوجل لضمان دقة المعلومات وتوفير الوقت عليك.
             </Text>
@@ -179,11 +179,11 @@ export default function AddPlaceScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#fff',
+    backgroundColor: '#F4F6FF',
   },
   backButton: {
     padding: 8,
-    backgroundColor: '#F3F4F6',
+    backgroundColor: '#EAF1FF',
     borderRadius: 20,
   },
   content: {
@@ -194,7 +194,7 @@ const styles = StyleSheet.create({
     width: 100,
     height: 100,
     borderRadius: 50,
-    backgroundColor: '#F0FDF4',
+    backgroundColor: '#E6FFF5',
     justifyContent: 'center',
     alignItems: 'center',
     marginBottom: 24,
@@ -203,13 +203,13 @@ const styles = StyleSheet.create({
   title: {
     fontSize: 22,
     fontWeight: '800',
-    color: '#111827',
+    color: '#203044',
     textAlign: 'center',
     marginBottom: 12,
   },
   subtitle: {
     fontSize: 15,
-    color: '#6B7280',
+    color: '#4D5D73',
     textAlign: 'center',
     lineHeight: 22,
     marginBottom: 40,
@@ -221,17 +221,17 @@ const styles = StyleSheet.create({
   label: {
     fontSize: 14,
     fontWeight: '700',
-    color: '#374151',
+    color: '#203044',
     marginBottom: 8,
     textAlign: 'right',
   },
   inputWrapper: {
     flexDirection: 'row-reverse',
     alignItems: 'center',
-    backgroundColor: '#F9FAFB',
+    backgroundColor: '#F4F6FF',
     borderRadius: 12,
     borderWidth: 1,
-    borderColor: '#E5E7EB',
+    borderColor: '#C9DEFF',
     paddingHorizontal: 16,
     height: 56,
   },
@@ -241,23 +241,23 @@ const styles = StyleSheet.create({
   input: {
     flex: 1,
     fontSize: 16,
-    color: '#111827',
+    color: '#203044',
     textAlign: 'left',
   },
   hint: {
     fontSize: 12,
-    color: '#9CA3AF',
+    color: '#68788F',
     marginTop: 8,
     textAlign: 'right',
   },
   button: {
     width: '100%',
     height: 56,
-    backgroundColor: '#10B981',
+    backgroundColor: '#006945',
     borderRadius: 12,
     justifyContent: 'center',
     alignItems: 'center',
-    shadowColor: '#10B981',
+    shadowColor: '#006945',
     shadowOffset: { width: 0, height: 4 },
     shadowOpacity: 0.2,
     shadowRadius: 8,
@@ -283,18 +283,18 @@ const styles = StyleSheet.create({
   },
   infoCard: {
     flexDirection: 'row-reverse',
-    backgroundColor: '#F0FDF4',
+    backgroundColor: '#E6FFF5',
     padding: 16,
     borderRadius: 12,
     marginTop: 40,
     borderWidth: 1,
-    borderColor: '#DCFCE7',
+    borderColor: '#C9FFDF',
   },
   infoText: {
     flex: 1,
     marginRight: 12,
     fontSize: 13,
-    color: '#065F46',
+    color: '#005C3C',
     lineHeight: 20,
     textAlign: 'right',
   },
@@ -309,7 +309,7 @@ const styles = StyleSheet.create({
     width: 120,
     height: 120,
     borderRadius: 60,
-    backgroundColor: '#F0FDF4',
+    backgroundColor: '#E6FFF5',
     justifyContent: 'center',
     alignItems: 'center',
     marginBottom: 24,
@@ -317,31 +317,31 @@ const styles = StyleSheet.create({
   successTitle: {
     fontSize: 26,
     fontWeight: '800',
-    color: '#065F46',
+    color: '#005C3C',
     textAlign: 'center',
     marginBottom: 12,
   },
   successMessage: {
     fontSize: 17,
-    color: '#374151',
+    color: '#203044',
     textAlign: 'center',
     lineHeight: 26,
     marginBottom: 8,
   },
   successSubtext: {
     fontSize: 14,
-    color: '#9CA3AF',
+    color: '#68788F',
     textAlign: 'center',
     marginBottom: 32,
   },
   successButton: {
     flexDirection: 'row-reverse',
-    backgroundColor: '#10B981',
+    backgroundColor: '#006945',
     paddingHorizontal: 32,
     paddingVertical: 14,
     borderRadius: 12,
     alignItems: 'center',
-    shadowColor: '#10B981',
+    shadowColor: '#006945',
     shadowOffset: { width: 0, height: 4 },
     shadowOpacity: 0.2,
     shadowRadius: 8,

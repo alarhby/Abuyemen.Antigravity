@@ -31,14 +31,14 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
           {/* Home Icon (Starts on the right due to row-reverse) */}
           {showHomeIcon && (
             <TouchableOpacity onPress={() => router.push('/')} style={styles.homeButton}>
-              <Ionicons name="home" size={18} color="#94A3B8" />
+              <Ionicons name="home-outline" size={17} color="#006945" />
             </TouchableOpacity>
           )}
 
           {/* Parent Items */}
           {items.map((item, index) => (
             <View key={index} style={styles.itemWrapper}>
-              <Ionicons name="chevron-back" size={12} color="#D1D5DB" style={styles.separator} />
+              <Ionicons name="chevron-back" size={13} color="#68788F" style={styles.separator} />
               <TouchableOpacity onPress={() => index === 0 ? router.push('/') : router.back()}>
                 <Text style={styles.parentText}>{item}</Text>
               </TouchableOpacity>
@@ -48,7 +48,7 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
           {/* Current Item (Ends on the left due to row-reverse) */}
           {currentItem && (
             <View style={styles.itemWrapper}>
-              <Ionicons name="chevron-back" size={12} color="#D1D5DB" style={styles.separator} />
+              <Ionicons name="chevron-back" size={13} color="#68788F" style={styles.separator} />
               <Text style={styles.currentText} numberOfLines={1}>{currentItem}</Text>
             </View>
           )}
@@ -60,19 +60,19 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
 
 const styles = StyleSheet.create({
   headerWrapper: {
-    backgroundColor: '#fff',
-    paddingTop: 15,
+    backgroundColor: '#F4F6FF',
+    paddingTop: 12,
     borderBottomWidth: 1,
-    borderBottomColor: '#F1F5F9',
+    borderBottomColor: '#C9DEFF',
   },
   container: {
-    paddingHorizontal: 20,
-    paddingBottom: 15,
+    paddingHorizontal: 16,
+    paddingBottom: 12,
   },
   breadcrumbContainer: {
-    flexDirection: 'row-reverse', // RTL Layout: first child is on the right
+    flexDirection: 'row-reverse',
     alignItems: 'center',
-    justifyContent: 'flex-start', // Pin to the right side of the screen
+    justifyContent: 'flex-start',
   },
   itemWrapper: {
     flexDirection: 'row-reverse',
@@ -81,17 +81,24 @@ const styles = StyleSheet.create({
   currentText: {
     fontSize: 16,
     fontWeight: '700',
-    color: '#064E3B',
+    color: '#203044',
   },
   parentText: {
-    fontSize: 14,
-    color: '#94A3B8',
-    fontWeight: '500',
+    fontSize: 13,
+    color: '#4D5D73',
+    fontWeight: '600',
   },
   separator: {
-    marginHorizontal: 8,
+    marginHorizontal: 6,
   },
   homeButton: {
-    // No extra margin needed for the first item in row-reverse
+    width: 34,
+    height: 34,
+    borderRadius: 10,
+    backgroundColor: '#FFFFFF',
+    borderWidth: 1,
+    borderColor: '#C9DEFF',
+    alignItems: 'center',
+    justifyContent: 'center',
   },
 });

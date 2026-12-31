@@ -106,7 +106,7 @@ export default function NewsSourcesScreen() {
           onPress={() => router.back()}
           activeOpacity={0.7}
         >
-          <Ionicons name="arrow-forward" size={24} color="#1F2937" />
+          <Ionicons name="arrow-forward" size={24} color="#203044" />
         </TouchableOpacity>
         <Text style={styles.headerTitle}>مصادر الأخبار الموثوقة</Text>
         <View style={styles.placeholder} />
@@ -120,10 +120,10 @@ export default function NewsSourcesScreen() {
             value={searchQuery}
             onChangeText={setSearchQuery}
             placeholder="ابحث عن مصدر أو تصنيف..."
-            placeholderTextColor="#9CA3AF"
+            placeholderTextColor="#68788F"
             textAlign="right"
           />
-          <Ionicons name="search" size={18} color="#9CA3AF" style={styles.searchIcon} />
+          <Ionicons name="search" size={18} color="#68788F" style={styles.searchIcon} />
         </View>
       </View>
 
@@ -131,7 +131,7 @@ export default function NewsSourcesScreen() {
       {loading ? (
         <View style={styles.loadingContainer}>
           <View style={styles.loadingPill}>
-            <ActivityIndicator size="small" color="#10B981" />
+            <ActivityIndicator size="small" color="#006945" />
             <Text style={styles.loadingText}>جاري تحميل مصادر الأخبار...</Text>
           </View>
         </View>
@@ -147,7 +147,7 @@ export default function NewsSourcesScreen() {
           showsVerticalScrollIndicator={false}
           ListHeaderComponent={
             <View style={styles.statsHeader}>
-              <Ionicons name="shield-checkmark" size={18} color="#10B981" />
+              <Ionicons name="shield-checkmark" size={18} color="#006945" />
               <Text style={styles.statsText}>
                 عرض {filteredSources.length} مصدر نشط • {filteredSources.reduce((sum, s) => sum + s._count.items, 0)} خبر مؤرشف
               </Text>
@@ -155,7 +155,7 @@ export default function NewsSourcesScreen() {
           }
           ListEmptyComponent={
             <View style={styles.emptyContainer}>
-              <Ionicons name="search-outline" size={48} color="#D1D5DB" />
+              <Ionicons name="search-outline" size={48} color="#C9DEFF" />
               <Text style={styles.emptyText}>لا توجد مصادر تطابق بحثك حالياً</Text>
             </View>
           }
@@ -171,7 +171,7 @@ export default function NewsSourcesScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#F9FAFB',
+    backgroundColor: '#F4F6FF',
   },
   header: {
     flexDirection: 'row',
@@ -181,20 +181,20 @@ const styles = StyleSheet.create({
     paddingVertical: 14,
     backgroundColor: '#fff',
     borderBottomWidth: 1,
-    borderBottomColor: '#F3F4F6',
+    borderBottomColor: '#EAF1FF',
   },
   backButton: {
     width: 36,
     height: 36,
     borderRadius: 18,
-    backgroundColor: '#F3F4F6',
+    backgroundColor: '#EAF1FF',
     justifyContent: 'center',
     alignItems: 'center',
   },
   headerTitle: {
     fontSize: 17,
     fontWeight: 'bold',
-    color: '#1F2937',
+    color: '#203044',
     textAlign: 'center',
   },
   placeholder: {
@@ -205,12 +205,12 @@ const styles = StyleSheet.create({
     paddingVertical: 12,
     backgroundColor: '#fff',
     borderBottomWidth: 1,
-    borderBottomColor: '#F3F4F6',
+    borderBottomColor: '#EAF1FF',
   },
   searchBar: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#F3F4F6',
+    backgroundColor: '#EAF1FF',
     borderRadius: 12,
     paddingHorizontal: 12,
     height: 44,
@@ -221,7 +221,7 @@ const styles = StyleSheet.create({
   searchInput: {
     flex: 1,
     fontSize: 14,
-    color: '#1F2937',
+    color: '#203044',
     height: '100%',
   },
   loadingContainer: {
@@ -237,7 +237,7 @@ const styles = StyleSheet.create({
     paddingVertical: 10,
     borderRadius: 30,
     borderWidth: 1,
-    borderColor: '#E5E7EB',
+    borderColor: '#C9DEFF',
     gap: 8,
     shadowColor: '#000',
     shadowOffset: { width: 0, height: 2 },
@@ -247,7 +247,7 @@ const styles = StyleSheet.create({
   },
   loadingText: {
     fontSize: 13,
-    color: '#4B5563',
+    color: '#4D5D73',
     fontWeight: '600',
   },
   list: {
@@ -264,12 +264,12 @@ const styles = StyleSheet.create({
     borderRadius: 12,
     marginBottom: 16,
     borderWidth: 1,
-    borderColor: '#F3F4F6',
+    borderColor: '#EAF1FF',
     gap: 6,
   },
   statsText: {
     fontSize: 12,
-    color: '#6B7280',
+    color: '#4D5D73',
     fontWeight: '600',
   },
   emptyContainer: {
@@ -280,7 +280,7 @@ const styles = StyleSheet.create({
   emptyText: {
     textAlign: 'center',
     marginTop: 12,
-    color: '#9CA3AF',
+    color: '#68788F',
     fontSize: 14,
   },
   gridCard: {
@@ -291,7 +291,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     borderWidth: 1,
-    borderColor: '#F3F4F6',
+    borderColor: '#EAF1FF',
     shadowColor: '#000',
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.02,
@@ -303,9 +303,9 @@ const styles = StyleSheet.create({
     width: 56,
     height: 56,
     borderRadius: 28,
-    backgroundColor: '#F9FAFB',
+    backgroundColor: '#F4F6FF',
     borderWidth: 1,
-    borderColor: '#E5E7EB',
+    borderColor: '#C9DEFF',
     justifyContent: 'center',
     alignItems: 'center',
     overflow: 'hidden',
@@ -318,31 +318,31 @@ const styles = StyleSheet.create({
   gridFallbackCircle: {
     width: '100%',
     height: '100%',
-    backgroundColor: '#ECFDF5',
+    backgroundColor: '#E6FFF5',
     justifyContent: 'center',
     alignItems: 'center',
   },
   gridInitial: {
     fontSize: 20,
     fontWeight: 'bold',
-    color: '#10B981',
+    color: '#006945',
   },
   gridName: {
     fontSize: 14,
     fontWeight: 'bold',
-    color: '#1F2937',
+    color: '#203044',
     textAlign: 'center',
     marginBottom: 10,
   },
   gridCountBadge: {
-    backgroundColor: '#ECFDF5',
+    backgroundColor: '#E6FFF5',
     paddingHorizontal: 10,
     paddingVertical: 4,
     borderRadius: 12,
   },
   gridCountText: {
     fontSize: 11,
-    color: '#059669',
+    color: '#006945',
     fontWeight: 'bold',
   },
 });

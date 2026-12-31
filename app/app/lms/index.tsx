@@ -49,19 +49,19 @@ export default function LmsIndex() {
 
   const renderCourseBadge = (status: string, booked: number, max: number) => {
     let text = status;
-    let bgColor = '#E5E7EB';
-    let textColor = '#374151';
+    let bgColor = '#C9DEFF';
+    let textColor = '#203044';
 
     if (max && max - booked <= 5 && max - booked > 0) {
       text = 'Limited Seats';
-      bgColor = '#FEF3C7';
-      textColor = '#D97706';
+      bgColor = '#FFDCC3';
+      textColor = '#904D00';
     } else if (status === 'Started') {
-      bgColor = '#DCFCE7';
-      textColor = '#15803D';
+      bgColor = '#C9FFDF';
+      textColor = '#006945';
     } else if (status === 'Finished') {
-      bgColor = '#F3F4F6';
-      textColor = '#6B7280';
+      bgColor = '#EAF1FF';
+      textColor = '#4D5D73';
     }
 
     return (
@@ -83,7 +83,7 @@ export default function LmsIndex() {
         />
         <View style={styles.badgeContainer}>
           {myRegistrations.some(r => r.courseId === item.id) && (
-            <View style={[styles.badge, { backgroundColor: '#DBEAFE', marginBottom: 4 }]}>
+            <View style={[styles.badge, { backgroundColor: '#C4D0FF', marginBottom: 4 }]}>
               <Text style={[styles.badgeText, { color: '#1E40AF' }]}>Booked</Text>
             </View>
           )}
@@ -104,11 +104,11 @@ export default function LmsIndex() {
     <SafeAreaView style={styles.container}>
       <View style={styles.header}>
         <TouchableOpacity onPress={() => router.back()} style={styles.backButton}>
-          <Ionicons name="arrow-back" size={24} color="#111827" />
+          <Ionicons name="arrow-back" size={24} color="#203044" />
         </TouchableOpacity>
         <Text style={styles.headerTitle}>Abu Yemen Academy</Text>
         <TouchableOpacity onPress={() => router.push('/lms/my-courses')} style={styles.myCoursesBtn}>
-          <Ionicons name="book-outline" size={24} color="#111827" />
+          <Ionicons name="book-outline" size={24} color="#203044" />
         </TouchableOpacity>
       </View>
 
@@ -117,14 +117,14 @@ export default function LmsIndex() {
           style={[styles.toggleBtn, viewMode === 'grid' && styles.toggleBtnActive]}
           onPress={() => setViewMode('grid')}
         >
-          <Ionicons name="grid" size={20} color={viewMode === 'grid' ? '#FFF' : '#6B7280'} />
+          <Ionicons name="grid" size={20} color={viewMode === 'grid' ? '#FFF' : '#4D5D73'} />
           <Text style={[styles.toggleText, viewMode === 'grid' && styles.toggleTextActive]}>Grid</Text>
         </TouchableOpacity>
         <TouchableOpacity 
           style={[styles.toggleBtn, viewMode === 'list' && styles.toggleBtnActive]}
           onPress={() => setViewMode('list')}
         >
-          <Ionicons name="list" size={20} color={viewMode === 'list' ? '#FFF' : '#6B7280'} />
+          <Ionicons name="list" size={20} color={viewMode === 'list' ? '#FFF' : '#4D5D73'} />
           <Text style={[styles.toggleText, viewMode === 'list' && styles.toggleTextActive]}>List</Text>
         </TouchableOpacity>
       </View>
@@ -146,7 +146,7 @@ export default function LmsIndex() {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#F9FAFB' },
+  container: { flex: 1, backgroundColor: '#F4F6FF' },
   header: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -154,10 +154,10 @@ const styles = StyleSheet.create({
     padding: 16,
     backgroundColor: '#FFF',
     borderBottomWidth: 1,
-    borderBottomColor: '#E5E7EB',
+    borderBottomColor: '#C9DEFF',
   },
   backButton: { padding: 8 },
-  headerTitle: { fontSize: 20, fontWeight: 'bold', color: '#111827' },
+  headerTitle: { fontSize: 20, fontWeight: 'bold', color: '#203044' },
   myCoursesBtn: { padding: 8 },
   viewToggles: {
     flexDirection: 'row',
@@ -170,14 +170,14 @@ const styles = StyleSheet.create({
     paddingVertical: 8,
     paddingHorizontal: 16,
     borderRadius: 20,
-    backgroundColor: '#E5E7EB',
+    backgroundColor: '#C9DEFF',
     gap: 6,
   },
   toggleBtnActive: {
-    backgroundColor: '#3B82F6',
+    backgroundColor: '#0050D4',
   },
   toggleText: {
-    color: '#6B7280',
+    color: '#4D5D73',
     fontWeight: '600',
   },
   toggleTextActive: {
@@ -206,7 +206,7 @@ const styles = StyleSheet.create({
   courseImage: {
     width: '100%',
     height: '100%',
-    backgroundColor: '#E5E7EB',
+    backgroundColor: '#C9DEFF',
   },
   badgeContainer: {
     position: 'absolute',
@@ -228,12 +228,12 @@ const styles = StyleSheet.create({
   courseTitle: {
     fontSize: 14,
     fontWeight: 'bold',
-    color: '#111827',
+    color: '#203044',
     marginBottom: 4,
   },
   instituteName: {
     fontSize: 12,
-    color: '#6B7280',
+    color: '#4D5D73',
     marginBottom: 8,
   },
   priceRow: {
@@ -244,11 +244,11 @@ const styles = StyleSheet.create({
   price: {
     fontSize: 14,
     fontWeight: '700',
-    color: '#3B82F6',
+    color: '#0050D4',
   },
   emptyText: {
     textAlign: 'center',
     marginTop: 40,
-    color: '#6B7280',
+    color: '#4D5D73',
   },
 });

@@ -49,7 +49,7 @@ export default function BroadcastNotificationPage() {
   return (
     <div className="container max-w-2xl mx-auto py-8 px-4" style={{ direction: 'rtl' }}>
       <div className="flex items-center gap-3 mb-6">
-        <div className="flex aspect-square size-10 items-center justify-center rounded-xl bg-emerald-500 text-white shadow-lg shadow-emerald-500/20">
+        <div className="flex aspect-square size-10 items-center justify-center rounded-xl bg-primary text-white shadow-lg shadow-emerald-500/20">
           <Send className="w-5 h-5" />
         </div>
         <div>
@@ -59,7 +59,7 @@ export default function BroadcastNotificationPage() {
       </div>
 
       <Card className="border-border/50 shadow-md">
-        <CardHeader className="bg-emerald-500/5 border-b border-border/50 py-4 px-6">
+        <CardHeader className="bg-primary/5 border-b border-border/50 py-4 px-6">
           <div className="flex items-center justify-between">
             <div>
               <CardTitle className="text-lg font-bold text-foreground">إنشاء إشعار البث</CardTitle>
@@ -67,7 +67,7 @@ export default function BroadcastNotificationPage() {
                 يرجى كتابة عنوان ونص الإشعار. سيتم دفعه فورياً لجميع الأجهزة النشطة.
               </CardDescription>
             </div>
-            <Sparkles className="w-5 h-5 text-emerald-500 animate-pulse" />
+            <Sparkles className="w-5 h-5 text-primary animate-pulse" />
           </div>
         </CardHeader>
 
@@ -125,8 +125,8 @@ export default function BroadcastNotificationPage() {
                 <span className="text-[10px] uppercase tracking-widest text-muted-foreground font-bold block mb-1">
                   معاينة مظهر التنبيه على شاشة الهاتف:
                 </span>
-                <div className="bg-background dark:bg-zinc-900 border border-border/50 rounded-lg p-3 shadow-sm max-w-sm mx-auto flex items-start gap-3">
-                  <div className="aspect-square size-8 rounded-lg bg-emerald-500 text-white flex items-center justify-center flex-shrink-0">
+                <div className="bg-background dark:bg-card border border-border/50 rounded-lg p-3 shadow-sm max-w-sm mx-auto flex items-start gap-3">
+                  <div className="aspect-square size-8 rounded-lg bg-primary text-white flex items-center justify-center flex-shrink-0">
                     <span className="font-bold text-[10px]">أب</span>
                   </div>
                   <div className="flex-1 min-w-0">
@@ -148,7 +148,7 @@ export default function BroadcastNotificationPage() {
             <Button
               type="submit"
               disabled={loading || !title.trim() || !body.trim()}
-              className="w-full h-11 bg-emerald-500 hover:bg-emerald-600 text-white font-bold rounded-xl flex items-center justify-center gap-2 shadow-lg shadow-emerald-500/10 transition-all duration-200"
+              className="w-full h-11 bg-primary hover:bg-primary text-white font-bold rounded-xl flex items-center justify-center gap-2 shadow-lg shadow-emerald-500/10 transition-all duration-200"
             >
               <Send className="w-4 h-4 ml-1" />
               {loading ? 'جاري بث الإشعار الآن...' : 'إرسال الإشعار لجميع الهواتف'}
@@ -159,7 +159,7 @@ export default function BroadcastNotificationPage() {
           {status && (
             <div className="mt-6">
               {status.type === 'success' ? (
-                <Alert className="border-emerald-500/30 bg-emerald-500/5 text-emerald-600 dark:text-emerald-400">
+                <Alert className="border-primary/30 bg-primary/5 text-primary dark:text-emerald-400">
                   <CheckCircle2 className="h-4 w-4 stroke-emerald-500" />
                   <AlertTitle className="font-bold text-sm">تم البث بنجاح</AlertTitle>
                   <AlertDescription className="text-xs mt-1">

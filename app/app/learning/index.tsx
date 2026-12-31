@@ -109,7 +109,7 @@ export default function LearningScreen() {
           <Image source={{ uri: item.imageUrl }} style={styles.cardImage} resizeMode="cover" />
         ) : (
           <View style={styles.cardImagePlaceholder}>
-            <MaterialCommunityIcons name="school" size={36} color="#10B981" />
+            <MaterialCommunityIcons name="school" size={36} color="#006945" />
           </View>
         )}
         {item.isFeatured && (
@@ -130,14 +130,14 @@ export default function LearningScreen() {
         <View style={styles.infoRow}>
           {(item.countryAr || item.countryEn) ? (
             <View style={styles.infoItem}>
-              <Ionicons name="location-outline" size={14} color="#10B981" />
+              <Ionicons name="location-outline" size={14} color="#006945" />
               <Text style={styles.infoText} numberOfLines={1}>{item.countryAr || item.countryEn}</Text>
             </View>
           ) : null}
           {(item.fundingAr || item.fundingEn) ? (
             <View style={[styles.infoItem, styles.fundingItem]}>
-              <Ionicons name="wallet-outline" size={14} color="#059669" />
-              <Text style={[styles.infoText, { color: '#059669', fontWeight: '600' }]} numberOfLines={1}>
+              <Ionicons name="wallet-outline" size={14} color="#006945" />
+              <Text style={[styles.infoText, { color: '#006945', fontWeight: '600' }]} numberOfLines={1}>
                 {item.fundingAr || item.fundingEn}
               </Text>
             </View>
@@ -147,14 +147,14 @@ export default function LearningScreen() {
         <View style={styles.infoRow}>
           {(item.degreeAr || item.degreeEn) ? (
             <View style={styles.infoItem}>
-              <MaterialCommunityIcons name="certificate" size={14} color="#6B7280" />
+              <MaterialCommunityIcons name="certificate" size={14} color="#4D5D73" />
               <Text style={styles.infoText} numberOfLines={1}>{item.degreeAr || item.degreeEn}</Text>
             </View>
           ) : null}
           {item.deadline ? (
             <View style={[styles.infoItem, styles.deadlineItem]}>
-              <Ionicons name="calendar-outline" size={14} color="#EF4444" />
-              <Text style={[styles.infoText, { color: '#EF4444' }]} numberOfLines={1}>{item.deadline}</Text>
+              <Ionicons name="calendar-outline" size={14} color="#B90035" />
+              <Text style={[styles.infoText, { color: '#B90035' }]} numberOfLines={1}>{item.deadline}</Text>
             </View>
           ) : null}
         </View>
@@ -168,7 +168,7 @@ export default function LearningScreen() {
       <View style={{ height: 40 }} />
       <View style={styles.header}>
         <TouchableOpacity onPress={() => router.back()} style={styles.backButton}>
-          <Ionicons name="arrow-back" size={24} color="#1F2937" />
+          <Ionicons name="arrow-back" size={24} color="#203044" />
         </TouchableOpacity>
         <Text style={styles.headerTitle}>المنح الدراسية</Text>
         <View style={{ width: 40 }} />
@@ -186,7 +186,7 @@ export default function LearningScreen() {
       >
         <View style={styles.filterSection}>
           <View style={styles.filterLabelRow}>
-            <Ionicons name="wallet-outline" size={18} color="#10B981" />
+            <Ionicons name="wallet-outline" size={18} color="#006945" />
             <Text style={styles.filterLabel}>نوع التمويل</Text>
           </View>
           <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.filterScrollList}>
@@ -196,7 +196,7 @@ export default function LearningScreen() {
                 style={[styles.filterChip, tempFunding === option && styles.filterChipActive]}
                 onPress={() => setTempFunding(option)}
               >
-                {tempFunding === option && <Ionicons name="checkmark-circle" size={14} color="#10B981" style={{ marginLeft: 4 }} />}
+                {tempFunding === option && <Ionicons name="checkmark-circle" size={14} color="#006945" style={{ marginLeft: 4 }} />}
                 <Text style={[styles.filterChipText, tempFunding === option && styles.filterChipTextActive]}>
                   {option === 'الكل' ? option : option}
                 </Text>
@@ -207,7 +207,7 @@ export default function LearningScreen() {
         <View style={styles.filterDivider} />
         <View style={styles.filterSection}>
           <View style={styles.filterLabelRow}>
-            <MaterialCommunityIcons name="certificate" size={18} color="#10B981" />
+            <MaterialCommunityIcons name="certificate" size={18} color="#006945" />
             <Text style={styles.filterLabel}>الدرجة العلمية</Text>
           </View>
           <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.filterScrollList}>
@@ -217,7 +217,7 @@ export default function LearningScreen() {
                 style={[styles.filterChip, tempDegree === option && styles.filterChipActive]}
                 onPress={() => setTempDegree(option)}
               >
-                {tempDegree === option && <Ionicons name="checkmark-circle" size={14} color="#10B981" style={{ marginLeft: 4 }} />}
+                {tempDegree === option && <Ionicons name="checkmark-circle" size={14} color="#006945" style={{ marginLeft: 4 }} />}
                 <Text style={[styles.filterChipText, tempDegree === option && styles.filterChipTextActive]}>
                   {option}
                 </Text>
@@ -235,7 +235,7 @@ export default function LearningScreen() {
 
       {loading && page === 1 ? (
         <View style={styles.center}>
-          <ActivityIndicator size="large" color="#10B981" />
+          <ActivityIndicator size="large" color="#006945" />
           <Text style={styles.loadingText}>جاري تحميل المنح الدراسية...</Text>
         </View>
       ) : (
@@ -244,14 +244,14 @@ export default function LearningScreen() {
           renderItem={renderScholarshipCard}
           keyExtractor={(item) => item.id}
           contentContainerStyle={styles.list}
-          refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} colors={['#10B981']} />}
+          refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} colors={['#006945']} />}
           onEndReached={() => { if (!loading && hasMore) fetchScholarships(false); }}
           onEndReachedThreshold={0.5}
-          ListFooterComponent={loading && page > 1 ? <ActivityIndicator color="#10B981" style={{ margin: 20 }} /> : null}
+          ListFooterComponent={loading && page > 1 ? <ActivityIndicator color="#006945" style={{ margin: 20 }} /> : null}
           ListEmptyComponent={
             !loading ? (
               <View style={styles.emptyContainer}>
-                <MaterialCommunityIcons name="school-outline" size={64} color="#D1D5DB" />
+                <MaterialCommunityIcons name="school-outline" size={64} color="#C9DEFF" />
                 <Text style={styles.emptyText}>{searchQuery ? 'لا توجد نتائج بحث' : 'لا توجد منح دراسية حالياً'}</Text>
                 <Text style={styles.emptySubText}>سيتم إضافة منح دراسية جديدة قريباً</Text>
               </View>
@@ -265,56 +265,56 @@ export default function LearningScreen() {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#F9FAFB' },
+  container: { flex: 1, backgroundColor: '#F4F6FF' },
   header: {
     flexDirection: 'row-reverse', alignItems: 'center', justifyContent: 'space-between',
     paddingHorizontal: 16, paddingVertical: 12, backgroundColor: '#fff',
-    borderBottomWidth: 1, borderBottomColor: '#F3F4F6',
+    borderBottomWidth: 1, borderBottomColor: '#EAF1FF',
   },
-  backButton: { width: 40, height: 40, borderRadius: 20, backgroundColor: '#F3F4F6', justifyContent: 'center', alignItems: 'center' },
-  headerTitle: { fontSize: 20, fontWeight: '700', color: '#111827', textAlign: 'right' },
+  backButton: { width: 40, height: 40, borderRadius: 20, backgroundColor: '#EAF1FF', justifyContent: 'center', alignItems: 'center' },
+  headerTitle: { fontSize: 20, fontWeight: '700', color: '#203044', textAlign: 'right' },
   center: { flex: 1, justifyContent: 'center', alignItems: 'center' },
-  loadingText: { marginTop: 12, fontSize: 14, color: '#9CA3AF' },
-  resultsBar: { paddingHorizontal: 20, paddingVertical: 8, backgroundColor: '#fff', borderBottomWidth: 1, borderBottomColor: '#F3F4F6' },
-  resultsText: { fontSize: 13, color: '#6B7280', textAlign: 'right', fontWeight: '500' },
+  loadingText: { marginTop: 12, fontSize: 14, color: '#68788F' },
+  resultsBar: { paddingHorizontal: 20, paddingVertical: 8, backgroundColor: '#fff', borderBottomWidth: 1, borderBottomColor: '#EAF1FF' },
+  resultsText: { fontSize: 13, color: '#4D5D73', textAlign: 'right', fontWeight: '500' },
   list: { paddingVertical: 12 },
   card: {
     backgroundColor: '#fff', borderRadius: 20, marginHorizontal: 16, marginBottom: 14,
     overflow: 'hidden', shadowColor: '#000', shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.06, shadowRadius: 12, elevation: 3, borderWidth: 1, borderColor: '#F3F4F6',
+    shadowOpacity: 0.06, shadowRadius: 12, elevation: 3, borderWidth: 1, borderColor: '#EAF1FF',
   },
-  cardImageContainer: { width: '100%', height: 160, backgroundColor: '#F3F4F6', position: 'relative' },
+  cardImageContainer: { width: '100%', height: 160, backgroundColor: '#EAF1FF', position: 'relative' },
   cardImage: { width: '100%', height: '100%' },
-  cardImagePlaceholder: { width: '100%', height: '100%', justifyContent: 'center', alignItems: 'center', backgroundColor: '#ECFDF5' },
+  cardImagePlaceholder: { width: '100%', height: '100%', justifyContent: 'center', alignItems: 'center', backgroundColor: '#E6FFF5' },
   featuredBadge: {
     position: 'absolute', top: 12, left: 12, flexDirection: 'row', alignItems: 'center',
-    gap: 4, backgroundColor: '#F59E0B', paddingHorizontal: 10, paddingVertical: 5, borderRadius: 12,
+    gap: 4, backgroundColor: '#904D00', paddingHorizontal: 10, paddingVertical: 5, borderRadius: 12,
   },
   featuredBadgeText: { color: '#FFF', fontSize: 11, fontWeight: '700' },
   cardContent: { padding: 16, alignItems: 'flex-end' },
-  cardTitle: { fontSize: 17, fontWeight: '700', color: '#111827', lineHeight: 26, textAlign: 'right', marginBottom: 12, width: '100%' },
+  cardTitle: { fontSize: 17, fontWeight: '700', color: '#203044', lineHeight: 26, textAlign: 'right', marginBottom: 12, width: '100%' },
   infoRow: { flexDirection: 'row-reverse', gap: 10, marginBottom: 8, width: '100%' },
   infoItem: {
     flexDirection: 'row-reverse', alignItems: 'center', gap: 6,
-    backgroundColor: '#F8FAFC', paddingHorizontal: 10, paddingVertical: 8, borderRadius: 12, flex: 1,
-    borderWidth: 1, borderColor: '#F1F5F9',
+    backgroundColor: '#F4F6FF', paddingHorizontal: 10, paddingVertical: 8, borderRadius: 12, flex: 1,
+    borderWidth: 1, borderColor: '#EAF1FF',
   },
-  fundingItem: { backgroundColor: '#F0FDF4', borderColor: '#DCFCE7' },
-  deadlineItem: { backgroundColor: '#FEF2F2', borderColor: '#FEE2E2' },
-  infoText: { fontSize: 12, color: '#475569', fontWeight: '600', flex: 1, textAlign: 'right' },
+  fundingItem: { backgroundColor: '#E6FFF5', borderColor: '#C9FFDF' },
+  deadlineItem: { backgroundColor: '#FFEFEF', borderColor: '#FFEFEF' },
+  infoText: { fontSize: 12, color: '#4D5D73', fontWeight: '600', flex: 1, textAlign: 'right' },
   filterSection: { marginBottom: 8 },
   filterLabelRow: { flexDirection: 'row-reverse', alignItems: 'center', gap: 8, marginBottom: 12 },
-  filterLabel: { fontSize: 16, fontWeight: 'bold', color: '#111827' },
-  filterDivider: { height: 1, backgroundColor: '#F3F4F6', marginVertical: 16 },
+  filterLabel: { fontSize: 16, fontWeight: 'bold', color: '#203044' },
+  filterDivider: { height: 1, backgroundColor: '#EAF1FF', marginVertical: 16 },
   filterScrollList: { gap: 8, paddingBottom: 8, paddingHorizontal: 2 },
   filterChip: {
     flexDirection: 'row', alignItems: 'center', paddingHorizontal: 16, paddingVertical: 9,
-    borderRadius: 24, backgroundColor: '#F9FAFB', borderWidth: 1.5, borderColor: '#E5E7EB', gap: 4,
+    borderRadius: 24, backgroundColor: '#F4F6FF', borderWidth: 1.5, borderColor: '#C9DEFF', gap: 4,
   },
-  filterChipActive: { backgroundColor: '#ECFDF5', borderColor: '#10B981' },
-  filterChipText: { fontSize: 14, color: '#6B7280', fontWeight: '500' },
-  filterChipTextActive: { color: '#059669', fontWeight: '700' },
+  filterChipActive: { backgroundColor: '#E6FFF5', borderColor: '#006945' },
+  filterChipText: { fontSize: 14, color: '#4D5D73', fontWeight: '500' },
+  filterChipTextActive: { color: '#006945', fontWeight: '700' },
   emptyContainer: { alignItems: 'center', justifyContent: 'center', paddingTop: 80, paddingHorizontal: 40 },
-  emptyText: { textAlign: 'center', marginTop: 16, color: '#6B7280', fontSize: 16, fontWeight: '600' },
-  emptySubText: { textAlign: 'center', marginTop: 6, color: '#9CA3AF', fontSize: 13 },
+  emptyText: { textAlign: 'center', marginTop: 16, color: '#4D5D73', fontSize: 16, fontWeight: '600' },
+  emptySubText: { textAlign: 'center', marginTop: 6, color: '#68788F', fontSize: 13 },
 });

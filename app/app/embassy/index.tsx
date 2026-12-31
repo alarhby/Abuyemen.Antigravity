@@ -19,7 +19,7 @@ export default function EmbassyHome() {
       subtitle: 'تجديد وإصدار',
       icon: 'airplane',
       library: 'MaterialCommunityIcons',
-      color: '#10B981',
+      color: '#006945',
       route: '/embassy/passport-service',
     },
      {
@@ -28,7 +28,7 @@ export default function EmbassyHome() {
       subtitle: 'هوية وعائلة',
       icon: 'card-account-details',
       library: 'MaterialCommunityIcons',
-      color: '#10B981',
+      color: '#006945',
       route: '/embassy/civil-services',
     },
      {
@@ -37,7 +37,7 @@ export default function EmbassyHome() {
       subtitle: 'تاشيرات الاجانب ',
       icon: 'globe-model',
       library: 'MaterialCommunityIcons',
-      color: '#10B981',
+      color: '#006945',
       route: '/embassy/visa',
     },
    
@@ -47,7 +47,7 @@ export default function EmbassyHome() {
       subtitle: 'دليل التواصل المباشر',
       icon: 'account-tie',
       library: 'MaterialCommunityIcons',
-      color: '#10B981',
+      color: '#006945',
       route: '/embassy/consular-services',
     },
        {
@@ -56,7 +56,7 @@ export default function EmbassyHome() {
       subtitle: 'مساعدة من تتقطع بهم السبل للعودة إلى البلاد',
       icon: 'hand-heart',
       library: 'MaterialCommunityIcons',
-      color: '#10B981',
+      color: '#006945',
       route: '/embassy/transit_permit',
     },
     {
@@ -65,7 +65,7 @@ export default function EmbassyHome() {
       subtitle: 'تصديق الوثائق ',
       icon: 'file-certificate',
       library: 'MaterialCommunityIcons',
-      color: '#10B981',
+      color: '#006945',
       route: '/embassy/certification',
     },
   ];
@@ -78,7 +78,7 @@ export default function EmbassyHome() {
   });
 
   const renderIcon = (iconName: string, library: string, color: string, isActive: boolean) => {
-    const finalColor = isActive ? color : '#9CA3AF';
+    const finalColor = isActive ? color : '#68788F';
     if (library === 'MaterialCommunityIcons') {
       return <MaterialCommunityIcons name={iconName as any} size={32} color={finalColor} />;
     }
@@ -117,7 +117,7 @@ export default function EmbassyHome() {
                 onPress={() => Linking.openURL(item.url)}
               >
                 <View style={styles.eServiceIconBox}>
-                  <MaterialCommunityIcons name={item.icon as any} size={24} color="#10B981" />
+                  <MaterialCommunityIcons name={item.icon as any} size={24} color="#006945" />
                 </View>
                 <Text style={styles.eServiceText}>{item.title}</Text>
               </TouchableOpacity>
@@ -164,7 +164,7 @@ export default function EmbassyHome() {
           onPress={() => Linking.openURL('https://www.yemenembassy-sa.org/pages/%D8%AA%D9%88%D8%A7%D8%B5%D9%84-%D9%85%D8%B9%D9%86%D8%A7')}
         >
           <View style={styles.supportLeft}>
-            <Ionicons name="chevron-back" size={20} color="#10B981" />
+            <Ionicons name="chevron-back" size={20} color="#006945" />
           </View>
           
           <View style={styles.supportContent}>
@@ -186,7 +186,7 @@ export default function EmbassyHome() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#F9FAFB',
+    backgroundColor: '#F4F6FF',
   },
   scrollView: {
     flex: 1,
@@ -197,10 +197,10 @@ const styles = StyleSheet.create({
   },
   eServicesSection: {
     marginTop: 20,
-    backgroundColor: '#10B981',
+    backgroundColor: '#006945',
     borderRadius: 20,
     overflow: 'hidden',
-    shadowColor: '#10B981',
+    shadowColor: '#006945',
     shadowOffset: { width: 0, height: 4 },
     shadowOpacity: 0.2,
     shadowRadius: 8,
@@ -228,19 +228,19 @@ const styles = StyleSheet.create({
   },
   eServiceCard: {
     width: '31%', // Fits 3 columns with 8px gap
-    backgroundColor: '#F9FAFB',
+    backgroundColor: '#F4F6FF',
     borderRadius: 12,
     padding: 12,
     alignItems: 'center',
     justifyContent: 'center',
     borderWidth: 1,
-    borderColor: '#E5E7EB',
+    borderColor: '#C9DEFF',
   },
   eServiceIconBox: {
     width: 40,
     height: 40,
     borderRadius: 20,
-    backgroundColor: '#ECFDF5',
+    backgroundColor: '#E6FFF5',
     justifyContent: 'center',
     alignItems: 'center',
     marginBottom: 8,
@@ -248,7 +248,7 @@ const styles = StyleSheet.create({
   eServiceText: {
     fontSize: 11,
     fontWeight: 'bold',
-    color: '#374151',
+    color: '#203044',
     textAlign: 'center',
   },
   sectionHeader: {
@@ -259,11 +259,11 @@ const styles = StyleSheet.create({
   sectionTitle: {
     fontSize: 20,
     fontWeight: 'bold',
-    color: '#1F2937',
+    color: '#203044',
   },
   sectionSubtitle: {
     fontSize: 14,
-    color: '#6B7280',
+    color: '#4D5D73',
     marginTop: 4,
   },
   grid: {
@@ -285,7 +285,7 @@ const styles = StyleSheet.create({
     elevation: 3,
   },
   disabledCard: {
-    backgroundColor: '#F3F4F6',
+    backgroundColor: '#EAF1FF',
     shadowOpacity: 0,
     elevation: 0,
   },
@@ -293,44 +293,44 @@ const styles = StyleSheet.create({
     width: 60,
     height: 60,
     borderRadius: 15,
-    backgroundColor: '#D1FAE5',
+    backgroundColor: '#C9FFDF',
     justifyContent: 'center',
     alignItems: 'center',
     marginBottom: 16,
   },
   disabledIconContainer: {
-    backgroundColor: '#E5E7EB',
+    backgroundColor: '#C9DEFF',
   },
   cardTitle: {
     fontSize: 15,
     fontWeight: 'bold',
-    color: '#1F2937',
+    color: '#203044',
     textAlign: 'center',
     marginBottom: 6,
   },
   cardSubtitle: {
     fontSize: 12,
-    color: '#9CA3AF',
+    color: '#68788F',
     textAlign: 'center',
   },
   disabledText: {
-    color: '#9CA3AF',
+    color: '#68788F',
   },
   supportCard: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#ECFDF5',
+    backgroundColor: '#E6FFF5',
     borderRadius: 20,
     padding: 16,
     marginTop: 10,
     borderWidth: 1,
-    borderColor: '#D1FAE5',
+    borderColor: '#C9FFDF',
   },
   supportIconContainer: {
     width: 48,
     height: 48,
     borderRadius: 12,
-    backgroundColor: '#10B981',
+    backgroundColor: '#006945',
     justifyContent: 'center',
     alignItems: 'center',
     marginLeft: 15,
@@ -342,11 +342,11 @@ const styles = StyleSheet.create({
   supportTitle: {
     fontSize: 16,
     fontWeight: 'bold',
-    color: '#1F2937',
+    color: '#203044',
   },
   supportSubtitle: {
     fontSize: 13,
-    color: '#6B7280',
+    color: '#4D5D73',
     marginTop: 2,
   },
   supportLeft: {

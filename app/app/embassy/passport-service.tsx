@@ -17,8 +17,8 @@ export default function PassportServicesList() {
       title: 'إصدار/تبديل (تجديد)',
       subtitle: 'تقديم طلب تجديد الجواز المنتهي',
       icon: 'card-account-details-outline',
-      color: '#059669',
-      bgColor: '#D1FAE5',
+      color: '#006945',
+      bgColor: '#C9FFDF',
       route: '/embassy/new-passport'
     },
     {
@@ -26,8 +26,8 @@ export default function PassportServicesList() {
       title: 'إصدار جواز للمواليد (وثيقة جديدة)',
       subtitle: 'طلب إصدار جواز للمواليد الجدد',
       icon: 'baby-face-outline',
-      color: '#10B981',
-      bgColor: '#ECFDF5',
+      color: '#006945',
+      bgColor: '#E6FFF5',
       route: '/embassy/new-passport-for-childe'
     },
     {
@@ -35,8 +35,8 @@ export default function PassportServicesList() {
       title: 'إجراءات فقدان جواز السفر',
       subtitle: 'الإبلاغ عن فقدان الجواز واستخراج بدل',
       icon: 'alert-circle-outline',
-      color: '#DC2626',
-      bgColor: '#FEF2F2',
+      color: '#B90035',
+      bgColor: '#FFEFEF',
       route: '/embassy/new-passport-for-lost'
     },
     {
@@ -53,8 +53,8 @@ export default function PassportServicesList() {
       title: 'تصحيح الوضع',
       subtitle: 'تعديل البيانات الأساسية وتصحيحها',
       icon: 'account-check-outline',
-      color: '#7C3AED',
-      bgColor: '#F5F3FF',
+      color: '#732EE4',
+      bgColor: '#EADDFF',
       route: '/embassy/new-passport-Legalization'
     },
     {
@@ -71,8 +71,8 @@ export default function PassportServicesList() {
       title: 'فصل الابناء من جواز السفر',
       subtitle: 'استخراج جواز سفر مستقل للأبناء',
       icon: 'account-minus-outline',
-      color: '#475569',
-      bgColor: '#F8FAFC',
+      color: '#4D5D73',
+      bgColor: '#F4F6FF',
       route: '/embassy/new-passport-Child-Separation'
     },
   ];
@@ -100,7 +100,7 @@ export default function PassportServicesList() {
             </Text>
           </View>
           <View style={styles.heroIconBadge}>
-             <MaterialCommunityIcons name="passport-biometric" size={40} color="#059669" />
+             <MaterialCommunityIcons name="passport-biometric" size={40} color="#006945" />
           </View>
         </View>
 
@@ -120,7 +120,7 @@ export default function PassportServicesList() {
               onPress={() => service.route ? router.push(service.route as any) : null}
             >
               <View style={styles.cardLeft}>
-                <Ionicons name="chevron-back" size={18} color="#94A3B8" />
+                <Ionicons name="chevron-back" size={18} color="#68788F" />
               </View>
 
               <View style={styles.cardCenter}>
@@ -145,7 +145,7 @@ export default function PassportServicesList() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#F8F9FA',
+    backgroundColor: '#F4F6FF',
   },
   scrollView: {
     flex: 1,
@@ -176,12 +176,12 @@ const styles = StyleSheet.create({
   heroTitle: {
     fontSize: 24,
     fontWeight: '900',
-    color: '#0F172A',
+    color: '#203044',
     marginBottom: 8,
   },
   heroSubtitle: {
     fontSize: 13,
-    color: '#64748B',
+    color: '#4D5D73',
     lineHeight: 20,
     textAlign: 'right',
   },
@@ -189,11 +189,11 @@ const styles = StyleSheet.create({
     width: 72,
     height: 72,
     borderRadius: 20,
-    backgroundColor: '#ECFDF5',
+    backgroundColor: '#E6FFF5',
     justifyContent: 'center',
     alignItems: 'center',
     borderWidth: 1,
-    borderColor: '#D1FAE5',
+    borderColor: '#C9FFDF',
   },
   infoBanner: {
     flexDirection: 'row',
@@ -223,7 +223,7 @@ const styles = StyleSheet.create({
     padding: 14,
     alignItems: 'center',
     borderWidth: 1,
-    borderColor: '#F1F5F9',
+    borderColor: '#EAF1FF',
     shadowColor: '#000',
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.03,
@@ -245,12 +245,12 @@ const styles = StyleSheet.create({
   cardTitle: {
     fontSize: 15,
     fontWeight: '700',
-    color: '#1E293B',
+    color: '#203044',
     marginBottom: 2,
   },
   cardSubtitle: {
     fontSize: 12,
-    color: '#94A3B8',
+    color: '#68788F',
   },
   cardLeft: {
     width: 32,

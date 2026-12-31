@@ -202,7 +202,7 @@ export default function SheinOrdersPage() {
                   <TableCell>
                       <div className="flex flex-col">
                           {order.description && <span className="font-semibold text-sm">{order.description}</span>}
-                          <a href={order.cartLink} target="_blank" rel="noopener noreferrer" className="text-blue-500 underline text-xs truncate max-w-[150px] block">
+                          <a href={order.cartLink} target="_blank" rel="noopener noreferrer" className="text-[#0050D4] underline text-xs truncate max-w-[150px] block">
                               رابط السلة
                           </a>
                       </div>

@@ -111,7 +111,7 @@ export default function PostDetails() {
       alignItems: 'center',
       padding: 16,
       borderBottomWidth: 1,
-      borderBottomColor: isDark ? '#333' : '#eee',
+      borderBottomColor: isDark ? '#203044' : '#DCE9FF',
     },
     backButton: {
       marginRight: 16,
@@ -128,7 +128,7 @@ export default function PostDetails() {
     thumbnail: {
       width: '100%',
       height: 250,
-      backgroundColor: isDark ? '#222' : '#f5f5f5',
+      backgroundColor: isDark ? '#222' : '#F4F6FF',
     },
     contentContainer: {
       padding: 16,
@@ -142,7 +142,7 @@ export default function PostDetails() {
       marginBottom: 12,
     },
     categoryText: {
-      color: isDark ? '#4caf50' : '#2e7d32',
+      color: isDark ? '#006945' : '#2e7d32',
       fontSize: 12,
       fontWeight: '600',
     },
@@ -161,7 +161,7 @@ export default function PostDetails() {
     },
     eventDateText: {
       fontSize: 14,
-      color: isDark ? '#aaa' : '#666',
+      color: isDark ? '#aaa' : '#4D5D73',
     },
     dateText: {
       fontSize: 14,
@@ -177,14 +177,14 @@ export default function PostDetails() {
       gap: 12,
       padding: 16,
       borderTopWidth: 1,
-      borderTopColor: isDark ? '#333' : '#eee',
+      borderTopColor: isDark ? '#203044' : '#DCE9FF',
     },
     actionButton: {
       flex: 1,
       flexDirection: 'row',
       alignItems: 'center',
       justifyContent: 'center',
-      backgroundColor: isDark ? '#1a472a' : '#4caf50',
+      backgroundColor: isDark ? '#1a472a' : '#006945',
       paddingVertical: 12,
       paddingHorizontal: 16,
       borderRadius: 8,
@@ -206,7 +206,7 @@ export default function PostDetails() {
     },
     errorText: {
       fontSize: 16,
-      color: isDark ? '#aaa' : '#666',
+      color: isDark ? '#aaa' : '#4D5D73',
       textAlign: 'center',
     },
   });
@@ -236,14 +236,14 @@ export default function PostDetails() {
       textAlign: 'right' as const,
     },
     paragraph: {
-      color: isDark ? '#ddd' : '#333',
+      color: isDark ? '#ddd' : '#203044',
       fontSize: 16,
       lineHeight: 24,
       marginBottom: 12,
       textAlign: 'right' as const,
     },
     link: {
-      color: isDark ? '#4caf50' : '#2e7d32',
+      color: isDark ? '#006945' : '#2e7d32',
     },
     strong: {
       fontWeight: 'bold' as const,
@@ -271,7 +271,7 @@ export default function PostDetails() {
           <Text style={styles.headerTitle}>جاري التحميل...</Text>
         </View>
         <View style={styles.loadingContainer}>
-          <ActivityIndicator size="large" color="#4caf50" />
+          <ActivityIndicator size="large" color="#006945" />
         </View>
       </View>
     );
@@ -345,7 +345,7 @@ export default function PostDetails() {
               <Ionicons
                 name="calendar-outline"
                 size={16}
-                color={isDark ? '#aaa' : '#666'}
+                color={isDark ? '#aaa' : '#4D5D73'}
               />
               <Text style={styles.eventDateText}>
                 {new Date(post.event_date).toLocaleDateString('ar-SA', {

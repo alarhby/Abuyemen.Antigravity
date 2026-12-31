@@ -414,7 +414,7 @@ export default function LmsAdminPage() {
                                       reg.paymentStatus === 'Under_Review' ? 'secondary' : 
                                       reg.paymentStatus === 'Rejected' ? 'destructive' : 'outline'
                                     }
-                                    className={reg.paymentStatus === 'Paid' ? 'bg-emerald-500 hover:bg-emerald-600' : ''}
+                                    className={reg.paymentStatus === 'Paid' ? 'bg-primary hover:bg-primary' : ''}
                                   >
                                     {reg.paymentStatus.replace('_', ' ')}
                                   </Badge>
@@ -495,7 +495,7 @@ export default function LmsAdminPage() {
                               <TableRow key={m.id}>
                                 <TableCell><Badge variant="outline">{m.fileType}</Badge></TableCell>
                                 <TableCell className="font-medium">{m.title}</TableCell>
-                                <TableCell><a href={m.fileUrl} target="_blank" className="text-blue-500 hover:underline truncate max-w-[200px] block">{m.fileUrl}</a></TableCell>
+                                <TableCell><a href={m.fileUrl} target="_blank" className="text-[#0050D4] hover:underline truncate max-w-[200px] block">{m.fileUrl}</a></TableCell>
                                 <TableCell>{new Date(m.createdAt).toLocaleDateString()}</TableCell>
                               </TableRow>
                             ))}
@@ -619,7 +619,7 @@ export default function LmsAdminPage() {
                       {inst.logoUrl ? (
                         <img src={inst.logoUrl} alt="Logo" className="w-10 h-10 rounded-full object-cover border" />
                       ) : (
-                        <div className="w-10 h-10 rounded-full bg-gray-200 flex items-center justify-center text-gray-500 font-bold">
+                        <div className="w-10 h-10 rounded-full bg-muted flex items-center justify-center text-muted-foreground font-bold">
                           {inst.name.charAt(0)}
                         </div>
                       )}
@@ -655,15 +655,15 @@ export default function LmsAdminPage() {
             {currentReceipt ? (
               <img src={currentReceipt} alt="Receipt" className="max-h-[60vh] object-contain rounded-md border" />
             ) : (
-              <div className="flex flex-col items-center justify-center p-8 bg-gray-50 rounded-lg w-full text-center">
+              <div className="flex flex-col items-center justify-center p-8 bg-background rounded-lg w-full text-center">
                 <span className="text-muted-foreground font-semibold">No receipt uploaded yet.</span>
-                <span className="text-sm text-gray-400 mt-2">You can still manually change the payment status below.</span>
+                <span className="text-sm text-muted-foreground mt-2">You can still manually change the payment status below.</span>
               </div>
             )}
           </div>
           <div className="flex justify-between gap-4 mt-4">
             <Button variant="destructive" className="flex-1" onClick={rejectPayment}>Reject</Button>
-            <Button className="flex-1 bg-green-600 hover:bg-green-700" onClick={confirmPayment}>Confirm Payment</Button>
+            <Button className="flex-1 bg-primary hover:bg-primary/90" onClick={confirmPayment}>Confirm Payment</Button>
           </div>
         </DialogContent>
       </Dialog>
@@ -676,7 +676,7 @@ export default function LmsAdminPage() {
           </DialogHeader>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4 py-4">
             <div className="space-y-2 col-span-1 md:col-span-2">
-              <Label>Course Title <span className="text-red-500">*</span></Label>
+              <Label>Course Title <span className="text-[#B90035]">*</span></Label>
               <Input 
                 placeholder="e.g. Full Stack Bootcamp" 
                 value={courseForm.title}
@@ -685,7 +685,7 @@ export default function LmsAdminPage() {
             </div>
             
             <div className="space-y-2">
-              <Label>Institute <span className="text-red-500">*</span></Label>
+              <Label>Institute <span className="text-[#B90035]">*</span></Label>
               <Select value={courseForm.instituteId} onValueChange={(val) => setCourseForm({...courseForm, instituteId: val})}>
                 <SelectTrigger>
                   <SelectValue placeholder="Select Institute" />
@@ -708,7 +708,7 @@ export default function LmsAdminPage() {
             </div>
 
             <div className="space-y-2">
-              <Label>Price (SAR) <span className="text-red-500">*</span></Label>
+              <Label>Price (SAR) <span className="text-[#B90035]">*</span></Label>
               <Input 
                 type="number" 
                 placeholder="0 for free" 
@@ -718,7 +718,7 @@ export default function LmsAdminPage() {
             </div>
 
             <div className="space-y-2">
-              <Label>Max Seats <span className="text-red-500">*</span></Label>
+              <Label>Max Seats <span className="text-[#B90035]">*</span></Label>
               <Input 
                 type="number" 
                 placeholder="e.g. 30" 
@@ -789,7 +789,7 @@ export default function LmsAdminPage() {
           </DialogHeader>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4 py-4">
             <div className="space-y-2 col-span-1 md:col-span-2">
-              <Label>Institute Name <span className="text-red-500">*</span></Label>
+              <Label>Institute Name <span className="text-[#B90035]">*</span></Label>
               <Input 
                 placeholder="e.g. Abu Yemen Academy HQ" 
                 value={instituteForm.name}
@@ -807,7 +807,7 @@ export default function LmsAdminPage() {
             </div>
 
             <div className="space-y-2">
-              <Label>Registration Contact (WhatsApp/Phone) <span className="text-red-500">*</span></Label>
+              <Label>Registration Contact (WhatsApp/Phone) <span className="text-[#B90035]">*</span></Label>
               <Input 
                 placeholder="+966..." 
                 value={instituteForm.registrationContact}
@@ -878,7 +878,7 @@ export default function LmsAdminPage() {
           </DialogHeader>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4 py-4">
             <div className="space-y-2 col-span-1 md:col-span-2">
-              <Label>Institute Name <span className="text-red-500">*</span></Label>
+              <Label>Institute Name <span className="text-[#B90035]">*</span></Label>
               <Input 
                 value={instituteForm.name}
                 onChange={(e) => setInstituteForm({...instituteForm, name: e.target.value})}
@@ -892,7 +892,7 @@ export default function LmsAdminPage() {
               />
             </div>
             <div className="space-y-2">
-              <Label>Registration Contact <span className="text-red-500">*</span></Label>
+              <Label>Registration Contact <span className="text-[#B90035]">*</span></Label>
               <Input 
                 value={instituteForm.registrationContact}
                 onChange={(e) => setInstituteForm({...instituteForm, registrationContact: e.target.value})}

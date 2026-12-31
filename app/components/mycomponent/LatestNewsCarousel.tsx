@@ -117,12 +117,12 @@ export function LatestNewsCarousel() {
         <View style={styles.footer}>
           <View style={styles.footerItem}>
             <Text style={styles.footerTextSource}>{item.source.name}</Text>
-            <MaterialCommunityIcons name="rss" size={16} color="#6B7280" />
+            <MaterialCommunityIcons name="rss" size={15} color="#006945" />
           </View>
 
           <View style={styles.footerItem}>
             <Text style={styles.footerText}>{getTimeAgo(item.publishedAt)}</Text>
-            <Ionicons name="time-outline" size={16} color="#6B7280" />
+            <Ionicons name="time-outline" size={15} color="#68788F" />
           </View>
         </View>
       </View>
@@ -132,7 +132,7 @@ export function LatestNewsCarousel() {
   if (loading) {
     return (
       <View style={styles.loadingContainer}>
-        <ActivityIndicator size="small" color="#10B981" />
+        <ActivityIndicator size="small" color="#006945" />
       </View>
     );
   }
@@ -152,7 +152,7 @@ export function LatestNewsCarousel() {
         snapToInterval={width}
         decelerationRate="fast"
         scrollEventThrottle={16}
-        inverted // Because we are RTL
+        inverted
       />
       
       {/* Dots Indicator */}
@@ -176,20 +176,22 @@ const styles = StyleSheet.create({
     marginVertical: 10,
   },
   loadingContainer: {
-    height: 250,
+    height: 240,
     justifyContent: 'center',
     alignItems: 'center',
   },
   card: {
     width: width,
-    paddingHorizontal: 20,
+    paddingHorizontal: 16,
   },
   imageContainer: {
     height: 180,
-    backgroundColor: '#E5E7EB',
-    borderRadius: 20,
+    backgroundColor: '#EAF1FF',
+    borderRadius: 16,
     overflow: 'hidden',
     position: 'relative',
+    borderWidth: 1,
+    borderColor: '#C9DEFF',
   },
   image: {
     width: '100%',
@@ -199,66 +201,56 @@ const styles = StyleSheet.create({
   placeholderImage: {
     width: '100%',
     height: '100%',
-    backgroundColor: '#d1d8cb',
+    backgroundColor: '#006945',
     justifyContent: 'center',
     alignItems: 'center',
   },
   placeholderText: {
-    fontSize: 20,
-    color: '#fff',
-    fontWeight: 'bold',
-    opacity: 0.8,
+    fontSize: 18,
+    color: '#C9FFDF',
+    fontWeight: '700',
   },
-
   breakingBadge: {
     position: 'absolute',
     top: 12,
     right: 12,
-    backgroundColor: '#DC2626',
+    backgroundColor: '#B90035',
     flexDirection: 'row',
     alignItems: 'center',
-    paddingHorizontal: 12,
-    paddingVertical: 6,
-    borderRadius: 12,
+    paddingHorizontal: 10,
+    paddingVertical: 5,
+    borderRadius: 9999,
     gap: 4,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.2,
-    shadowRadius: 4,
-    elevation: 3,
   },
   breakingBadgeText: {
-    color: '#fff',
-    fontSize: 12,
-    fontWeight: 'bold',
+    color: '#FFEFEF',
+    fontSize: 11,
+    fontWeight: '700',
   },
   content: {
-    backgroundColor: '#fff',
-    marginTop: -20,
+    backgroundColor: '#FFFFFF',
+    marginTop: -18,
     marginHorizontal: 10,
-    borderRadius: 16,
-    padding: 16,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.05,
-    shadowRadius: 10,
-    elevation: 3,
+    borderRadius: 14,
+    padding: 14,
+    borderWidth: 1,
+    borderColor: '#C9DEFF',
   },
   title: {
-    fontSize: 16,
-    fontWeight: 'bold',
-    color: '#1F2937',
+    fontSize: 15,
+    fontWeight: '700',
+    color: '#203044',
     textAlign: 'right',
-    lineHeight: 24,
-    marginBottom: 12,
+    lineHeight: 22,
+    marginBottom: 10,
   },
   footer: {
     flexDirection: 'row-reverse',
     justifyContent: 'space-between',
     alignItems: 'center',
     borderTopWidth: 1,
-    borderTopColor: '#F3F4F6',
-    paddingTop: 12,
+    borderTopColor: '#EAF1FF',
+    paddingTop: 10,
   },
   footerItem: {
     flexDirection: 'row-reverse',
@@ -267,28 +259,28 @@ const styles = StyleSheet.create({
   },
   footerText: {
     fontSize: 12,
-    color: '#6B7280',
+    color: '#68788F',
   },
   footerTextSource: {
     fontSize: 12,
-    color: '#6B7280',
-    fontWeight: '600',
+    color: '#006945',
+    fontWeight: '700',
   },
   dotsContainer: {
     flexDirection: 'row',
     justifyContent: 'center',
     alignItems: 'center',
-    marginTop: 15,
+    marginTop: 12,
     gap: 6,
   },
   dot: {
     width: 6,
     height: 6,
     borderRadius: 3,
-    backgroundColor: '#E5E7EB',
+    backgroundColor: '#C9DEFF',
   },
   activeDot: {
-    backgroundColor: '#10B981',
-    width: 16,
+    backgroundColor: '#006945',
+    width: 18,
   },
 });

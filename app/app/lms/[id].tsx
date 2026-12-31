@@ -43,7 +43,7 @@ export default function LmsCourseDetail() {
   if (loading) {
     return (
       <SafeAreaView style={styles.center}>
-        <ActivityIndicator size="large" color="#3B82F6" />
+        <ActivityIndicator size="large" color="#0050D4" />
       </SafeAreaView>
     );
   }
@@ -87,27 +87,27 @@ export default function LmsCourseDetail() {
           </View>
 
           <View style={styles.instituteRow}>
-            <Ionicons name="school" size={20} color="#6B7280" />
+            <Ionicons name="school" size={20} color="#4D5D73" />
             <Text style={styles.instituteName}>{course.institute?.name}</Text>
           </View>
           
           <View style={styles.infoCards}>
             <View style={styles.infoCard}>
-              <Ionicons name="calendar-outline" size={24} color="#3B82F6" />
+              <Ionicons name="calendar-outline" size={24} color="#0050D4" />
               <Text style={styles.infoLabel}>Starts</Text>
               <Text style={styles.infoValue}>
                 {course.startDate ? new Date(course.startDate).toLocaleDateString() : 'TBA'}
               </Text>
             </View>
             <View style={styles.infoCard}>
-              <Ionicons name="people-outline" size={24} color="#3B82F6" />
+              <Ionicons name="people-outline" size={24} color="#0050D4" />
               <Text style={styles.infoLabel}>Seats</Text>
               <Text style={styles.infoValue}>
                 {course.maxSeats ? `${course.bookedSeats}/${course.maxSeats}` : 'Unlimited'}
               </Text>
             </View>
             <View style={styles.infoCard}>
-              <Ionicons name="information-circle-outline" size={24} color="#3B82F6" />
+              <Ionicons name="information-circle-outline" size={24} color="#0050D4" />
               <Text style={styles.infoLabel}>Status</Text>
               <Text style={styles.infoValue}>{course.status}</Text>
             </View>
@@ -129,7 +129,7 @@ export default function LmsCourseDetail() {
               {registrations.map((reg: any, index: number) => (
                 <View key={reg.id || index} style={[styles.registrationInfo, index > 0 && { marginTop: 16 }]}>
                   <View style={styles.registrationHeader}>
-                    <Ionicons name="checkmark-circle" size={24} color="#10B981" />
+                    <Ionicons name="checkmark-circle" size={24} color="#006945" />
                     <Text style={styles.registrationTitle}>
                       {reg.beneficiaryName ? `Booking for ${reg.beneficiaryName}` : 'Booking Information'}
                     </Text>
@@ -137,7 +137,7 @@ export default function LmsCourseDetail() {
                   <View style={styles.registrationGrid}>
                     <View style={styles.regItem}>
                       <Text style={styles.regLabel}>Status</Text>
-                      <Text style={[styles.regValue, { color: reg.paymentStatus === 'Paid' ? '#10B981' : '#F59E0B' }]}>
+                      <Text style={[styles.regValue, { color: reg.paymentStatus === 'Paid' ? '#006945' : '#904D00' }]}>
                         {reg.paymentStatus.replace('_', ' ')}
                       </Text>
                     </View>
@@ -156,7 +156,7 @@ export default function LmsCourseDetail() {
                     <Text style={styles.regNote}>Please complete your payment to access course materials and chat.</Text>
                   ) : (
                     <TouchableOpacity 
-                      style={[styles.btn, { backgroundColor: '#10B981', marginTop: 12, paddingVertical: 8 }]} 
+                      style={[styles.btn, { backgroundColor: '#006945', marginTop: 12, paddingVertical: 8 }]} 
                       onPress={() => router.push(`/lms/course-room/${course.id}`)}
                     >
                       <Text style={[styles.btnText, { textAlign: 'center' }]}>Go to Course Room</Text>
@@ -185,7 +185,7 @@ export default function LmsCourseDetail() {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#F9FAFB' },
+  container: { flex: 1, backgroundColor: '#F4F6FF' },
   center: { flex: 1, justifyContent: 'center', alignItems: 'center' },
   headerImageContainer: {
     width: '100%',
@@ -195,7 +195,7 @@ const styles = StyleSheet.create({
   headerImage: {
     width: '100%',
     height: '100%',
-    backgroundColor: '#E5E7EB',
+    backgroundColor: '#C9DEFF',
   },
   backButtonAbsolute: {
     position: 'absolute',
@@ -222,17 +222,17 @@ const styles = StyleSheet.create({
     flex: 1,
     fontSize: 24,
     fontWeight: 'bold',
-    color: '#111827',
+    color: '#203044',
     marginRight: 16,
   },
   priceTag: {
-    backgroundColor: '#EFF6FF',
+    backgroundColor: '#EAF1FF',
     paddingHorizontal: 12,
     paddingVertical: 6,
     borderRadius: 8,
   },
   priceText: {
-    color: '#2563EB',
+    color: '#0050D4',
     fontWeight: 'bold',
     fontSize: 16,
   },
@@ -244,7 +244,7 @@ const styles = StyleSheet.create({
   },
   instituteName: {
     fontSize: 16,
-    color: '#4B5563',
+    color: '#4D5D73',
   },
   infoCards: {
     flexDirection: 'row',
@@ -253,7 +253,7 @@ const styles = StyleSheet.create({
   },
   infoCard: {
     flex: 1,
-    backgroundColor: '#F3F4F6',
+    backgroundColor: '#EAF1FF',
     padding: 12,
     borderRadius: 12,
     alignItems: 'center',
@@ -261,13 +261,13 @@ const styles = StyleSheet.create({
   },
   infoLabel: {
     fontSize: 12,
-    color: '#6B7280',
+    color: '#4D5D73',
     marginTop: 4,
   },
   infoValue: {
     fontSize: 14,
     fontWeight: 'bold',
-    color: '#111827',
+    color: '#203044',
     marginTop: 4,
   },
   section: {
@@ -276,22 +276,22 @@ const styles = StyleSheet.create({
   sectionTitle: {
     fontSize: 18,
     fontWeight: 'bold',
-    color: '#111827',
+    color: '#203044',
     marginBottom: 8,
   },
   description: {
     fontSize: 15,
-    color: '#4B5563',
+    color: '#4D5D73',
     lineHeight: 24,
   },
   footer: {
     padding: 16,
     backgroundColor: '#FFF',
     borderTopWidth: 1,
-    borderTopColor: '#E5E7EB',
+    borderTopColor: '#C9DEFF',
   },
   registerBtn: {
-    backgroundColor: '#3B82F6',
+    backgroundColor: '#0050D4',
     paddingVertical: 16,
     borderRadius: 12,
     alignItems: 'center',
@@ -304,17 +304,17 @@ const styles = StyleSheet.create({
   btn: {
     marginTop: 16,
     padding: 12,
-    backgroundColor: '#3B82F6',
+    backgroundColor: '#0050D4',
     borderRadius: 8,
   },
   btnText: { color: '#FFF' },
   registrationInfo: {
     marginTop: 8,
     padding: 16,
-    backgroundColor: '#F0FDF4',
+    backgroundColor: '#E6FFF5',
     borderRadius: 16,
     borderWidth: 1,
-    borderColor: '#DCFCE7',
+    borderColor: '#C9FFDF',
   },
   registrationHeader: {
     flexDirection: 'row',
@@ -325,7 +325,7 @@ const styles = StyleSheet.create({
   registrationTitle: {
     fontSize: 16,
     fontWeight: 'bold',
-    color: '#065F46',
+    color: '#005C3C',
   },
   registrationGrid: {
     flexDirection: 'row',
@@ -337,18 +337,18 @@ const styles = StyleSheet.create({
   },
   regLabel: {
     fontSize: 12,
-    color: '#6B7280',
+    color: '#4D5D73',
     marginBottom: 2,
   },
   regValue: {
     fontSize: 14,
     fontWeight: '600',
-    color: '#111827',
+    color: '#203044',
   },
   regNote: {
     marginTop: 12,
     fontSize: 12,
-    color: '#6B7280',
+    color: '#4D5D73',
     fontStyle: 'italic',
   },
 });

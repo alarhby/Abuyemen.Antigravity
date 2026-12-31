@@ -11,7 +11,7 @@ export default function SearchTrips() {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, justifyContent: 'center', alignItems: 'center', backgroundColor: '#fff' },
+  container: { flex: 1, justifyContent: 'center', alignItems: 'center', backgroundColor: '#F4F6FF' },
   text: { fontSize: 18, fontWeight: 'bold', marginBottom: 10 },
-  subtext: { color: '#666' }
+  subtext: { color: '#4D5D73' }
 });

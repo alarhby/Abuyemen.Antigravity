@@ -70,11 +70,11 @@ export default function LmsRegister() {
       <SafeAreaView style={styles.container}>
         <View style={styles.header}>
           <TouchableOpacity onPress={() => router.back()} style={styles.backButton}>
-            <Ionicons name="close" size={24} color="#111827" />
+            <Ionicons name="close" size={24} color="#203044" />
           </TouchableOpacity>
         </View>
         <View style={styles.successContainer}>
-          <Ionicons name="checkmark-circle" size={80} color="#10B981" />
+          <Ionicons name="checkmark-circle" size={80} color="#006945" />
           <Text style={styles.successTitle}>Seat Reserved!</Text>
           <Text style={styles.successText}>Your booking is pending payment. Please contact the institute to arrange payment, then upload your receipt.</Text>
           
@@ -84,7 +84,7 @@ export default function LmsRegister() {
           </TouchableOpacity>
 
           <TouchableOpacity style={styles.uploadBtn} onPress={handleUploadReceipt}>
-            <Ionicons name="cloud-upload-outline" size={20} color="#3B82F6" />
+            <Ionicons name="cloud-upload-outline" size={20} color="#0050D4" />
             <Text style={styles.uploadBtnText}>Upload Payment Receipt</Text>
           </TouchableOpacity>
 
@@ -100,7 +100,7 @@ export default function LmsRegister() {
     <SafeAreaView style={styles.container}>
       <View style={styles.header}>
         <TouchableOpacity onPress={() => router.back()} style={styles.backButton}>
-          <Ionicons name="arrow-back" size={24} color="#111827" />
+          <Ionicons name="arrow-back" size={24} color="#203044" />
         </TouchableOpacity>
         <Text style={styles.headerTitle}>Register</Text>
         <View style={{ width: 40 }} />
@@ -117,8 +117,8 @@ export default function LmsRegister() {
           <Switch
             value={isForOther}
             onValueChange={setIsForOther}
-            trackColor={{ false: '#D1D5DB', true: '#93C5FD' }}
-            thumbColor={isForOther ? '#3B82F6' : '#F3F4F6'}
+            trackColor={{ false: '#C9DEFF', true: '#93C5FD' }}
+            thumbColor={isForOther ? '#0050D4' : '#EAF1FF'}
           />
         </View>
 
@@ -144,7 +144,7 @@ export default function LmsRegister() {
         )}
 
         <View style={styles.disclaimerBox}>
-          <Ionicons name="information-circle" size={20} color="#4B5563" />
+          <Ionicons name="information-circle" size={20} color="#4D5D73" />
           <Text style={styles.disclaimerText}>By booking, you reserve a seat which will be held for a limited time pending payment confirmation.</Text>
         </View>
       </ScrollView>
@@ -163,7 +163,7 @@ export default function LmsRegister() {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#F9FAFB' },
+  container: { flex: 1, backgroundColor: '#F4F6FF' },
   header: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -171,13 +171,13 @@ const styles = StyleSheet.create({
     padding: 16,
     backgroundColor: '#FFF',
     borderBottomWidth: 1,
-    borderBottomColor: '#E5E7EB',
+    borderBottomColor: '#C9DEFF',
   },
   backButton: { padding: 8 },
-  headerTitle: { fontSize: 18, fontWeight: 'bold', color: '#111827' },
+  headerTitle: { fontSize: 18, fontWeight: 'bold', color: '#203044' },
   content: { padding: 20 },
   summaryCard: {
-    backgroundColor: '#EFF6FF',
+    backgroundColor: '#EAF1FF',
     padding: 16,
     borderRadius: 12,
     marginBottom: 24,
@@ -185,7 +185,7 @@ const styles = StyleSheet.create({
     borderColor: '#BFDBFE',
   },
   summaryTitle: { fontSize: 16, fontWeight: 'bold', color: '#1E3A8A', marginBottom: 8 },
-  summaryPrice: { fontSize: 16, fontWeight: 'bold', color: '#2563EB' },
+  summaryPrice: { fontSize: 16, fontWeight: 'bold', color: '#0050D4' },
   toggleRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',
@@ -195,40 +195,40 @@ const styles = StyleSheet.create({
     borderRadius: 12,
     marginBottom: 16,
   },
-  toggleText: { fontSize: 16, color: '#374151', fontWeight: '500' },
+  toggleText: { fontSize: 16, color: '#203044', fontWeight: '500' },
   formGroup: {
     backgroundColor: '#FFF',
     padding: 16,
     borderRadius: 12,
     marginBottom: 16,
   },
-  label: { fontSize: 14, color: '#4B5563', marginBottom: 8, fontWeight: '500' },
+  label: { fontSize: 14, color: '#4D5D73', marginBottom: 8, fontWeight: '500' },
   input: {
     borderWidth: 1,
-    borderColor: '#D1D5DB',
+    borderColor: '#C9DEFF',
     borderRadius: 8,
     padding: 12,
     fontSize: 16,
     marginBottom: 16,
-    backgroundColor: '#F9FAFB',
+    backgroundColor: '#F4F6FF',
   },
   disclaimerBox: {
     flexDirection: 'row',
-    backgroundColor: '#F3F4F6',
+    backgroundColor: '#EAF1FF',
     padding: 16,
     borderRadius: 12,
     alignItems: 'flex-start',
     gap: 12,
   },
-  disclaimerText: { flex: 1, color: '#4B5563', fontSize: 14, lineHeight: 20 },
+  disclaimerText: { flex: 1, color: '#4D5D73', fontSize: 14, lineHeight: 20 },
   footer: {
     padding: 16,
     backgroundColor: '#FFF',
     borderTopWidth: 1,
-    borderTopColor: '#E5E7EB',
+    borderTopColor: '#C9DEFF',
   },
   submitBtn: {
-    backgroundColor: '#3B82F6',
+    backgroundColor: '#0050D4',
     paddingVertical: 16,
     borderRadius: 12,
     alignItems: 'center',
@@ -245,13 +245,13 @@ const styles = StyleSheet.create({
   successTitle: {
     fontSize: 24,
     fontWeight: 'bold',
-    color: '#111827',
+    color: '#203044',
     marginTop: 16,
     marginBottom: 8,
   },
   successText: {
     fontSize: 15,
-    color: '#4B5563',
+    color: '#4D5D73',
     textAlign: 'center',
     lineHeight: 22,
     marginBottom: 32,
@@ -271,7 +271,7 @@ const styles = StyleSheet.create({
   whatsappBtnText: { color: '#FFF', fontSize: 16, fontWeight: 'bold' },
   uploadBtn: {
     flexDirection: 'row',
-    backgroundColor: '#EFF6FF',
+    backgroundColor: '#EAF1FF',
     paddingVertical: 16,
     paddingHorizontal: 24,
     borderRadius: 12,
@@ -283,11 +283,11 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: '#BFDBFE',
   },
-  uploadBtnText: { color: '#3B82F6', fontSize: 16, fontWeight: 'bold' },
+  uploadBtnText: { color: '#0050D4', fontSize: 16, fontWeight: 'bold' },
   secondaryBtn: {
     paddingVertical: 16,
     width: '100%',
     alignItems: 'center',
   },
-  secondaryBtnText: { color: '#6B7280', fontSize: 16, fontWeight: '600' },
+  secondaryBtnText: { color: '#4D5D73', fontSize: 16, fontWeight: '600' },
 });

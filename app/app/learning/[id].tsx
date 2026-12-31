@@ -140,7 +140,7 @@ export default function ScholarshipDetailScreen() {
   if (loading) {
     return (
       <View style={styles.center}>
-        <ActivityIndicator size="large" color="#10B981" />
+        <ActivityIndicator size="large" color="#006945" />
       </View>
     );
   }
@@ -148,7 +148,7 @@ export default function ScholarshipDetailScreen() {
   if (!scholarship) {
     return (
       <View style={styles.center}>
-        <MaterialCommunityIcons name="school-outline" size={64} color="#D1D5DB" />
+        <MaterialCommunityIcons name="school-outline" size={64} color="#C9DEFF" />
         <Text style={styles.errorText}>لم يتم العثور على المنحة</Text>
       </View>
     );
@@ -166,11 +166,11 @@ export default function ScholarshipDetailScreen() {
       {/* Header */}
       <View style={styles.header}>
         <TouchableOpacity onPress={() => router.back()} style={styles.backButton}>
-          <Ionicons name="arrow-back" size={24} color="#1F2937" />
+          <Ionicons name="arrow-back" size={24} color="#203044" />
         </TouchableOpacity>
         <Text style={styles.headerTitle}>تفاصيل المنحة</Text>
         <TouchableOpacity onPress={handleShare} style={styles.shareHeaderBtn}>
-          <Ionicons name="share-social-outline" size={22} color="#1F2937" />
+          <Ionicons name="share-social-outline" size={22} color="#203044" />
         </TouchableOpacity>
       </View>
 
@@ -181,8 +181,8 @@ export default function ScholarshipDetailScreen() {
             <Image source={{ uri: scholarship.imageUrl }} style={styles.heroImage} resizeMode="cover" onError={() => setImgError(true)} />
           ) : (
             <View style={styles.heroImagePlaceholder}>
-              <MaterialCommunityIcons name="school" size={64} color="#10B981" />
-              <Text style={{ color: '#6B7280', marginTop: 8, fontSize: 13 }}>صورة المنحة</Text>
+              <MaterialCommunityIcons name="school" size={64} color="#006945" />
+              <Text style={{ color: '#4D5D73', marginTop: 8, fontSize: 13 }}>صورة المنحة</Text>
             </View>
           )}
         </View>
@@ -206,7 +206,7 @@ export default function ScholarshipDetailScreen() {
           <View style={[styles.infoRow, { flexDirection: showEnglish ? 'row' : 'row-reverse' }]}>
             {(scholarship.countryAr || scholarship.countryEn) ? (
               <View style={[styles.infoItem, { flexDirection: showEnglish ? 'row' : 'row-reverse' }]}>
-                <Ionicons name="location-outline" size={16} color="#10B981" />
+                <Ionicons name="location-outline" size={16} color="#006945" />
                 <Text style={[styles.infoText, { textAlign: showEnglish ? 'left' : 'right' }]} numberOfLines={1}>
                   {showEnglish ? scholarship.countryEn : (scholarship.countryAr || scholarship.countryEn)}
                 </Text>
@@ -214,8 +214,8 @@ export default function ScholarshipDetailScreen() {
             ) : null}
             {(scholarship.fundingAr || scholarship.fundingEn) ? (
               <View style={[styles.infoItem, styles.fundingItem, { flexDirection: showEnglish ? 'row' : 'row-reverse' }]}>
-                <Ionicons name="wallet-outline" size={16} color="#059669" />
-                <Text style={[styles.infoText, { color: '#059669', fontWeight: '700', textAlign: showEnglish ? 'left' : 'right' }]} numberOfLines={1}>
+                <Ionicons name="wallet-outline" size={16} color="#006945" />
+                <Text style={[styles.infoText, { color: '#006945', fontWeight: '700', textAlign: showEnglish ? 'left' : 'right' }]} numberOfLines={1}>
                   {showEnglish ? scholarship.fundingEn : (scholarship.fundingAr || scholarship.fundingEn)}
                 </Text>
               </View>
@@ -225,7 +225,7 @@ export default function ScholarshipDetailScreen() {
           <View style={[styles.infoRow, { flexDirection: showEnglish ? 'row' : 'row-reverse' }]}>
             {(scholarship.degreeAr || scholarship.degreeEn) ? (
               <View style={[styles.infoItem, { flexDirection: showEnglish ? 'row' : 'row-reverse' }]}>
-                <MaterialCommunityIcons name="certificate" size={16} color="#6B7280" />
+                <MaterialCommunityIcons name="certificate" size={16} color="#4D5D73" />
                 <Text style={[styles.infoText, { textAlign: showEnglish ? 'left' : 'right' }]} numberOfLines={1}>
                   {showEnglish ? scholarship.degreeEn : (scholarship.degreeAr || scholarship.degreeEn)}
                 </Text>
@@ -233,8 +233,8 @@ export default function ScholarshipDetailScreen() {
             ) : null}
             {scholarship.deadline ? (
               <View style={[styles.infoItem, styles.deadlineItem, { flexDirection: showEnglish ? 'row' : 'row-reverse' }]}>
-                <Ionicons name="calendar-outline" size={16} color="#EF4444" />
-                <Text style={[styles.infoText, { color: '#EF4444', textAlign: showEnglish ? 'left' : 'right' }]} numberOfLines={1}>
+                <Ionicons name="calendar-outline" size={16} color="#B90035" />
+                <Text style={[styles.infoText, { color: '#B90035', textAlign: showEnglish ? 'left' : 'right' }]} numberOfLines={1}>
                   {scholarship.deadline}
                 </Text>
               </View>
@@ -257,7 +257,7 @@ export default function ScholarshipDetailScreen() {
                     ]}
                     onPress={() => setActiveTab(tab.key)}
                   >
-                    <Ionicons name={tab.icon as any} size={18} color={activeTab === tab.key ? '#10B981' : '#9CA3AF'} />
+                    <Ionicons name={tab.icon as any} size={18} color={activeTab === tab.key ? '#006945' : '#68788F'} />
                     <Text style={[styles.tabText, activeTab === tab.key && styles.tabTextActive, { fontSize: 13, marginHorizontal: 6 }]}>
                       {showEnglish ? tab.labelEn : tab.labelAr}
                     </Text>
@@ -273,7 +273,7 @@ export default function ScholarshipDetailScreen() {
                   </Text>
                 ) : (
                   <View style={styles.noContentContainer}>
-                    <Ionicons name="information-circle-outline" size={32} color="#D1D5DB" />
+                    <Ionicons name="information-circle-outline" size={32} color="#C9DEFF" />
                     <Text style={styles.noContentText}>
                       {showEnglish ? 'No content' : 'لا يوجد محتوى'}
                     </Text>
@@ -304,7 +304,7 @@ export default function ScholarshipDetailScreen() {
               <MaterialCommunityIcons 
                 name="hand-heart" 
                 size={20} 
-                color="#10B981" 
+                color="#006945" 
                 style={showEnglish ? { marginRight: 8 } : { marginLeft: 8 }} 
               />
               <Text style={styles.requestHelpText}>{showEnglish ? 'Request Help' : 'طلب مساعدة في التقديم'}</Text>
@@ -321,13 +321,13 @@ export default function ScholarshipDetailScreen() {
             <View style={styles.modalHeader}>
               <Text style={styles.modalTitle}>طلب مساعدة في التقديم</Text>
               <TouchableOpacity onPress={() => setShowRequestModal(false)}>
-                <Ionicons name="close" size={24} color="#1F2937" />
+                <Ionicons name="close" size={24} color="#203044" />
               </TouchableOpacity>
             </View>
             <ScrollView showsVerticalScrollIndicator={false}>
               <Text style={styles.modalSubtitle}>سيقوم فريقنا بمساعدتك في التقديم على هذه المنحة</Text>
               <View style={styles.modalScholarshipInfo}>
-                <MaterialCommunityIcons name="school" size={24} color="#10B981" />
+                <MaterialCommunityIcons name="school" size={24} color="#006945" />
                 <Text style={styles.modalScholarshipTitle} numberOfLines={2}>{scholarship.titleAr || scholarship.titleEn}</Text>
               </View>
               <FormField label="الاسم الكامل *" placeholder="أدخل اسمك الكامل" value={userName} onChange={setUserName} />
@@ -357,10 +357,10 @@ export default function ScholarshipDetailScreen() {
 function FormField({ label, placeholder, value, onChange, keyboardType, multiline }: any) {
   return (
     <View style={{ marginBottom: 16 }}>
-      <Text style={{ fontSize: 14, fontWeight: '600', color: '#374151', textAlign: 'right', marginBottom: 8 }}>{label}</Text>
+      <Text style={{ fontSize: 14, fontWeight: '600', color: '#203044', textAlign: 'right', marginBottom: 8 }}>{label}</Text>
       <TextInput
-        style={[{ borderWidth: 1.5, borderColor: '#E5E7EB', borderRadius: 14, paddingHorizontal: 16, paddingVertical: 14, fontSize: 15, color: '#1F2937', backgroundColor: '#F9FAFB', textAlign: 'right' }, multiline && { height: 100, textAlignVertical: 'top' }]}
-        placeholder={placeholder} placeholderTextColor="#9CA3AF" value={value} onChangeText={onChange}
+        style={[{ borderWidth: 1.5, borderColor: '#C9DEFF', borderRadius: 14, paddingHorizontal: 16, paddingVertical: 14, fontSize: 15, color: '#203044', backgroundColor: '#F4F6FF', textAlign: 'right' }, multiline && { height: 100, textAlignVertical: 'top' }]}
+        placeholder={placeholder} placeholderTextColor="#68788F" value={value} onChangeText={onChange}
         keyboardType={keyboardType} multiline={multiline} numberOfLines={multiline ? 4 : 1} textAlign="right"
       />
     </View>
@@ -370,80 +370,80 @@ function FormField({ label, placeholder, value, onChange, keyboardType, multilin
 
 
 const styles = StyleSheet.create({
-  mainContainer: { flex: 1, backgroundColor: '#F9FAFB' },
-  center: { flex: 1, justifyContent: 'center', alignItems: 'center', backgroundColor: '#F9FAFB' },
-  errorText: { fontSize: 16, color: '#9CA3AF', textAlign: 'center', marginTop: 16 },
+  mainContainer: { flex: 1, backgroundColor: '#F4F6FF' },
+  center: { flex: 1, justifyContent: 'center', alignItems: 'center', backgroundColor: '#F4F6FF' },
+  errorText: { fontSize: 16, color: '#68788F', textAlign: 'center', marginTop: 16 },
   header: {
     flexDirection: 'row-reverse', alignItems: 'center', justifyContent: 'space-between',
-    paddingHorizontal: 16, paddingVertical: 12, backgroundColor: '#fff', borderBottomWidth: 1, borderBottomColor: '#F3F4F6',
+    paddingHorizontal: 16, paddingVertical: 12, backgroundColor: '#fff', borderBottomWidth: 1, borderBottomColor: '#EAF1FF',
   },
-  backButton: { width: 40, height: 40, borderRadius: 20, backgroundColor: '#F3F4F6', justifyContent: 'center', alignItems: 'center' },
-  headerTitle: { fontSize: 18, fontWeight: '700', color: '#111827' },
-  shareHeaderBtn: { width: 40, height: 40, borderRadius: 20, backgroundColor: '#F3F4F6', justifyContent: 'center', alignItems: 'center' },
+  backButton: { width: 40, height: 40, borderRadius: 20, backgroundColor: '#EAF1FF', justifyContent: 'center', alignItems: 'center' },
+  headerTitle: { fontSize: 18, fontWeight: '700', color: '#203044' },
+  shareHeaderBtn: { width: 40, height: 40, borderRadius: 20, backgroundColor: '#EAF1FF', justifyContent: 'center', alignItems: 'center' },
   scrollView: { flex: 1 },
   scrollContent: { paddingBottom: 24 },
-  heroImageContainer: { width: '100%', height: 220, backgroundColor: '#ECFDF5', position: 'relative' },
+  heroImageContainer: { width: '100%', height: 220, backgroundColor: '#E6FFF5', position: 'relative' },
   heroImage: { width: '100%', height: '100%' },
-  heroImagePlaceholder: { width: '100%', height: '100%', justifyContent: 'center', alignItems: 'center', backgroundColor: '#ECFDF5' },
+  heroImagePlaceholder: { width: '100%', height: '100%', justifyContent: 'center', alignItems: 'center', backgroundColor: '#E6FFF5' },
   contentCard: { backgroundColor: '#fff', marginTop: -24, borderTopLeftRadius: 24, borderTopRightRadius: 24, padding: 20, minHeight: 400 },
-  langToggleRow: { flexDirection: 'row', backgroundColor: '#F3F4F6', borderRadius: 12, padding: 4, marginBottom: 16 },
+  langToggleRow: { flexDirection: 'row', backgroundColor: '#EAF1FF', borderRadius: 12, padding: 4, marginBottom: 16 },
   langBtn: { flex: 1, paddingVertical: 10, borderRadius: 10, alignItems: 'center' },
   langBtnActive: { backgroundColor: '#FFF', shadowColor: '#000', shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.08, shadowRadius: 4, elevation: 2 },
-  langBtnText: { fontSize: 14, color: '#9CA3AF', fontWeight: '600' },
-  langBtnTextActive: { color: '#10B981', fontWeight: '700' },
-  title: { fontSize: 22, fontWeight: '700', color: '#111827', lineHeight: 34, marginBottom: 16, textAlign: 'right' },
+  langBtnText: { fontSize: 14, color: '#68788F', fontWeight: '600' },
+  langBtnTextActive: { color: '#006945', fontWeight: '700' },
+  title: { fontSize: 22, fontWeight: '700', color: '#203044', lineHeight: 34, marginBottom: 16, textAlign: 'right' },
   infoRow: { gap: 10, marginBottom: 10, width: '100%' },
   infoItem: {
     alignItems: 'center', gap: 6,
-    backgroundColor: '#F8FAFC', paddingHorizontal: 12, paddingVertical: 10, borderRadius: 12, flex: 1,
-    borderWidth: 1, borderColor: '#F1F5F9',
+    backgroundColor: '#F4F6FF', paddingHorizontal: 12, paddingVertical: 10, borderRadius: 12, flex: 1,
+    borderWidth: 1, borderColor: '#EAF1FF',
   },
-  fundingItem: { backgroundColor: '#F0FDF4', borderColor: '#DCFCE7' },
-  deadlineItem: { backgroundColor: '#FEF2F2', borderColor: '#FEE2E2' },
-  infoText: { fontSize: 13, color: '#475569', fontWeight: '600', flex: 1 },
+  fundingItem: { backgroundColor: '#E6FFF5', borderColor: '#C9FFDF' },
+  deadlineItem: { backgroundColor: '#FFEFEF', borderColor: '#FFEFEF' },
+  infoText: { fontSize: 13, color: '#4D5D73', fontWeight: '600', flex: 1 },
   // Tabs
   tabsContainer: { marginBottom: 0 },
   tabsContent: { gap: 6, paddingVertical: 4 },
   tab: {
     flexDirection: 'row-reverse', alignItems: 'center', gap: 6,
     paddingHorizontal: 14, paddingVertical: 10, borderRadius: 12,
-    backgroundColor: '#F3F4F6', borderWidth: 1, borderColor: '#E5E7EB',
+    backgroundColor: '#EAF1FF', borderWidth: 1, borderColor: '#C9DEFF',
   },
-  tabActive: { backgroundColor: '#ECFDF5', borderColor: '#10B981' },
-  tabText: { fontSize: 13, color: '#9CA3AF', fontWeight: '500' },
-  tabTextActive: { color: '#10B981', fontWeight: '700' },
+  tabActive: { backgroundColor: '#E6FFF5', borderColor: '#006945' },
+  tabText: { fontSize: 13, color: '#68788F', fontWeight: '500' },
+  tabTextActive: { color: '#006945', fontWeight: '700' },
   tabContentContainer: {
-    backgroundColor: '#FAFAFA', borderRadius: 16,
-    padding: 16, minHeight: 180, borderWidth: 1, borderColor: '#F3F4F6', marginBottom: 20,
+    backgroundColor: '#F4F6FF', borderRadius: 16,
+    padding: 16, minHeight: 180, borderWidth: 1, borderColor: '#EAF1FF', marginBottom: 20,
   },
-  tabContentText: { fontSize: 15, color: '#374151', lineHeight: 28, textAlign: 'right' },
+  tabContentText: { fontSize: 15, color: '#203044', lineHeight: 28, textAlign: 'right' },
   noContentContainer: { alignItems: 'center', justifyContent: 'center', paddingVertical: 30 },
-  noContentText: { fontSize: 14, color: '#9CA3AF', marginTop: 8 },
+  noContentText: { fontSize: 14, color: '#68788F', marginTop: 8 },
   // Actions
   actionsContainer: { marginTop: 8 },
   applyButton: {
     flexDirection: 'row-reverse', alignItems: 'center', justifyContent: 'center',
-    backgroundColor: '#10B981', paddingVertical: 16, borderRadius: 16, marginBottom: 12,
-    shadowColor: '#10B981', shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.3, shadowRadius: 8, elevation: 4,
+    backgroundColor: '#006945', paddingVertical: 16, borderRadius: 16, marginBottom: 12,
+    shadowColor: '#006945', shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.3, shadowRadius: 8, elevation: 4,
   },
   applyButtonText: { color: '#FFF', fontSize: 17, fontWeight: '700' },
   requestHelpButton: {
     flexDirection: 'row-reverse', alignItems: 'center', justifyContent: 'center',
-    backgroundColor: '#ECFDF5', paddingVertical: 16, borderRadius: 16, borderWidth: 1.5, borderColor: '#10B981', marginBottom: 8,
+    backgroundColor: '#E6FFF5', paddingVertical: 16, borderRadius: 16, borderWidth: 1.5, borderColor: '#006945', marginBottom: 8,
   },
-  requestHelpText: { color: '#10B981', fontSize: 15, fontWeight: '700' },
-  helpHint: { textAlign: 'center', fontSize: 12, color: '#9CA3AF', marginBottom: 8 },
+  requestHelpText: { color: '#006945', fontSize: 15, fontWeight: '700' },
+  helpHint: { textAlign: 'center', fontSize: 12, color: '#68788F', marginBottom: 8 },
   // Modal
   modalOverlay: { flex: 1, backgroundColor: 'rgba(0,0,0,0.5)', justifyContent: 'flex-end' },
   modalContent: { backgroundColor: '#fff', borderTopLeftRadius: 24, borderTopRightRadius: 24, height: '85%', padding: 24 },
   modalHeader: { flexDirection: 'row-reverse', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 },
-  modalTitle: { fontSize: 20, fontWeight: 'bold', color: '#111827' },
-  modalSubtitle: { fontSize: 14, color: '#6B7280', textAlign: 'right', marginBottom: 16, lineHeight: 22 },
-  modalScholarshipInfo: { flexDirection: 'row-reverse', alignItems: 'center', gap: 10, backgroundColor: '#ECFDF5', padding: 14, borderRadius: 14, marginBottom: 20 },
-  modalScholarshipTitle: { flex: 1, fontSize: 14, fontWeight: '600', color: '#047857', textAlign: 'right' },
-  modalFooter: { flexDirection: 'row-reverse', gap: 12, marginTop: 16, paddingTop: 16, borderTopWidth: 1, borderTopColor: '#F3F4F6' },
-  submitButton: { flex: 2, backgroundColor: '#10B981', paddingVertical: 16, borderRadius: 14, alignItems: 'center' },
+  modalTitle: { fontSize: 20, fontWeight: 'bold', color: '#203044' },
+  modalSubtitle: { fontSize: 14, color: '#4D5D73', textAlign: 'right', marginBottom: 16, lineHeight: 22 },
+  modalScholarshipInfo: { flexDirection: 'row-reverse', alignItems: 'center', gap: 10, backgroundColor: '#E6FFF5', padding: 14, borderRadius: 14, marginBottom: 20 },
+  modalScholarshipTitle: { flex: 1, fontSize: 14, fontWeight: '600', color: '#005C3C', textAlign: 'right' },
+  modalFooter: { flexDirection: 'row-reverse', gap: 12, marginTop: 16, paddingTop: 16, borderTopWidth: 1, borderTopColor: '#EAF1FF' },
+  submitButton: { flex: 2, backgroundColor: '#006945', paddingVertical: 16, borderRadius: 14, alignItems: 'center' },
   submitButtonText: { color: '#fff', fontSize: 16, fontWeight: 'bold' },
-  cancelButton: { flex: 1, backgroundColor: '#F3F4F6', paddingVertical: 16, borderRadius: 14, alignItems: 'center' },
-  cancelButtonText: { color: '#6B7280', fontSize: 16, fontWeight: '600' },
+  cancelButton: { flex: 1, backgroundColor: '#EAF1FF', paddingVertical: 16, borderRadius: 14, alignItems: 'center' },
+  cancelButtonText: { color: '#4D5D73', fontSize: 16, fontWeight: '600' },
 });

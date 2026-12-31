@@ -43,7 +43,7 @@ const StatCard = memo(({
   href: string;
 }) => (
   <Link href={href} className="block group">
-    <Card className="border-border/60 shadow-sm hover:shadow-md hover:border-emerald-500/40 transition-all h-full">
+    <Card className="border-border/60 shadow-sm hover:shadow-md hover:border-primary/40 transition-all h-full">
       <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
         <CardTitle className="text-sm font-semibold text-muted-foreground">{title}</CardTitle>
         <div className={`p-2 rounded-xl ${accentClass}`}>
@@ -54,7 +54,7 @@ const StatCard = memo(({
         <div className="text-3xl font-extrabold tracking-tight">{value}</div>
         <p className="text-xs text-muted-foreground mt-1 flex items-center justify-between">
           <span>{subtitle}</span>
-          <ArrowUpLeft className="h-3.5 w-3.5 opacity-0 group-hover:opacity-100 text-emerald-600 transition-opacity" />
+          <ArrowUpLeft className="h-3.5 w-3.5 opacity-0 group-hover:opacity-100 text-primary transition-opacity" />
         </p>
       </CardContent>
     </Card>
@@ -194,7 +194,7 @@ export default function Dashboard() {
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
-          <Badge variant="outline" className="gap-1.5 py-1.5 px-3 bg-emerald-500/5 border-emerald-500/30 text-emerald-700 dark:text-emerald-300">
+          <Badge variant="outline" className="gap-1.5 py-1.5 px-3 bg-primary/5 border-primary/30 text-primary dark:text-emerald-300">
             <CheckCircle2 className="w-3.5 h-3.5" />
             الخادم متصل
           </Badge>
@@ -226,7 +226,7 @@ export default function Dashboard() {
           value={formatNumber(stats?.totalUsers || 0)}
           subtitle="إدارة الحسابات والصلاحيات"
           icon={Users}
-          accentClass="bg-emerald-500/10 text-emerald-600"
+          accentClass="bg-primary/10 text-primary"
           href="/users"
         />
         <StatCard
@@ -259,14 +259,14 @@ export default function Dashboard() {
       <div className="space-y-3">
         <div className="flex items-center justify-between">
           <h2 className="text-lg font-bold flex items-center gap-2">
-            <PlusCircle className="w-5 h-5 text-emerald-600" />
+            <PlusCircle className="w-5 h-5 text-primary" />
             إجراءات سريعة
           </h2>
         </div>
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {QUICK_ACTIONS.map((action) => (
             <Link key={action.href} href={action.href}>
-              <Card className="border-border/60 hover:border-emerald-500/40 hover:shadow-sm transition-all cursor-pointer h-full">
+              <Card className="border-border/60 hover:border-primary/40 hover:shadow-sm transition-all cursor-pointer h-full">
                 <CardContent className="p-4 flex items-center gap-3.5">
                   <div className={`p-2.5 rounded-xl shrink-0 ${action.color}`}>
                     <action.icon className="w-5 h-5" />
@@ -308,7 +308,7 @@ export default function Dashboard() {
               <CardTitle className="text-base font-bold">أحدث المستخدمين</CardTitle>
               <CardDescription>آخر الحسابات المسجلة في التطبيق</CardDescription>
             </div>
-            <Button variant="ghost" size="sm" asChild className="text-xs text-emerald-600">
+            <Button variant="ghost" size="sm" asChild className="text-xs text-primary">
               <Link href="/users">عرض الكل</Link>
             </Button>
           </CardHeader>
@@ -325,7 +325,7 @@ export default function Dashboard() {
                 >
                   <div className="flex items-center gap-3 min-w-0">
                     <Avatar className="h-9 w-9 shrink-0">
-                      <AvatarFallback className="bg-emerald-500/10 text-emerald-700 font-bold text-xs">
+                      <AvatarFallback className="bg-primary/10 text-primary font-bold text-xs">
                         {(u.name || 'م').slice(0, 2)}
                       </AvatarFallback>
                     </Avatar>

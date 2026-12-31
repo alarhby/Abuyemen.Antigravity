@@ -293,8 +293,8 @@ export default function SourcesPage() {
   const getTypeIcon = (type: string) => {
     switch (type) {
       case "RSS": return <Rss size={16} className="text-orange-500" />;
-      case "XML": return <FileCode size={16} className="text-blue-500" />;
-      default: return <Globe size={16} className="text-emerald-500" />;
+      case "XML": return <FileCode size={16} className="text-[#0050D4]" />;
+      default: return <Globe size={16} className="text-primary" />;
     }
   };
 
@@ -314,7 +314,7 @@ export default function SourcesPage() {
         <div className="flex items-center gap-3">
           <Button 
             variant="outline"
-            className="h-12 rounded-xl border-emerald-500/20 bg-emerald-500/5 hover:bg-emerald-500/10 text-emerald-600 flex items-center gap-2"
+            className="h-12 rounded-xl border-primary/20 bg-primary/5 hover:bg-primary/10 text-primary flex items-center gap-2"
             onClick={handleFetchAll}
             disabled={isFetchingAll}
           >
@@ -328,7 +328,7 @@ export default function SourcesPage() {
             <DialogTrigger asChild>
               <Button 
                 variant="outline"
-                className="h-12 rounded-xl border-red-500/20 bg-red-500/5 hover:bg-red-500/10 text-red-600 flex items-center gap-2"
+                className="h-12 rounded-xl border-red-500/20 bg-[#B90035]/5 hover:bg-[#B90035]/10 text-[#B90035] flex items-center gap-2"
               >
                 <Trash2 className="h-5 w-5" />
                 مسح الكل
@@ -336,12 +336,12 @@ export default function SourcesPage() {
             </DialogTrigger>
             <DialogContent className="sm:max-w-md">
               <DialogHeader>
-                <DialogTitle className="text-red-500 flex items-center gap-2">
+                <DialogTitle className="text-[#B90035] flex items-center gap-2">
                   <AlertTriangle size={20} />
                   تأكيد مسح جميع الأخبار
                 </DialogTitle>
                 <DialogDescription className="text-right pt-4 space-y-3">
-                  <span className="block">هذا الإجراء سيحذف <span className="font-bold text-red-500">جميع الأخبار</span> من <span className="font-bold text-red-500">جميع المصادر</span> بشكل نهائي ولا يمكن التراجع عنه.</span>
+                  <span className="block">هذا الإجراء سيحذف <span className="font-bold text-[#B90035]">جميع الأخبار</span> من <span className="font-bold text-[#B90035]">جميع المصادر</span> بشكل نهائي ولا يمكن التراجع عنه.</span>
                   <span className="block">للتأكيد، اكتب <span className="font-bold text-foreground">"متاكد"</span> في الحقل أدناه:</span>
                 </DialogDescription>
               </DialogHeader>
@@ -612,13 +612,13 @@ export default function SourcesPage() {
                                 )}
                                 <div className={cn(
                                     "absolute -bottom-1 -left-1 w-4 h-4 rounded-full border-2 border-background",
-                                    source.isActive ? 'bg-green-500' : 'bg-red-500'
+                                    source.isActive ? 'bg-green-500' : 'bg-[#B90035]'
                                 )} />
                             </div>
                             <div className="flex flex-col overflow-hidden">
                               <span className="font-bold text-base truncate flex items-center gap-2">
                                 {source.name}
-                                {!source.isActive && <Badge variant="outline" className="text-[8px] h-4 py-0 bg-red-500/10 text-red-500 border-red-500/20">معطل</Badge>}
+                                {!source.isActive && <Badge variant="outline" className="text-[8px] h-4 py-0 bg-[#B90035]/10 text-[#B90035] border-red-500/20">معطل</Badge>}
                               </span>
                               <a href={source.url} target="_blank" className="text-xs text-muted-foreground hover:text-primary truncate flex items-center gap-1">
                                 {source.url}
@@ -640,8 +640,8 @@ export default function SourcesPage() {
                                   className={cn(
                                       "w-fit font-bold",
                                       source.fetchStatus === 'SUCCESS' ? "bg-green-500/10 text-green-600 border-green-500/20" :
-                                      source.fetchStatus === 'ERROR' ? "bg-red-500/10 text-red-600 border-red-500/20" :
-                                      "bg-blue-500/10 text-blue-600 border-blue-500/20"
+                                      source.fetchStatus === 'ERROR' ? "bg-[#B90035]/10 text-[#B90035] border-red-500/20" :
+                                      "bg-blue-500/10 text-[#0050D4] border-blue-500/20"
                                   )}
                               >
                                   {source.fetchStatus === 'SUCCESS' ? 'محدث بنجاح' : 
@@ -731,7 +731,7 @@ export default function SourcesPage() {
                             <Button 
                                 variant="ghost" 
                                 size="icon" 
-                                className="h-9 w-9 rounded-lg hover:bg-blue-500/10 hover:text-blue-500" 
+                                className="h-9 w-9 rounded-lg hover:bg-blue-500/10 hover:text-[#0050D4]" 
                                 onClick={() => handleFetch(source.id, source.name)}
                                 disabled={fetchingSources[source.id] || !source.isActive}
                                 title="جلب يدوي"
@@ -764,7 +764,7 @@ export default function SourcesPage() {
                                     <Button 
                                         variant="ghost" 
                                         size="icon" 
-                                        className="h-9 w-9 rounded-lg hover:bg-red-500/10 hover:text-red-500"
+                                        className="h-9 w-9 rounded-lg hover:bg-[#B90035]/10 hover:text-[#B90035]"
                                         onClick={() => setSelectedSource(source)}
                                         title="حذف"
                                     >
@@ -773,7 +773,7 @@ export default function SourcesPage() {
                                 </DialogTrigger>
                                 <DialogContent className="sm:max-w-md">
                                     <DialogHeader>
-                                        <DialogTitle className="text-red-500 flex items-center gap-2">
+                                        <DialogTitle className="text-[#B90035] flex items-center gap-2">
                                             <AlertTriangle size={20} />
                                             تأكيد حذف المصدر
                                         </DialogTitle>
@@ -810,7 +810,7 @@ export default function SourcesPage() {
         <DialogContent className="sm:max-w-[650px] border-border/50 text-right">
           <DialogHeader>
             <DialogTitle className="text-xl font-bold flex items-center gap-2 justify-start">
-              <Terminal className="w-5 h-5 text-emerald-500" />
+              <Terminal className="w-5 h-5 text-primary" />
               <span>سجل جلب الأخبار: {logSource?.name}</span>
             </DialogTitle>
             <DialogDescription className="text-right text-xs">
@@ -826,8 +826,8 @@ export default function SourcesPage() {
                   <span className="text-muted-foreground block">حالة آخر عملية جلب:</span>
                   <span className={cn(
                     "font-bold block mt-0.5",
-                    logSource.fetchStatus === 'SUCCESS' ? "text-emerald-600" :
-                    logSource.fetchStatus === 'ERROR' ? "text-rose-600" : "text-blue-600"
+                    logSource.fetchStatus === 'SUCCESS' ? "text-primary" :
+                    logSource.fetchStatus === 'ERROR' ? "text-rose-600" : "text-[#0050D4]"
                   )}>
                     {logSource.fetchStatus === 'SUCCESS' ? "ناجحة (SUCCESS)" :
                      logSource.fetchStatus === 'ERROR' ? "فاشلة (ERROR)" : "غير معروفة"}

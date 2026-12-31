@@ -153,7 +153,7 @@ export const AdComments: React.FC<AdCommentsProps> = ({ adId, ownerId }) => {
           </View>
           {canDelete && (
               <TouchableOpacity onPress={() => confirmDelete(item)} style={styles.deleteButton}>
-                  <Ionicons name="trash-outline" size={16} color="#EF4444" />
+                  <Ionicons name="trash-outline" size={16} color="#B90035" />
               </TouchableOpacity>
           )}
         </View>
@@ -165,7 +165,7 @@ export const AdComments: React.FC<AdCommentsProps> = ({ adId, ownerId }) => {
             style={styles.replyButton}
             onPress={() => setReplyingTo(item)}
           >
-            <Ionicons name="arrow-undo-outline" size={16} color="#6B7280" />
+            <Ionicons name="arrow-undo-outline" size={16} color="#4D5D73" />
             <Text style={styles.replyButtonText}>رد</Text>
           </TouchableOpacity>
         )}
@@ -184,14 +184,14 @@ export const AdComments: React.FC<AdCommentsProps> = ({ adId, ownerId }) => {
   };
 
   if (loading) {
-    return <ActivityIndicator size="small" color="#0da540" />;
+    return <ActivityIndicator size="small" color="#006945" />;
   }
 
   return (
     <View style={styles.container}>
       <View style={styles.titleRow}>
         <Text style={styles.sectionTitle}>الاستفسارات والردود ({comments.length})</Text>
-        <Ionicons name="chatbubbles-outline" size={20} color="#0da540" />
+        <Ionicons name="chatbubbles-outline" size={20} color="#006945" />
       </View>
 
       <FlatList
@@ -214,7 +214,7 @@ export const AdComments: React.FC<AdCommentsProps> = ({ adId, ownerId }) => {
               الرد على {replyingTo.user.name}
             </Text>
             <TouchableOpacity onPress={() => setReplyingTo(null)}>
-              <Ionicons name="close-circle" size={20} color="#EF4444" />
+              <Ionicons name="close-circle" size={20} color="#B90035" />
             </TouchableOpacity>
           </View>
         )}
@@ -259,18 +259,18 @@ const styles = StyleSheet.create({
     marginBottom: 16,
     paddingBottom: 12,
     borderBottomWidth: 1,
-    borderBottomColor: '#F3F4F6',
+    borderBottomColor: '#EAF1FF',
   },
   sectionTitle: {
     fontSize: 18,
     fontWeight: 'bold',
-    color: '#1F2937',
+    color: '#203044',
   },
   listContent: {
     gap: 16,
   },
   commentContainer: {
-    backgroundColor: '#F9FAFB',
+    backgroundColor: '#F4F6FF',
     borderRadius: 12,
     padding: 12,
   },
@@ -279,7 +279,7 @@ const styles = StyleSheet.create({
     marginRight: 24, // Indent reply
     backgroundColor: '#fff',
     borderWidth: 1,
-    borderColor: '#E5E7EB',
+    borderColor: '#C9DEFF',
   },
   headerRow: {
     flexDirection: 'row-reverse', // RTL alignment
@@ -296,32 +296,32 @@ const styles = StyleSheet.create({
     width: 32,
     height: 32,
     borderRadius: 16,
-    backgroundColor: '#D1D5DB',
+    backgroundColor: '#C9DEFF',
     justifyContent: 'center',
     alignItems: 'center',
   },
   userName: {
     fontSize: 14,
     fontWeight: 'bold',
-    color: '#1F2937',
+    color: '#203044',
     textAlign: 'right',
   },
   ownerBadge: {
-    backgroundColor: '#ECFDF5',
+    backgroundColor: '#E6FFF5',
     paddingHorizontal: 6,
     paddingVertical: 2,
     borderRadius: 4,
     borderWidth: 1,
-    borderColor: '#10B981',
+    borderColor: '#006945',
   },
   ownerBadgeText: {
     fontSize: 10,
     fontWeight: 'bold',
-    color: '#059669',
+    color: '#006945',
   },
   timeText: {
     fontSize: 10,
-    color: '#9CA3AF',
+    color: '#68788F',
     textAlign: 'right',
   },
   deleteButton: {
@@ -329,7 +329,7 @@ const styles = StyleSheet.create({
   },
   commentContent: {
     fontSize: 14,
-    color: '#4B5563',
+    color: '#4D5D73',
     lineHeight: 20,
     textAlign: 'right',
     marginBottom: 8,
@@ -342,19 +342,19 @@ const styles = StyleSheet.create({
   },
   replyButtonText: {
     fontSize: 12,
-    color: '#6B7280',
+    color: '#4D5D73',
     fontWeight: '500',
   },
   repliesList: {
       marginTop: 4,
       borderRightWidth: 2,
-      borderRightColor: '#E5E7EB',
+      borderRightColor: '#C9DEFF',
       paddingRight: 0,
   },
   inputContainer: {
     marginTop: 20,
     borderTopWidth: 1,
-    borderTopColor: '#F3F4F6',
+    borderTopColor: '#EAF1FF',
     paddingTop: 16,
   },
   replyingBar: {
@@ -362,19 +362,19 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     alignItems: 'center',
     marginBottom: 8,
-    backgroundColor: '#EFF6FF',
+    backgroundColor: '#EAF1FF',
     padding: 8,
     borderRadius: 8,
   },
   replyingText: {
     fontSize: 12,
-    color: '#2563EB',
+    color: '#0050D4',
     fontWeight: '500',
   },
   inputRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#F3F4F6',
+    backgroundColor: '#EAF1FF',
     borderRadius: 24,
     paddingHorizontal: 6,
     paddingVertical: 6,
@@ -387,22 +387,22 @@ const styles = StyleSheet.create({
     maxHeight: 100,
     paddingHorizontal: 8,
     paddingVertical: 4,
-    color: '#1F2937',
+    color: '#203044',
   },
   sendButton: {
     width: 36,
     height: 36,
     borderRadius: 18,
-    backgroundColor: '#0da540',
+    backgroundColor: '#006945',
     justifyContent: 'center',
     alignItems: 'center',
   },
   sendButtonDisabled: {
-    backgroundColor: '#9CA3AF',
+    backgroundColor: '#68788F',
   },
   emptyText: {
       textAlign: 'center',
-      color: '#9CA3AF',
+      color: '#68788F',
       fontStyle: 'italic',
       marginTop: 20,
       marginBottom: 20,

@@ -27,13 +27,13 @@ export const NewsFilter: React.FC<NewsFilterProps> = ({
     <View style={styles.container}>
       {/* Search Bar */}
       <View style={styles.searchContainer}>
-        <Ionicons name="search" size={20} color="#4CAF50" style={styles.searchIcon} />
+        <Ionicons name="search" size={18} color="#006945" style={styles.searchIcon} />
         <TextInput
           style={styles.searchInput}
           placeholder="ابحث عن الأخبار ..."
           value={searchQuery}
           onChangeText={onSearchChange}
-          placeholderTextColor="#999"
+          placeholderTextColor="#68788F"
           textAlign="right"
         />
       </View>
@@ -71,17 +71,19 @@ export const NewsFilter: React.FC<NewsFilterProps> = ({
 
 const styles = StyleSheet.create({
   container: {
-    backgroundColor: '#fff',
+    backgroundColor: '#F4F6FF',
     paddingHorizontal: 16,
-    paddingTop: 12,
+    paddingTop: 10,
     paddingBottom: 8,
-    gap: 12,
+    gap: 10,
   },
   searchContainer: {
     flexDirection: 'row-reverse',
     alignItems: 'center',
-    backgroundColor: '#f5f5f5',
-    borderRadius: 8,
+    backgroundColor: '#FFFFFF',
+    borderRadius: 12,
+    borderWidth: 1,
+    borderColor: '#C9DEFF',
     paddingHorizontal: 12,
     height: 44,
   },
@@ -91,7 +93,7 @@ const styles = StyleSheet.create({
   searchInput: {
     flex: 1,
     fontSize: 14,
-    color: '#333',
+    color: '#203044',
     paddingVertical: 0,
   },
   categoriesScroll: {
@@ -103,23 +105,24 @@ const styles = StyleSheet.create({
     flexDirection: 'row-reverse',
   },
   categoryTab: {
-    paddingHorizontal: 20,
-    paddingVertical: 8,
-    borderRadius: 20,
-    backgroundColor: '#fff',
+    paddingHorizontal: 16,
+    paddingVertical: 7,
+    borderRadius: 9999,
+    backgroundColor: '#FFFFFF',
     borderWidth: 1,
-    borderColor: '#e0e0e0',
+    borderColor: '#C9DEFF',
   },
   categoryTabActive: {
-    backgroundColor: '#333',
-    borderColor: '#333',
+    backgroundColor: '#006945',
+    borderColor: '#006945',
   },
   categoryText: {
-    fontSize: 14,
-    color: '#666',
+    fontSize: 13,
+    color: '#4D5D73',
+    fontWeight: '600',
   },
   categoryTextActive: {
-    color: '#fff',
-    fontWeight: '500',
+    color: '#FFFFFF',
+    fontWeight: '700',
   },
 });

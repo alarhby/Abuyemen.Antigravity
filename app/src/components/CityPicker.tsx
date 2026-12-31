@@ -39,7 +39,7 @@ interface CityPickerProps {
 export default function CityPicker({ 
   value, 
   onSelect, 
-  primaryColor = '#F59E0B', 
+  primaryColor = '#904D00', 
   label = 'المدينة',
   required = false,
   containerStyle,
@@ -79,7 +79,7 @@ export default function CityPicker({
     <View style={[styles.container, containerStyle]}>
       {label ? (
         <Text style={styles.label}>
-          {label} {required && <Text style={{ color: '#EF4444' }}>*</Text>}
+          {label} {required && <Text style={{ color: '#B90035' }}>*</Text>}
         </Text>
       ) : null}
       
@@ -93,7 +93,7 @@ export default function CityPicker({
         <Text style={[styles.inputValue, !value && styles.placeholder]}>
           {value || 'اختر المدينة أو اكتبها'}
         </Text>
-        <Ionicons name="location-outline" size={20} color="#6B7280" />
+        <Ionicons name="location-outline" size={20} color="#4D5D73" />
       </TouchableOpacity>
 
       <Modal
@@ -105,7 +105,7 @@ export default function CityPicker({
         <SafeAreaView style={styles.modalContainer}>
           <View style={styles.modalHeader}>
             <TouchableOpacity onPress={() => setModalVisible(false)}>
-              <Ionicons name="close" size={28} color="#374151" />
+              <Ionicons name="close" size={28} color="#203044" />
             </TouchableOpacity>
             <Text style={styles.modalTitle}>اختر المدينة</Text>
             <View style={{ width: 28 }} />
@@ -121,7 +121,7 @@ export default function CityPicker({
                 textAlign="right"
                 autoFocus
               />
-              <Ionicons name="search" size={20} color="#9CA3AF" />
+              <Ionicons name="search" size={20} color="#68788F" />
             </View>
           </View>
 
@@ -175,15 +175,15 @@ const styles = StyleSheet.create({
   },
   label: {
     fontSize: 13,
-    color: '#374151',
+    color: '#203044',
     marginBottom: 8,
     textAlign: 'right',
     fontWeight: '500',
   },
   inputTrigger: {
-    backgroundColor: '#F9FAFB',
+    backgroundColor: '#F4F6FF',
     borderWidth: 1,
-    borderColor: '#E5E7EB',
+    borderColor: '#C9DEFF',
     borderRadius: 12,
     paddingHorizontal: 16,
     height: 45,
@@ -193,13 +193,13 @@ const styles = StyleSheet.create({
   },
   inputValue: {
     fontSize: 14,
-    color: '#111827',
+    color: '#203044',
     flex: 1,
     textAlign: 'right',
     marginRight: 10,
   },
   placeholder: {
-    color: '#9CA3AF',
+    color: '#68788F',
   },
   modalContainer: {
     flex: 1,
@@ -212,16 +212,16 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     paddingVertical: 15,
     borderBottomWidth: 1,
-    borderBottomColor: '#F3F4F6',
+    borderBottomColor: '#EAF1FF',
   },
   modalTitle: {
     fontSize: 18,
     fontWeight: 'bold',
-    color: '#111827',
+    color: '#203044',
   },
   searchSection: {
     padding: 16,
-    backgroundColor: '#F9FAFB',
+    backgroundColor: '#F4F6FF',
   },
   searchInputContainer: {
     flexDirection: 'row',
@@ -236,7 +236,7 @@ const styles = StyleSheet.create({
     flex: 1,
     fontSize: 15,
     marginRight: 10,
-    color: '#111827',
+    color: '#203044',
   },
   cityItem: {
     flexDirection: 'row-reverse',
@@ -245,11 +245,11 @@ const styles = StyleSheet.create({
     paddingHorizontal: 20,
     paddingVertical: 15,
     borderBottomWidth: 1,
-    borderBottomColor: '#F3F4F6',
+    borderBottomColor: '#EAF1FF',
   },
   cityText: {
     fontSize: 16,
-    color: '#374151',
+    color: '#203044',
     textAlign: 'right',
   },
   emptyContainer: {
@@ -258,7 +258,7 @@ const styles = StyleSheet.create({
   },
   emptyText: {
     fontSize: 16,
-    color: '#6B7280',
+    color: '#4D5D73',
     marginBottom: 20,
   },
   addButton: {
@@ -274,13 +274,13 @@ const styles = StyleSheet.create({
     flexDirection: 'row-reverse',
     alignItems: 'center',
     padding: 20,
-    backgroundColor: '#FFFBEB',
+    backgroundColor: '#FFF3E8',
     borderBottomWidth: 1,
-    borderBottomColor: '#FEF3C7',
+    borderBottomColor: '#FFDCC3',
   },
   customInputText: {
     fontSize: 15,
-    color: '#92400E',
+    color: '#904D00',
     marginRight: 10,
     fontWeight: '500',
   }

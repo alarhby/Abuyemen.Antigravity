@@ -209,10 +209,10 @@ export default function SheinStatusesPage() {
                                         <TableCell>
                                             <div className="flex gap-2">
                                                 <Button variant="ghost" size="icon" onClick={() => handleEdit(status)}>
-                                                    <Edit className="w-4 h-4 text-blue-500" />
+                                                    <Edit className="w-4 h-4 text-[#0050D4]" />
                                                 </Button>
                                                 <Button variant="ghost" size="icon" onClick={() => handleDelete(status.id)}>
-                                                    <Trash2 className="w-4 h-4 text-red-500" />
+                                                    <Trash2 className="w-4 h-4 text-[#B90035]" />
                                                 </Button>
                                             </div>
                                         </TableCell>

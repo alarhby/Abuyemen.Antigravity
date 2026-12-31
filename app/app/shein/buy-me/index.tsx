@@ -70,11 +70,11 @@ export default function SheinOrdersPage() {
   };
 
   const getStatusColor = (status: string) => {
-     if(status === 'PENDING') return '#F59E0B';
-     if(status === 'DELIVERED') return '#6B7280';
-     if(status === 'SHIPPED_TO_YEMEN') return '#10B981';
-     if(status === 'CANCELLED') return '#EF4444';
-     return '#3B82F6';
+     if(status === 'PENDING') return '#904D00';
+     if(status === 'DELIVERED') return '#4D5D73';
+     if(status === 'SHIPPED_TO_YEMEN') return '#006945';
+     if(status === 'CANCELLED') return '#B90035';
+     return '#0050D4';
   };
 
   const filteredOrders = orders.filter(order => {
@@ -94,7 +94,7 @@ export default function SheinOrdersPage() {
       <View style={styles.header}>
         <TouchableOpacity style={styles.profileButton}>
             <View style={styles.profileIcon}>
-                <Ionicons name="person" size={20} color="#374151" />
+                <Ionicons name="person" size={20} color="#203044" />
             </View>
         </TouchableOpacity>
         
@@ -130,10 +130,10 @@ export default function SheinOrdersPage() {
 
       <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
           {loading ? (
-              <ActivityIndicator size="large" color="#10B981" style={{ marginTop: 50 }} />
+              <ActivityIndicator size="large" color="#006945" style={{ marginTop: 50 }} />
           ) : filteredOrders.length === 0 ? (
               <View style={styles.emptyState}>
-                   <MaterialCommunityIcons name="shopping-outline" size={80} color="#D1D5DB" />
+                   <MaterialCommunityIcons name="shopping-outline" size={80} color="#C9DEFF" />
                    <Text style={styles.emptyText}>لا توجد طلبات في هذا القسم</Text>
               </View>
           ) : (
@@ -141,13 +141,13 @@ export default function SheinOrdersPage() {
                   <View key={order.id} style={styles.orderCard}>
                       <View style={styles.cardMain}>
                          <View style={styles.orderImagePlaceholder}>
-                            <Ionicons name="bag-outline" size={32} color="#9CA3AF" />
+                            <Ionicons name="bag-outline" size={32} color="#68788F" />
                          </View>
                          
                          <View style={styles.orderInfo}>
                              <View style={styles.statusRow}>
                                 <TouchableOpacity>
-                                    <Ionicons name="link-outline" size={16} color="#9CA3AF" />
+                                    <Ionicons name="link-outline" size={16} color="#68788F" />
                                 </TouchableOpacity>
                                 <View style={[styles.statusBadge, { backgroundColor: getStatusColor(order.status) + '20' }]}>
                                     <Text style={[styles.statusText, { color: getStatusColor(order.status) }]}>
@@ -212,7 +212,7 @@ export default function SheinOrdersPage() {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#F9FAFB' },
+  container: { flex: 1, backgroundColor: '#F4F6FF' },
   header: {
     flexDirection: 'row',
     justifyContent: 'space-between',
@@ -221,7 +221,7 @@ const styles = StyleSheet.create({
     height: 70,
     backgroundColor: '#fff',
   },
-  headerTitle: { fontSize: 20, fontWeight: 'bold', color: '#111827' },
+  headerTitle: { fontSize: 20, fontWeight: 'bold', color: '#203044' },
   headerActions: { flexDirection: 'row', alignItems: 'center' },
   iconButton: { padding: 8, marginLeft: 4 },
   notifDot: {
@@ -230,7 +230,7 @@ const styles = StyleSheet.create({
       right: 12,
       width: 8,
       height: 8,
-      backgroundColor: '#EF4444',
+      backgroundColor: '#B90035',
       borderRadius: 4,
       borderWidth: 2,
       borderColor: '#fff',
@@ -239,7 +239,7 @@ const styles = StyleSheet.create({
       width: 40,
       height: 40,
       borderRadius: 20,
-      backgroundColor: '#F3F4F6',
+      backgroundColor: '#EAF1FF',
       justifyContent: 'center',
       alignItems: 'center',
       overflow: 'hidden',
@@ -247,7 +247,7 @@ const styles = StyleSheet.create({
   profileIcon: {
       width: '100%',
       height: '100%',
-      backgroundColor: '#E5E7EB',
+      backgroundColor: '#C9DEFF',
       justifyContent: 'center',
       alignItems: 'center',
   },
@@ -255,7 +255,7 @@ const styles = StyleSheet.create({
   tabsContainer: {
       backgroundColor: '#fff',
       borderBottomWidth: 1,
-      borderBottomColor: '#F3F4F6',
+      borderBottomColor: '#EAF1FF',
   },
   tabsScroll: { paddingHorizontal: 16 },
   tab: {
@@ -265,10 +265,10 @@ const styles = StyleSheet.create({
   },
   activeTab: {
       borderBottomWidth: 3,
-      borderBottomColor: '#10B981',
+      borderBottomColor: '#006945',
   },
-  tabText: { fontSize: 14, color: '#6B7280', fontWeight: '500' },
-  activeTabText: { color: '#10B981', fontWeight: 'bold' },
+  tabText: { fontSize: 14, color: '#4D5D73', fontWeight: '500' },
+  activeTabText: { color: '#006945', fontWeight: 'bold' },
 
   content: { padding: 16 },
   orderCard: {
@@ -277,7 +277,7 @@ const styles = StyleSheet.create({
       padding: 16,
       marginBottom: 16,
       borderWidth: 1,
-      borderColor: '#F3F4F6',
+      borderColor: '#EAF1FF',
       shadowColor: '#000',
       shadowOpacity: 0.03,
       shadowRadius: 10,
@@ -288,7 +288,7 @@ const styles = StyleSheet.create({
       width: 90,
       height: 90,
       borderRadius: 12,
-      backgroundColor: '#F3F4F6',
+      backgroundColor: '#EAF1FF',
       justifyContent: 'center',
       alignItems: 'center',
   },
@@ -301,9 +301,9 @@ const styles = StyleSheet.create({
       marginLeft: 8,
   },
   statusText: { fontSize: 11, fontWeight: 'bold' },
-  orderNumber: { fontSize: 16, fontWeight: 'bold', color: '#111827', marginBottom: 4 },
-  orderDescription: { fontSize: 13, color: '#4B5563', marginBottom: 4 },
-  orderDate: { fontSize: 11, color: '#9CA3AF' },
+  orderNumber: { fontSize: 16, fontWeight: 'bold', color: '#203044', marginBottom: 4 },
+  orderDescription: { fontSize: 13, color: '#4D5D73', marginBottom: 4 },
+  orderDate: { fontSize: 11, color: '#68788F' },
 
   cardFooter: {
       flexDirection: 'row',
@@ -312,24 +312,24 @@ const styles = StyleSheet.create({
       marginTop: 16,
       paddingTop: 16,
       borderTopWidth: 1,
-      borderTopColor: '#F3F4F6',
+      borderTopColor: '#EAF1FF',
   },
   priceContainer: { alignItems: 'flex-end' },
-  priceLabel: { fontSize: 11, color: '#9CA3AF', marginBottom: 2 },
-  priceValue: { fontSize: 15, fontWeight: 'bold', color: '#111827' },
+  priceLabel: { fontSize: 11, color: '#68788F', marginBottom: 2 },
+  priceValue: { fontSize: 15, fontWeight: 'bold', color: '#203044' },
   
   actionButton: {
-      backgroundColor: '#F3F4F6',
+      backgroundColor: '#EAF1FF',
       paddingHorizontal: 20,
       paddingVertical: 10,
       borderRadius: 10,
   },
-  actionButtonText: { fontSize: 13, fontWeight: 'bold', color: '#374151' },
-  trackButton: { backgroundColor: '#10B981' },
+  actionButtonText: { fontSize: 13, fontWeight: 'bold', color: '#203044' },
+  trackButton: { backgroundColor: '#006945' },
   trackButtonText: { color: '#fff' },
 
   emptyState: { alignItems: 'center', justifyContent: 'center', marginTop: 100 },
-  emptyText: { marginTop: 16, color: '#9CA3AF', fontSize: 15 },
+  emptyText: { marginTop: 16, color: '#68788F', fontSize: 15 },
 
   fabContainer: {
       position: 'absolute',
@@ -342,10 +342,10 @@ const styles = StyleSheet.create({
       width: 65,
       height: 65,
       borderRadius: 32.5,
-      backgroundColor: '#10B981',
+      backgroundColor: '#006945',
       justifyContent: 'center',
       alignItems: 'center',
-      shadowColor: '#10B981',
+      shadowColor: '#006945',
       shadowOpacity: 0.4,
       shadowRadius: 10,
       elevation: 8,
@@ -361,5 +361,5 @@ const styles = StyleSheet.create({
       borderWidth: 1,
       borderColor: 'rgba(16, 185, 129, 0.2)',
   },
-  fabLabelText: { color: '#065F46', fontWeight: 'bold', fontSize: 14 },
+  fabLabelText: { color: '#005C3C', fontWeight: 'bold', fontSize: 14 },
 });

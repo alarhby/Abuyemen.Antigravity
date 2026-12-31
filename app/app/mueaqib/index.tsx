@@ -91,19 +91,19 @@ export default function MueaqibHome() {
 
   const getStatusStyle = (status: string) => {
       switch(status) {
-          case 'PENDING': return { backgroundColor: '#FEF3C7' };
-          case 'ACCEPTED': return { backgroundColor: '#DBEAFE' };
-          case 'COMPLETED': return { backgroundColor: '#D1FAE5' };
-          default: return { backgroundColor: '#F3F4F6' };
+          case 'PENDING': return { backgroundColor: '#FFDCC3' };
+          case 'ACCEPTED': return { backgroundColor: '#C4D0FF' };
+          case 'COMPLETED': return { backgroundColor: '#C9FFDF' };
+          default: return { backgroundColor: '#EAF1FF' };
       }
   };
 
   const getStatusTextStyle = (status: string) => {
     switch(status) {
-        case 'PENDING': return { color: '#92400E' };
+        case 'PENDING': return { color: '#904D00' };
         case 'ACCEPTED': return { color: '#1E40AF' };
-        case 'COMPLETED': return { color: '#065F46' };
-        default: return { color: '#1F2937' };
+        case 'COMPLETED': return { color: '#005C3C' };
+        default: return { color: '#203044' };
     }
   };
 
@@ -219,7 +219,7 @@ export default function MueaqibHome() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#F9FAFB',
+    backgroundColor: '#F4F6FF',
   },
   tabsContainer: {
     flexDirection: 'row',
@@ -244,7 +244,7 @@ const styles = StyleSheet.create({
   tabText: {
     fontSize: 15,
     fontWeight: '600',
-    color: '#6B7280',
+    color: '#4D5D73',
   },
   activeTabText: {
     color: theme.colors.primary,
@@ -254,7 +254,7 @@ const styles = StyleSheet.create({
     paddingVertical: 8,
     flexDirection: 'row',
     justifyContent: 'flex-end',
-    backgroundColor: '#F9FAFB',
+    backgroundColor: '#F4F6FF',
   },
   refreshButton: {
     flexDirection: 'row',
@@ -263,7 +263,7 @@ const styles = StyleSheet.create({
   },
   refreshText: {
     fontSize: 10,
-    color: '#6B7280',
+    color: '#4D5D73',
     marginLeft: 4,
   },
   listContainer: {
@@ -285,7 +285,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   iconContainer: {
-    backgroundColor: '#ECFDF5',
+    backgroundColor: '#E6FFF5',
     padding: 12,
     borderRadius: 24,
     marginLeft: 16,
@@ -297,12 +297,12 @@ const styles = StyleSheet.create({
   serviceTitle: {
     fontSize: 16,
     fontWeight: 'bold',
-    color: '#1F2937',
+    color: '#203044',
     textAlign: 'right',
   },
   serviceDesc: {
     fontSize: 13,
-    color: '#6B7280',
+    color: '#4D5D73',
     textAlign: 'right',
     marginTop: 2,
   },
@@ -311,18 +311,18 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   emptyText: {
-    color: '#9CA3AF',
+    color: '#68788F',
     fontSize: 16,
   },
   floatingButton: {
     position: 'absolute',
     bottom: 80, // Above bottom nav
     left: 24,
-    backgroundColor: '#047857', // green-700
+    backgroundColor: '#005C3C', // green-700
     paddingVertical: 12,
     paddingHorizontal: 16,
     borderRadius: 30,
-    shadowColor: '#047857',
+    shadowColor: '#005C3C',
     shadowOffset: { width: 0, height: 4 },
     shadowOpacity: 0.3,
     shadowRadius: 8,
@@ -347,18 +347,18 @@ const styles = StyleSheet.create({
   },
   requestServiceTitle: {
     fontWeight: 'bold',
-    color: '#1F2937',
+    color: '#203044',
     fontSize: 15,
   },
   requestDesc: {
-    color: '#4B5563',
+    color: '#4D5D73',
     textAlign: 'right',
     marginTop: 8,
     fontSize: 13,
   },
   dateText: {
     fontSize: 11,
-    color: '#9CA3AF',
+    color: '#68788F',
     marginTop: 8,
     textAlign: 'right',
   },
@@ -370,7 +370,7 @@ const styles = StyleSheet.create({
     marginBottom: 24,
     marginTop: 10,
     borderWidth: 1,
-    borderColor: '#F3F4F6',
+    borderColor: '#EAF1FF',
     shadowColor: '#000',
     shadowOffset: { width: 0, height: 4 },
     shadowOpacity: 0.05,
@@ -386,12 +386,12 @@ const styles = StyleSheet.create({
   explanationTitle: {
     fontSize: 18,
     fontWeight: 'bold',
-    color: '#111827',
+    color: '#203044',
     textAlign: 'right',
   },
   explanationText: {
     fontSize: 14,
-    color: '#4B5563',
+    color: '#4D5D73',
     textAlign: 'right',
     lineHeight: 22,
     marginBottom: 20,
@@ -401,7 +401,7 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     paddingTop: 16,
     borderTopWidth: 1,
-    borderTopColor: '#F3F4F6',
+    borderTopColor: '#EAF1FF',
   },
   featureItem: {
     alignItems: 'center',
@@ -412,14 +412,14 @@ const styles = StyleSheet.create({
     width: 36,
     height: 36,
     borderRadius: 18,
-    backgroundColor: '#F0FDF4',
+    backgroundColor: '#E6FFF5',
     justifyContent: 'center',
     alignItems: 'center',
   },
   featureText: {
     fontSize: 11,
     fontWeight: '600',
-    color: '#10B981',
+    color: '#006945',
     textAlign: 'center',
   },
 });

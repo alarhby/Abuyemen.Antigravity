@@ -43,7 +43,7 @@ export const BottomNavNews = () => {
                 <Ionicons
                   name={(active ? item.activeIcon : item.icon) as any}
                   size={18}
-                  color={active ? '#fff' : '#6B7280'}
+                  color={active ? '#005C3C' : '#4D5D73'}
                 />
                 {!!item.badge && item.badge > 0 && (
                   <View style={styles.badge}>
@@ -67,9 +67,9 @@ export const BottomNavNews = () => {
 const styles = StyleSheet.create({
   bottomNavContainer: {
     position: 'absolute',
-    bottom: Platform.OS === 'ios' ? 28 : 20,
-    left: 0,
-    right: 0,
+    bottom: Platform.OS === 'ios' ? 24 : 16,
+    left: 14,
+    right: 14,
     alignItems: 'center',
     justifyContent: 'center',
     backgroundColor: 'transparent',
@@ -77,47 +77,43 @@ const styles = StyleSheet.create({
   },
   bottomNav: {
     flexDirection: 'row-reverse',
-    backgroundColor: 'rgba(255, 255, 255, 0.96)',
-    borderRadius: 30,
-    width: 360,
-    height: 58,
+    backgroundColor: '#FFFFFF',
+    borderRadius: 9999,
+    width: '100%',
+    maxWidth: 400,
+    height: 60,
     paddingHorizontal: 6,
     alignItems: 'center',
     justifyContent: 'space-between',
     borderWidth: 1,
-    borderColor: 'rgba(229, 231, 235, 0.8)',
-    shadowColor: '#000',
+    borderColor: '#C9DEFF',
+    shadowColor: '#203044',
     shadowOffset: { width: 0, height: 6 },
-    shadowOpacity: 0.12,
-    shadowRadius: 12,
-    elevation: 8,
+    shadowOpacity: 0.08,
+    shadowRadius: 14,
+    elevation: 6,
   },
   navItem: {
     flex: 1,
     height: 46,
-    borderRadius: 23,
+    borderRadius: 9999,
     flexDirection: 'row-reverse',
     alignItems: 'center',
     justifyContent: 'center',
-    gap: 6,
+    gap: 5,
     marginHorizontal: 2,
   },
   navItemActive: {
-    backgroundColor: '#10B981',
-    shadowColor: '#10B981',
-    shadowOffset: { width: 0, height: 3 },
-    shadowOpacity: 0.2,
-    shadowRadius: 6,
-    elevation: 3,
+    backgroundColor: '#00FEAD',
   },
   navText: {
     fontSize: 11,
-    color: '#4B5563',
-    fontWeight: 'bold',
+    color: '#4D5D73',
+    fontWeight: '600',
   },
   navTextActive: {
-    color: '#fff',
-    fontWeight: 'bold',
+    color: '#005C3C',
+    fontWeight: '700',
   },
   iconContainer: {
     position: 'relative',
@@ -128,20 +124,20 @@ const styles = StyleSheet.create({
     position: 'absolute',
     top: -6,
     right: -8,
-    backgroundColor: '#EF4444',
-    borderRadius: 8,
+    backgroundColor: '#B90035',
+    borderRadius: 9999,
     minWidth: 16,
     height: 16,
     alignItems: 'center',
     justifyContent: 'center',
     paddingHorizontal: 3,
     borderWidth: 1.5,
-    borderColor: '#FFF',
+    borderColor: '#FFFFFF',
   },
   badgeText: {
-    color: '#FFF',
+    color: '#FFEFEF',
     fontSize: 8,
-    fontWeight: 'bold',
+    fontWeight: '700',
     textAlign: 'center',
   },
 });

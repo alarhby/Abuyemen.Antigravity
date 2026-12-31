@@ -478,7 +478,7 @@ export default function NewsItemsPage() {
                     </TableCell>
                     <TableCell className="text-center">
                       {item.isHidden ? (
-                        <Badge variant="outline" className="text-xs text-red-500 border-red-500/30">
+                        <Badge variant="outline" className="text-xs text-[#B90035] border-red-500/30">
                           مخفي
                         </Badge>
                       ) : (
@@ -549,7 +549,7 @@ export default function NewsItemsPage() {
                             <Button
                               variant="ghost"
                               size="icon"
-                              className="h-8 w-8 rounded-lg text-red-500 hover:text-red-600 hover:bg-red-500/10"
+                              className="h-8 w-8 rounded-lg text-[#B90035] hover:text-[#B90035] hover:bg-[#B90035]/10"
                               onClick={() => {
                                 setItemToDelete(item);
                                 setDeleteDialogOpen(true);
@@ -633,7 +633,7 @@ export default function NewsItemsPage() {
         <Dialog open={deleteDialogOpen} onOpenChange={setDeleteDialogOpen}>
           <DialogContent className="sm:max-w-md">
             <DialogHeader>
-              <DialogTitle className="text-red-500">تأكيد الحذف</DialogTitle>
+              <DialogTitle className="text-[#B90035]">تأكيد الحذف</DialogTitle>
               <DialogDescription className="text-right pt-2">
                 هل أنت متأكد من حذف هذا الخبر؟
                 <span className="block mt-2 font-medium text-foreground line-clamp-2">
@@ -756,7 +756,7 @@ export default function NewsItemsPage() {
                             key={item.id}
                             className={`flex items-center gap-3 px-4 py-2.5 text-sm ${
                               selectedDuplicateIds.has(item.id)
-                                ? "bg-red-500/5"
+                                ? "bg-[#B90035]/5"
                                 : ""
                             } ${idx === 0 ? "bg-green-500/5" : ""}`}
                           >

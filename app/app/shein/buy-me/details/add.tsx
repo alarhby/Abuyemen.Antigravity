@@ -63,7 +63,7 @@ export default function AddSheinOrderPage() {
           {/* Steps */}
           <View style={styles.stepCard}>
              <View style={styles.stepIconContainer}>
-                 <MaterialCommunityIcons name="storefront-outline" size={24} color="#10B981" />
+                 <MaterialCommunityIcons name="storefront-outline" size={24} color="#006945" />
              </View>
              <View style={styles.stepTextContainer}>
                  <Text style={styles.stepTitle}>افتح تطبيق التسوق</Text>
@@ -73,7 +73,7 @@ export default function AddSheinOrderPage() {
 
           <View style={styles.stepCard}>
              <View style={styles.stepIconContainer}>
-                 <Feather name="share" size={24} color="#10B981" />
+                 <Feather name="share" size={24} color="#006945" />
              </View>
              <View style={styles.stepTextContainer}>
                  <Text style={styles.stepTitle}>شارك السلة</Text>
@@ -83,7 +83,7 @@ export default function AddSheinOrderPage() {
 
           <View style={styles.stepCard}>
              <View style={styles.stepIconContainer}>
-                 <Ionicons name="copy-outline" size={24} color="#10B981" />
+                 <Ionicons name="copy-outline" size={24} color="#006945" />
              </View>
              <View style={styles.stepTextContainer}>
                  <Text style={styles.stepTitle}>انسخ الرابط</Text>
@@ -110,8 +110,8 @@ export default function AddSheinOrderPage() {
               />
 
               <View style={styles.inputHeader}>
-                  <View style={[styles.optionalBadge, { backgroundColor: '#FEE2E2' }]}>
-                      <Text style={[styles.optionalText, { color: '#EF4444' }]}>مطلوب</Text>
+                  <View style={[styles.optionalBadge, { backgroundColor: '#FFEFEF' }]}>
+                      <Text style={[styles.optionalText, { color: '#B90035' }]}>مطلوب</Text>
                   </View>
                   <Text style={styles.inputLabel}>رابط مشاركة سلة شي إن</Text>
               </View>
@@ -147,20 +147,20 @@ export default function AddSheinOrderPage() {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#F9FAFB' },
+  container: { flex: 1, backgroundColor: '#F4F6FF' },
   header: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
     paddingHorizontal: 16,
     height: 60,
-    backgroundColor: '#F9FAFB',
+    backgroundColor: '#F4F6FF',
   },
   headerTitle: { fontSize: 18, fontWeight: 'bold', color: '#000' },
   backButton: { padding: 4 },
   content: { padding: 20 },
-  mainTitle: { fontSize: 22, fontWeight: 'bold', textAlign: 'center', marginBottom: 8, color: '#111827' },
-  subtitle: { textAlign: 'center', color: '#6B7280', fontSize: 14, marginBottom: 30, paddingHorizontal: 20 },
+  mainTitle: { fontSize: 22, fontWeight: 'bold', textAlign: 'center', marginBottom: 8, color: '#203044' },
+  subtitle: { textAlign: 'center', color: '#4D5D73', fontSize: 14, marginBottom: 30, paddingHorizontal: 20 },
   
   stepCard: {
     flexDirection: 'row',
@@ -177,26 +177,26 @@ const styles = StyleSheet.create({
   stepIconContainer: {
     width: 48,
     height: 48,
-    backgroundColor: '#ECFDF5',
+    backgroundColor: '#E6FFF5',
     borderRadius: 12,
     justifyContent: 'center',
     alignItems: 'center',
     marginLeft: 16,
   },
   stepTextContainer: { flex: 1, alignItems: 'flex-end' },
-  stepTitle: { fontSize: 16, fontWeight: 'bold', color: '#111827', marginBottom: 4 },
-  stepDesc: { fontSize: 12, color: '#6B7280' },
+  stepTitle: { fontSize: 16, fontWeight: 'bold', color: '#203044', marginBottom: 4 },
+  stepDesc: { fontSize: 12, color: '#4D5D73' },
 
   formSection: { marginTop: 24 },
   inputHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 10 },
   optionalBadge: { backgroundColor: '#E0F2FE', paddingHorizontal: 8, paddingVertical: 2, borderRadius: 6 },
   optionalText: { fontSize: 10, color: '#0369A1', fontWeight: '600' },
-  inputLabel: { fontSize: 15, fontWeight: 'bold', color: '#111827' },
+  inputLabel: { fontSize: 15, fontWeight: 'bold', color: '#203044' },
   
   textArea: {
     backgroundColor: '#fff',
     borderWidth: 1,
-    borderColor: '#E5E7EB',
+    borderColor: '#C9DEFF',
     borderRadius: 12,
     padding: 16,
     textAlign: 'right',
@@ -207,7 +207,7 @@ const styles = StyleSheet.create({
   input: {
     backgroundColor: '#fff',
     borderWidth: 1,
-    borderColor: '#E5E7EB',
+    borderColor: '#C9DEFF',
     borderRadius: 12,
     padding: 16,
     textAlign: 'right',
@@ -215,13 +215,13 @@ const styles = StyleSheet.create({
     fontSize: 14,
   },
   submitButton: {
-    backgroundColor: '#10B981',
+    backgroundColor: '#006945',
     flexDirection: 'row',
     justifyContent: 'center',
     alignItems: 'center',
     paddingVertical: 16,
     borderRadius: 12,
-    shadowColor: '#10B981',
+    shadowColor: '#006945',
     shadowOpacity: 0.3,
     shadowRadius: 10,
     elevation: 5,
@@ -230,7 +230,7 @@ const styles = StyleSheet.create({
 
   footerBanner: {
     marginTop: 40,
-    backgroundColor: '#D1FAE5',
+    backgroundColor: '#C9FFDF',
     paddingVertical: 20,
     borderRadius: 16,
     alignItems: 'center',
@@ -247,5 +247,5 @@ const styles = StyleSheet.create({
       alignItems: 'center',
       marginBottom: 8,
   },
-  footerBannerText: { fontSize: 12, fontWeight: 'bold', color: '#065F46', letterSpacing: 1 },
+  footerBannerText: { fontSize: 12, fontWeight: 'bold', color: '#005C3C', letterSpacing: 1 },
 });

@@ -113,7 +113,7 @@ export default function SandrylaPaymentProofPage() {
     }
   };
 
-  if (loading) return <ActivityIndicator size="large" color="#10B981" style={{ flex: 1 }} />;
+  if (loading) return <ActivityIndicator size="large" color="#006945" style={{ flex: 1 }} />;
 
   return (
     <SafeAreaView style={styles.container}>
@@ -122,7 +122,7 @@ export default function SandrylaPaymentProofPage() {
 
       <View style={styles.header}>
         <TouchableOpacity onPress={() => router.back()} style={styles.backButton}>
-          <Ionicons name="arrow-forward" size={24} color="#374151" />
+          <Ionicons name="arrow-forward" size={24} color="#203044" />
         </TouchableOpacity>
         <Text style={styles.headerTitle}>إثبات الدفع</Text>
         <View style={{ width: 40 }} />
@@ -146,7 +146,7 @@ export default function SandrylaPaymentProofPage() {
             </View>
             <View style={styles.bankDetail}>
               <Text style={styles.bankLabel}>الآيبان:</Text>
-              <Text style={[styles.bankValue, { color: '#3B82F6' }]}>{settings.iban}</Text>
+              <Text style={[styles.bankValue, { color: '#0050D4' }]}>{settings.iban}</Text>
             </View>
             <View style={styles.bankDetail}>
               <Text style={styles.bankLabel}>باسم:</Text>
@@ -160,7 +160,7 @@ export default function SandrylaPaymentProofPage() {
             <Image source={{ uri: image }} style={styles.previewImage} />
           ) : (
             <View style={styles.placeholder}>
-              <Ionicons name="camera" size={48} color="#9CA3AF" />
+              <Ionicons name="camera" size={48} color="#68788F" />
               <Text style={styles.placeholderText}>اضغط هنا لاختيار الصورة</Text>
             </View>
           )}
@@ -189,7 +189,7 @@ export default function SandrylaPaymentProofPage() {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#fff' },
+  container: { flex: 1, backgroundColor: '#F4F6FF' },
   header: {
     flexDirection: 'row',
     justifyContent: 'space-between',
@@ -197,42 +197,42 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     height: 60,
     borderBottomWidth: 1,
-    borderBottomColor: '#F3F4F6',
+    borderBottomColor: '#EAF1FF',
   },
-  headerTitle: { fontSize: 18, fontWeight: 'bold', color: '#111827' },
+  headerTitle: { fontSize: 18, fontWeight: 'bold', color: '#203044' },
   backButton: { padding: 8 },
   
   scrollContent: { padding: 24 },
   orderInfo: { flexDirection: 'row', justifyContent: 'space-between', marginBottom: 12 },
-  orderLabel: { fontSize: 16, color: '#6B7280' },
-  orderValue: { fontSize: 16, fontWeight: 'bold', color: '#111827' },
-  orderAmount: { fontSize: 20, fontWeight: 'bold', color: '#10B981' },
+  orderLabel: { fontSize: 16, color: '#4D5D73' },
+  orderValue: { fontSize: 16, fontWeight: 'bold', color: '#203044' },
+  orderAmount: { fontSize: 20, fontWeight: 'bold', color: '#006945' },
   
-  divider: { height: 1, backgroundColor: '#F3F4F6', width: '100%', marginVertical: 20 },
+  divider: { height: 1, backgroundColor: '#EAF1FF', width: '100%', marginVertical: 20 },
   
   bankCard: {
-    backgroundColor: '#F9FAFB',
+    backgroundColor: '#F4F6FF',
     padding: 20,
     borderRadius: 16,
     width: '100%',
     marginBottom: 24,
     borderWidth: 1,
-    borderColor: '#F3F4F6',
+    borderColor: '#EAF1FF',
   },
-  bankTitle: { fontSize: 16, fontWeight: 'bold', color: '#111827', marginBottom: 16, textAlign: 'right' },
+  bankTitle: { fontSize: 16, fontWeight: 'bold', color: '#203044', marginBottom: 16, textAlign: 'right' },
   bankDetail: { flexDirection: 'row', justifyContent: 'space-between', marginBottom: 12 },
-  bankLabel: { fontSize: 14, color: '#6B7280' },
-  bankValue: { fontSize: 14, fontWeight: 'bold', color: '#111827', textAlign: 'left' },
+  bankLabel: { fontSize: 14, color: '#4D5D73' },
+  bankValue: { fontSize: 14, fontWeight: 'bold', color: '#203044', textAlign: 'left' },
   
-  instruction: { fontSize: 15, color: '#4B5563', textAlign: 'right', marginBottom: 16 },
+  instruction: { fontSize: 15, color: '#4D5D73', textAlign: 'right', marginBottom: 16 },
   
   imagePicker: {
     width: '100%',
     aspectRatio: 1,
-    backgroundColor: '#F3F4F6',
+    backgroundColor: '#EAF1FF',
     borderRadius: 16,
     borderWidth: 2,
-    borderColor: '#E5E7EB',
+    borderColor: '#C9DEFF',
     borderStyle: 'dashed',
     justifyContent: 'center',
     alignItems: 'center',
@@ -241,10 +241,10 @@ const styles = StyleSheet.create({
   },
   previewImage: { width: '100%', height: '100%' },
   placeholder: { alignItems: 'center' },
-  placeholderText: { marginTop: 12, color: '#9CA3AF', fontSize: 14 },
+  placeholderText: { marginTop: 12, color: '#68788F', fontSize: 14 },
   
   submitButton: {
-    backgroundColor: '#10B981',
+    backgroundColor: '#006945',
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
@@ -252,11 +252,11 @@ const styles = StyleSheet.create({
     borderRadius: 16,
     gap: 12,
   },
-  submitButtonDisabled: { backgroundColor: '#D1D5DB' },
+  submitButtonDisabled: { backgroundColor: '#C9DEFF' },
   submitButtonText: { color: '#fff', fontSize: 18, fontWeight: 'bold' },
   statusText: { 
     textAlign: 'center', 
-    color: '#10B981', 
+    color: '#006945', 
     fontSize: 14, 
     fontWeight: '600',
     marginBottom: 10 

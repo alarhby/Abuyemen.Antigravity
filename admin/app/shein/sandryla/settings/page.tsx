@@ -74,7 +74,7 @@ export default function SandrylaSettingsPage() {
         <Card>
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
-                <MessageCircle className="w-5 h-5 text-emerald-600" />
+                <MessageCircle className="w-5 h-5 text-primary" />
                 تواصل واتساب
             </CardTitle>
             <CardDescription>
@@ -112,7 +112,7 @@ export default function SandrylaSettingsPage() {
         <Card>
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
-                <Landmark className="w-5 h-5 text-blue-600" />
+                <Landmark className="w-5 h-5 text-[#0050D4]" />
                 بيانات التحويل البنكي
             </CardTitle>
             <CardDescription>

@@ -25,7 +25,7 @@ const { width } = Dimensions.get('window');
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#fff',
+    backgroundColor: '#F4F6FF',
   },
   headerTop: {
     flexDirection: 'row-reverse',
@@ -37,21 +37,21 @@ const styles = StyleSheet.create({
   headerTitle: {
     fontSize: 24,
     fontWeight: '800',
-    color: '#111827',
+    color: '#203044',
   },
   addButton: {
     flexDirection: 'row-reverse',
     alignItems: 'center',
-    backgroundColor: '#F0FDF4',
+    backgroundColor: '#E6FFF5',
     paddingHorizontal: 12,
     paddingVertical: 8,
     borderRadius: 20,
     borderWidth: 1,
-    borderColor: '#DCFCE7',
+    borderColor: '#C9FFDF',
   },
   addButtonText: {
     marginRight: 6,
-    color: '#059669',
+    color: '#006945',
     fontWeight: '700',
     fontSize: 13,
   },
@@ -60,7 +60,7 @@ const styles = StyleSheet.create({
   filterLabel: {
     fontSize: 16,
     fontWeight: 'bold',
-    color: '#374151',
+    color: '#203044',
     marginBottom: 12,
     textAlign: 'right',
   },
@@ -73,20 +73,20 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     paddingVertical: 8,
     borderRadius: 12,
-    backgroundColor: '#F3F4F6',
+    backgroundColor: '#EAF1FF',
     borderWidth: 1,
-    borderColor: '#E5E7EB',
+    borderColor: '#C9DEFF',
   },
   activeFilterGridItem: {
-    backgroundColor: '#DCFCE7',
-    borderColor: '#10B981',
+    backgroundColor: '#C9FFDF',
+    borderColor: '#006945',
   },
   filterGridText: {
     fontSize: 14,
-    color: '#4B5563',
+    color: '#4D5D73',
   },
   activeFilterGridText: {
-    color: '#059669',
+    color: '#006945',
     fontWeight: 'bold',
   },
 
@@ -96,11 +96,11 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     paddingVertical: 8,
     borderRadius: 20,
-    backgroundColor: '#F3F4F6',
+    backgroundColor: '#EAF1FF',
     marginLeft: 8,
   },
-  activeCategoryTab: { backgroundColor: '#10B981' },
-  categoryTabText: { fontSize: 13, color: '#6B7280', fontWeight: '500' },
+  activeCategoryTab: { backgroundColor: '#006945' },
+  categoryTabText: { fontSize: 13, color: '#4D5D73', fontWeight: '500' },
   activeCategoryTabText: { color: '#fff' },
 
   listContent: {
@@ -121,7 +121,7 @@ const styles = StyleSheet.create({
   placeImage: {
     width: '100%',
     height: 200,
-    backgroundColor: '#E5E7EB',
+    backgroundColor: '#C9DEFF',
   },
   placeInfo: {
     padding: 16,
@@ -130,12 +130,12 @@ const styles = StyleSheet.create({
   placeName: {
     fontSize: 18,
     fontWeight: '700',
-    color: '#111827',
+    color: '#203044',
     marginBottom: 4,
   },
   placeAddress: {
     fontSize: 14,
-    color: '#6B7280',
+    color: '#4D5D73',
     marginBottom: 12,
   },
   ratingRow: {
@@ -145,26 +145,26 @@ const styles = StyleSheet.create({
   ratingText: {
     fontSize: 14,
     fontWeight: '700',
-    color: '#111827',
+    color: '#203044',
     marginRight: 4,
   },
   ratingCount: {
     fontSize: 13,
-    color: '#9CA3AF',
+    color: '#68788F',
     marginRight: 4,
   },
   dot: {
     width: 3,
     height: 3,
     borderRadius: 1.5,
-    backgroundColor: '#D1D5DB',
+    backgroundColor: '#C9DEFF',
     marginHorizontal: 8,
   },
   categoryBadge: {
     fontSize: 12,
     fontWeight: '600',
-    color: '#10B981',
-    backgroundColor: '#F0FDF4',
+    color: '#006945',
+    backgroundColor: '#E6FFF5',
     paddingHorizontal: 8,
     paddingVertical: 2,
     borderRadius: 6,
@@ -178,14 +178,14 @@ const styles = StyleSheet.create({
   emptyText: {
     marginTop: 16,
     fontSize: 16,
-    color: '#6B7280',
+    color: '#4D5D73',
     textAlign: 'center',
   },
   retryButton: {
     marginTop: 20,
     paddingHorizontal: 24,
     paddingVertical: 12,
-    backgroundColor: '#10B981',
+    backgroundColor: '#006945',
     borderRadius: 10,
   },
   retryText: {
@@ -205,12 +205,12 @@ const styles = StyleSheet.create({
   nearbySectionTitle: {
     fontSize: 18,
     fontWeight: '800',
-    color: '#111827',
+    color: '#203044',
     textAlign: 'right',
   },
   nearbySubtitle: {
     fontSize: 12,
-    color: '#9CA3AF',
+    color: '#68788F',
   },
   nearbyCard: {
     width: 160,
@@ -227,7 +227,7 @@ const styles = StyleSheet.create({
   nearbyImage: {
     width: '100%',
     height: 100,
-    backgroundColor: '#F3F4F6',
+    backgroundColor: '#EAF1FF',
   },
   nearbyInfo: {
     padding: 10,
@@ -235,7 +235,7 @@ const styles = StyleSheet.create({
   nearbyName: {
     fontSize: 13,
     fontWeight: '700',
-    color: '#111827',
+    color: '#203044',
     textAlign: 'right',
     marginBottom: 4,
   },
@@ -246,7 +246,7 @@ const styles = StyleSheet.create({
   },
   nearbyDistanceText: {
     fontSize: 11,
-    color: '#10B981',
+    color: '#006945',
     fontWeight: '600',
   },
   nearbyRatingRow: {
@@ -258,7 +258,7 @@ const styles = StyleSheet.create({
   nearbyRatingText: {
     fontSize: 12,
     fontWeight: '700',
-    color: '#374151',
+    color: '#203044',
   },
   nearbyLoadingContainer: {
     height: 160,
@@ -267,7 +267,7 @@ const styles = StyleSheet.create({
   },
   locationDeniedText: {
     fontSize: 12,
-    color: '#9CA3AF',
+    color: '#68788F',
     textAlign: 'center',
     paddingVertical: 8,
   },
@@ -404,7 +404,7 @@ export default function PlacesScreen() {
           style={styles.addButton}
           onPress={() => router.push('/place/add')}
         >
-          <Ionicons name="add-circle" size={24} color="#10B981" />
+          <Ionicons name="add-circle" size={24} color="#006945" />
           <Text style={styles.addButtonText}>أضف نشاطك</Text>
         </TouchableOpacity>
       </View>
@@ -485,13 +485,13 @@ export default function PlacesScreen() {
           <View style={styles.nearbySectionHeader}>
             <Text style={styles.nearbySectionTitle}>أماكن قريبة منك</Text>
             <View style={styles.nearbyDistanceRow}>
-              <Ionicons name="navigate-outline" size={14} color="#10B981" />
+              <Ionicons name="navigate-outline" size={14} color="#006945" />
               <Text style={styles.nearbySubtitle}>في حدود 10 كم</Text>
             </View>
           </View>
           {nearbyLoading ? (
             <View style={styles.nearbyLoadingContainer}>
-              <ActivityIndicator size="small" color="#10B981" />
+              <ActivityIndicator size="small" color="#006945" />
             </View>
           ) : nearbyPlaces.length === 0 ? (
             <Text style={styles.locationDeniedText}>لا توجد أماكن قريبة مسجلة حالياً</Text>
@@ -512,7 +512,7 @@ export default function PlacesScreen() {
                     <View style={styles.nearbyInfo}>
                       <Text style={styles.nearbyName} numberOfLines={1}>{item.name}</Text>
                       <View style={styles.nearbyDistanceRow}>
-                        <Ionicons name="location-outline" size={12} color="#10B981" />
+                        <Ionicons name="location-outline" size={12} color="#006945" />
                         <Text style={styles.nearbyDistanceText}>{item.distance} كم</Text>
                       </View>
                       <View style={styles.nearbyRatingRow}>
@@ -531,11 +531,11 @@ export default function PlacesScreen() {
       {/* Content */}
       {loading ? (
         <View style={styles.centerContainer}>
-          <ActivityIndicator size="large" color="#10B981" />
+          <ActivityIndicator size="large" color="#006945" />
         </View>
       ) : places.length === 0 ? (
         <View style={styles.centerContainer}>
-          <Ionicons name="location-outline" size={64} color="#D1D5DB" />
+          <Ionicons name="location-outline" size={64} color="#C9DEFF" />
           <Text style={styles.emptyText}>لا توجد أماكن مطابقة لبحثك</Text>
           <TouchableOpacity style={styles.retryButton} onPress={loadPlaces}>
             <Text style={styles.retryText}>إعادة المحاولة</Text>

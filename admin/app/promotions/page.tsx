@@ -181,7 +181,7 @@ export default function PromotionsPage() {
         <div className="flex items-center gap-3">
           <Button 
             variant="outline"
-            className="h-12 rounded-xl border-emerald-500/20 bg-emerald-500/5 hover:bg-emerald-500/10 text-emerald-600 flex items-center gap-2"
+            className="h-12 rounded-xl border-primary/20 bg-primary/5 hover:bg-primary/10 text-primary flex items-center gap-2"
             onClick={fetchPromotions}
             disabled={isLoading}
           >
@@ -391,7 +391,7 @@ export default function PromotionsPage() {
                                 size="icon" 
                                 className={cn(
                                     "h-9 w-9 rounded-lg transition-colors",
-                                    promo.isActive ? "hover:bg-red-500/10 hover:text-red-500" : "hover:bg-green-500/10 hover:text-green-500 text-muted-foreground"
+                                    promo.isActive ? "hover:bg-[#B90035]/10 hover:text-[#B90035]" : "hover:bg-green-500/10 hover:text-green-500 text-muted-foreground"
                                 )} 
                                 onClick={() => handleToggleActive(promo)}
                                 title={promo.isActive ? "تعطيل" : "تفعيل"}
@@ -422,7 +422,7 @@ export default function PromotionsPage() {
                                     <Button 
                                         variant="ghost" 
                                         size="icon" 
-                                        className="h-9 w-9 rounded-lg hover:bg-red-500/10 hover:text-red-500"
+                                        className="h-9 w-9 rounded-lg hover:bg-[#B90035]/10 hover:text-[#B90035]"
                                         onClick={() => setSelectedPromotion(promo)}
                                     >
                                         <Trash2 size={16} />

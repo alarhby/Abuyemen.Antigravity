@@ -215,7 +215,7 @@ export default function RegisteredDevicesPage() {
       {/* Dynamic Success Alert toast */}
       {successMessage && (
         <div className="fixed bottom-5 right-5 z-50 animate-bounce">
-          <Alert className="border-emerald-500/30 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 shadow-xl max-w-sm">
+          <Alert className="border-primary/30 bg-primary/10 text-primary dark:text-emerald-400 shadow-xl max-w-sm">
             <CheckCircle className="h-5 w-5 stroke-emerald-500" />
             <AlertTitle className="font-bold text-sm">تمت العملية بنجاح</AlertTitle>
             <AlertDescription className="text-xs font-semibold mt-1">
@@ -227,7 +227,7 @@ export default function RegisteredDevicesPage() {
 
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6">
         <div className="flex items-center gap-3">
-          <div className="flex aspect-square size-10 items-center justify-center rounded-xl bg-emerald-500 text-white shadow-lg shadow-emerald-500/20">
+          <div className="flex aspect-square size-10 items-center justify-center rounded-xl bg-primary text-white shadow-lg shadow-emerald-500/20">
             <Smartphone className="w-5 h-5" />
           </div>
           <div>
@@ -241,7 +241,7 @@ export default function RegisteredDevicesPage() {
         <div className="flex items-center gap-2 self-end md:self-auto">
           <Button
             onClick={handleOpenAdd}
-            className="h-10 px-4 bg-emerald-500 hover:bg-emerald-600 text-white rounded-xl flex items-center gap-2 shadow-lg shadow-emerald-500/10 font-bold"
+            className="h-10 px-4 bg-primary hover:bg-primary text-white rounded-xl flex items-center gap-2 shadow-lg shadow-emerald-500/10 font-bold"
           >
             <Plus className="w-4 h-4 ml-1" />
             تسجيل جهاز جديد
@@ -282,7 +282,7 @@ export default function RegisteredDevicesPage() {
         <Card className="border-border/50 shadow-sm text-right">
           <CardHeader className="pb-2">
             <CardDescription className="text-xs font-bold text-muted-foreground">أجهزة الأعضاء المسجلين</CardDescription>
-            <CardTitle className="text-3xl font-black text-emerald-500">
+            <CardTitle className="text-3xl font-black text-primary">
               {devices.filter((d) => d.userId !== null).length}
             </CardTitle>
           </CardHeader>
@@ -294,7 +294,7 @@ export default function RegisteredDevicesPage() {
         <Card className="border-border/50 shadow-sm text-right">
           <CardHeader className="pb-2">
             <CardDescription className="text-xs font-bold text-muted-foreground">أجهزة الزوار (المجهولين)</CardDescription>
-            <CardTitle className="text-3xl font-black text-blue-500">
+            <CardTitle className="text-3xl font-black text-[#0050D4]">
               {devices.filter((d) => d.userId === null).length}
             </CardTitle>
           </CardHeader>
@@ -322,7 +322,7 @@ export default function RegisteredDevicesPage() {
         <CardContent className="p-0">
           {loading ? (
             <div className="flex flex-col items-center justify-center py-20 space-y-4">
-              <div className="w-10 h-10 border-4 border-emerald-500 border-t-transparent rounded-full animate-spin"></div>
+              <div className="w-10 h-10 border-4 border-primary border-t-transparent rounded-full animate-spin"></div>
               <div className="text-sm font-medium text-muted-foreground animate-pulse">جاري تحميل قائمة الأجهزة...</div>
             </div>
           ) : filteredDevices.length === 0 ? (
@@ -362,7 +362,7 @@ export default function RegisteredDevicesPage() {
                         {device.user ? (
                           <div className="space-y-1">
                             <div className="flex items-center gap-1.5 justify-start text-xs font-bold text-foreground">
-                              <User className="w-3.5 h-3.5 text-emerald-500" />
+                              <User className="w-3.5 h-3.5 text-primary" />
                               <span>{device.user.name}</span>
                             </div>
                             <div className="flex items-center gap-1.5 justify-start text-[11px] text-muted-foreground">
@@ -394,7 +394,7 @@ export default function RegisteredDevicesPage() {
                       {/* Receival status */}
                       <TableCell className="py-4 text-right">
                         <div className="flex items-center gap-2 justify-start">
-                          <Badge className="bg-emerald-500/10 text-emerald-600 border-none hover:bg-emerald-500/20 text-[10px] font-bold py-1 px-2.5 rounded-full flex items-center gap-1">
+                          <Badge className="bg-primary/10 text-primary border-none hover:bg-primary/20 text-[10px] font-bold py-1 px-2.5 rounded-full flex items-center gap-1">
                             <Shield className="w-3 h-3" />
                             نشط ومستعد
                           </Badge>
@@ -437,7 +437,7 @@ export default function RegisteredDevicesPage() {
       {/* ==================== CREATE / EDIT MODAL OVERLAY ==================== */}
       {isModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4 animate-fadeIn">
-          <div className="bg-background dark:bg-zinc-950 border border-border/50 rounded-2xl max-w-lg w-full overflow-hidden shadow-2xl animate-scaleIn text-right">
+          <div className="bg-background dark:bg-background border border-border/50 rounded-2xl max-w-lg w-full overflow-hidden shadow-2xl animate-scaleIn text-right">
             
             {/* Header */}
             <div className="bg-muted/30 border-b border-border/50 px-6 py-4 flex items-center justify-between">
@@ -448,7 +448,7 @@ export default function RegisteredDevicesPage() {
                 <X className="w-4 h-4" />
               </button>
               <h2 className="text-base font-bold text-foreground flex items-center gap-2">
-                <Smartphone className="w-5 h-5 text-emerald-500" />
+                <Smartphone className="w-5 h-5 text-primary" />
                 {modalMode === 'add' ? 'تسجيل جهاز إشعار جديد' : 'تعديل بيانات الجهاز'}
               </h2>
             </div>
@@ -510,7 +510,7 @@ export default function RegisteredDevicesPage() {
                       onClick={() => setSelectedUserId('')}
                       className={`flex items-center justify-between p-2 rounded-lg cursor-pointer text-xs transition-all ${
                         selectedUserId === '' 
-                          ? 'bg-emerald-500 text-white font-bold' 
+                          ? 'bg-primary text-white font-bold' 
                           : 'hover:bg-muted'
                       }`}
                     >
@@ -527,7 +527,7 @@ export default function RegisteredDevicesPage() {
                           onClick={() => setSelectedUserId(u.id)}
                           className={`flex items-center justify-between p-2 rounded-lg cursor-pointer text-xs transition-all ${
                             selectedUserId === u.id 
-                              ? 'bg-emerald-500 text-white font-bold' 
+                              ? 'bg-primary text-white font-bold' 
                               : 'hover:bg-muted'
                           }`}
                         >
@@ -557,7 +557,7 @@ export default function RegisteredDevicesPage() {
                 <Button
                   type="submit"
                   disabled={formLoading}
-                  className="rounded-xl h-10 px-6 bg-emerald-500 hover:bg-emerald-600 text-white font-bold text-xs flex items-center gap-1.5 shadow-lg shadow-emerald-500/10"
+                  className="rounded-xl h-10 px-6 bg-primary hover:bg-primary text-white font-bold text-xs flex items-center gap-1.5 shadow-lg shadow-emerald-500/10"
                 >
                   {formLoading && <RefreshCw className="w-3.5 h-3.5 animate-spin ml-1" />}
                   {modalMode === 'add' ? 'تسجيل الآن' : 'حفظ التعديلات'}
@@ -572,7 +572,7 @@ export default function RegisteredDevicesPage() {
       {/* ==================== DELETE CONFIRMATION DIALOG ==================== */}
       {isDeleteConfirmOpen && deviceToDelete && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4 animate-fadeIn">
-          <div className="bg-background dark:bg-zinc-950 border border-border/50 rounded-2xl max-w-sm w-full overflow-hidden shadow-2xl animate-scaleIn text-right p-6 space-y-4">
+          <div className="bg-background dark:bg-background border border-border/50 rounded-2xl max-w-sm w-full overflow-hidden shadow-2xl animate-scaleIn text-right p-6 space-y-4">
             
             <div className="flex items-center gap-3 text-rose-500 justify-start">
               <div className="w-10 h-10 rounded-full bg-rose-500/10 flex items-center justify-center flex-shrink-0">

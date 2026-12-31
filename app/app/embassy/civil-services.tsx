@@ -41,7 +41,7 @@ export default function CivilServices() {
       ],
       icon: 'heart',
       iconLibrary: 'MaterialCommunityIcons',
-      color: '#10B981',
+      color: '#006945',
     },
     {
       id: 'support-requests',
@@ -55,7 +55,7 @@ export default function CivilServices() {
       ],
       icon: 'account-group',
       iconLibrary: 'MaterialCommunityIcons',
-      color: '#10B981',
+      color: '#006945',
     },
     {
       id: 'proof-kinship',
@@ -67,7 +67,7 @@ export default function CivilServices() {
       ],
       icon: 'account-multiple',
       iconLibrary: 'MaterialCommunityIcons',
-      color: '#10B981',
+      color: '#006945',
     },
     {
       id: 'celibacy',
@@ -79,7 +79,7 @@ export default function CivilServices() {
       ],
       icon: 'account',
       iconLibrary: 'MaterialCommunityIcons',
-      color: '#10B981',
+      color: '#006945',
     },
     {
       id: 'proof-marriage',
@@ -94,7 +94,7 @@ export default function CivilServices() {
       ],
       icon: 'medal-outline',
       iconLibrary: 'MaterialCommunityIcons',
-      color: '#10B981',
+      color: '#006945',
     },
   ];
 
@@ -134,18 +134,18 @@ export default function CivilServices() {
                 <Ionicons 
                   name={expandedId === service.id ? "chevron-up" : "chevron-down"} 
                   size={20} 
-                  color="#9CA3AF" 
+                  color="#68788F" 
                 />
                 
                 <View style={styles.headerRight}>
                   <Text style={[styles.serviceTitle, expandedId === service.id && styles.activeTitle]}>
                     {service.title}
                   </Text>
-                  <View style={[styles.iconBox, { backgroundColor: expandedId === service.id ? '#10B981' : '#F3F4F6' }]}>
+                  <View style={[styles.iconBox, { backgroundColor: expandedId === service.id ? '#006945' : '#EAF1FF' }]}>
                     {service.iconLibrary === 'MaterialCommunityIcons' ? (
-                      <MaterialCommunityIcons name={service.icon as any} size={22} color={expandedId === service.id ? '#fff' : '#10B981'} />
+                      <MaterialCommunityIcons name={service.icon as any} size={22} color={expandedId === service.id ? '#fff' : '#006945'} />
                     ) : (
-                      <Ionicons name={service.icon as any} size={22} color={expandedId === service.id ? '#fff' : '#10B981'} />
+                      <Ionicons name={service.icon as any} size={22} color={expandedId === service.id ? '#fff' : '#006945'} />
                     )}
                   </View>
                 </View>
@@ -161,7 +161,7 @@ export default function CivilServices() {
                     <View style={styles.requirementsBox}>
                       <View style={styles.requirementsHeader}>
                         <Text style={styles.requirementsTitle}>المتطلبات:</Text>
-                        <MaterialCommunityIcons name="format-list-bulleted-type" size={18} color="#1F2937" />
+                        <MaterialCommunityIcons name="format-list-bulleted-type" size={18} color="#203044" />
                       </View>
                       
                       {service.requirements.map((req, index) => (
@@ -189,7 +189,7 @@ export default function CivilServices() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#F9FAFB',
+    backgroundColor: '#F4F6FF',
   },
   scrollView: {
     flex: 1,
@@ -206,12 +206,12 @@ const styles = StyleSheet.create({
   mainTitle: {
     fontSize: 24,
     fontWeight: 'bold',
-    color: '#1F2937',
+    color: '#203044',
     marginBottom: 8,
   },
   subtitle: {
     fontSize: 14,
-    color: '#6B7280',
+    color: '#4D5D73',
     textAlign: 'right',
   },
   listContainer: {
@@ -222,7 +222,7 @@ const styles = StyleSheet.create({
     borderRadius: 16,
     overflow: 'hidden',
     borderWidth: 1,
-    borderColor: '#F1F5F9',
+    borderColor: '#EAF1FF',
     shadowColor: '#000',
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.05,
@@ -230,7 +230,7 @@ const styles = StyleSheet.create({
     elevation: 2,
   },
   expandedItem: {
-    borderColor: '#10B981',
+    borderColor: '#006945',
     borderWidth: 1.5,
   },
   accordionHeader: {
@@ -254,28 +254,28 @@ const styles = StyleSheet.create({
   serviceTitle: {
     fontSize: 16,
     fontWeight: '600',
-    color: '#1F2937',
+    color: '#203044',
   },
   activeTitle: {
-    color: '#10B981',
+    color: '#006945',
     fontWeight: 'bold',
   },
   accordionContent: {
     paddingHorizontal: 16,
     paddingBottom: 20,
     borderTopWidth: 1,
-    borderTopColor: '#F1F5F9',
+    borderTopColor: '#EAF1FF',
     paddingTop: 16,
   },
   descriptionText: {
     fontSize: 14,
-    color: '#64748B',
+    color: '#4D5D73',
     lineHeight: 22,
     textAlign: 'right',
     marginBottom: 5,
   },
   requirementsBox: {
-    backgroundColor: '#F8FAFC',
+    backgroundColor: '#F4F6FF',
     borderRadius: 12,
     padding: 16,
     marginBottom: 5,
@@ -290,7 +290,7 @@ const styles = StyleSheet.create({
   requirementsTitle: {
     fontSize: 15,
     fontWeight: 'bold',
-    color: '#1F2937',
+    color: '#203044',
   },
   requirementItem: {
     flexDirection: 'row',
@@ -301,22 +301,22 @@ const styles = StyleSheet.create({
   },
   requirementText: {
     fontSize: 13,
-    color: '#475569',
+    color: '#4D5D73',
     textAlign: 'right',
   },
   bulletPoint: {
     width: 6,
     height: 6,
     borderRadius: 3,
-    backgroundColor: '#10B981',
+    backgroundColor: '#006945',
   },
   startButton: {
-    backgroundColor: '#10B981',
+    backgroundColor: '#006945',
     borderRadius: 12,
     paddingVertical: 14,
     alignItems: 'center',
     justifyContent: 'center',
-    shadowColor: '#10B981',
+    shadowColor: '#006945',
     shadowOffset: { width: 0, height: 4 },
     shadowOpacity: 0.2,
     shadowRadius: 8,

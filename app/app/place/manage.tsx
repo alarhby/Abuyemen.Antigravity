@@ -83,13 +83,13 @@ export default function MyPlacesScreen() {
             style={styles.actionButton}
             onPress={() => router.push(`/place/${item.id}`)}
           >
-            <Ionicons name="eye-outline" size={20} color="#6B7280" />
+            <Ionicons name="eye-outline" size={20} color="#4D5D73" />
           </TouchableOpacity>
           <TouchableOpacity 
             style={[styles.actionButton, styles.deleteButton]}
             onPress={() => handleDelete(item.id)}
           >
-            <Ionicons name="trash-outline" size={20} color="#EF4444" />
+            <Ionicons name="trash-outline" size={20} color="#B90035" />
           </TouchableOpacity>
         </View>
       </View>
@@ -106,7 +106,7 @@ export default function MyPlacesScreen() {
           headerShadowVisible: false,
           headerLeft: () => (
             <TouchableOpacity onPress={() => router.back()} style={styles.backButton}>
-              <Ionicons name="arrow-forward" size={24} color="#1F2937" />
+              <Ionicons name="arrow-forward" size={24} color="#203044" />
             </TouchableOpacity>
           ),
         }} 
@@ -114,11 +114,11 @@ export default function MyPlacesScreen() {
 
       {loading ? (
         <View style={styles.center}>
-          <ActivityIndicator size="large" color="#10B981" />
+          <ActivityIndicator size="large" color="#006945" />
         </View>
       ) : places.length === 0 ? (
         <View style={styles.center}>
-          <Ionicons name="location-outline" size={64} color="#D1D5DB" />
+          <Ionicons name="location-outline" size={64} color="#C9DEFF" />
           <Text style={styles.emptyTitle}>لم تقم بإضافة أي مكان بعد</Text>
           <Text style={styles.emptySubtitle}>أضف نشاطك التجاري الآن لتظهر في دليل أبو يمن</Text>
           <TouchableOpacity 
@@ -144,11 +144,11 @@ export default function MyPlacesScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#F9FAFB',
+    backgroundColor: '#F4F6FF',
   },
   backButton: {
     padding: 8,
-    backgroundColor: '#F3F4F6',
+    backgroundColor: '#EAF1FF',
     borderRadius: 20,
   },
   center: {
@@ -177,7 +177,7 @@ const styles = StyleSheet.create({
     width: 60,
     height: 60,
     borderRadius: 12,
-    backgroundColor: '#F3F4F6',
+    backgroundColor: '#EAF1FF',
   },
   info: {
     flex: 1,
@@ -187,16 +187,16 @@ const styles = StyleSheet.create({
   name: {
     fontSize: 16,
     fontWeight: '700',
-    color: '#111827',
+    color: '#203044',
     marginBottom: 2,
   },
   address: {
     fontSize: 13,
-    color: '#6B7280',
+    color: '#4D5D73',
     marginBottom: 6,
   },
   statusBadge: {
-    backgroundColor: '#F0FDF4',
+    backgroundColor: '#E6FFF5',
     paddingHorizontal: 8,
     paddingVertical: 2,
     borderRadius: 4,
@@ -204,7 +204,7 @@ const styles = StyleSheet.create({
   statusText: {
     fontSize: 11,
     fontWeight: '700',
-    color: '#059669',
+    color: '#006945',
   },
   actions: {
     flexDirection: 'row',
@@ -215,24 +215,24 @@ const styles = StyleSheet.create({
     width: 36,
     height: 36,
     borderRadius: 18,
-    backgroundColor: '#F3F4F6',
+    backgroundColor: '#EAF1FF',
     justifyContent: 'center',
     alignItems: 'center',
   },
   deleteButton: {
-    backgroundColor: '#FEF2F2',
+    backgroundColor: '#FFEFEF',
   },
   emptyTitle: {
     marginTop: 20,
     fontSize: 18,
     fontWeight: '700',
-    color: '#374151',
+    color: '#203044',
     textAlign: 'center',
   },
   emptySubtitle: {
     marginTop: 8,
     fontSize: 14,
-    color: '#6B7280',
+    color: '#4D5D73',
     textAlign: 'center',
     lineHeight: 20,
     marginBottom: 24,
@@ -240,7 +240,7 @@ const styles = StyleSheet.create({
   addButton: {
     paddingHorizontal: 24,
     paddingVertical: 12,
-    backgroundColor: '#10B981',
+    backgroundColor: '#006945',
     borderRadius: 12,
   },
   addButtonText: {

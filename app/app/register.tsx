@@ -231,7 +231,7 @@ export default function RegisterScreen() {
             <Text style={styles.stepLabel}>البيانات</Text>
           </View>
           
-          <View style={{ width: 60, height: 2, backgroundColor: step === 'otp' ? '#006945' : '#E5E7EB', marginHorizontal: 12, marginBottom: 20 }} />
+          <View style={{ width: 60, height: 2, backgroundColor: step === 'otp' ? '#006945' : '#C9DEFF', marginHorizontal: 12, marginBottom: 20 }} />
           
           <View style={styles.stepItem}>
             <View style={[styles.stepCircle, step === 'otp' && styles.stepCircleActive]}>
@@ -243,7 +243,7 @@ export default function RegisterScreen() {
 
         {errors.general ? (
           <View style={styles.errorBanner}>
-            <Ionicons name="alert-circle" size={20} color="#EF4444" />
+            <Ionicons name="alert-circle" size={20} color="#B90035" />
             <Text style={styles.errorBannerText}>{errors.general}</Text>
           </View>
         ) : null}
@@ -260,7 +260,7 @@ export default function RegisterScreen() {
                   <TextInput
                     style={styles.compactInput}
                     placeholder="محمد صالح أحمد"
-                    placeholderTextColor="#9CA3AF"
+                    placeholderTextColor="#68788F"
                     value={name}
                     onChangeText={(text) => {
                       setName(text);
@@ -283,7 +283,7 @@ export default function RegisterScreen() {
                   <TextInput
                     style={styles.compactInput}
                     placeholder="05XXXXXXXX"
-                    placeholderTextColor="#9CA3AF"
+                    placeholderTextColor="#68788F"
                     value={phone}
                     onChangeText={(text) => {
                       setPhone(text);
@@ -354,7 +354,7 @@ export default function RegisterScreen() {
                     >
                       <Ionicons name="calendar-outline" size={18} color="#006945" style={styles.inputIcon} />
                       <View style={[styles.compactInput, { justifyContent: 'center' }]}>
-                        <Text style={{ textAlign: 'center', color: '#1F2937', fontSize: 14 }}>
+                        <Text style={{ textAlign: 'center', color: '#203044', fontSize: 14 }}>
                           {birthday.toLocaleDateString('ar-SA')}
                         </Text>
                       </View>
@@ -429,7 +429,7 @@ export default function RegisterScreen() {
 
             <View style={{ alignItems: 'center', marginTop: 8 }}>
               {countdown > 0 ? (
-                <Text style={{ color: '#6B7280', fontSize: 13 }}>
+                <Text style={{ color: '#4D5D73', fontSize: 13 }}>
                   يمكنك إعادة إرسال الرمز خلال {countdown} ثانية
                 </Text>
               ) : (
@@ -472,7 +472,7 @@ export default function RegisterScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#F9FAFB',
+    backgroundColor: '#F4F6FF',
   },
   scrollView: {
     flex: 1,
@@ -489,20 +489,20 @@ const styles = StyleSheet.create({
     width: 100,
     height: 100,
     borderRadius: 50,
-    backgroundColor: '#D1FAE5',
+    backgroundColor: '#C9FFDF',
     justifyContent: 'center',
     alignItems: 'center',
   },
   title: {
     fontSize: 28,
     fontWeight: '700',
-    color: '#1F2937',
+    color: '#203044',
     textAlign: 'center',
     marginBottom: 8,
   },
   subtitle: {
     fontSize: 15,
-    color: '#6B7280',
+    color: '#4D5D73',
     textAlign: 'center',
     marginBottom: 24,
     lineHeight: 22,
@@ -520,7 +520,7 @@ const styles = StyleSheet.create({
     width: 40,
     height: 40,
     borderRadius: 20,
-    backgroundColor: '#E5E7EB',
+    backgroundColor: '#C9DEFF',
     justifyContent: 'center',
     alignItems: 'center',
     marginBottom: 6,
@@ -531,14 +531,14 @@ const styles = StyleSheet.create({
   stepNumber: {
     fontSize: 16,
     fontWeight: '700',
-    color: '#6B7280',
+    color: '#4D5D73',
   },
   stepNumberActive: {
     color: '#fff',
   },
   stepLabel: {
     fontSize: 12,
-    color: '#6B7280',
+    color: '#4D5D73',
   },
   otpWrapper: {
     alignItems: 'center',
@@ -551,7 +551,7 @@ const styles = StyleSheet.create({
   label: {
     fontSize: 15,
     fontWeight: '600',
-    color: '#1F2937',
+    color: '#203044',
     marginBottom: 8,
     textAlign: 'right',
   },
@@ -561,7 +561,7 @@ const styles = StyleSheet.create({
     backgroundColor: '#fff',
     borderRadius: 12,
     borderWidth: 1,
-    borderColor: '#E5E7EB',
+    borderColor: '#C9DEFF',
     paddingHorizontal: 16,
   },
   inputIcon: {
@@ -571,13 +571,13 @@ const styles = StyleSheet.create({
     flex: 1,
     paddingVertical: 16,
     fontSize: 16,
-    color: '#1F2937',
+    color: '#203044',
     textAlign: 'right',
   },
   otpInfoCard: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#D1FAE5',
+    backgroundColor: '#C9FFDF',
     padding: 16,
     borderRadius: 12,
     marginBottom: 20,
@@ -590,12 +590,12 @@ const styles = StyleSheet.create({
   otpInfoTitle: {
     fontSize: 15,
     fontWeight: '600',
-    color: '#059669',
+    color: '#006945',
     marginBottom: 2,
   },
   otpInfoSubtitle: {
     fontSize: 13,
-    color: '#059669',
+    color: '#006945',
   },
   button: {
     backgroundColor: '#006945',
@@ -626,7 +626,7 @@ const styles = StyleSheet.create({
   },
   registerText: {
     fontSize: 14,
-    color: '#6B7280',
+    color: '#4D5D73',
   },
   registerLink: {
     fontSize: 14,
@@ -635,19 +635,19 @@ const styles = StyleSheet.create({
     marginRight: 4,
   },
   inputError: {
-    borderColor: '#EF4444',
+    borderColor: '#B90035',
   },
   errorText: {
     fontSize: 11,
-    color: '#EF4444',
+    color: '#B90035',
     marginTop: 2,
     textAlign: 'right',
   },
   requiredMark: {
-    color: '#EF4444',
+    color: '#B90035',
   },
   errorBanner: {
-    backgroundColor: '#FEF2F2',
+    backgroundColor: '#FFEFEF',
     borderWidth: 1,
     borderColor: '#FCA5A5',
     borderRadius: 8,
@@ -658,7 +658,7 @@ const styles = StyleSheet.create({
     justifyContent: 'flex-start',
   },
   errorBannerText: {
-    color: '#B91C1C',
+    color: '#BA0012',
     fontSize: 14,
     marginLeft: 8,
     textAlign: 'right',
@@ -676,7 +676,7 @@ const styles = StyleSheet.create({
     paddingVertical: 12,
     borderRadius: 12,
     borderWidth: 1,
-    borderColor: '#E5E7EB',
+    borderColor: '#C9DEFF',
     backgroundColor: '#fff',
     gap: 6,
   },
@@ -687,7 +687,7 @@ const styles = StyleSheet.create({
   genderButtonText: {
     fontSize: 14,
     fontWeight: '600',
-    color: '#6B7280',
+    color: '#4D5D73',
   },
   genderButtonTextActive: {
     color: '#fff',
@@ -713,7 +713,7 @@ const styles = StyleSheet.create({
     width: 75,
     fontSize: 14,
     fontWeight: '700',
-    color: '#374151',
+    color: '#203044',
     textAlign: 'right',
   },
   rowInputWrapper: {
@@ -723,7 +723,7 @@ const styles = StyleSheet.create({
     flex: 1,
     paddingVertical: 10,
     fontSize: 14,
-    color: '#1F2937',
+    color: '#203044',
     textAlign: 'right',
   },
 });

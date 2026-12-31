@@ -36,21 +36,21 @@ export default function LmsMyCourses() {
   };
 
   const renderStatusBadge = (status: string) => {
-    let bgColor = '#E5E7EB';
-    let textColor = '#374151';
+    let bgColor = '#C9DEFF';
+    let textColor = '#203044';
 
     if (status === 'Pending') {
-      bgColor = '#FEF3C7';
-      textColor = '#D97706';
+      bgColor = '#FFDCC3';
+      textColor = '#904D00';
     } else if (status === 'Under_Review') {
-      bgColor = '#DBEAFE';
-      textColor = '#1D4ED8';
+      bgColor = '#C4D0FF';
+      textColor = '#003EA9';
     } else if (status === 'Paid') {
-      bgColor = '#DCFCE7';
-      textColor = '#15803D';
+      bgColor = '#C9FFDF';
+      textColor = '#006945';
     } else if (status === 'Rejected') {
-      bgColor = '#FEE2E2';
-      textColor = '#B91C1C';
+      bgColor = '#FFEFEF';
+      textColor = '#BA0012';
     }
 
     return (
@@ -82,24 +82,24 @@ export default function LmsMyCourses() {
             {item.paymentStatus === 'Paid' ? (
               <View style={styles.actionRow}>
                 <Text style={styles.enterText}>Enter Room</Text>
-                <Ionicons name="arrow-forward" size={16} color="#3B82F6" />
+                <Ionicons name="arrow-forward" size={16} color="#0050D4" />
               </View>
             ) : item.paymentStatus === 'Pending' || item.paymentStatus === 'Rejected' ? (
               <TouchableOpacity 
-                style={[styles.actionRow, { backgroundColor: '#EFF6FF', paddingHorizontal: 12, paddingVertical: 6, borderRadius: 8 }]}
+                style={[styles.actionRow, { backgroundColor: '#EAF1FF', paddingHorizontal: 12, paddingVertical: 6, borderRadius: 8 }]}
                 onPress={() => router.push(`/lms/upload-receipt?registrationId=${item.id}`)}
               >
-                <Ionicons name="cloud-upload-outline" size={16} color="#3B82F6" />
+                <Ionicons name="cloud-upload-outline" size={16} color="#0050D4" />
                 <Text style={[styles.enterText, { fontSize: 13, marginLeft: 4 }]}>Upload Receipt</Text>
               </TouchableOpacity>
             ) : item.paymentStatus === 'Under_Review' ? (
               <View style={styles.actionRow}>
-                <Ionicons name="time-outline" size={16} color="#6B7280" />
-                <Text style={[styles.enterText, { color: '#6B7280', fontSize: 13, marginLeft: 4 }]}>Verifying</Text>
+                <Ionicons name="time-outline" size={16} color="#4D5D73" />
+                <Text style={[styles.enterText, { color: '#4D5D73', fontSize: 13, marginLeft: 4 }]}>Verifying</Text>
               </View>
             ) : (
               <View style={styles.actionRow}>
-                <Ionicons name="lock-closed" size={16} color="#9CA3AF" />
+                <Ionicons name="lock-closed" size={16} color="#68788F" />
               </View>
             )}
           </View>
@@ -112,7 +112,7 @@ export default function LmsMyCourses() {
     <SafeAreaView style={styles.container}>
       <View style={styles.header}>
         <TouchableOpacity onPress={() => router.back()} style={styles.backButton}>
-          <Ionicons name="arrow-back" size={24} color="#111827" />
+          <Ionicons name="arrow-back" size={24} color="#203044" />
         </TouchableOpacity>
         <Text style={styles.headerTitle}>My Courses</Text>
         <View style={{ width: 40 }} />
@@ -133,7 +133,7 @@ export default function LmsMyCourses() {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#F9FAFB' },
+  container: { flex: 1, backgroundColor: '#F4F6FF' },
   header: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -141,10 +141,10 @@ const styles = StyleSheet.create({
     padding: 16,
     backgroundColor: '#FFF',
     borderBottomWidth: 1,
-    borderBottomColor: '#E5E7EB',
+    borderBottomColor: '#C9DEFF',
   },
   backButton: { padding: 8 },
-  headerTitle: { fontSize: 18, fontWeight: 'bold', color: '#111827' },
+  headerTitle: { fontSize: 18, fontWeight: 'bold', color: '#203044' },
   listContainer: { padding: 16 },
   card: {
     flexDirection: 'row',
@@ -162,7 +162,7 @@ const styles = StyleSheet.create({
     width: 80,
     height: 80,
     borderRadius: 12,
-    backgroundColor: '#E5E7EB',
+    backgroundColor: '#C9DEFF',
   },
   cardContent: {
     flex: 1,
@@ -176,11 +176,11 @@ const styles = StyleSheet.create({
   title: {
     fontSize: 16,
     fontWeight: 'bold',
-    color: '#111827',
+    color: '#203044',
   },
   institute: {
     fontSize: 13,
-    color: '#6B7280',
+    color: '#4D5D73',
     marginTop: 4,
   },
   footerRow: {
@@ -204,14 +204,14 @@ const styles = StyleSheet.create({
     gap: 4,
   },
   enterText: {
-    color: '#3B82F6',
+    color: '#0050D4',
     fontWeight: 'bold',
     fontSize: 14,
   },
   emptyText: {
     textAlign: 'center',
     marginTop: 60,
-    color: '#6B7280',
+    color: '#4D5D73',
     fontSize: 16,
   },
 });

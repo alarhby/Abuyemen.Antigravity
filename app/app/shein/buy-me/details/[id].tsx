@@ -93,7 +93,7 @@ export default function SheinOrderDetailsPage() {
   if (loading) {
     return (
       <View style={styles.loadingContainer}>
-        <ActivityIndicator size="large" color="#10B981" />
+        <ActivityIndicator size="large" color="#006945" />
       </View>
     );
   }
@@ -103,7 +103,7 @@ export default function SheinOrderDetailsPage() {
       <View style={styles.emptyContainer}>
         <Text>الطلب غير موجود</Text>
         <TouchableOpacity onPress={() => router.back()}>
-            <Text style={{ marginTop: 20, color: '#10B981' }}>العودة</Text>
+            <Text style={{ marginTop: 20, color: '#006945' }}>العودة</Text>
         </TouchableOpacity>
       </View>
     );
@@ -127,7 +127,7 @@ export default function SheinOrderDetailsPage() {
         <View style={styles.statusCard}>
             <View style={styles.statusHeader}>
                 <Text style={styles.orderId}>طلب رقم #{order.id.slice(0, 8)}</Text>
-                <View style={[styles.statusBadge, { backgroundColor: '#F3F4F6' }]}>
+                <View style={[styles.statusBadge, { backgroundColor: '#EAF1FF' }]}>
                     <Text style={styles.statusText}>{getStatusLabel(order.status)}</Text>
                 </View>
             </View>
@@ -161,9 +161,9 @@ export default function SheinOrderDetailsPage() {
         <View style={styles.section}>
             <Text style={styles.sectionTitle}>محتوى السلة</Text>
             <TouchableOpacity style={styles.linkCard} onPress={() => Alert.alert('الرابط', order.cartLink)}>
-                <Ionicons name="link" size={20} color="#3B82F6" />
+                <Ionicons name="link" size={20} color="#0050D4" />
                 <Text style={styles.linkText} numberOfLines={1}>{order.cartLink}</Text>
-                <Ionicons name="chevron-back" size={16} color="#9CA3AF" />
+                <Ionicons name="chevron-back" size={16} color="#68788F" />
             </TouchableOpacity>
             {order.description && (
                 <Text style={styles.descriptionText}>{order.description}</Text>
@@ -204,7 +204,7 @@ export default function SheinOrderDetailsPage() {
             )}
             
             {order.status === 'READY_FOR_PICKUP' && (
-                <TouchableOpacity style={[styles.primaryButton, { backgroundColor: '#10B981' }]} onPress={handleConfirmDelivery}>
+                <TouchableOpacity style={[styles.primaryButton, { backgroundColor: '#006945' }]} onPress={handleConfirmDelivery}>
                     <Text style={styles.primaryButtonText}>تأكيد الاستلام</Text>
                 </TouchableOpacity>
             )}
@@ -213,11 +213,11 @@ export default function SheinOrderDetailsPage() {
                 <View style={styles.deliveryInfoCard}>
                     <Text style={styles.infoTitle}>معلومات المندوب والتوصيل</Text>
                     <View style={styles.infoRow}>
-                        <Ionicons name="person-outline" size={16} color="#4B5563" />
+                        <Ionicons name="person-outline" size={16} color="#4D5D73" />
                         <Text style={styles.infoText}>{JSON.parse(order.yemenShipmentDetails).deliveryPersonName}</Text>
                     </View>
                     <View style={styles.infoRow}>
-                        <Ionicons name="call-outline" size={16} color="#4B5563" />
+                        <Ionicons name="call-outline" size={16} color="#4D5D73" />
                         <Text style={styles.infoText}>{JSON.parse(order.yemenShipmentDetails).deliveryPersonPhone}</Text>
                     </View>
                 </View>
@@ -231,7 +231,7 @@ export default function SheinOrderDetailsPage() {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#F9FAFB' },
+  container: { flex: 1, backgroundColor: '#F4F6FF' },
   loadingContainer: { flex: 1, justifyContent: 'center', alignItems: 'center' },
   emptyContainer: { flex: 1, justifyContent: 'center', alignItems: 'center' },
   header: {
@@ -242,7 +242,7 @@ const styles = StyleSheet.create({
     height: 60,
     backgroundColor: '#fff',
     borderBottomWidth: 1,
-    borderBottomColor: '#F3F4F6',
+    borderBottomColor: '#EAF1FF',
   },
   headerTitle: { fontSize: 18, fontWeight: 'bold', color: '#000' },
   backButton: { padding: 4 },
@@ -255,18 +255,18 @@ const styles = StyleSheet.create({
       padding: 16,
       marginBottom: 20,
       borderWidth: 1,
-      borderColor: '#F3F4F6',
+      borderColor: '#EAF1FF',
   },
   statusHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 },
-  orderId: { fontSize: 16, fontWeight: 'bold', color: '#111827' },
+  orderId: { fontSize: 16, fontWeight: 'bold', color: '#203044' },
   statusBadge: { paddingHorizontal: 10, paddingVertical: 4, borderRadius: 8 },
-  statusText: { fontSize: 12, fontWeight: '600', color: '#4B5563' },
-  orderDate: { fontSize: 12, color: '#9CA3AF', textAlign: 'right' },
+  statusText: { fontSize: 12, fontWeight: '600', color: '#4D5D73' },
+  orderDate: { fontSize: 12, color: '#68788F', textAlign: 'right' },
 
   section: { marginBottom: 24 },
-  sectionTitle: { fontSize: 16, fontWeight: 'bold', color: '#111827', marginBottom: 16, textAlign: 'right' },
+  sectionTitle: { fontSize: 16, fontWeight: 'bold', color: '#203044', marginBottom: 16, textAlign: 'right' },
   
-  timeline: { borderRightWidth: 2, borderRightColor: '#E5E7EB', marginRight: 10, paddingRight: 20 },
+  timeline: { borderRightWidth: 2, borderRightColor: '#C9DEFF', marginRight: 10, paddingRight: 20 },
   timelineItem: { marginBottom: 20, position: 'relative' },
   timelineDot: {
       position: 'absolute',
@@ -275,14 +275,14 @@ const styles = StyleSheet.create({
       width: 12,
       height: 12,
       borderRadius: 6,
-      backgroundColor: '#E5E7EB',
+      backgroundColor: '#C9DEFF',
       borderWidth: 2,
       borderColor: '#fff',
   },
-  activeDot: { backgroundColor: '#10B981' },
+  activeDot: { backgroundColor: '#006945' },
   timelineContent: { alignItems: 'flex-end' },
-  timelineTitle: { fontSize: 14, fontWeight: 'bold', color: '#111827' },
-  timelineDesc: { fontSize: 12, color: '#6B7280' },
+  timelineTitle: { fontSize: 14, fontWeight: 'bold', color: '#203044' },
+  timelineDesc: { fontSize: 12, color: '#4D5D73' },
 
   linkCard: {
       flexDirection: 'row',
@@ -291,32 +291,32 @@ const styles = StyleSheet.create({
       borderRadius: 12,
       alignItems: 'center',
       borderWidth: 1,
-      borderColor: '#E5E7EB',
+      borderColor: '#C9DEFF',
   },
-  linkText: { flex: 1, marginHorizontal: 12, textAlign: 'right', color: '#3B82F6', fontSize: 14 },
-  descriptionText: { marginTop: 12, textAlign: 'right', color: '#4B5563', fontSize: 14 },
+  linkText: { flex: 1, marginHorizontal: 12, textAlign: 'right', color: '#0050D4', fontSize: 14 },
+  descriptionText: { marginTop: 12, textAlign: 'right', color: '#4D5D73', fontSize: 14 },
 
   priceCard: {
       backgroundColor: '#fff',
       borderRadius: 16,
       padding: 16,
       borderWidth: 1,
-      borderColor: '#F3F4F6',
+      borderColor: '#EAF1FF',
   },
   priceRow: { flexDirection: 'row', justifyContent: 'space-between', marginBottom: 12 },
-  priceLabel: { color: '#6B7280', fontSize: 14 },
-  priceValue: { fontWeight: 'bold', color: '#111827' },
-  totalRow: { borderTopWidth: 1, borderTopColor: '#F3F4F6', paddingTop: 12, marginTop: 4 },
-  totalLabel: { fontWeight: 'bold', color: '#111827', fontSize: 16 },
-  totalValue: { fontWeight: 'bold', color: '#10B981', fontSize: 18 },
+  priceLabel: { color: '#4D5D73', fontSize: 14 },
+  priceValue: { fontWeight: 'bold', color: '#203044' },
+  totalRow: { borderTopWidth: 1, borderTopColor: '#EAF1FF', paddingTop: 12, marginTop: 4 },
+  totalLabel: { fontWeight: 'bold', color: '#203044', fontSize: 16 },
+  totalValue: { fontWeight: 'bold', color: '#006945', fontSize: 18 },
 
   actions: { marginTop: 10 },
   primaryButton: {
-      backgroundColor: '#10B981',
+      backgroundColor: '#006945',
       paddingVertical: 16,
       borderRadius: 12,
       alignItems: 'center',
-      shadowColor: '#10B981',
+      shadowColor: '#006945',
       shadowOpacity: 0.2,
       shadowRadius: 10,
       elevation: 4,
@@ -324,14 +324,14 @@ const styles = StyleSheet.create({
   primaryButtonText: { color: '#fff', fontWeight: 'bold', fontSize: 16 },
 
   deliveryInfoCard: {
-      backgroundColor: '#EFF6FF',
+      backgroundColor: '#EAF1FF',
       borderRadius: 16,
       padding: 16,
       marginTop: 16,
       borderWidth: 1,
-      borderColor: '#DBEAFE',
+      borderColor: '#C4D0FF',
   },
   infoTitle: { fontSize: 14, fontWeight: 'bold', color: '#1E40AF', marginBottom: 12, textAlign: 'right' },
   infoRow: { flexDirection: 'row', alignItems: 'center', marginBottom: 8 },
-  infoText: { marginRight: 8, color: '#1F2937', fontSize: 14 },
+  infoText: { marginRight: 8, color: '#203044', fontSize: 14 },
 });

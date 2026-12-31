@@ -143,11 +143,11 @@ export default function ConsularServices() {
                 onPress={() => toggleExpand(item.id)}
                 activeOpacity={0.7}
               >
-                <Ionicons name={expandedId === item.id ? "chevron-up" : "chevron-down"} size={20} color="#94A3B8" />
+                <Ionicons name={expandedId === item.id ? "chevron-up" : "chevron-down"} size={20} color="#68788F" />
                 <View style={styles.headerRight}>
                   <Text style={[styles.headerTitle, expandedId === item.id && styles.activeHeaderText]}>{item.title}</Text>
-                  <View style={[styles.miniIconBox, { backgroundColor: expandedId === item.id ? '#059669' : '#F1F5F9' }]}>
-                     <MaterialCommunityIcons name={item.icon as any} size={20} color={expandedId === item.id ? '#fff' : '#059669'} />
+                  <View style={[styles.miniIconBox, { backgroundColor: expandedId === item.id ? '#006945' : '#EAF1FF' }]}>
+                     <MaterialCommunityIcons name={item.icon as any} size={20} color={expandedId === item.id ? '#fff' : '#006945'} />
                   </View>
                 </View>
               </TouchableOpacity>
@@ -163,13 +163,13 @@ export default function ConsularServices() {
                                     <Text style={styles.roleText}>{item.role}</Text>
                                 </View>
                                 <View style={styles.avatarContainer}>
-                                    <Ionicons name="person" size={36} color="#059669" />
+                                    <Ionicons name="person" size={36} color="#006945" />
                                 </View>
                             </View>
 
                             <View style={styles.infoLine}>
                                 <Text style={styles.infoValue}>{item.email}</Text>
-                                <Ionicons name="mail" size={20} color="#059669" />
+                                <Ionicons name="mail" size={20} color="#006945" />
                             </View>
 
                             <View style={styles.infoLine}>
@@ -177,7 +177,7 @@ export default function ConsularServices() {
                                     <Text style={styles.extText}>تحويلة {item.extension}</Text>
                                 </View>
                                 <Text style={styles.infoValue}>{item.phone}</Text>
-                                <MaterialCommunityIcons name="cellphone" size={20} color="#059669" />
+                                <MaterialCommunityIcons name="cellphone" size={20} color="#006945" />
                             </View>
 
                             <View style={styles.buttonRow}>
@@ -193,7 +193,7 @@ export default function ConsularServices() {
                                     style={styles.outlineButton}
                                     onPress={() => handleEmail(item.email)}
                                 >
-                                    <MaterialCommunityIcons name="at" size={20} color="#059669" />
+                                    <MaterialCommunityIcons name="at" size={20} color="#006945" />
                                     <Text style={styles.outlineButtonText}>إرسال بريد</Text>
                                 </TouchableOpacity>
                             </View>
@@ -216,7 +216,7 @@ export default function ConsularServices() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#F8F9FA',
+    backgroundColor: '#F4F6FF',
   },
   scrollView: {
     flex: 1,
@@ -233,12 +233,12 @@ const styles = StyleSheet.create({
   mainTitle: {
     fontSize: 24,
     fontWeight: 'bold',
-    color: '#1F2937',
+    color: '#203044',
     marginBottom: 8,
   },
   subtitle: {
     fontSize: 14,
-    color: '#6B7280',
+    color: '#4D5D73',
     textAlign: 'right',
     lineHeight: 22,
   },
@@ -249,7 +249,7 @@ const styles = StyleSheet.create({
     backgroundColor: '#fff',
     borderRadius: 18,
     borderWidth: 1,
-    borderColor: '#E2E8F0',
+    borderColor: '#DCE9FF',
     overflow: 'hidden',
     shadowColor: '#000',
     shadowOffset: { width: 0, height: 2 },
@@ -258,7 +258,7 @@ const styles = StyleSheet.create({
     elevation: 2,
   },
   expandedItem: {
-    borderColor: '#059669',
+    borderColor: '#006945',
     borderWidth: 1.5,
   },
   accordionHeader: {
@@ -278,7 +278,7 @@ const styles = StyleSheet.create({
     color: '#334155',
   },
   activeHeaderText: {
-    color: '#059669',
+    color: '#006945',
   },
   miniIconBox: {
     width: 40,
@@ -303,7 +303,7 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
   },
   contactHeader: {
-    backgroundColor: '#064E3B',
+    backgroundColor: '#005C3C',
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
@@ -333,19 +333,19 @@ const styles = StyleSheet.create({
     width: 64,
     height: 64,
     borderRadius: 32,
-    backgroundColor: '#D1FAE5',
+    backgroundColor: '#C9FFDF',
     justifyContent: 'center',
     alignItems: 'center',
   },
   officialName: {
     fontSize: 18,
     fontWeight: 'bold',
-    color: '#1E293B',
+    color: '#203044',
     marginBottom: 4,
   },
   roleText: {
     fontSize: 14,
-    color: '#64748B',
+    color: '#4D5D73',
   },
   infoLine: {
     flexDirection: 'row',
@@ -362,7 +362,7 @@ const styles = StyleSheet.create({
     textAlign: 'right',
   },
   extBadge: {
-    backgroundColor: '#F1F5F9',
+    backgroundColor: '#EAF1FF',
     paddingHorizontal: 10,
     paddingVertical: 4,
     borderRadius: 6,
@@ -370,7 +370,7 @@ const styles = StyleSheet.create({
   },
   extText: {
     fontSize: 12,
-    color: '#64748B',
+    color: '#4D5D73',
     fontWeight: 'bold',
   },
   buttonRow: {
@@ -381,7 +381,7 @@ const styles = StyleSheet.create({
   filledButton: {
     flex: 1,
     flexDirection: 'row',
-    backgroundColor: '#10B981',
+    backgroundColor: '#006945',
     borderRadius: 12,
     paddingVertical: 14,
     alignItems: 'center',
@@ -399,14 +399,14 @@ const styles = StyleSheet.create({
     backgroundColor: '#fff',
     borderRadius: 12,
     borderWidth: 1.5,
-    borderColor: '#10B981',
+    borderColor: '#006945',
     paddingVertical: 14,
     alignItems: 'center',
     justifyContent: 'center',
     gap: 8,
   },
   outlineButtonText: {
-    color: '#10B981',
+    color: '#006945',
     fontSize: 15,
     fontWeight: 'bold',
   },

@@ -47,16 +47,16 @@ export const SearchAndFilter: React.FC<SearchAndFilterProps> = ({
             setFilterVisible(true);
             Keyboard.dismiss();
         }}>
-          <Ionicons name="options" size={24} color="#fff" />
+          <Ionicons name="options" size={20} color="#FFFFFF" />
         </TouchableOpacity>
         <View style={styles.searchWrapper}>
           <TouchableOpacity style={styles.searchIconButton} onPress={onSearchSubmit}>
-            <Ionicons name="search" size={24} color="#10B981" />
+            <Ionicons name="search" size={20} color="#006945" />
           </TouchableOpacity>
           <TextInput
             style={styles.searchInput}
             placeholder={placeholder}
-            placeholderTextColor="#9CA3AF"
+            placeholderTextColor="#68788F"
             value={searchQuery}
             onChangeText={onSearchChange}
             onSubmitEditing={onSearchSubmit}
@@ -79,8 +79,8 @@ export const SearchAndFilter: React.FC<SearchAndFilterProps> = ({
           >
             <View style={styles.modalHeader}>
               <Text style={styles.modalTitle}>تصفية النتائج</Text>
-              <TouchableOpacity onPress={() => setFilterVisible(false)}>
-                <Ionicons name="close" size={24} color="#1F2937" />
+              <TouchableOpacity style={styles.closeBtn} onPress={() => setFilterVisible(false)}>
+                <Ionicons name="close" size={20} color="#203044" />
               </TouchableOpacity>
             </View>
 
@@ -106,76 +106,77 @@ export const SearchAndFilter: React.FC<SearchAndFilterProps> = ({
 const styles = StyleSheet.create({
   searchContainer: {
     paddingHorizontal: 16,
-    paddingVertical: 5,
-    backgroundColor: '#fff',
+    paddingVertical: 8,
+    backgroundColor: '#F4F6FF',
     flexDirection: 'row-reverse',
     alignItems: 'center',
-    gap: 12,
+    gap: 10,
   },
   searchWrapper: {
     flex: 1,
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#fff',
-    borderRadius: 50,
-    paddingHorizontal: 16,
-    height: 56,
+    backgroundColor: '#FFFFFF',
+    borderRadius: 12,
+    paddingHorizontal: 12,
+    height: 48,
     borderWidth: 1,
-    borderColor: '#E5E7EB',
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.05,
-    shadowRadius: 8,
-    elevation: 2,
+    borderColor: '#C9DEFF',
   },
   searchIconButton: {
-    padding: 8,
-    marginLeft: 8,
+    padding: 6,
+    marginLeft: 4,
   },
   searchInput: {
     flex: 1,
-    fontSize: 15,
-    color: '#1F2937',
+    fontSize: 14,
+    color: '#203044',
     paddingVertical: 0,
     height: '100%',
     textAlign: 'right',
   },
   filterButton: {
-    width: 56,
-    height: 56,
-    borderRadius: 28,
-    backgroundColor: '#10B981',
+    width: 48,
+    height: 48,
+    borderRadius: 12,
+    backgroundColor: '#006945',
     justifyContent: 'center',
     alignItems: 'center',
-    shadowColor: '#10B981',
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.2,
-    shadowRadius: 8,
-    elevation: 4,
   },
-  // Modal Styles
   modalOverlay: {
     flex: 1,
-    backgroundColor: 'rgba(0,0,0,0.5)',
+    backgroundColor: 'rgba(0, 15, 33, 0.5)',
     justifyContent: 'flex-end',
   },
   modalContent: {
-    backgroundColor: '#fff',
+    backgroundColor: '#F4F6FF',
     borderTopLeftRadius: 24,
     borderTopRightRadius: 24,
-    height: '70%',
-    padding: 24,
+    height: '72%',
+    padding: 20,
+    borderTopWidth: 1,
+    borderColor: '#C9DEFF',
   },
   modalHeader: {
     flexDirection: 'row-reverse',
     justifyContent: 'space-between',
     alignItems: 'center',
-    marginBottom: 24,
+    marginBottom: 18,
+  },
+  closeBtn: {
+    width: 34,
+    height: 34,
+    borderRadius: 10,
+    backgroundColor: '#FFFFFF',
+    borderWidth: 1,
+    borderColor: '#C9DEFF',
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   modalTitle: {
-    fontSize: 20,
-    fontWeight: 'bold',
-    color: '#1F2937',
+    fontSize: 18,
+    fontWeight: '700',
+    color: '#203044',
     textAlign: 'right',
   },
   modalBody: {
@@ -183,34 +184,36 @@ const styles = StyleSheet.create({
   },
   modalFooter: {
     flexDirection: 'row-reverse',
-    gap: 12,
-    marginTop: 24,
-    paddingTop: 16,
+    gap: 10,
+    marginTop: 18,
+    paddingTop: 14,
     borderTopWidth: 1,
-    borderTopColor: '#E5E7EB',
+    borderTopColor: '#C9DEFF',
   },
   applyButton: {
     flex: 2,
-    backgroundColor: '#10B981',
-    paddingVertical: 16,
+    backgroundColor: '#006945',
+    paddingVertical: 14,
     borderRadius: 12,
     alignItems: 'center',
   },
   applyButtonText: {
-    color: '#fff',
-    fontSize: 16,
-    fontWeight: 'bold',
+    color: '#FFFFFF',
+    fontSize: 15,
+    fontWeight: '700',
   },
   resetButton: {
     flex: 1,
-    backgroundColor: '#F3F4F6',
-    paddingVertical: 16,
+    backgroundColor: '#EAF1FF',
+    paddingVertical: 14,
     borderRadius: 12,
+    borderWidth: 1,
+    borderColor: '#C9DEFF',
     alignItems: 'center',
   },
   resetButtonText: {
-    color: '#4B5563',
-    fontSize: 16,
-    fontWeight: 'bold',
+    color: '#203044',
+    fontSize: 14,
+    fontWeight: '700',
   },
 });

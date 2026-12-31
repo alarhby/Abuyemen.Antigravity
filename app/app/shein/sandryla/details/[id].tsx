@@ -113,7 +113,7 @@ export default function SandrylaProductDetailsPage() {
   if (loading) {
     return (
       <View style={styles.loadingContainer}>
-        <ActivityIndicator size="large" color="#10B981" />
+        <ActivityIndicator size="large" color="#006945" />
       </View>
     );
   }
@@ -134,10 +134,10 @@ export default function SandrylaProductDetailsPage() {
       {/* Header Overlay */}
       <View style={styles.headerOverlay}>
         <TouchableOpacity style={styles.overlayButton} onPress={() => router.back()}>
-          <Ionicons name="arrow-forward" size={24} color="#374151" />
+          <Ionicons name="arrow-forward" size={24} color="#203044" />
         </TouchableOpacity>
         <TouchableOpacity style={styles.overlayButton} onPress={() => router.push('/shein/sandryla/cart')}>
-          <Ionicons name="cart-outline" size={24} color="#374151" />
+          <Ionicons name="cart-outline" size={24} color="#203044" />
           {totalCartQuantity > 0 && (
             <View style={styles.cartBadge}>
               <Text style={styles.cartBadgeText}>{totalCartQuantity}</Text>
@@ -188,12 +188,12 @@ export default function SandrylaProductDetailsPage() {
           <View style={styles.infoRow}>
             {product.size && (
               <View style={styles.infoItem}>
-                <Ionicons name="resize-outline" size={18} color="#6B7280" />
+                <Ionicons name="resize-outline" size={18} color="#4D5D73" />
                 <Text style={styles.infoText}>المقاس: {product.size}</Text>
               </View>
             )}
             <View style={styles.infoItem}>
-              <Ionicons name="cube-outline" size={18} color="#6B7280" />
+              <Ionicons name="cube-outline" size={18} color="#4D5D73" />
               <Text style={styles.infoText}>متوفر: {product.quantity}</Text>
             </View>
           </View>
@@ -207,7 +207,7 @@ export default function SandrylaProductDetailsPage() {
 
           {/* Shipping Info */}
           <View style={styles.shippingBox}>
-            <Ionicons name="airplane-outline" size={24} color="#10B981" />
+            <Ionicons name="airplane-outline" size={24} color="#006945" />
             <View style={styles.shippingInfo}>
               <Text style={styles.shippingTitle}>رسوم الشحن (إلى السعودية)</Text>
               <Text style={styles.shippingValue}>{product.shippingFeeKsa} ر.س</Text>
@@ -219,7 +219,7 @@ export default function SandrylaProductDetailsPage() {
               style={styles.sheinLinkButton}
               onPress={() => Linking.openURL(product.sheinLink!)}
             >
-              <MaterialCommunityIcons name="link-variant" size={20} color="#374151" />
+              <MaterialCommunityIcons name="link-variant" size={20} color="#203044" />
               <Text style={styles.sheinLinkText}>مشاهدة المنتج في شي إن</Text>
             </TouchableOpacity>
           )}
@@ -240,14 +240,14 @@ export default function SandrylaProductDetailsPage() {
               style={styles.quantityBtn}
               onPress={() => handleUpdateQuantity(inCartQuantity + 1)}
             >
-              <Ionicons name="add" size={20} color="#10B981" />
+              <Ionicons name="add" size={20} color="#006945" />
             </TouchableOpacity>
             <Text style={styles.quantityValue}>{inCartQuantity}</Text>
             <TouchableOpacity 
               style={styles.quantityBtn}
               onPress={() => handleUpdateQuantity(inCartQuantity - 1)}
             >
-              <Ionicons name="remove" size={20} color="#10B981" />
+              <Ionicons name="remove" size={20} color="#006945" />
             </TouchableOpacity>
           </View>
         ) : (
@@ -274,7 +274,7 @@ export default function SandrylaProductDetailsPage() {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#fff' },
+  container: { flex: 1, backgroundColor: '#F4F6FF' },
   loadingContainer: { flex: 1, justifyContent: 'center', alignItems: 'center' },
   errorContainer: { flex: 1, justifyContent: 'center', alignItems: 'center' },
   
@@ -304,7 +304,7 @@ const styles = StyleSheet.create({
     position: 'absolute',
     top: -5,
     right: -5,
-    backgroundColor: '#EF4444',
+    backgroundColor: '#B90035',
     borderRadius: 10,
     minWidth: 18,
     height: 18,
@@ -320,7 +320,7 @@ const styles = StyleSheet.create({
   quantitySelector: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#F3F4F6',
+    backgroundColor: '#EAF1FF',
     borderRadius: 16,
     padding: 4,
     minWidth: 150,
@@ -341,7 +341,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 20,
     fontSize: 18,
     fontWeight: 'bold',
-    color: '#111827',
+    color: '#203044',
   },
 
   imageSection: { width: width, height: width * 1.2 },
@@ -360,33 +360,33 @@ const styles = StyleSheet.create({
 
   content: { padding: 20, alignItems: 'flex-end' },
   priceSection: { flexDirection: 'row', justifyContent: 'space-between', width: '100%', alignItems: 'center', marginBottom: 12 },
-  price: { fontSize: 28, fontWeight: 'bold', color: '#10B981' },
-  statusBadge: { backgroundColor: '#ECFDF5', paddingHorizontal: 12, paddingVertical: 6, borderRadius: 10 },
-  statusText: { color: '#059669', fontSize: 13, fontWeight: 'bold' },
+  price: { fontSize: 28, fontWeight: 'bold', color: '#006945' },
+  statusBadge: { backgroundColor: '#E6FFF5', paddingHorizontal: 12, paddingVertical: 6, borderRadius: 10 },
+  statusText: { color: '#006945', fontSize: 13, fontWeight: 'bold' },
   
-  productName: { fontSize: 20, fontWeight: 'bold', color: '#111827', textAlign: 'right', marginBottom: 16 },
+  productName: { fontSize: 20, fontWeight: 'bold', color: '#203044', textAlign: 'right', marginBottom: 16 },
   
   infoRow: { flexDirection: 'row', gap: 20, marginBottom: 20 },
   infoItem: { flexDirection: 'row', alignItems: 'center', gap: 6 },
-  infoText: { fontSize: 14, color: '#6B7280' },
+  infoText: { fontSize: 14, color: '#4D5D73' },
   
-  divider: { height: 1, backgroundColor: '#F3F4F6', width: '100%', marginVertical: 20 },
+  divider: { height: 1, backgroundColor: '#EAF1FF', width: '100%', marginVertical: 20 },
   
-  sectionTitle: { fontSize: 18, fontWeight: 'bold', color: '#111827', marginBottom: 12 },
-  description: { fontSize: 15, color: '#4B5563', lineHeight: 24, textAlign: 'right' },
+  sectionTitle: { fontSize: 18, fontWeight: 'bold', color: '#203044', marginBottom: 12 },
+  description: { fontSize: 15, color: '#4D5D73', lineHeight: 24, textAlign: 'right' },
   
   shippingBox: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#F9FAFB',
+    backgroundColor: '#F4F6FF',
     padding: 16,
     borderRadius: 16,
     width: '100%',
     gap: 16,
   },
   shippingInfo: { flex: 1, alignItems: 'flex-end' },
-  shippingTitle: { fontSize: 14, color: '#374151', marginBottom: 4 },
-  shippingValue: { fontSize: 16, fontWeight: 'bold', color: '#10B981' },
+  shippingTitle: { fontSize: 14, color: '#203044', marginBottom: 4 },
+  shippingValue: { fontSize: 16, fontWeight: 'bold', color: '#006945' },
 
   sheinLinkButton: {
     flexDirection: 'row',
@@ -394,14 +394,14 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     backgroundColor: '#fff',
     borderWidth: 1,
-    borderColor: '#E5E7EB',
+    borderColor: '#C9DEFF',
     borderRadius: 12,
     paddingVertical: 12,
     marginTop: 20,
     width: '100%',
     gap: 10,
   },
-  sheinLinkText: { fontSize: 14, color: '#374151', fontWeight: '500' },
+  sheinLinkText: { fontSize: 14, color: '#203044', fontWeight: '500' },
 
   bottomBar: {
     position: 'absolute',
@@ -415,14 +415,14 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     alignItems: 'center',
     borderTopWidth: 1,
-    borderTopColor: '#F3F4F6',
+    borderTopColor: '#EAF1FF',
   },
   totalSection: { alignItems: 'flex-end' },
-  totalLabel: { fontSize: 12, color: '#6B7280', marginBottom: 4 },
-  totalValue: { fontSize: 20, fontWeight: 'bold', color: '#111827' },
+  totalLabel: { fontSize: 12, color: '#4D5D73', marginBottom: 4 },
+  totalValue: { fontSize: 20, fontWeight: 'bold', color: '#203044' },
   
   addToCartButton: {
-    backgroundColor: '#10B981',
+    backgroundColor: '#006945',
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',

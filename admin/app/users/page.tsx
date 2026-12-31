@@ -187,11 +187,11 @@ export default function UsersPage() {
       case 'ADMIN':
         return <Badge className="bg-purple-500/10 text-purple-500 border-purple-500/20 hover:bg-purple-500/20">مدير نظام</Badge>;
       case 'Driver':
-        return <Badge className="bg-blue-500/10 text-blue-500 border-blue-500/20 hover:bg-blue-500/20">سائق</Badge>;
+        return <Badge className="bg-blue-500/10 text-[#0050D4] border-blue-500/20 hover:bg-blue-500/20">سائق</Badge>;
       case 'Trader':
         return <Badge className="bg-orange-500/10 text-orange-500 border-orange-500/20 hover:bg-orange-500/20">تاجر</Badge>;
       case 'Passenger':
-        return <Badge className="bg-emerald-500/10 text-emerald-500 border-emerald-500/20 hover:bg-emerald-500/20">راكب</Badge>;
+        return <Badge className="bg-primary/10 text-primary border-primary/20 hover:bg-primary/20">راكب</Badge>;
       default:
         return <Badge variant="secondary">مستخدم</Badge>;
     }
@@ -405,7 +405,7 @@ export default function UsersPage() {
                           <Button 
                             variant="ghost" 
                             size="icon" 
-                            className="h-8 w-8 text-muted-foreground hover:text-emerald-500"
+                            className="h-8 w-8 text-muted-foreground hover:text-primary"
                             onClick={() => {
                               setSelectedUser(user);
                               form.reset({

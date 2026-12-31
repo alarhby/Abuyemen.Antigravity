@@ -127,7 +127,7 @@ export default function MueaqibAdmin() {
   const getStatusBadge = (status: string) => {
       switch(status) {
           case 'PENDING': return <Badge variant="outline" className="bg-yellow-50 text-yellow-700 border-yellow-200">قيد الانتظار</Badge>;
-          case 'ACCEPTED': return <Badge variant="outline" className="bg-blue-50 text-blue-700 border-blue-200">تم القبول</Badge>;
+          case 'ACCEPTED': return <Badge variant="outline" className="bg-[#EAF1FF] dark:bg-[#0050D4]/15 text-blue-700 border-blue-200">تم القبول</Badge>;
           case 'IN_PROGRESS': return <Badge variant="outline" className="bg-purple-50 text-purple-700 border-purple-200">قيد التنفيذ</Badge>;
           case 'COMPLETED': return <Badge variant="outline" className="bg-green-50 text-green-700 border-green-200">مكتمل</Badge>;
           case 'CANCELLED': return <Badge variant="outline" className="bg-red-50 text-red-700 border-red-200">ملغي</Badge>;
@@ -195,7 +195,7 @@ export default function MueaqibAdmin() {
                         <p className="text-sm text-muted-foreground line-clamp-1">{s.description || 'لا يوجد وصف'}</p>
                       </div>
                     </div>
-                    <Button variant="ghost" size="icon" className="text-red-500 hover:text-red-700 hover:bg-red-50 rounded-xl opacity-0 group-hover:opacity-100 transition-opacity">
+                    <Button variant="ghost" size="icon" className="text-[#B90035] hover:text-red-700 hover:bg-red-50 rounded-xl opacity-0 group-hover:opacity-100 transition-opacity">
                       <Trash className="h-5 w-5" />
                     </Button>
                   </div>
@@ -236,7 +236,7 @@ export default function MueaqibAdmin() {
                       <tr key={req.id} className="border-b border-border/40 hover:bg-muted/10 transition-colors">
                         <td className="p-4 font-bold">
                           <div className="flex items-center gap-2">
-                            <Badge variant="secondary" className="bg-emerald-100 text-emerald-800">
+                            <Badge variant="secondary" className="bg-primary/15 text-emerald-800">
                                 {req.service?.name}
                             </Badge>
                           </div>
@@ -341,7 +341,7 @@ export default function MueaqibAdmin() {
 
               {/* Assignment Section */}
               {!selectedRequest.moaqeb && selectedRequest.status === 'PENDING' && (
-                <div className="bg-blue-50/50 border border-blue-100 p-4 rounded-xl space-y-3">
+                <div className="bg-[#EAF1FF] dark:bg-[#0050D4]/15/50 border border-blue-100 p-4 rounded-xl space-y-3">
                   <label className="text-sm font-bold text-blue-800 flex items-center gap-2">
                     <User className="h-4 w-4" /> إسناد الطلب لمعقب
                   </label>
@@ -356,7 +356,7 @@ export default function MueaqibAdmin() {
                         ))}
                       </SelectContent>
                     </Select>
-                    <Button onClick={assignRequest} disabled={!selectedMoaqebId || assignLoading} className="bg-blue-600 hover:bg-blue-700 text-white">
+                    <Button onClick={assignRequest} disabled={!selectedMoaqebId || assignLoading} className="bg-[#0050D4] hover:bg-blue-700 text-white">
                       إسناد
                     </Button>
                   </div>

@@ -20,7 +20,7 @@ const sanitizeHtml = (html: string) => {
 
 const tagsStyles: any = {
   body: {
-    color: '#333',
+    color: '#203044',
     fontSize: 16,
     lineHeight: 28,
     //textAlign: 'right',
@@ -35,7 +35,7 @@ const tagsStyles: any = {
     fontWeight: '700',
   },
   a: {
-    color: '#4CAF50',
+    color: '#006945',
     textDecorationLine: 'none',
   },
 };
@@ -99,14 +99,14 @@ export default function NewsDetailScreen() {
         <StatusBar style="dark" />
 
         <View style={styles.loadingMorePill}>
-          <ActivityIndicator size="small" color="#10B981" />
+          <ActivityIndicator size="small" color="#006945" />
           <Text style={styles.loadingMoreText}>جاري تحميل تفاصيل الخبر...</Text>
-          <Ionicons name="cloud-download-outline" size={18} color="#10B981" />
+          <Ionicons name="cloud-download-outline" size={18} color="#006945" />
         </View>
 
         {/* Back button to let the user return immediately */}
         <TouchableOpacity onPress={() => router.back()} style={styles.backButtonAbsolute} activeOpacity={0.7}>
-          <Ionicons name="arrow-forward-outline" size={20} color="#4B5563" style={{ marginLeft: 6 }} />
+          <Ionicons name="arrow-forward-outline" size={20} color="#4D5D73" style={{ marginLeft: 6 }} />
           <Text style={styles.backButtonAbsoluteText}>العودة للرئيسية</Text>
         </TouchableOpacity>
       </View>
@@ -118,7 +118,7 @@ export default function NewsDetailScreen() {
       <View style={styles.center}>
         <StatusBar style="dark" />
         <View style={styles.errorCard}>
-          <Ionicons name="alert-circle-outline" size={48} color="#EF4444" style={styles.errorIcon} />
+          <Ionicons name="alert-circle-outline" size={48} color="#B90035" style={styles.errorIcon} />
           <Text style={styles.errorTitle}>تعذر تحميل تفاصيل الخبر</Text>
           <Text style={styles.errorDesc}>
             لم نتمكن من جلب تفاصيل هذا الخبر حالياً بسبب مشكلة في الاتصال بالخادم.
@@ -174,7 +174,7 @@ export default function NewsDetailScreen() {
             />
           ) : (
             <View style={styles.incompleteDetailsContainer}>
-              <Ionicons name="document-text-outline" size={40} color="#9CA3AF" style={{ marginBottom: 12 }} />
+              <Ionicons name="document-text-outline" size={40} color="#68788F" style={{ marginBottom: 12 }} />
               <Text style={styles.incompleteTitle}>عذراً، لم نتمكن من الحصول على نص الخبر كاملاً</Text>
               <Text style={styles.incompleteDesc}>
                 هذا الخبر لا يحتوي على نص تفصيلي مباشر في السيرفر حالياً. ولكن، يمكنك متابعة وقراءة كافة التفاصيل والتغطية الشاملة مباشرة من المصدر الرسمي.
@@ -190,7 +190,7 @@ export default function NewsDetailScreen() {
               style={[styles.readMoreButton, !hasContent && styles.readMoreButtonHighlight]}
               activeOpacity={0.8}
             >
-              <Ionicons name="open-outline" size={20} color={hasContent ? '#4CAF50' : '#fff'} style={{ marginLeft: 8 }} />
+              <Ionicons name="open-outline" size={20} color={hasContent ? '#006945' : '#fff'} style={{ marginLeft: 8 }} />
               <Text style={[styles.readMoreText, !hasContent && styles.readMoreTextHighlight]}>
                 {hasContent ? 'اقرأ من المصدر' : 'زيارة المصدر الرسمي للخبر'}
               </Text>
@@ -217,17 +217,17 @@ export default function NewsDetailScreen() {
 const styles = StyleSheet.create({
   mainContainer: {
     flex: 1,
-    backgroundColor: '#f8f9fa',
+    backgroundColor: '#F4F6FF',
   },
   center: {
     flex: 1,
     justifyContent: 'center',
     alignItems: 'center',
-    backgroundColor: '#f8f9fa',
+    backgroundColor: '#F4F6FF',
   },
   errorText: {
     fontSize: 16,
-    color: '#999',
+    color: '#68788F',
     textAlign: 'center',
   },
   header: {
@@ -238,13 +238,13 @@ const styles = StyleSheet.create({
     paddingVertical: 12,
     backgroundColor: '#fff',
     borderBottomWidth: 1,
-    borderBottomColor: '#f0f0f0',
+    borderBottomColor: '#DCE9FF',
   },
   backButton: {
     width: 40,
     height: 40,
     borderRadius: 20,
-    backgroundColor: '#F3F4F6',
+    backgroundColor: '#EAF1FF',
     justifyContent: 'center',
     alignItems: 'center',
   },
@@ -258,7 +258,7 @@ const styles = StyleSheet.create({
     width: 40,
     height: 40,
     borderRadius: 20,
-    backgroundColor: '#f8f9fa',
+    backgroundColor: '#F4F6FF',
     justifyContent: 'center',
     alignItems: 'center',
   },
@@ -279,7 +279,7 @@ const styles = StyleSheet.create({
   heroImageContainer: {
     width: '100%',
     height: 250,
-    backgroundColor: '#e0e0e0',
+    backgroundColor: '#C9DEFF',
   },
   heroImage: {
     width: '100%',
@@ -311,26 +311,26 @@ const styles = StyleSheet.create({
   },
   sourceText: {
     fontSize: 13,
-    color: '#4CAF50',
+    color: '#006945',
     fontWeight: '600',
   },
   separator: {
     fontSize: 12,
-    color: '#999',
+    color: '#68788F',
     marginHorizontal: 8,
   },
   timeText: {
     fontSize: 12,
-    color: '#999',
+    color: '#68788F',
   },
   divider: {
     height: 1,
-    backgroundColor: '#f0f0f0',
+    backgroundColor: '#DCE9FF',
     marginBottom: 20,
   },
   bodyText: {
     fontSize: 16,
-    color: '#333',
+    color: '#203044',
     lineHeight: 28,
     marginBottom: 24,
   },
@@ -345,32 +345,32 @@ const styles = StyleSheet.create({
     flexDirection: 'row-reverse',
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: '#f8f9fa',
+    backgroundColor: '#F4F6FF',
     paddingVertical: 14,
     paddingHorizontal: 20,
     borderRadius: 12,
     borderWidth: 1,
-    borderColor: '#e0e0e0',
+    borderColor: '#C9DEFF',
   },
   readMoreText: {
     fontSize: 15,
-    color: '#4CAF50',
+    color: '#006945',
     fontWeight: '600',
   },
   arrowIcon: {
     fontSize: 16,
-    color: '#4CAF50',
+    color: '#006945',
     fontWeight: '600',
   },
   shareButton: {
     width: 50,
     height: 50,
     borderRadius: 12,
-    backgroundColor: '#4CAF50',
+    backgroundColor: '#006945',
     justifyContent: 'center',
     alignItems: 'center',
     borderWidth: 1,
-    borderColor: '#4CAF50',
+    borderColor: '#006945',
   },
   shareIcon: {
     fontSize: 20,
@@ -386,7 +386,7 @@ const styles = StyleSheet.create({
     paddingVertical: 10,
     borderRadius: 30,
     borderWidth: 1,
-    borderColor: '#E5E7EB',
+    borderColor: '#C9DEFF',
     gap: 8,
     shadowColor: '#000',
     shadowOffset: { width: 0, height: 2 },
@@ -396,7 +396,7 @@ const styles = StyleSheet.create({
   },
   loadingMoreText: {
     fontSize: 13,
-    color: '#4B5563',
+    color: '#4D5D73',
     fontWeight: '600',
     fontFamily: Platform.OS === 'ios' ? 'System' : 'sans-serif',
   },
@@ -410,7 +410,7 @@ const styles = StyleSheet.create({
     paddingVertical: 12,
     borderRadius: 24,
     borderWidth: 1,
-    borderColor: '#E5E7EB',
+    borderColor: '#C9DEFF',
     shadowColor: '#000',
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.05,
@@ -420,7 +420,7 @@ const styles = StyleSheet.create({
   backButtonAbsoluteText: {
     fontSize: 14,
     fontWeight: 'bold',
-    color: '#4B5563',
+    color: '#4D5D73',
   },
   errorCard: {
     backgroundColor: '#fff',
@@ -429,7 +429,7 @@ const styles = StyleSheet.create({
     marginHorizontal: 20,
     alignItems: 'center',
     borderWidth: 1,
-    borderColor: '#F3F4F6',
+    borderColor: '#EAF1FF',
     shadowColor: '#000',
     shadowOffset: { width: 0, height: 4 },
     shadowOpacity: 0.05,
@@ -443,13 +443,13 @@ const styles = StyleSheet.create({
   errorTitle: {
     fontSize: 18,
     fontWeight: 'bold',
-    color: '#1F2937',
+    color: '#203044',
     marginBottom: 8,
     textAlign: 'center',
   },
   errorDesc: {
     fontSize: 13,
-    color: '#6B7280',
+    color: '#4D5D73',
     lineHeight: 20,
     textAlign: 'center',
     marginBottom: 20,
@@ -457,7 +457,7 @@ const styles = StyleSheet.create({
   errorBackBtn: {
     flexDirection: 'row-reverse',
     alignItems: 'center',
-    backgroundColor: '#10B981',
+    backgroundColor: '#006945',
     paddingVertical: 12,
     paddingHorizontal: 24,
     borderRadius: 12,
@@ -468,30 +468,30 @@ const styles = StyleSheet.create({
     fontWeight: 'bold',
   },
   incompleteDetailsContainer: {
-    backgroundColor: '#F9FAFB',
+    backgroundColor: '#F4F6FF',
     borderRadius: 12,
     padding: 16,
     borderWidth: 1,
-    borderColor: '#F3F4F6',
+    borderColor: '#EAF1FF',
     alignItems: 'center',
     marginVertical: 16,
   },
   incompleteTitle: {
     fontSize: 15,
     fontWeight: 'bold',
-    color: '#374151',
+    color: '#203044',
     textAlign: 'center',
     marginBottom: 6,
   },
   incompleteDesc: {
     fontSize: 12,
-    color: '#6B7280',
+    color: '#4D5D73',
     lineHeight: 18,
     textAlign: 'center',
   },
   readMoreButtonHighlight: {
-    backgroundColor: '#10B981',
-    borderColor: '#10B981',
+    backgroundColor: '#006945',
+    borderColor: '#006945',
   },
   readMoreTextHighlight: {
     color: '#fff',

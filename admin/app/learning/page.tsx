@@ -193,7 +193,7 @@ export default function LearningPage() {
   const getStatusBadge = (status: string) => {
     const map: Record<string, { label: string; cls: string }> = {
       PENDING: { label: 'قيد الانتظار', cls: 'bg-yellow-50 text-yellow-700 border-yellow-200' },
-      IN_PROGRESS: { label: 'قيد التنفيذ', cls: 'bg-blue-50 text-blue-700 border-blue-200' },
+      IN_PROGRESS: { label: 'قيد التنفيذ', cls: 'bg-[#EAF1FF] dark:bg-[#0050D4]/15 text-blue-700 border-blue-200' },
       COMPLETED: { label: 'مكتمل', cls: 'bg-green-50 text-green-700 border-green-200' },
       CANCELLED: { label: 'ملغي', cls: 'bg-red-50 text-red-700 border-red-200' },
     };
@@ -208,12 +208,12 @@ export default function LearningPage() {
         <div className="flex items-center justify-between">
           <div>
             <h1 className="text-2xl font-bold flex items-center gap-2">
-              <GraduationCap className="h-7 w-7 text-emerald-500" />
+              <GraduationCap className="h-7 w-7 text-primary" />
               إدارة المنح الدراسية
             </h1>
             <p className="text-muted-foreground mt-1">إضافة وإدارة المنح الدراسية والطلبات</p>
           </div>
-          <Button onClick={() => setShowAddDialog(true)} className="bg-emerald-500 hover:bg-emerald-600">
+          <Button onClick={() => setShowAddDialog(true)} className="bg-primary hover:bg-primary">
             <Plus className="ml-2 h-4 w-4" />إضافة منحة
           </Button>
         </div>
@@ -231,10 +231,10 @@ export default function LearningPage() {
 
         {/* Tab buttons */}
         <div className="flex gap-2 border-b pb-2">
-          <button className={`px-4 py-2 rounded-t-lg font-medium ${activeTab === 'scholarships' ? 'bg-emerald-50 text-emerald-700 border-b-2 border-emerald-500' : 'text-muted-foreground'}`} onClick={() => setActiveTab('scholarships')}>
+          <button className={`px-4 py-2 rounded-t-lg font-medium ${activeTab === 'scholarships' ? 'bg-primary/10 text-primary border-b-2 border-primary' : 'text-muted-foreground'}`} onClick={() => setActiveTab('scholarships')}>
             المنح الدراسية ({scholarships.length})
           </button>
-          <button className={`px-4 py-2 rounded-t-lg font-medium ${activeTab === 'requests' ? 'bg-emerald-50 text-emerald-700 border-b-2 border-emerald-500' : 'text-muted-foreground'}`} onClick={() => setActiveTab('requests')}>
+          <button className={`px-4 py-2 rounded-t-lg font-medium ${activeTab === 'requests' ? 'bg-primary/10 text-primary border-b-2 border-primary' : 'text-muted-foreground'}`} onClick={() => setActiveTab('requests')}>
             طلبات المساعدة {stats?.pendingRequests ? `(${stats.pendingRequests})` : ''}
           </button>
         </div>
@@ -247,7 +247,7 @@ export default function LearningPage() {
               <Input placeholder="بحث عن منحة..." value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)} className="pr-10" />
             </div>
             {loading ? (
-              <div className="flex justify-center py-20"><Loader2 className="h-8 w-8 animate-spin text-emerald-500" /></div>
+              <div className="flex justify-center py-20"><Loader2 className="h-8 w-8 animate-spin text-primary" /></div>
             ) : (
               <div className="border rounded-xl overflow-hidden">
                 <Table>
@@ -278,7 +278,7 @@ export default function LearningPage() {
                         <TableCell className="text-sm">{s.viewCount}</TableCell>
                         <TableCell className="text-sm">{s._count?.requests || 0}</TableCell>
                         <TableCell>
-                          <Badge variant={s.isActive ? 'default' : 'secondary'} className={s.isActive ? 'bg-emerald-100 text-emerald-700' : ''}>
+                          <Badge variant={s.isActive ? 'default' : 'secondary'} className={s.isActive ? 'bg-primary/15 text-primary' : ''}>
                             {s.isActive ? 'نشط' : 'معطل'}
                           </Badge>
                         </TableCell>
@@ -383,7 +383,7 @@ export default function LearningPage() {
         <Dialog open={showAddDialog} onOpenChange={setShowAddDialog}>
           <DialogContent className="sm:max-w-lg">
             <DialogHeader>
-              <DialogTitle className="flex items-center gap-2"><GraduationCap className="h-5 w-5 text-emerald-500" />إضافة منحة جديدة</DialogTitle>
+              <DialogTitle className="flex items-center gap-2"><GraduationCap className="h-5 w-5 text-primary" />إضافة منحة جديدة</DialogTitle>
               <DialogDescription>أدخل رابط صفحة المنحة وسيقوم النظام بجلب البيانات وترجمتها تلقائياً</DialogDescription>
             </DialogHeader>
             <div className="space-y-4">
@@ -406,7 +406,7 @@ export default function LearningPage() {
             </div>
             <DialogFooter>
               <Button variant="ghost" onClick={() => setShowAddDialog(false)}>إلغاء</Button>
-              <Button onClick={handleScrape} disabled={!scrapeUrl.trim() || scraping} className="bg-emerald-500 hover:bg-emerald-600">
+              <Button onClick={handleScrape} disabled={!scrapeUrl.trim() || scraping} className="bg-primary hover:bg-primary">
                 {scraping ? <><Loader2 className="ml-2 h-4 w-4 animate-spin" />جاري الجلب...</> : <><Globe className="ml-2 h-4 w-4" />جلب وإضافة</>}
               </Button>
             </DialogFooter>
@@ -417,7 +417,7 @@ export default function LearningPage() {
         <Dialog open={showEditDialog} onOpenChange={setShowEditDialog}>
           <DialogContent className="sm:max-w-4xl max-h-[90vh] overflow-y-auto">
             <DialogHeader>
-              <DialogTitle className="flex items-center gap-2"><Pencil className="h-5 w-5 text-emerald-500" />تعديل المنحة</DialogTitle>
+              <DialogTitle className="flex items-center gap-2"><Pencil className="h-5 w-5 text-primary" />تعديل المنحة</DialogTitle>
               <DialogDescription>تعديل جميع تفاصيل المنحة الدراسية</DialogDescription>
             </DialogHeader>
 
@@ -572,7 +572,7 @@ export default function LearningPage() {
 
             <DialogFooter className="mt-4">
               <Button variant="ghost" onClick={() => setShowEditDialog(false)}>إلغاء</Button>
-              <Button onClick={handleSaveEdit} disabled={saving} className="bg-emerald-500 hover:bg-emerald-600">
+              <Button onClick={handleSaveEdit} disabled={saving} className="bg-primary hover:bg-primary">
                 {saving ? <><Loader2 className="ml-2 h-4 w-4 animate-spin" />جاري الحفظ...</> : 'حفظ التغييرات'}
               </Button>
             </DialogFooter>
@@ -585,8 +585,8 @@ export default function LearningPage() {
 
 function StatCard({ icon, label, value, color }: { icon: React.ReactNode; label: string; value: number; color: string }) {
   const colors: Record<string, string> = {
-    emerald: 'bg-emerald-50 text-emerald-600 border-emerald-200',
-    blue: 'bg-blue-50 text-blue-600 border-blue-200',
+    emerald: 'bg-primary/10 text-primary border-primary/25',
+    blue: 'bg-[#EAF1FF] dark:bg-[#0050D4]/15 text-[#0050D4] border-blue-200',
     yellow: 'bg-yellow-50 text-yellow-600 border-yellow-200',
     purple: 'bg-purple-50 text-purple-600 border-purple-200',
     orange: 'bg-orange-50 text-orange-600 border-orange-200',

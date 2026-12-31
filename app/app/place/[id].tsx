@@ -44,7 +44,7 @@ export default function PlaceDetailsScreen() {
   if (loading) {
     return (
       <View style={styles.center}>
-        <ActivityIndicator size="large" color="#10B981" />
+        <ActivityIndicator size="large" color="#006945" />
       </View>
     );
   }
@@ -121,7 +121,7 @@ export default function PlaceDetailsScreen() {
             ))
           ) : (
             <View style={[styles.galleryImage, styles.noImage]}>
-              <Ionicons name="image-outline" size={64} color="#D1D5DB" />
+              <Ionicons name="image-outline" size={64} color="#C9DEFF" />
             </View>
           )}
         </ScrollView>
@@ -148,11 +148,11 @@ export default function PlaceDetailsScreen() {
               <Text style={styles.mainActionBtnText}>الاتجاهات</Text>
             </TouchableOpacity>
             <TouchableOpacity style={styles.secondaryActionBtn}>
-              <Ionicons name="call-outline" size={20} color="#10B981" />
+              <Ionicons name="call-outline" size={20} color="#006945" />
               <Text style={styles.secondaryActionBtnText}>اتصال</Text>
             </TouchableOpacity>
             <TouchableOpacity style={styles.secondaryActionBtn}>
-              <Ionicons name="globe-outline" size={20} color="#10B981" />
+              <Ionicons name="globe-outline" size={20} color="#006945" />
               <Text style={styles.secondaryActionBtnText}>الموقع</Text>
             </TouchableOpacity>
           </View>
@@ -162,7 +162,7 @@ export default function PlaceDetailsScreen() {
             <View style={styles.section}>
               <View style={styles.summaryCard}>
                 <View style={styles.summaryHeader}>
-                  <Ionicons name="sparkles" size={18} color="#8B5CF6" />
+                  <Ionicons name="sparkles" size={18} color="#732EE4" />
                   <Text style={styles.summaryLabel}>ملخص ذكي</Text>
                 </View>
                 <Text style={styles.summaryText}>{place.metadata.aiSummary}</Text>
@@ -174,7 +174,7 @@ export default function PlaceDetailsScreen() {
           <View style={styles.section}>
             <Text style={styles.sectionTitle}>الموقع</Text>
             <View style={styles.locationCard}>
-              <Ionicons name="location-outline" size={20} color="#10B981" style={{ marginLeft: 10 }} />
+              <Ionicons name="location-outline" size={20} color="#006945" style={{ marginLeft: 10 }} />
               <Text style={styles.addressText}>{place.address}</Text>
             </View>
           </View>
@@ -205,7 +205,7 @@ export default function PlaceDetailsScreen() {
                         key={s} 
                         name="star" 
                         size={12} 
-                        color={s <= (rev.rating || 0) ? "#FBBF24" : "#D1D5DB"} 
+                        color={s <= (rev.rating || 0) ? "#FBBF24" : "#C9DEFF"} 
                       />
                     ))}
                   </View>
@@ -225,7 +225,7 @@ export default function PlaceDetailsScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#fff',
+    backgroundColor: '#F4F6FF',
   },
   center: {
     flex: 1,
@@ -252,7 +252,7 @@ const styles = StyleSheet.create({
   noImage: {
     justifyContent: 'center',
     alignItems: 'center',
-    backgroundColor: '#F3F4F6',
+    backgroundColor: '#EAF1FF',
   },
   infoContent: {
     marginTop: -30,
@@ -268,7 +268,7 @@ const styles = StyleSheet.create({
   name: {
     fontSize: 26,
     fontWeight: '800',
-    color: '#111827',
+    color: '#203044',
     marginBottom: 10,
     textAlign: 'right',
   },
@@ -279,34 +279,34 @@ const styles = StyleSheet.create({
   ratingBox: {
     flexDirection: 'row-reverse',
     alignItems: 'center',
-    backgroundColor: '#FFFBEB',
+    backgroundColor: '#FFF3E8',
     paddingHorizontal: 10,
     paddingVertical: 5,
     borderRadius: 8,
     borderWidth: 1,
-    borderColor: '#FEF3C7',
+    borderColor: '#FFDCC3',
   },
   ratingText: {
     fontSize: 16,
     fontWeight: '700',
-    color: '#D97706',
+    color: '#904D00',
     marginRight: 4,
   },
   reviewCount: {
     fontSize: 14,
-    color: '#6B7280',
+    color: '#4D5D73',
     marginRight: 10,
   },
   categoryText: {
     fontSize: 14,
     fontWeight: '600',
-    color: '#10B981',
+    color: '#006945',
   },
   dot: {
     width: 4,
     height: 4,
     borderRadius: 2,
-    backgroundColor: '#D1D5DB',
+    backgroundColor: '#C9DEFF',
     marginHorizontal: 10,
   },
   actionRow: {
@@ -317,7 +317,7 @@ const styles = StyleSheet.create({
   mainActionBtn: {
     flex: 1.5,
     height: 50,
-    backgroundColor: '#10B981',
+    backgroundColor: '#006945',
     borderRadius: 12,
     flexDirection: 'row-reverse',
     alignItems: 'center',
@@ -332,17 +332,17 @@ const styles = StyleSheet.create({
   secondaryActionBtn: {
     flex: 1,
     height: 50,
-    backgroundColor: '#F0FDF4',
+    backgroundColor: '#E6FFF5',
     borderRadius: 12,
     flexDirection: 'row-reverse',
     alignItems: 'center',
     justifyContent: 'center',
     gap: 6,
     borderWidth: 1,
-    borderColor: '#DCFCE7',
+    borderColor: '#C9FFDF',
   },
   secondaryActionBtnText: {
-    color: '#059669',
+    color: '#006945',
     fontSize: 14,
     fontWeight: '700',
   },
@@ -352,26 +352,26 @@ const styles = StyleSheet.create({
   sectionTitle: {
     fontSize: 18,
     fontWeight: '800',
-    color: '#111827',
+    color: '#203044',
     marginBottom: 16,
     textAlign: 'right',
   },
   locationCard: {
     flexDirection: 'row-reverse',
     alignItems: 'center',
-    backgroundColor: '#F9FAFB',
+    backgroundColor: '#F4F6FF',
     padding: 16,
     borderRadius: 12,
   },
   addressText: {
     flex: 1,
     fontSize: 14,
-    color: '#374151',
+    color: '#203044',
     lineHeight: 20,
     textAlign: 'right',
   },
   hoursCard: {
-    backgroundColor: '#F9FAFB',
+    backgroundColor: '#F4F6FF',
     padding: 16,
     borderRadius: 12,
   },
@@ -380,7 +380,7 @@ const styles = StyleSheet.create({
   },
   hourText: {
     fontSize: 13,
-    color: '#4B5563',
+    color: '#4D5D73',
     textAlign: 'right',
   },
   reviewCard: {
@@ -388,7 +388,7 @@ const styles = StyleSheet.create({
     padding: 16,
     borderRadius: 12,
     borderWidth: 1,
-    borderColor: '#F3F4F6',
+    borderColor: '#EAF1FF',
     marginBottom: 16,
   },
   reviewHeader: {
@@ -400,28 +400,28 @@ const styles = StyleSheet.create({
   reviewerName: {
     fontSize: 14,
     fontWeight: '700',
-    color: '#111827',
+    color: '#203044',
   },
   starRow: {
     flexDirection: 'row',
   },
   reviewBody: {
     fontSize: 13,
-    color: '#4B5563',
+    color: '#4D5D73',
     lineHeight: 20,
     textAlign: 'right',
     marginBottom: 8,
   },
   reviewDate: {
     fontSize: 11,
-    color: '#9CA3AF',
+    color: '#68788F',
     textAlign: 'right',
   },
   retryButton: {
     marginTop: 20,
     paddingHorizontal: 20,
     paddingVertical: 10,
-    backgroundColor: '#10B981',
+    backgroundColor: '#006945',
     borderRadius: 8,
   },
   retryText: {
@@ -429,7 +429,7 @@ const styles = StyleSheet.create({
     fontWeight: '700',
   },
   summaryCard: {
-    backgroundColor: '#F5F3FF',
+    backgroundColor: '#EADDFF',
     borderRadius: 16,
     padding: 18,
     borderWidth: 1,
@@ -444,7 +444,7 @@ const styles = StyleSheet.create({
   summaryLabel: {
     fontSize: 14,
     fontWeight: '800',
-    color: '#7C3AED',
+    color: '#732EE4',
   },
   summaryText: {
     fontSize: 14,

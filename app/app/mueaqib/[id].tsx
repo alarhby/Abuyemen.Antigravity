@@ -45,14 +45,14 @@ export default function RequestDetails() {
   const contactPhone = isClient ? request.moaqeb?.phone : (isMoaqeb ? request.user?.phone : null);
 
   return (
-    <ScrollView className="flex-1 bg-gray-50">
+    <ScrollView className="flex-1 bg-background">
       {/* Header Status */}
       <View className="bg-white p-6 shadow-sm mb-4 items-center">
-        <View className="w-16 h-16 bg-green-100 rounded-full items-center justify-center mb-4">
+        <View className="w-16 h-16 bg-accent rounded-full items-center justify-center mb-4">
              <Ionicons name="document-text" size={32} color={theme.colors.primary} />
         </View>
-        <Text className="text-xl font-bold text-gray-800">{request.service?.name}</Text>
-        <Text className="text-sm text-gray-500 mt-1">{new Date(request.createdAt).toLocaleDateString()}</Text>
+        <Text className="text-xl font-bold text-foreground">{request.service?.name}</Text>
+        <Text className="text-sm text-muted-foreground mt-1">{new Date(request.createdAt).toLocaleDateString()}</Text>
         <View className={`mt-3 px-4 py-1 rounded-full ${getStatusColor(request.status)}`}>
             <Text className={`font-bold ${getStatusTextColor(request.status)}`}>{getStatusText(request.status)}</Text>
         </View>
@@ -60,18 +60,18 @@ export default function RequestDetails() {
 
       {/* Description */}
       <View className="bg-white p-4 shadow-sm mb-4 mx-4 rounded-lg">
-        <Text className="text-gray-500 text-right mb-2 text-xs">الوصف</Text>
-        <Text className="text-gray-800 text-right text-lg leading-6">{request.description}</Text>
+        <Text className="text-muted-foreground text-right mb-2 text-xs">الوصف</Text>
+        <Text className="text-foreground text-right text-lg leading-6">{request.description}</Text>
       </View>
 
       {/* Attachments */}
       {request.attachments && request.attachments.length > 0 && (
           <View className="bg-white p-4 shadow-sm mb-4 mx-4 rounded-lg">
-          <Text className="text-gray-800 font-bold text-right mb-3">المرفقات</Text>
+          <Text className="text-foreground font-bold text-right mb-3">المرفقات</Text>
           <ScrollView horizontal showsHorizontalScrollIndicator={false} className="flex-row">
               {request.attachments.map((file: any, index: number) => (
                   <TouchableOpacity key={index} className="mr-2" onPress={() => Linking.openURL(file.url)}>
-                      <Image source={{ uri: file.url }} className="w-24 h-24 rounded-lg bg-gray-100" />
+                      <Image source={{ uri: file.url }} className="w-24 h-24 rounded-lg bg-secondary" />
                   </TouchableOpacity>
               ))}
           </ScrollView>
@@ -81,27 +81,27 @@ export default function RequestDetails() {
       {/* Contact Info (Only if Accepted) */}
       {(request.status === 'ACCEPTED' || request.status === 'IN_PROGRESS' || request.status === 'COMPLETED') && contactPhone && (
           <View className="bg-white p-4 shadow-sm mb-4 mx-4 rounded-lg flex-row items-center justify-between">
-              <TouchableOpacity onPress={() => handleWhatsApp(contactPhone)} className="bg-green-500 px-4 py-2 rounded-lg flex-row items-center">
+              <TouchableOpacity onPress={() => handleWhatsApp(contactPhone)} className="bg-primary px-4 py-2 rounded-lg flex-row items-center">
                   <Ionicons name="logo-whatsapp" size={20} color="white" />
                   <Text className="text-white ml-2 font-bold">تواصل واتساب</Text>
               </TouchableOpacity>
               <View>
-                  <Text className="text-gray-800 font-bold text-right">{isClient ? request.moaqeb?.name : request.user?.name}</Text>
-                  <Text className="text-gray-500 text-right text-xs">{isClient ? 'المعقب' : 'العميل'}</Text>
+                  <Text className="text-foreground font-bold text-right">{isClient ? request.moaqeb?.name : request.user?.name}</Text>
+                  <Text className="text-muted-foreground text-right text-xs">{isClient ? 'المعقب' : 'العميل'}</Text>
               </View>
           </View>
       )}
 
       {/* Logs */}
       <View className="bg-white p-4 shadow-sm mb-4 mx-4 rounded-lg">
-        <Text className="text-gray-800 font-bold text-right mb-4">سجل الحالة</Text>
+        <Text className="text-foreground font-bold text-right mb-4">سجل الحالة</Text>
         {request.logs?.map((log: any, index: number) => (
             <View key={index} className="flex-row items-start mb-4 border-r-2 border-green-200 pr-4 relative">
-                <View className="absolute -right-[21px] top-0 w-3 h-3 rounded-full bg-green-500 border-2 border-white" />
+                <View className="absolute -right-[21px] top-0 w-3 h-3 rounded-full bg-primary border-2 border-white" />
                 <View className="flex-1">
-                    <Text className="text-gray-800 text-right font-medium">{getStatusText(log.status)}</Text>
-                    <Text className="text-gray-500 text-right text-xs">{new Date(log.createdAt).toLocaleString()}</Text>
-                    {log.note && <Text className="text-gray-600 text-right mt-1">{log.note}</Text>}
+                    <Text className="text-foreground text-right font-medium">{getStatusText(log.status)}</Text>
+                    <Text className="text-muted-foreground text-right text-xs">{new Date(log.createdAt).toLocaleString()}</Text>
+                    {log.note && <Text className="text-muted-foreground text-right mt-1">{log.note}</Text>}
                 </View>
             </View>
         ))}
@@ -112,18 +112,18 @@ export default function RequestDetails() {
 
 function getStatusColor(status: string) {
     switch(status) {
-        case 'PENDING': return 'bg-yellow-100';
-        case 'ACCEPTED': return 'bg-blue-100';
-        case 'COMPLETED': return 'bg-green-100';
-        default: return 'bg-gray-100';
+        case 'PENDING': return 'bg-[#FFDCC3]';
+        case 'ACCEPTED': return 'bg-secondary';
+        case 'COMPLETED': return 'bg-accent';
+        default: return 'bg-secondary';
     }
 }
 function getStatusTextColor(status: string) {
     switch(status) {
-        case 'PENDING': return 'text-yellow-800';
-        case 'ACCEPTED': return 'text-blue-800';
-        case 'COMPLETED': return 'text-green-800';
-        default: return 'text-gray-800';
+        case 'PENDING': return 'text-[#904D00]';
+        case 'ACCEPTED': return 'text-[#003EA9]';
+        case 'COMPLETED': return 'text-primary';
+        default: return 'text-foreground';
     }
 }
 function getStatusText(status: string) {

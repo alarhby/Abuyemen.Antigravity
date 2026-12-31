@@ -130,7 +130,7 @@ export default function AccountScreen() {
   if (loading) {
     return (
       <View style={styles.loadingContainer}>
-        <ActivityIndicator size="large" color="#10B981" />
+        <ActivityIndicator size="large" color="#006945" />
       </View>
     );
   }
@@ -148,7 +148,7 @@ export default function AccountScreen() {
         <View style={{ width: 40 }} />
         <Text style={styles.headerTitle}>حسابي</Text>
         <TouchableOpacity onPress={() => router.back()} style={styles.backButton}>
-          <Ionicons name="arrow-back" size={24} color="#1F2937" />
+          <Ionicons name="arrow-back" size={24} color="#203044" />
         </TouchableOpacity>
       </View>
 
@@ -164,7 +164,7 @@ export default function AccountScreen() {
               {user.avatar ? (
                 <Image source={{ uri: user.avatar }} style={styles.avatarImage} />
               ) : (
-                <Ionicons name="person" size={48} color="#10B981" />
+                <Ionicons name="person" size={48} color="#006945" />
               )}
               {uploadingAvatar && (
                 <View style={[StyleSheet.absoluteFill, styles.avatarOverlay]}>
@@ -196,7 +196,7 @@ export default function AccountScreen() {
                 <Text style={styles.infoValue}>{user.name}</Text>
               </View>
               <View style={styles.infoIcon}>
-                <Ionicons name="person-outline" size={24} color="#10B981" />
+                <Ionicons name="person-outline" size={24} color="#006945" />
               </View>
             </View>
 
@@ -208,7 +208,7 @@ export default function AccountScreen() {
                 <Text style={styles.infoValue}>{user.phone}</Text>
               </View>
               <View style={styles.infoIcon}>
-                <Ionicons name="call-outline" size={24} color="#10B981" />
+                <Ionicons name="call-outline" size={24} color="#006945" />
               </View>
             </View>
 
@@ -220,7 +220,7 @@ export default function AccountScreen() {
                 <Text style={styles.infoValue}>{user.gender === 'female' ? 'أنثى' : user.gender === 'male' ? 'ذكر' : 'غير محدد'}</Text>
               </View>
               <View style={styles.infoIcon}>
-                <Ionicons name={user.gender === 'female' ? "woman-outline" : "man-outline"} size={24} color="#10B981" />
+                <Ionicons name={user.gender === 'female' ? "woman-outline" : "man-outline"} size={24} color="#006945" />
               </View>
             </View>
 
@@ -232,7 +232,7 @@ export default function AccountScreen() {
                 <Text style={styles.infoValue}>{user.birthDate || 'غير محدد'}</Text>
               </View>
               <View style={styles.infoIcon}>
-                <Ionicons name="calendar-number-outline" size={24} color="#10B981" />
+                <Ionicons name="calendar-number-outline" size={24} color="#006945" />
               </View>
             </View>
 
@@ -244,7 +244,7 @@ export default function AccountScreen() {
                 <Text style={styles.infoValue}>{user.age ? `${user.age} سنة` : 'غير محدد'}</Text>
               </View>
               <View style={styles.infoIcon}>
-                <Ionicons name="time-outline" size={24} color="#10B981" />
+                <Ionicons name="time-outline" size={24} color="#006945" />
               </View>
             </View>
 
@@ -274,7 +274,7 @@ export default function AccountScreen() {
                 </Text>
               </View>
               <View style={styles.infoIcon}>
-                <Ionicons name="calendar-outline" size={24} color="#10B981" />
+                <Ionicons name="calendar-outline" size={24} color="#006945" />
               </View>
             </View>
           </View>
@@ -285,23 +285,23 @@ export default function AccountScreen() {
           <Text style={styles.sectionTitle}>نشاطاتي</Text>
           
           <TouchableOpacity style={styles.actionButton} onPress={() => router.push('/ads/my-ads')}>
-            <Ionicons name="chevron-back" size={20} color="#9CA3AF" />
+            <Ionicons name="chevron-back" size={20} color="#68788F" />
             <Text style={styles.actionText}>إعلاناتي</Text>
             <View style={styles.actionIcon}>
-              <Ionicons name="megaphone-outline" size={24} color="#10B981" />
+              <Ionicons name="megaphone-outline" size={24} color="#006945" />
             </View>
           </TouchableOpacity>
 
           <TouchableOpacity style={styles.actionButton} onPress={() => router.push('/shein/souq-almalah/my-orders')}>
-            <Ionicons name="chevron-back" size={20} color="#9CA3AF" />
+            <Ionicons name="chevron-back" size={20} color="#68788F" />
             <Text style={styles.actionText}>طلباتي في سوق الملح</Text>
             <View style={styles.actionIcon}>
-              <Ionicons name="cart-outline" size={24} color="#F59E0B" />
+              <Ionicons name="cart-outline" size={24} color="#904D00" />
             </View>
           </TouchableOpacity>
 
           <TouchableOpacity style={styles.actionButton} onPress={() => router.push('/shein/sandryla/my-orders')}>
-            <Ionicons name="chevron-back" size={20} color="#9CA3AF" />
+            <Ionicons name="chevron-back" size={20} color="#68788F" />
             <Text style={styles.actionText}>طلباتي من شي ان</Text>
             <View style={styles.actionIcon}>
               <Ionicons name="bag-handle-outline" size={24} color="#EC4899" />
@@ -314,41 +314,41 @@ export default function AccountScreen() {
           <Text style={styles.sectionTitle}>الإعدادات</Text>
           
           <TouchableOpacity style={styles.actionButton} onPress={() => router.push('/account/edit')}>
-            <Ionicons name="chevron-back" size={20} color="#9CA3AF" />
+            <Ionicons name="chevron-back" size={20} color="#68788F" />
             <Text style={styles.actionText}>تعديل الملف الشخصي</Text>
             <View style={styles.actionIcon}>
-              <Ionicons name="create-outline" size={24} color="#10B981" />
+              <Ionicons name="create-outline" size={24} color="#006945" />
             </View>
           </TouchableOpacity>
 
           <TouchableOpacity style={styles.actionButton}>
-            <Ionicons name="chevron-back" size={20} color="#9CA3AF" />
+            <Ionicons name="chevron-back" size={20} color="#68788F" />
             <Text style={styles.actionText}>الإشعارات</Text>
             <View style={styles.actionIcon}>
-              <Ionicons name="notifications-outline" size={24} color="#10B981" />
+              <Ionicons name="notifications-outline" size={24} color="#006945" />
             </View>
           </TouchableOpacity>
 
           <TouchableOpacity style={styles.actionButton}>
-            <Ionicons name="chevron-back" size={20} color="#9CA3AF" />
+            <Ionicons name="chevron-back" size={20} color="#68788F" />
             <Text style={styles.actionText}>الخصوصية والأمان</Text>
             <View style={styles.actionIcon}>
-              <Ionicons name="shield-checkmark-outline" size={24} color="#10B981" />
+              <Ionicons name="shield-checkmark-outline" size={24} color="#006945" />
             </View>
           </TouchableOpacity>
 
           <TouchableOpacity style={styles.actionButton}>
-            <Ionicons name="chevron-back" size={20} color="#9CA3AF" />
+            <Ionicons name="chevron-back" size={20} color="#68788F" />
             <Text style={styles.actionText}>المساعدة والدعم</Text>
             <View style={styles.actionIcon}>
-              <Ionicons name="help-circle-outline" size={24} color="#10B981" />
+              <Ionicons name="help-circle-outline" size={24} color="#006945" />
             </View>
           </TouchableOpacity>
         </View>
 
         {/* Sign Out Button */}
         <TouchableOpacity style={styles.signOutButton} onPress={handleSignOut}>
-          <Ionicons name="log-out-outline" size={24} color="#EF4444" />
+          <Ionicons name="log-out-outline" size={24} color="#B90035" />
           <Text style={styles.signOutText}>تسجيل الخروج</Text>
         </TouchableOpacity>
 
@@ -402,9 +402,9 @@ const Toast = ({ message, type, onHide }: { message: string, type: 'success' | '
 
   const getBackgroundColor = () => {
     switch (type) {
-      case 'success': return '#10B981';
-      case 'error': return '#EF4444';
-      default: return '#3B82F6';
+      case 'success': return '#006945';
+      case 'error': return '#B90035';
+      default: return '#0050D4';
     }
   };
 
@@ -472,13 +472,13 @@ const ActionSheet = ({ visible, title, actions, onClose }: { visible: boolean, t
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#F9FAFB',
+    backgroundColor: '#F4F6FF',
   },
   loadingContainer: {
     flex: 1,
     justifyContent: 'center',
     alignItems: 'center',
-    backgroundColor: '#F9FAFB',
+    backgroundColor: '#F4F6FF',
   },
   header: {
     flexDirection: 'row-reverse',
@@ -489,20 +489,20 @@ const styles = StyleSheet.create({
     paddingBottom: 20,
     backgroundColor: '#fff',
     borderBottomWidth: 1,
-    borderBottomColor: '#E5E7EB',
+    borderBottomColor: '#C9DEFF',
   },
   backButton: {
     width: 40,
     height: 40,
     borderRadius: 20,
-    backgroundColor: '#F3F4F6',
+    backgroundColor: '#EAF1FF',
     justifyContent: 'center',
     alignItems: 'center',
   },
   headerTitle: {
     fontSize: 18,
     fontWeight: '700',
-    color: '#1F2937',
+    color: '#203044',
   },
   scrollView: {
     flex: 1,
@@ -529,7 +529,7 @@ const styles = StyleSheet.create({
     width: 100,
     height: 100,
     borderRadius: 50,
-    backgroundColor: '#D1FAE5',
+    backgroundColor: '#C9FFDF',
     justifyContent: 'center',
     alignItems: 'center',
     overflow: 'hidden',
@@ -556,7 +556,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
     borderWidth: 3,
-    borderColor: '#F9FAFB',
+    borderColor: '#F4F6FF',
   },
   countryFlag: {
     fontSize: 20,
@@ -568,7 +568,7 @@ const styles = StyleSheet.create({
     width: 28,
     height: 28,
     borderRadius: 14,
-    backgroundColor: '#10B981',
+    backgroundColor: '#006945',
     justifyContent: 'center',
     alignItems: 'center',
     borderWidth: 3,
@@ -582,17 +582,17 @@ const styles = StyleSheet.create({
   userName: {
     fontSize: 24,
     fontWeight: '700',
-    color: '#1F2937',
+    color: '#203044',
     marginBottom: 4,
   },
   userPhone: {
     fontSize: 15,
-    color: '#6B7280',
+    color: '#4D5D73',
     marginBottom: 4,
   },
   userCountry: {
     fontSize: 13,
-    color: '#10B981',
+    color: '#006945',
     fontWeight: '600',
   },
   section: {
@@ -602,7 +602,7 @@ const styles = StyleSheet.create({
   sectionTitle: {
     fontSize: 18,
     fontWeight: '700',
-    color: '#1F2937',
+    color: '#203044',
     marginBottom: 12,
   },
   infoCard: {
@@ -624,7 +624,7 @@ const styles = StyleSheet.create({
     width: 48,
     height: 48,
     borderRadius: 12,
-    backgroundColor: '#D1FAE5',
+    backgroundColor: '#C9FFDF',
     justifyContent: 'center',
     alignItems: 'center',
     marginLeft: 12,
@@ -636,20 +636,20 @@ const styles = StyleSheet.create({
   },
   infoLabel: {
     fontSize: 13,
-    color: '#6B7280',
+    color: '#4D5D73',
     marginBottom: 4,
   },
   infoValue: {
     fontSize: 15,
     fontWeight: '600',
-    color: '#1F2937',
+    color: '#203044',
   },
   countryFlagLarge: {
     fontSize: 24,
   },
   divider: {
     height: 1,
-    backgroundColor: '#F3F4F6',
+    backgroundColor: '#EAF1FF',
   },
   actionButton: {
     flexDirection: 'row-reverse',
@@ -668,7 +668,7 @@ const styles = StyleSheet.create({
     width: 48,
     height: 48,
     borderRadius: 12,
-    backgroundColor: '#D1FAE5',
+    backgroundColor: '#C9FFDF',
     justifyContent: 'center',
     alignItems: 'center',
     marginLeft: 12,
@@ -677,7 +677,7 @@ const styles = StyleSheet.create({
     flex: 1,
     fontSize: 15,
     fontWeight: '600',
-    color: '#1F2937',
+    color: '#203044',
     //textAlign: 'right',
     paddingLeft: 12,
   },
@@ -690,12 +690,12 @@ const styles = StyleSheet.create({
     padding: 16,
     borderRadius: 12,
     borderWidth: 1,
-    borderColor: '#FEE2E2',
+    borderColor: '#FFEFEF',
   },
   signOutText: {
     fontSize: 16,
     fontWeight: '700',
-    color: '#EF4444',
+    color: '#B90035',
     marginLeft: 8,
   },
 
@@ -733,7 +733,7 @@ const styles = StyleSheet.create({
     justifyContent: 'flex-end',
   },
   actionSheetContent: {
-    backgroundColor: '#F3F4F6', // iOS style background
+    backgroundColor: '#EAF1FF', // iOS style background
     borderTopLeftRadius: 16,
     borderTopRightRadius: 16,
     padding: 16,
@@ -741,7 +741,7 @@ const styles = StyleSheet.create({
   },
   actionSheetTitle: {
     fontSize: 13,
-    color: '#6B7280',
+    color: '#4D5D73',
     textAlign: 'center',
     marginBottom: 16,
     fontWeight: '500',
@@ -751,7 +751,7 @@ const styles = StyleSheet.create({
     padding: 18,
     alignItems: 'center',
     borderBottomWidth: 1,
-    borderBottomColor: '#F3F4F6',
+    borderBottomColor: '#EAF1FF',
   },
   actionSheetButtonLast: {
     borderBottomWidth: 0,
@@ -766,7 +766,7 @@ const styles = StyleSheet.create({
     fontWeight: '400',
   },
   actionSheetDestructiveText: {
-    color: '#EF4444',
+    color: '#B90035',
     fontWeight: '600',
   },
   actionSheetDivider: {

@@ -41,7 +41,7 @@ export default function LmsUploadReceipt() {
     <SafeAreaView style={styles.container}>
       <View style={styles.header}>
         <TouchableOpacity onPress={() => router.back()} style={styles.backButton}>
-          <Ionicons name="arrow-back" size={24} color="#111827" />
+          <Ionicons name="arrow-back" size={24} color="#203044" />
         </TouchableOpacity>
         <Text style={styles.headerTitle}>Upload Receipt</Text>
         <View style={{ width: 40 }} />
@@ -57,7 +57,7 @@ export default function LmsUploadReceipt() {
             <Image source={{ uri: receiptUrl }} style={styles.previewImage} resizeMode="contain" />
           ) : (
             <View style={styles.placeholder}>
-              <Ionicons name="camera-outline" size={48} color="#9CA3AF" />
+              <Ionicons name="camera-outline" size={48} color="#68788F" />
               <Text style={styles.placeholderText}>Tap to select image</Text>
             </View>
           )}
@@ -80,24 +80,24 @@ export default function LmsUploadReceipt() {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#FFF' },
+  container: { flex: 1, backgroundColor: '#F4F6FF' },
   header: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
     padding: 16,
     borderBottomWidth: 1,
-    borderBottomColor: '#E5E7EB',
+    borderBottomColor: '#C9DEFF',
   },
   backButton: { padding: 8 },
-  headerTitle: { fontSize: 18, fontWeight: 'bold', color: '#111827' },
+  headerTitle: { fontSize: 18, fontWeight: 'bold', color: '#203044' },
   content: {
     padding: 24,
     alignItems: 'center',
   },
   instructions: {
     fontSize: 15,
-    color: '#4B5563',
+    color: '#4D5D73',
     textAlign: 'center',
     marginBottom: 32,
     lineHeight: 22,
@@ -105,10 +105,10 @@ const styles = StyleSheet.create({
   imagePicker: {
     width: '100%',
     height: 400,
-    backgroundColor: '#F3F4F6',
+    backgroundColor: '#EAF1FF',
     borderRadius: 16,
     borderWidth: 2,
-    borderColor: '#E5E7EB',
+    borderColor: '#C9DEFF',
     borderStyle: 'dashed',
     justifyContent: 'center',
     alignItems: 'center',
@@ -124,18 +124,18 @@ const styles = StyleSheet.create({
   },
   placeholderText: {
     marginTop: 12,
-    color: '#6B7280',
+    color: '#4D5D73',
     fontSize: 16,
   },
   submitBtn: {
-    backgroundColor: '#3B82F6',
+    backgroundColor: '#0050D4',
     width: '100%',
     paddingVertical: 16,
     borderRadius: 12,
     alignItems: 'center',
   },
   disabledBtn: {
-    backgroundColor: '#9CA3AF',
+    backgroundColor: '#68788F',
   },
   submitBtnText: {
     color: '#FFF',

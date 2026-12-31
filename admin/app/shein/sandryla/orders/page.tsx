@@ -65,7 +65,7 @@ const OrderRow = memo(({
           {order.paymentMethod === 'BANK_TRANSFER' ? 'بطاقة/تحويل' : 'نقداً'}
         </Badge>
       </TableCell>
-      <TableCell className="font-bold text-emerald-600">{order.finalPrice} ر.س</TableCell>
+      <TableCell className="font-bold text-primary">{order.finalPrice} ر.س</TableCell>
       <TableCell>
         <Select 
           value={order.status} 
@@ -90,7 +90,7 @@ const OrderRow = memo(({
         <Button 
           size="sm" 
           variant="secondary" 
-          className="gap-2 bg-emerald-50 text-emerald-600 border-emerald-100 hover:bg-emerald-100"
+          className="gap-2 bg-primary/10 text-primary border-primary/20 hover:bg-primary/15"
           onClick={() => onWhatsAppClick(order)}
         >
           <MessageCircle className="w-4 h-4" />
@@ -283,7 +283,7 @@ export default function SandrylaOrdersPage() {
             <CardTitle className="text-sm font-medium text-muted-foreground">تم الدفع</CardTitle>
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold text-emerald-600">{stats.paid}</div>
+            <div className="text-2xl font-bold text-primary">{stats.paid}</div>
           </CardContent>
         </Card>
         <Card className="border-border/50">
@@ -291,7 +291,7 @@ export default function SandrylaOrdersPage() {
             <CardTitle className="text-sm font-medium text-muted-foreground">تم الشحن</CardTitle>
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold text-blue-600">{stats.shipped}</div>
+            <div className="text-2xl font-bold text-[#0050D4]">{stats.shipped}</div>
           </CardContent>
         </Card>
         <Card className="border-border/50">
@@ -299,7 +299,7 @@ export default function SandrylaOrdersPage() {
             <CardTitle className="text-sm font-medium text-muted-foreground">إجمالي الإيرادات</CardTitle>
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold text-emerald-600">{stats.totalRevenue.toFixed(2)} ر.س</div>
+            <div className="text-2xl font-bold text-primary">{stats.totalRevenue.toFixed(2)} ر.س</div>
           </CardContent>
         </Card>
       </div>

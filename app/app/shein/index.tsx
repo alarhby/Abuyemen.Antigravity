@@ -31,13 +31,13 @@ export default function SheinPortalPage() {
       {/* Header */}
       <View style={styles.header}>
         <TouchableOpacity style={styles.headerIcon}>
-          <Ionicons name="help-circle-outline" size={28} color="#1F2937" />
+          <Ionicons name="help-circle-outline" size={28} color="#203044" />
         </TouchableOpacity>
         
         <Text style={styles.headerTitle}>شي إن برو</Text>
         
         <TouchableOpacity style={styles.headerIcon}>
-          <MaterialCommunityIcons name="translate" size={26} color="#1F2937" />
+          <MaterialCommunityIcons name="translate" size={26} color="#203044" />
         </TouchableOpacity>
       </View>
 
@@ -100,7 +100,7 @@ export default function SheinPortalPage() {
               تسوق منتجات شي إن الأصلية المعاد بيعها بأسعار مخفضة جداً تصل لـ 70%
             </Text>
             <View style={styles.cardActionRow}>
-              <View style={[styles.orderButton, { backgroundColor: '#10B981' }]}>
+              <View style={[styles.orderButton, { backgroundColor: '#006945' }]}>
                 <Text style={styles.orderButtonText}>تصفح المتجر</Text>
               </View>
               <Text style={styles.statusTextGreen}>مستودعاتنا في الرياض</Text>
@@ -121,7 +121,7 @@ export default function SheinPortalPage() {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#F9FAFB' },
+  container: { flex: 1, backgroundColor: '#F4F6FF' },
   header: {
     flexDirection: 'row',
     justifyContent: 'space-between',
@@ -139,7 +139,7 @@ const styles = StyleSheet.create({
   headerTitle: {
     fontSize: 20,
     fontWeight: 'bold',
-    color: '#1F2937',
+    color: '#203044',
   },
   scrollContent: {
     padding: 20,
@@ -151,13 +151,13 @@ const styles = StyleSheet.create({
   mainTitle: {
     fontSize: 26,
     fontWeight: 'bold',
-    color: '#111827',
+    color: '#203044',
     textAlign: 'center',
     marginBottom: 12,
   },
   subTitle: {
     fontSize: 16,
-    color: '#4B5563',
+    color: '#4D5D73',
     textAlign: 'center',
     lineHeight: 24,
     paddingHorizontal: 10,
@@ -190,7 +190,7 @@ const styles = StyleSheet.create({
     width: 44,
     height: 44,
     borderRadius: 12,
-    backgroundColor: '#10B981',
+    backgroundColor: '#006945',
     justifyContent: 'center',
     alignItems: 'center',
     shadowColor: '#000',
@@ -206,12 +206,12 @@ const styles = StyleSheet.create({
   cardTitle: {
     fontSize: 20,
     fontWeight: 'bold',
-    color: '#111827',
+    color: '#203044',
     marginBottom: 8,
   },
   cardDescription: {
     fontSize: 14,
-    color: '#6B7280',
+    color: '#4D5D73',
     textAlign: 'right',
     lineHeight: 20,
     marginBottom: 16,
@@ -224,11 +224,11 @@ const styles = StyleSheet.create({
   },
   statusTextGreen: {
     fontSize: 13,
-    color: '#10B981',
+    color: '#006945',
     fontWeight: '600',
   },
   orderButton: {
-    backgroundColor: '#10B981',
+    backgroundColor: '#006945',
     paddingHorizontal: 24,
     paddingVertical: 10,
     borderRadius: 12,
@@ -245,6 +245,6 @@ const styles = StyleSheet.create({
   },
   footerText: {
     fontSize: 12,
-    color: '#9CA3AF',
+    color: '#68788F',
   }
 });

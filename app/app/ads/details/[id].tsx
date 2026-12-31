@@ -158,7 +158,7 @@ ${appUrl}
     return (
       <SafeAreaView style={styles.container}>
         <View style={styles.loadingContainer}>
-          <ActivityIndicator size="large" color="#0da540" />
+          <ActivityIndicator size="large" color="#006945" />
         </View>
       </SafeAreaView>
     );
@@ -168,7 +168,7 @@ ${appUrl}
     return (
       <SafeAreaView style={styles.container}>
         <View style={styles.errorContainer}>
-          <MaterialCommunityIcons name="alert-circle" size={64} color="#EF4444" />
+          <MaterialCommunityIcons name="alert-circle" size={64} color="#B90035" />
           <Text style={styles.errorText}>الإعلان غير موجود</Text>
           <TouchableOpacity style={styles.backButton} onPress={() => router.back()}>
             <Text style={styles.backButtonText}>العودة</Text>
@@ -244,7 +244,7 @@ ${appUrl}
              <View style={styles.headerLeft}>
                 {!(ad.images && ad.images.length > 0) && (
                   <TouchableOpacity onPress={handleBack} style={styles.inlineBackButton}>
-                    <Ionicons name="arrow-forward" size={24} color="#374151" />
+                    <Ionicons name="arrow-forward" size={24} color="#203044" />
                   </TouchableOpacity>
                 )}
                 {ad.isNegotiable && (
@@ -266,28 +266,28 @@ ${appUrl}
           <View style={styles.metadataRow}>
             {/* Category */}
             <View style={styles.metadataItem}>
-              <Ionicons name={getCategoryIcon(ad.category.icon) as any} size={14} color="#6B7280" />
+              <Ionicons name={getCategoryIcon(ad.category.icon) as any} size={14} color="#4D5D73" />
               <Text style={styles.metadataText}>{ad.category.nameAr}</Text>
             </View>
             <Text style={styles.metadataDot}>•</Text>
 
             {/* Views */}
             <View style={styles.metadataItem}>
-              <Ionicons name="eye-outline" size={14} color="#6B7280" />
+              <Ionicons name="eye-outline" size={14} color="#4D5D73" />
               <Text style={styles.metadataText}>{ad.viewCount || 0} مشاهدة</Text>
             </View>
             <Text style={styles.metadataDot}>•</Text>
 
             {/* Time */}
             <View style={styles.metadataItem}>
-              <Ionicons name="time-outline" size={14} color="#6B7280" />
+              <Ionicons name="time-outline" size={14} color="#4D5D73" />
               <Text style={styles.metadataText}>{formatDate(ad.createdAt)}</Text>
             </View>
             <Text style={styles.metadataDot}>•</Text>
 
             {/* Location */}
             <View style={styles.metadataItem}>
-              <Ionicons name="location-outline" size={14} color="#6B7280" />
+              <Ionicons name="location-outline" size={14} color="#4D5D73" />
               <Text style={styles.metadataText}>{ad.city}</Text>
             </View>
           </View>
@@ -322,14 +322,14 @@ ${appUrl}
                 <View style={styles.mobileSellerInfo}>
                   <Text style={styles.mobileSellerName}>{ad.user?.name || 'مستخدم أبويمن'}</Text>
                   <View style={styles.mobileRatingRow}>
-                    <Ionicons name="star" size={14} color="#F59E0B" />
+                    <Ionicons name="star" size={14} color="#904D00" />
                     <Text style={styles.mobileRatingText}>4.8</Text>
                     <Text style={styles.mobileDot}>•</Text>
                     <Text style={styles.mobileMemberSince}>عضو موثوق</Text>
                   </View>
                 </View>
                 <View style={styles.mobileArrowContainer}>
-                  <Ionicons name="chevron-back" size={20} color="#9CA3AF" />
+                  <Ionicons name="chevron-back" size={20} color="#68788F" />
                 </View>
               </View>
             </TouchableOpacity>
@@ -339,20 +339,20 @@ ${appUrl}
               <View style={styles.mobileTagsContainer}>
                 {ad.isFeatured && (
                   <View style={[styles.mobileTag, styles.mobileFeaturedTag]}>
-                    <Ionicons name="star" size={14} color="#B45309" />
-                    <Text style={[styles.mobileTagText, { color: '#B45309' }]}>إعلان مميز</Text>
+                    <Ionicons name="star" size={14} color="#A73A00" />
+                    <Text style={[styles.mobileTagText, { color: '#A73A00' }]}>إعلان مميز</Text>
                   </View>
                 )}
                 {(ad as any).isPromoted && (
                   <View style={[styles.mobileTag, styles.mobilePromotedTag]}>
-                    <Ionicons name="megaphone" size={14} color="#059669" />
-                    <Text style={[styles.mobileTagText, { color: '#059669' }]}>ممول</Text>
+                    <Ionicons name="megaphone" size={14} color="#006945" />
+                    <Text style={[styles.mobileTagText, { color: '#006945' }]}>ممول</Text>
                   </View>
                 )}
                 {ad.status === 'SOLD' && (
                   <View style={[styles.mobileTag, styles.mobileSoldTag]}>
-                    <Ionicons name="checkmark-circle" size={14} color="#B91C1C" />
-                    <Text style={[styles.mobileTagText, { color: '#B91C1C' }]}>تم البيع</Text>
+                    <Ionicons name="checkmark-circle" size={14} color="#BA0012" />
+                    <Text style={[styles.mobileTagText, { color: '#BA0012' }]}>تم البيع</Text>
                   </View>
                 )}
               </View>
@@ -414,12 +414,12 @@ const styles = StyleSheet.create({
   },
   errorText: {
     fontSize: 18,
-    color: '#6B7280',
+    color: '#4D5D73',
     marginTop: 16,
     marginBottom: 24,
   },
   backButton: {
-    backgroundColor: '#0da540',
+    backgroundColor: '#006945',
     paddingHorizontal: 24,
     paddingVertical: 12,
     borderRadius: 12,
@@ -435,7 +435,7 @@ const styles = StyleSheet.create({
   },
   heroSectionCompact: {
     height: 120,
-    backgroundColor: '#0da540',
+    backgroundColor: '#006945',
   },
   headerOverlay: {
     position: 'absolute',
@@ -482,7 +482,7 @@ const styles = StyleSheet.create({
   noImageContainer: {
     width: width,
     height: 400,
-    backgroundColor: '#1F2937',
+    backgroundColor: '#203044',
     justifyContent: 'center',
     alignItems: 'center',
   },
@@ -543,7 +543,7 @@ const styles = StyleSheet.create({
     width: 36,
     height: 36,
     borderRadius: 18,
-    backgroundColor: '#F3F4F6',
+    backgroundColor: '#EAF1FF',
     justifyContent: 'center',
     alignItems: 'center',
   },
@@ -556,7 +556,7 @@ const styles = StyleSheet.create({
   priceText: {
     fontSize: 30,
     fontWeight: 'bold',
-    color: '#0da540',
+    color: '#006945',
   },
   negotiableBadge: {
     backgroundColor: '#e7f3eb',
@@ -567,12 +567,12 @@ const styles = StyleSheet.create({
   negotiableText: {
     fontSize: 12,
     fontWeight: 'bold',
-    color: '#0da540',
+    color: '#006945',
   },
   title: {
     fontSize: 20,
     fontWeight: 'bold',
-    color: '#111827',
+    color: '#203044',
     marginBottom: 8,
   },
   metadataRow: {
@@ -590,10 +590,10 @@ const styles = StyleSheet.create({
   },
   metadataText: {
     fontSize: 13,
-    color: '#6B7280',
+    color: '#4D5D73',
   },
   metadataDot: {
-    color: '#D1D5DB',
+    color: '#C9DEFF',
     fontSize: 12,
   },
   badgesContainer: {
@@ -615,37 +615,37 @@ const styles = StyleSheet.create({
   badgeText: {
     fontSize: 14,
     fontWeight: '500',
-    color: '#4B5563',
+    color: '#4D5D73',
   },
   featuredBadgeTag: {
-    backgroundColor: '#FEF3C7',
-    borderColor: '#F59E0B',
+    backgroundColor: '#FFDCC3',
+    borderColor: '#904D00',
     borderWidth: 1,
   },
   featuredBadgeText: {
     fontSize: 14,
     fontWeight: 'bold',
-    color: '#D97706',
+    color: '#904D00',
   },
   soldBadgeTag: {
-    backgroundColor: '#FEE2E2',
-    borderColor: '#EF4444',
+    backgroundColor: '#FFEFEF',
+    borderColor: '#B90035',
     borderWidth: 1,
   },
   soldBadgeText: {
     fontSize: 14,
     fontWeight: 'bold',
-    color: '#B91C1C',
+    color: '#BA0012',
   },
   promotedBadgeTag: {
-    backgroundColor: '#ECFDF5',
-    borderColor: '#10B981',
+    backgroundColor: '#E6FFF5',
+    borderColor: '#006945',
     borderWidth: 1,
   },
   promotedBadgeText: {
     fontSize: 14,
     fontWeight: 'bold',
-    color: '#059669',
+    color: '#006945',
   },
   section: {
     marginBottom: 32,
@@ -664,7 +664,7 @@ const styles = StyleSheet.create({
   },
   description: {
     fontSize: 14,
-    color: '#6B7280',
+    color: '#4D5D73',
     lineHeight: 22,
   },
   sellerSection: {
@@ -673,13 +673,13 @@ const styles = StyleSheet.create({
   sellerLabel: {
     fontSize: 10,
     fontWeight: 'bold',
-    color: '#9CA3AF',
+    color: '#68788F',
     textTransform: 'uppercase',
     marginBottom: 8,
     textAlign: 'left',
   },
   sellerCard: {
-    backgroundColor: '#F9FAFB',
+    backgroundColor: '#F4F6FF',
     borderRadius: 20,
     padding: 16,
     flexDirection: 'row',
@@ -695,7 +695,7 @@ const styles = StyleSheet.create({
   profileButtonText: {
     fontSize: 14,
     fontWeight: 'bold',
-    color: '#0da540',
+    color: '#006945',
   },
   sellerInfo: {
     flexDirection: 'row',
@@ -718,11 +718,11 @@ const styles = StyleSheet.create({
   },
   memberSince: {
     fontSize: 12,
-    color: '#6B7280',
+    color: '#4D5D73',
   },
   metaDot: {
     fontSize: 12,
-    color: '#6B7280',
+    color: '#4D5D73',
     marginHorizontal: 2,
   },
   rating: {
@@ -742,7 +742,7 @@ const styles = StyleSheet.create({
     width: 48,
     height: 48,
     borderRadius: 24,
-    backgroundColor: '#0da540',
+    backgroundColor: '#006945',
     justifyContent: 'center',
     alignItems: 'center',
   },
@@ -753,14 +753,14 @@ const styles = StyleSheet.create({
     width: 16,
     height: 16,
     borderRadius: 8,
-    backgroundColor: '#0da540',
+    backgroundColor: '#006945',
     borderWidth: 2,
     borderColor: '#fff',
     justifyContent: 'center',
     alignItems: 'center',
   },
   warningBanner: {
-    backgroundColor: '#FEF3C7',
+    backgroundColor: '#FFDCC3',
     borderWidth: 1,
     borderColor: '#FDE68A',
     borderRadius: 12,
@@ -772,14 +772,14 @@ const styles = StyleSheet.create({
   warningText: {
     flex: 1,
     fontSize: 12,
-    color: '#92400E',
+    color: '#904D00',
     lineHeight: 18,
     textAlign: 'right',
   },
   bottomBar: {
     backgroundColor: '#fff',
     borderTopWidth: 1,
-    borderTopColor: '#E5E7EB',
+    borderTopColor: '#C9DEFF',
     paddingHorizontal: 16,
     paddingVertical: 16,
     zIndex: 50,
@@ -805,17 +805,17 @@ const styles = StyleSheet.create({
     width: 56,
     height: 56,
     borderRadius: 12,
-    backgroundColor: '#0da540',
+    backgroundColor: '#006945',
     justifyContent: 'center',
     alignItems: 'center',
     borderWidth: 1,
-    borderColor: '#E5E7EB',
+    borderColor: '#C9DEFF',
   },
   callButton: {
     flex: 2,
     height: 56,
     borderRadius: 12,
-    backgroundColor: '#0da540',
+    backgroundColor: '#006945',
     flexDirection: 'row',
     justifyContent: 'center',
     alignItems: 'center',
@@ -832,7 +832,7 @@ const styles = StyleSheet.create({
     color: '#fff',
   },
   disabledButton: {
-    backgroundColor: '#9CA3AF',
+    backgroundColor: '#68788F',
     shadowOpacity: 0,
     elevation: 0,
   },
@@ -846,7 +846,7 @@ const styles = StyleSheet.create({
     borderRadius: 16,
     padding: 16,
     borderWidth: 1,
-    borderColor: '#F3F4F6',
+    borderColor: '#EAF1FF',
     shadowColor: '#000',
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.05,
@@ -872,7 +872,7 @@ const styles = StyleSheet.create({
     width: 50,
     height: 50,
     borderRadius: 25,
-    backgroundColor: '#E5E7EB',
+    backgroundColor: '#C9DEFF',
     justifyContent: 'center',
     alignItems: 'center',
   },
@@ -883,7 +883,7 @@ const styles = StyleSheet.create({
     width: 18,
     height: 18,
     borderRadius: 9,
-    backgroundColor: '#10B981',
+    backgroundColor: '#006945',
     borderWidth: 2,
     borderColor: '#fff',
     justifyContent: 'center',
@@ -896,7 +896,7 @@ const styles = StyleSheet.create({
   mobileSellerName: {
     fontSize: 16,
     fontWeight: 'bold',
-    color: '#111827',
+    color: '#203044',
     marginBottom: 4,
   },
   mobileRatingRow: {
@@ -907,17 +907,17 @@ const styles = StyleSheet.create({
   mobileRatingText: {
     fontSize: 13,
     fontWeight: '600',
-    color: '#374151',
+    color: '#203044',
   },
   mobileDot: {
     fontSize: 12,
-    color: '#9CA3AF',
+    color: '#68788F',
     marginHorizontal: 4,
   },
   mobileMemberSince: {
     fontSize: 12,
-    color: '#6B7280',
-    backgroundColor: '#F3F4F6',
+    color: '#4D5D73',
+    backgroundColor: '#EAF1FF',
     paddingHorizontal: 8,
     paddingVertical: 2,
     borderRadius: 12,
@@ -935,7 +935,7 @@ const styles = StyleSheet.create({
     borderRadius: 16,
     padding: 16,
     borderWidth: 1,
-    borderColor: '#F3F4F6',
+    borderColor: '#EAF1FF',
     shadowColor: '#000',
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.03,
@@ -958,12 +958,12 @@ const styles = StyleSheet.create({
   },
   mobileStatLabel: {
     fontSize: 11,
-    color: '#6B7280',
+    color: '#4D5D73',
     fontWeight: '500',
   },
   mobileStatValue: {
     fontSize: 12,
-    color: '#111827',
+    color: '#203044',
     fontWeight: '700',
     textAlign: 'center',
   },
@@ -988,20 +988,20 @@ const styles = StyleSheet.create({
     fontWeight: '600',
   },
   mobileFeaturedTag: {
-    backgroundColor: '#FFFBEB',
+    backgroundColor: '#FFF3E8',
     borderColor: '#FCD34D',
   },
   mobilePromotedTag: {
-    backgroundColor: '#ECFDF5',
+    backgroundColor: '#E6FFF5',
     borderColor: '#6EE7B7',
   },
   mobileSoldTag: {
-    backgroundColor: '#FEF2F2',
+    backgroundColor: '#FFEFEF',
     borderColor: '#FCA5A5',
   },
   divider: {
     height: 1,
-    backgroundColor: '#F3F4F6',
+    backgroundColor: '#EAF1FF',
     marginVertical: 12,
   },
 });

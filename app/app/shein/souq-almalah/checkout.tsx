@@ -142,7 +142,7 @@ export default function SouqAlmalahCheckoutPage() {
     }
   };
 
-  if (loading) return <ActivityIndicator size="large" color="#F59E0B" style={{ flex: 1 }} />;
+  if (loading) return <ActivityIndicator size="large" color="#904D00" style={{ flex: 1 }} />;
 
   const { total } = calculateTotal();
 
@@ -154,7 +154,7 @@ export default function SouqAlmalahCheckoutPage() {
 
         <View style={styles.header}>
           <TouchableOpacity onPress={() => router.back()}>
-            <Ionicons name="arrow-forward" size={24} color="#374151" />
+            <Ionicons name="arrow-forward" size={24} color="#203044" />
           </TouchableOpacity>
           <Text style={styles.headerTitle}>إتمام الطلب</Text>
           <View style={{ width: 24 }} />
@@ -191,7 +191,7 @@ export default function SouqAlmalahCheckoutPage() {
             <CityPicker
               value={formData.city}
               onSelect={(city) => setFormData({ ...formData, city })}
-              primaryColor="#F59E0B"
+              primaryColor="#904D00"
               label="المدينة"
               required
             />
@@ -239,13 +239,13 @@ export default function SouqAlmalahCheckoutPage() {
               <Ionicons 
                   name={paymentMethod === 'CASH_ON_DELIVERY' ? "radio-button-on" : "radio-button-off"} 
                   size={22} 
-                  color={paymentMethod === 'CASH_ON_DELIVERY' ? "#F59E0B" : "#D1D5DB"} 
+                  color={paymentMethod === 'CASH_ON_DELIVERY' ? "#904D00" : "#C9DEFF"} 
               />
               <View style={styles.paymentInfo}>
                   <Text style={styles.paymentTitle}>الدفع عند الاستلام (كاش)</Text>
                   <Text style={styles.paymentDesc}>ادفع نقداً عند استلام شحنتك</Text>
               </View>
-              <FontAwesome5 name="money-bill-wave" size={20} color="#6B7280" />
+              <FontAwesome5 name="money-bill-wave" size={20} color="#4D5D73" />
             </TouchableOpacity>
 
           </View>
@@ -276,7 +276,7 @@ export default function SouqAlmalahCheckoutPage() {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#F9FAFB' },
+  container: { flex: 1, backgroundColor: '#F4F6FF' },
   header: {
     flexDirection: 'row',
     justifyContent: 'space-between',
@@ -285,26 +285,26 @@ const styles = StyleSheet.create({
     height: 60,
     backgroundColor: '#fff',
     borderBottomWidth: 1,
-    borderBottomColor: '#F3F4F6',
+    borderBottomColor: '#EAF1FF',
   },
-  headerTitle: { fontSize: 18, fontWeight: 'bold', color: '#111827' },
+  headerTitle: { fontSize: 18, fontWeight: 'bold', color: '#203044' },
   
   scrollContent: { padding: 16 },
-  section: { backgroundColor: '#fff', borderRadius: 20, padding: 20, marginBottom: 16, borderWidth: 1, borderColor: '#F3F4F6' },
-  sectionTitle: { fontSize: 16, fontWeight: 'bold', color: '#111827', marginBottom: 20, textAlign: 'right' },
+  section: { backgroundColor: '#fff', borderRadius: 20, padding: 20, marginBottom: 16, borderWidth: 1, borderColor: '#EAF1FF' },
+  sectionTitle: { fontSize: 16, fontWeight: 'bold', color: '#203044', marginBottom: 20, textAlign: 'right' },
   
   inputGroup: { marginBottom: 16 },
-  label: { fontSize: 13, color: '#374151', marginBottom: 8, textAlign: 'right', fontWeight: '500' },
-  required: { color: '#EF4444' },
+  label: { fontSize: 13, color: '#203044', marginBottom: 8, textAlign: 'right', fontWeight: '500' },
+  required: { color: '#B90035' },
   input: {
-    backgroundColor: '#F9FAFB',
+    backgroundColor: '#F4F6FF',
     borderWidth: 1,
-    borderColor: '#E5E7EB',
+    borderColor: '#C9DEFF',
     borderRadius: 12,
     paddingHorizontal: 16,
     height: 50,
     fontSize: 14,
-    color: '#111827',
+    color: '#203044',
   },
   row: { flexDirection: 'row' },
 
@@ -314,13 +314,13 @@ const styles = StyleSheet.create({
     padding: 16,
     borderRadius: 16,
     borderWidth: 1,
-    borderColor: '#F3F4F6',
+    borderColor: '#EAF1FF',
     marginBottom: 12,
   },
-  activePayment: { borderColor: '#F59E0B', backgroundColor: '#FEF3C7' },
+  activePayment: { borderColor: '#904D00', backgroundColor: '#FFDCC3' },
   paymentInfo: { flex: 1, marginRight: 12, alignItems: 'flex-end' },
-  paymentTitle: { fontSize: 14, fontWeight: 'bold', color: '#111827', marginBottom: 2 },
-  paymentDesc: { fontSize: 11, color: '#6B7280' },
+  paymentTitle: { fontSize: 14, fontWeight: 'bold', color: '#203044', marginBottom: 2 },
+  paymentDesc: { fontSize: 11, color: '#4D5D73' },
 
   bottomBar: {
     position: 'absolute',
@@ -331,16 +331,16 @@ const styles = StyleSheet.create({
     padding: 20,
     paddingBottom: 34,
     borderTopWidth: 1,
-    borderTopColor: '#F3F4F6',
+    borderTopColor: '#EAF1FF',
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
   },
   totalRow: { alignItems: 'flex-end' },
-  totalLabel: { fontSize: 12, color: '#6B7280' },
-  totalValue: { fontSize: 20, fontWeight: 'bold', color: '#F59E0B' },
+  totalLabel: { fontSize: 12, color: '#4D5D73' },
+  totalValue: { fontSize: 20, fontWeight: 'bold', color: '#904D00' },
   orderButton: {
-    backgroundColor: '#F59E0B',
+    backgroundColor: '#904D00',
     paddingHorizontal: 40,
     paddingVertical: 14,
     borderRadius: 16,

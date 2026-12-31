@@ -61,7 +61,7 @@ export default function EditProfileScreen() {
   if (loading) {
     return (
       <View style={styles.loadingContainer}>
-        <ActivityIndicator size="large" color="#10B981" />
+        <ActivityIndicator size="large" color="#006945" />
       </View>
     );
   }
@@ -76,7 +76,7 @@ export default function EditProfileScreen() {
         <View style={{ width: 40 }} />
         <Text style={styles.headerTitle}>تعديل الملف الشخصي</Text>
         <TouchableOpacity onPress={() => router.back()} style={styles.backButton}>
-          <Ionicons name="arrow-back" size={24} color="#1F2937" />
+          <Ionicons name="arrow-back" size={24} color="#203044" />
         </TouchableOpacity>
       </View>
 
@@ -201,14 +201,14 @@ const EditProfileForm = ({ user, onSubmit, isSaving }: { user: User, onSubmit: (
                   onPress={() => setGender('male')}
                 >
                   <Text style={[styles.genderButtonText, gender === 'male' && styles.genderButtonTextActive]}>ذكر</Text>
-                  <Ionicons name="man-outline" size={20} color={gender === 'male' ? '#10B981' : '#6B7280'} />
+                  <Ionicons name="man-outline" size={20} color={gender === 'male' ? '#006945' : '#4D5D73'} />
                 </TouchableOpacity>
                 <TouchableOpacity 
                   style={[styles.genderButton, gender === 'female' && styles.genderButtonActive]}
                   onPress={() => setGender('female')}
                 >
                   <Text style={[styles.genderButtonText, gender === 'female' && styles.genderButtonTextActive]}>أنثى</Text>
-                  <Ionicons name="woman-outline" size={20} color={gender === 'female' ? '#10B981' : '#6B7280'} />
+                  <Ionicons name="woman-outline" size={20} color={gender === 'female' ? '#006945' : '#4D5D73'} />
                 </TouchableOpacity>
               </View>
             </View>
@@ -304,9 +304,9 @@ const Toast = ({ message, type, onHide }: { message: string, type: 'success' | '
 
   const getBackgroundColor = () => {
     switch (type) {
-      case 'success': return '#10B981';
-      case 'error': return '#EF4444';
-      default: return '#3B82F6';
+      case 'success': return '#006945';
+      case 'error': return '#B90035';
+      default: return '#0050D4';
     }
   };
 
@@ -332,7 +332,7 @@ const Toast = ({ message, type, onHide }: { message: string, type: 'success' | '
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#F9FAFB',
+    backgroundColor: '#F4F6FF',
   },
   loadingContainer: {
     flex: 1,
@@ -348,20 +348,20 @@ const styles = StyleSheet.create({
     paddingBottom: 20,
     backgroundColor: '#fff',
     borderBottomWidth: 1,
-    borderBottomColor: '#E5E7EB',
+    borderBottomColor: '#C9DEFF',
   },
   backButton: {
     width: 40,
     height: 40,
     borderRadius: 20,
-    backgroundColor: '#F3F4F6',
+    backgroundColor: '#EAF1FF',
     justifyContent: 'center',
     alignItems: 'center',
   },
   headerTitle: {
     fontSize: 18,
     fontWeight: '700',
-    color: '#1F2937',
+    color: '#203044',
   },
   formContainer: {
     flex: 1,
@@ -371,22 +371,22 @@ const styles = StyleSheet.create({
   },
   inputLabel: {
     fontSize: 14,
-    color: '#374151',
+    color: '#203044',
     marginBottom: 8,
     textAlign: 'right',
   },
   input: {
-    backgroundColor: '#F9FAFB',
+    backgroundColor: '#F4F6FF',
     borderWidth: 1,
-    borderColor: '#E5E7EB',
+    borderColor: '#C9DEFF',
     borderRadius: 12,
     padding: 12,
     fontSize: 16,
-    color: '#1F2937',
+    color: '#203044',
     textAlign: 'right',
   },
   saveButton: {
-    backgroundColor: '#10B981',
+    backgroundColor: '#006945',
     padding: 16,
     borderRadius: 12,
     alignItems: 'center',
@@ -411,26 +411,26 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     gap: 8,
     borderWidth: 1,
-    borderColor: '#E5E7EB',
+    borderColor: '#C9DEFF',
     borderRadius: 8,
     paddingVertical: 12,
   },
   genderButtonActive: {
-    borderColor: '#10B981',
-    backgroundColor: '#ECFDF5',
+    borderColor: '#006945',
+    backgroundColor: '#E6FFF5',
   },
   genderButtonText: {
     fontSize: 15,
-    color: '#6B7280',
+    color: '#4D5D73',
     fontWeight: '500',
   },
   genderButtonTextActive: {
-    color: '#10B981',
+    color: '#006945',
     fontWeight: 'bold',
   },
   helperText: {
     fontSize: 12,
-    color: '#6B7280',
+    color: '#4D5D73',
     marginBottom: 8,
     textAlign: 'right',
   },
@@ -440,7 +440,7 @@ const styles = StyleSheet.create({
     marginTop: 8,
   },
   cancelButtonText: {
-    color: '#EF4444',
+    color: '#B90035',
     fontSize: 14,
   },
   toastContainer: {

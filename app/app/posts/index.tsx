@@ -132,7 +132,7 @@ export default function PostsIndex() {
             <Ionicons
               name="calendar-outline"
               size={14}
-              color={isDark ? '#aaa' : '#666'}
+              color={isDark ? '#aaa' : '#4D5D73'}
             />
             <Text style={styles.eventDateText}>
               {new Date(item.event_date).toLocaleDateString('ar-SA', {
@@ -159,7 +159,7 @@ export default function PostsIndex() {
   const styles = StyleSheet.create({
     container: {
       flex: 1,
-      backgroundColor: isDark ? '#000' : '#f5f5f5',
+      backgroundColor: isDark ? '#000' : '#F4F6FF',
     },
     header: {
       flexDirection: 'row',
@@ -167,7 +167,7 @@ export default function PostsIndex() {
       padding: 16,
       backgroundColor: isDark ? '#111' : '#fff',
       borderBottomWidth: 1,
-      borderBottomColor: isDark ? '#333' : '#eee',
+      borderBottomColor: isDark ? '#203044' : '#DCE9FF',
     },
     backButton: {
       marginRight: 16,
@@ -181,7 +181,7 @@ export default function PostsIndex() {
     searchContainer: {
       flexDirection: 'row',
       alignItems: 'center',
-      backgroundColor: isDark ? '#222' : '#f0f0f0',
+      backgroundColor: isDark ? '#222' : '#DCE9FF',
       borderRadius: 12,
       margin: 16,
       marginBottom: 0,
@@ -203,21 +203,21 @@ export default function PostsIndex() {
       paddingVertical: 12,
       paddingHorizontal: 16,
       borderBottomWidth: 1,
-      borderBottomColor: isDark ? '#333' : '#eee',
+      borderBottomColor: isDark ? '#203044' : '#DCE9FF',
     },
     filterButton: {
       paddingHorizontal: 16,
       paddingVertical: 8,
       borderRadius: 20,
-      backgroundColor: isDark ? '#222' : '#f0f0f0',
+      backgroundColor: isDark ? '#222' : '#DCE9FF',
       marginRight: 8,
     },
     filterButtonActive: {
-      backgroundColor: isDark ? '#1a472a' : '#4caf50',
+      backgroundColor: isDark ? '#1a472a' : '#006945',
     },
     filterButtonText: {
       fontSize: 14,
-      color: isDark ? '#aaa' : '#666',
+      color: isDark ? '#aaa' : '#4D5D73',
       fontWeight: '600',
     },
     filterButtonTextActive: {
@@ -243,7 +243,7 @@ export default function PostsIndex() {
     postThumbnail: {
       width: '100%',
       height: 200,
-      backgroundColor: isDark ? '#222' : '#f5f5f5',
+      backgroundColor: isDark ? '#222' : '#F4F6FF',
     },
     postContent: {
       padding: 16,
@@ -261,7 +261,7 @@ export default function PostsIndex() {
       borderRadius: 12,
     },
     categoryText: {
-      color: isDark ? '#4caf50' : '#2e7d32',
+      color: isDark ? '#006945' : '#2e7d32',
       fontSize: 11,
       fontWeight: '600',
     },
@@ -280,7 +280,7 @@ export default function PostsIndex() {
     },
     postExcerpt: {
       fontSize: 14,
-      color: isDark ? '#aaa' : '#666',
+      color: isDark ? '#aaa' : '#4D5D73',
       lineHeight: 20,
       marginBottom: 12,
       textAlign: 'right',
@@ -293,12 +293,12 @@ export default function PostsIndex() {
     },
     eventDateText: {
       fontSize: 13,
-      color: isDark ? '#aaa' : '#666',
+      color: isDark ? '#aaa' : '#4D5D73',
       fontWeight: '500',
     },
     postDate: {
       fontSize: 12,
-      color: isDark ? '#666' : '#999',
+      color: isDark ? '#4D5D73' : '#68788F',
       textAlign: 'right',
     },
     emptyContainer: {
@@ -309,7 +309,7 @@ export default function PostsIndex() {
     },
     emptyText: {
       fontSize: 16,
-      color: isDark ? '#666' : '#999',
+      color: isDark ? '#4D5D73' : '#68788F',
       textAlign: 'center',
     },
   });
@@ -337,13 +337,13 @@ export default function PostsIndex() {
         <Ionicons
           name="search"
           size={20}
-          color={isDark ? '#aaa' : '#666'}
+          color={isDark ? '#aaa' : '#4D5D73'}
           style={styles.searchIcon}
         />
         <TextInput
           style={styles.searchInput}
           placeholder="بحث في المحتوى..."
-          placeholderTextColor={isDark ? '#555' : '#999'}
+          placeholderTextColor={isDark ? '#555' : '#68788F'}
           value={searchQuery}
           onChangeText={setSearchQuery}
           returnKeyType="search"
@@ -353,7 +353,7 @@ export default function PostsIndex() {
             <Ionicons
               name="close-circle"
               size={20}
-              color={isDark ? '#aaa' : '#666'}
+              color={isDark ? '#aaa' : '#4D5D73'}
             />
           </TouchableOpacity>
         )}
@@ -363,7 +363,7 @@ export default function PostsIndex() {
 
       {loading ? (
         <View style={styles.loadingContainer}>
-          <ActivityIndicator size="large" color="#4caf50" />
+          <ActivityIndicator size="large" color="#006945" />
         </View>
       ) : (
         <FlatList
@@ -375,7 +375,7 @@ export default function PostsIndex() {
             <RefreshControl
               refreshing={refreshing}
               onRefresh={handleRefresh}
-              tintColor="#4caf50"
+              tintColor="#006945"
             />
           }
           ListEmptyComponent={

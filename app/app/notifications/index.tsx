@@ -8,11 +8,11 @@ import { Ionicons } from '@expo/vector-icons';
 import { api } from '../../src/services/api';
 
 const ICON_MAP: Record<string, { name: string; color: string; bg: string }> = {
-  SUCCESS:    { name: 'checkmark-circle', color: '#059669', bg: '#ECFDF5' },
-  ERROR:      { name: 'close-circle',     color: '#DC2626', bg: '#FEF2F2' },
-  WARNING:    { name: 'warning',          color: '#D97706', bg: '#FFFBEB' },
-  LMS_UPDATE: { name: 'school',           color: '#2563EB', bg: '#EFF6FF' },
-  INFO:       { name: 'information-circle',color: '#6B7280', bg: '#F9FAFB' },
+  SUCCESS:    { name: 'checkmark-circle', color: '#006945', bg: '#E6FFF5' },
+  ERROR:      { name: 'close-circle',     color: '#B90035', bg: '#FFEFEF' },
+  WARNING:    { name: 'warning',          color: '#904D00', bg: '#FFF3E8' },
+  LMS_UPDATE: { name: 'school',           color: '#0050D4', bg: '#EAF1FF' },
+  INFO:       { name: 'information-circle',color: '#4D5D73', bg: '#F4F6FF' },
 };
 
 export default function NotificationsScreen() {
@@ -101,7 +101,7 @@ export default function NotificationsScreen() {
   if (loading) {
     return (
       <SafeAreaView style={styles.center}>
-        <ActivityIndicator size="large" color="#3B82F6" />
+        <ActivityIndicator size="large" color="#0050D4" />
       </SafeAreaView>
     );
   }
@@ -110,7 +110,7 @@ export default function NotificationsScreen() {
     <SafeAreaView style={styles.container}>
       <View style={styles.header}>
         <TouchableOpacity onPress={() => router.back()} style={styles.backBtn}>
-          <Ionicons name="arrow-back" size={24} color="#111827" />
+          <Ionicons name="arrow-back" size={24} color="#203044" />
         </TouchableOpacity>
         <Text style={styles.headerTitle}>Notifications</Text>
         <TouchableOpacity onPress={handleMarkAllAsRead}>
@@ -124,11 +124,11 @@ export default function NotificationsScreen() {
         renderItem={renderNotification}
         contentContainerStyle={styles.list}
         refreshControl={
-          <RefreshControl refreshing={refreshing} onRefresh={onRefresh} colors={['#3B82F6']} />
+          <RefreshControl refreshing={refreshing} onRefresh={onRefresh} colors={['#0050D4']} />
         }
         ListEmptyComponent={
           <View style={styles.emptyContainer}>
-            <Ionicons name="notifications-off-outline" size={64} color="#D1D5DB" />
+            <Ionicons name="notifications-off-outline" size={64} color="#C9DEFF" />
             <Text style={styles.emptyText}>No notifications yet</Text>
             <Text style={styles.emptySubText}>You'll receive updates about your courses here.</Text>
           </View>
@@ -153,7 +153,7 @@ function getTimeAgo(dateStr: string): string {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#F9FAFB' },
+  container: { flex: 1, backgroundColor: '#F4F6FF' },
   center: { flex: 1, justifyContent: 'center', alignItems: 'center' },
   header: {
     flexDirection: 'row',
@@ -163,11 +163,11 @@ const styles = StyleSheet.create({
     paddingVertical: 14,
     backgroundColor: '#FFF',
     borderBottomWidth: 1,
-    borderBottomColor: '#E5E7EB',
+    borderBottomColor: '#C9DEFF',
   },
   backBtn: { padding: 4 },
-  headerTitle: { fontSize: 18, fontWeight: 'bold', color: '#111827' },
-  markAllText: { fontSize: 14, color: '#3B82F6', fontWeight: '600' },
+  headerTitle: { fontSize: 18, fontWeight: 'bold', color: '#203044' },
+  markAllText: { fontSize: 14, color: '#0050D4', fontWeight: '600' },
   list: { paddingVertical: 8 },
   notifCard: {
     flexDirection: 'row',
@@ -177,10 +177,10 @@ const styles = StyleSheet.create({
     padding: 16,
     borderRadius: 12,
     borderWidth: 1,
-    borderColor: '#E5E7EB',
+    borderColor: '#C9DEFF',
   },
   unreadCard: {
-    backgroundColor: '#EFF6FF',
+    backgroundColor: '#EAF1FF',
     borderColor: '#BFDBFE',
   },
   iconContainer: {
@@ -198,18 +198,18 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     marginBottom: 4,
   },
-  notifTitle: { fontSize: 15, fontWeight: '700', color: '#111827', flex: 1 },
-  unreadTitle: { color: '#1D4ED8' },
+  notifTitle: { fontSize: 15, fontWeight: '700', color: '#203044', flex: 1 },
+  unreadTitle: { color: '#003EA9' },
   unreadDot: {
     width: 8,
     height: 8,
     borderRadius: 4,
-    backgroundColor: '#3B82F6',
+    backgroundColor: '#0050D4',
     marginLeft: 8,
   },
-  notifMessage: { fontSize: 13, color: '#6B7280', lineHeight: 18, marginBottom: 6 },
-  notifTime: { fontSize: 11, color: '#9CA3AF' },
+  notifMessage: { fontSize: 13, color: '#4D5D73', lineHeight: 18, marginBottom: 6 },
+  notifTime: { fontSize: 11, color: '#68788F' },
   emptyContainer: { alignItems: 'center', marginTop: 80 },
-  emptyText: { fontSize: 18, fontWeight: 'bold', color: '#9CA3AF', marginTop: 16 },
-  emptySubText: { fontSize: 13, color: '#D1D5DB', marginTop: 4 },
+  emptyText: { fontSize: 18, fontWeight: 'bold', color: '#68788F', marginTop: 16 },
+  emptySubText: { fontSize: 13, color: '#C9DEFF', marginTop: 4 },
 });

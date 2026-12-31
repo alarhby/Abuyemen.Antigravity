@@ -32,12 +32,12 @@ const TABS: { id: AdStatus; label: string }[] = [
 ];
 
 const STATUS_COLORS: { [key: string]: string } = {
-  ACTIVE: '#10B981',
-  PENDING: '#F59E0B',
-  SOLD: '#6B7280',
-  EXPIRED: '#9CA3AF',
-  REJECTED: '#EF4444',
-  HIDDEN: '#6B7280',
+  ACTIVE: '#006945',
+  PENDING: '#904D00',
+  SOLD: '#4D5D73',
+  EXPIRED: '#68788F',
+  REJECTED: '#B90035',
+  HIDDEN: '#4D5D73',
 };
 
 const STATUS_LABELS: { [key: string]: string } = {
@@ -223,11 +223,11 @@ export default function MyAdsPage() {
           {item.images && item.images.length > 0 ? (
             <Image source={{ uri: item.images[0].url }} style={styles.adImage} />
           ) : (
-            <View style={[styles.imagePlaceholder, { backgroundColor: item.category?.color + '20' || '#E5E7EB' }]}>
+            <View style={[styles.imagePlaceholder, { backgroundColor: item.category?.color + '20' || '#C9DEFF' }]}>
               <MaterialCommunityIcons 
                 name={getCategoryIcon(item.category?.icon) as any} 
                 size={32} 
-                color={item.category?.color || '#9CA3AF'} 
+                color={item.category?.color || '#68788F'} 
               />
             </View>
           )}
@@ -248,11 +248,11 @@ export default function MyAdsPage() {
           </Text>
           <View style={styles.adStats}>
             <View style={styles.statItem}>
-              <Ionicons name="eye-outline" size={14} color="#6B7280" />
+              <Ionicons name="eye-outline" size={14} color="#4D5D73" />
               <Text style={styles.statText}>{item.viewCount} مشاهدة</Text>
             </View>
             <View style={styles.statItem}>
-              <Ionicons name="heart-outline" size={14} color="#6B7280" />
+              <Ionicons name="heart-outline" size={14} color="#4D5D73" />
               <Text style={styles.statText}>{item._count?.favorites || 0} مفضلة</Text>
             </View>
           </View>
@@ -266,7 +266,7 @@ export default function MyAdsPage() {
             style={[styles.actionButton, styles.soldButton]}
             onPress={() => handleMarkAsSold(item.id)}
           >
-            <Ionicons name="checkmark-circle" size={16} color="#10B981" />
+            <Ionicons name="checkmark-circle" size={16} color="#006945" />
             <Text style={styles.soldButtonText}>تم البيع</Text>
           </TouchableOpacity>
         )}
@@ -275,7 +275,7 @@ export default function MyAdsPage() {
           style={styles.actionButton}
           onPress={() => handleEditAd(item.id)}
         >
-          <Ionicons name="create-outline" size={16} color="#3B82F6" />
+          <Ionicons name="create-outline" size={16} color="#0050D4" />
           <Text style={styles.editButtonText}>تعديل</Text>
         </TouchableOpacity>
 
@@ -283,7 +283,7 @@ export default function MyAdsPage() {
           style={styles.actionButton}
           onPress={() => handleDeleteAd(item.id)}
         >
-          <Ionicons name="trash-outline" size={16} color="#EF4444" />
+          <Ionicons name="trash-outline" size={16} color="#B90035" />
           <Text style={styles.deleteButtonText}>حذف</Text>
         </TouchableOpacity>
       </View>
@@ -297,7 +297,7 @@ export default function MyAdsPage() {
       {/* Header */}
       <View style={styles.header}>
         <TouchableOpacity onPress={() => router.back()} style={styles.backButton}>
-          <Ionicons name="chevron-forward" size={28} color="#1F2937" />
+          <Ionicons name="chevron-forward" size={28} color="#203044" />
         </TouchableOpacity>
         <Text style={styles.headerTitle}>إعلاناتي</Text>
             {/* FAB - Add Ad */}
@@ -323,15 +323,15 @@ export default function MyAdsPage() {
           <Text style={styles.statLabel}>الكل</Text>
         </View>
         <View style={styles.statBox}>
-          <Text style={[styles.statNumber, { color: '#10B981' }]}>{stats.active}</Text>
+          <Text style={[styles.statNumber, { color: '#006945' }]}>{stats.active}</Text>
           <Text style={styles.statLabel}>النشطة</Text>
         </View>
         <View style={styles.statBox}>
-          <Text style={[styles.statNumber, { color: '#F59E0B' }]}>{stats.pending}</Text>
+          <Text style={[styles.statNumber, { color: '#904D00' }]}>{stats.pending}</Text>
           <Text style={styles.statLabel}>بانتظار الموافقة</Text>
         </View>
         <View style={styles.statBox}>
-          <Text style={[styles.statNumber, { color: '#6B7280' }]}>{stats.sold}</Text>
+          <Text style={[styles.statNumber, { color: '#4D5D73' }]}>{stats.sold}</Text>
           <Text style={styles.statLabel}>تم البيع</Text>
         </View>
       </View>
@@ -356,7 +356,7 @@ export default function MyAdsPage() {
       {/* Ads List */}
       {loading ? (
         <View style={styles.loadingContainer}>
-          <ActivityIndicator size="large" color="#10B981" />
+          <ActivityIndicator size="large" color="#006945" />
         </View>
       ) : (
         <FlatList
@@ -365,11 +365,11 @@ export default function MyAdsPage() {
           keyExtractor={(item) => item.id}
           contentContainerStyle={styles.adsList}
           refreshControl={
-            <RefreshControl refreshing={refreshing} onRefresh={onRefresh} colors={['#10B981']} />
+            <RefreshControl refreshing={refreshing} onRefresh={onRefresh} colors={['#006945']} />
           }
           ListEmptyComponent={
             <View style={styles.emptyContainer}>
-              <MaterialCommunityIcons name="tag-off" size={64} color="#D1D5DB" />
+              <MaterialCommunityIcons name="tag-off" size={64} color="#C9DEFF" />
               <Text style={styles.emptyText}>لا توجد إعلانات</Text>
               <Text style={styles.emptySubtext}>ابدأ بنشر إعلانك الأول</Text>
               <TouchableOpacity 
@@ -390,7 +390,7 @@ export default function MyAdsPage() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#F9FAFB',
+    backgroundColor: '#F4F6FF',
   },
   header: {
     flexDirection: 'row',
@@ -400,7 +400,7 @@ const styles = StyleSheet.create({
     paddingVertical: 12,
     backgroundColor: '#fff',
     borderBottomWidth: 1,
-    borderBottomColor: '#E5E7EB',
+    borderBottomColor: '#C9DEFF',
   },
   backButton: {
     padding: 4,
@@ -408,7 +408,7 @@ const styles = StyleSheet.create({
   headerTitle: {
     fontSize: 18,
     fontWeight: 'bold',
-    color: '#1F2937',
+    color: '#203044',
   },
   addButton: {
     padding: 8,
@@ -420,30 +420,30 @@ const styles = StyleSheet.create({
     padding: 16,
     backgroundColor: '#fff',
     borderBottomWidth: 1,
-    borderBottomColor: '#E5E7EB',
+    borderBottomColor: '#C9DEFF',
     gap: 12,
   },
   statBox: {
     flex: 1,
     alignItems: 'center',
     paddingVertical: 12,
-    backgroundColor: '#F9FAFB',
+    backgroundColor: '#F4F6FF',
     borderRadius: 12,
   },
   statNumber: {
     fontSize: 20,
     fontWeight: 'bold',
-    color: '#1F2937',
+    color: '#203044',
   },
   statLabel: {
     fontSize: 12,
-    color: '#6B7280',
+    color: '#4D5D73',
     marginTop: 4,
   },
   tabsContainer: {
     backgroundColor: '#fff',
     borderBottomWidth: 1,
-    borderBottomColor: '#E5E7EB',
+    borderBottomColor: '#C9DEFF',
   },
   tabsList: {
     paddingHorizontal: 12,
@@ -454,18 +454,18 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     paddingVertical: 10,
     borderRadius: 20,
-    backgroundColor: '#F3F4F6',
+    backgroundColor: '#EAF1FF',
   },
   tabActive: {
-    backgroundColor: '#ECFDF5',
+    backgroundColor: '#E6FFF5',
   },
   tabText: {
     fontSize: 14,
-    color: '#4B5563',
+    color: '#4D5D73',
     fontWeight: '500',
   },
   tabTextActive: {
-    color: '#10B981',
+    color: '#006945',
     fontWeight: 'bold',
   },
   loadingContainer: {
@@ -526,14 +526,14 @@ const styles = StyleSheet.create({
   adTitle: {
     fontSize: 15,
     fontWeight: '600',
-    color: '#1F2937',
+    color: '#203044',
     marginBottom: 8,
     textAlign: 'right',
   },
   adPrice: {
     fontSize: 14,
     fontWeight: 'bold',
-    color: '#10B981',
+    color: '#006945',
     marginBottom: 8,
     textAlign: 'right',
   },
@@ -548,12 +548,12 @@ const styles = StyleSheet.create({
   },
   statText: {
     fontSize: 12,
-    color: '#6B7280',
+    color: '#4D5D73',
   },
   actionsRow: {
     flexDirection: 'row',
     borderTopWidth: 1,
-    borderTopColor: '#E5E7EB',
+    borderTopColor: '#C9DEFF',
   },
   actionButton: {
     flex: 1,
@@ -563,24 +563,24 @@ const styles = StyleSheet.create({
     gap: 6,
     paddingVertical: 12,
     borderLeftWidth: 1,
-    borderLeftColor: '#E5E7EB',
+    borderLeftColor: '#C9DEFF',
   },
   soldButton: {
-    backgroundColor: '#ECFDF5',
+    backgroundColor: '#E6FFF5',
   },
   soldButtonText: {
     fontSize: 13,
-    color: '#10B981',
+    color: '#006945',
     fontWeight: '600',
   },
   editButtonText: {
     fontSize: 13,
-    color: '#3B82F6',
+    color: '#0050D4',
     fontWeight: '600',
   },
   deleteButtonText: {
     fontSize: 13,
-    color: '#EF4444',
+    color: '#B90035',
     fontWeight: '600',
   },
   emptyContainer: {
@@ -591,17 +591,17 @@ const styles = StyleSheet.create({
   emptyText: {
     fontSize: 18,
     fontWeight: 'bold',
-    color: '#6B7280',
+    color: '#4D5D73',
     marginTop: 16,
   },
   emptySubtext: {
     fontSize: 14,
-    color: '#9CA3AF',
+    color: '#68788F',
     marginTop: 8,
     marginBottom: 24,
   },
   emptyButton: {
-    backgroundColor: '#10B981',
+    backgroundColor: '#006945',
     paddingHorizontal: 24,
     paddingVertical: 12,
     borderRadius: 12,

@@ -89,13 +89,13 @@ export default function SandrylaCartPage() {
 
         <View style={styles.header}>
           <TouchableOpacity onPress={() => router.back()}>
-            <Ionicons name="arrow-forward" size={24} color="#374151" />
+            <Ionicons name="arrow-forward" size={24} color="#203044" />
           </TouchableOpacity>
           <Text style={styles.headerTitle}>سلة التسوق</Text>
           <View style={{ width: 24 }} />
         </View>
         <View style={styles.emptyContent}>
-          <Ionicons name="cart-outline" size={100} color="#D1D5DB" />
+          <Ionicons name="cart-outline" size={100} color="#C9DEFF" />
           <Text style={styles.emptyText}>سلة التسوق فارغة</Text>
           <TouchableOpacity 
             style={styles.browseButton}
@@ -141,7 +141,7 @@ export default function SandrylaCartPage() {
 
       <View style={styles.header}>
         <TouchableOpacity onPress={() => router.back()}>
-          <Ionicons name="arrow-forward" size={24} color="#374151" />
+          <Ionicons name="arrow-forward" size={24} color="#203044" />
         </TouchableOpacity>
         <Text style={styles.headerTitle}>سلة التسوق ({cart.length}) منتجات</Text>
         <TouchableOpacity onPress={() => {
@@ -159,7 +159,7 @@ export default function SandrylaCartPage() {
             ]);
           }
         }}>
-          <Ionicons name="trash-outline" size={24} color="#EF4444" />
+          <Ionicons name="trash-outline" size={24} color="#B90035" />
         </TouchableOpacity>
       </View>
 
@@ -171,7 +171,7 @@ export default function SandrylaCartPage() {
               <View style={styles.itemHeader}>
                 <Text style={styles.itemName} numberOfLines={1}>{item.name}</Text>
                 <TouchableOpacity onPress={() => handleRemove(item.productId)}>
-                  <Ionicons name="trash-outline" size={20} color="#EF4444" />
+                  <Ionicons name="trash-outline" size={20} color="#B90035" />
                 </TouchableOpacity>
               </View>
               <Text style={styles.itemSize}>المقاس: {item.size}</Text>
@@ -182,14 +182,14 @@ export default function SandrylaCartPage() {
                     style={styles.qtyBtn}
                     onPress={() => handleUpdateQuantity(item.productId, item.quantity + 1)}
                   >
-                    <Ionicons name="add" size={16} color="#374151" />
+                    <Ionicons name="add" size={16} color="#203044" />
                   </TouchableOpacity>
                   <Text style={styles.qtyText}>{item.quantity}</Text>
                   <TouchableOpacity 
                     style={styles.qtyBtn}
                     onPress={() => handleUpdateQuantity(item.productId, item.quantity - 1)}
                   >
-                    <Ionicons name="remove" size={16} color="#374151" />
+                    <Ionicons name="remove" size={16} color="#203044" />
                   </TouchableOpacity>
                 </View>
                 <Text style={styles.itemPrice}>{item.price} ر.س</Text>
@@ -231,7 +231,7 @@ export default function SandrylaCartPage() {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#F9FAFB' },
+  container: { flex: 1, backgroundColor: '#F4F6FF' },
   emptyContainer: { flex: 1, backgroundColor: '#fff' },
   header: {
     flexDirection: 'row',
@@ -241,9 +241,9 @@ const styles = StyleSheet.create({
     height: 60,
     backgroundColor: '#fff',
     borderBottomWidth: 1,
-    borderBottomColor: '#F3F4F6',
+    borderBottomColor: '#EAF1FF',
   },
-  headerTitle: { fontSize: 18, fontWeight: 'bold', color: '#111827' },
+  headerTitle: { fontSize: 18, fontWeight: 'bold', color: '#203044' },
   
   scrollContent: { padding: 16 },
   cartItem: {
@@ -253,26 +253,26 @@ const styles = StyleSheet.create({
     padding: 12,
     marginBottom: 12,
     borderWidth: 1,
-    borderColor: '#F3F4F6',
+    borderColor: '#EAF1FF',
   },
-  itemImage: { width: 80, height: 100, borderRadius: 8, backgroundColor: '#F9FAFB' },
+  itemImage: { width: 80, height: 100, borderRadius: 8, backgroundColor: '#F4F6FF' },
   itemInfo: { flex: 1, marginRight: 12, justifyContent: 'space-between' },
   itemHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-  itemName: { fontSize: 15, fontWeight: 'bold', color: '#111827', flex: 1, textAlign: 'right', marginLeft: 8 },
-  itemSize: { fontSize: 12, color: '#6B7280', textAlign: 'right', marginTop: 4 },
+  itemName: { fontSize: 15, fontWeight: 'bold', color: '#203044', flex: 1, textAlign: 'right', marginLeft: 8 },
+  itemSize: { fontSize: 12, color: '#4D5D73', textAlign: 'right', marginTop: 4 },
   
   itemFooter: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginTop: 12 },
-  itemPrice: { fontSize: 16, fontWeight: 'bold', color: '#10B981' },
+  itemPrice: { fontSize: 16, fontWeight: 'bold', color: '#006945' },
   
   quantityContainer: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#F3F4F6',
+    backgroundColor: '#EAF1FF',
     borderRadius: 8,
     padding: 4,
   },
   qtyBtn: { width: 28, height: 28, justifyContent: 'center', alignItems: 'center' },
-  qtyText: { paddingHorizontal: 12, fontSize: 14, fontWeight: 'bold', color: '#111827' },
+  qtyText: { paddingHorizontal: 12, fontSize: 14, fontWeight: 'bold', color: '#203044' },
 
   summaryCard: {
     backgroundColor: '#fff',
@@ -280,25 +280,25 @@ const styles = StyleSheet.create({
     padding: 20,
     marginTop: 12,
     borderWidth: 1,
-    borderColor: '#F3F4F6',
+    borderColor: '#EAF1FF',
   },
-  summaryTitle: { fontSize: 16, fontWeight: 'bold', color: '#111827', marginBottom: 16, textAlign: 'right' },
+  summaryTitle: { fontSize: 16, fontWeight: 'bold', color: '#203044', marginBottom: 16, textAlign: 'right' },
   summaryRow: { flexDirection: 'row', justifyContent: 'space-between', marginBottom: 12 },
-  summaryLabel: { fontSize: 14, color: '#6B7280' },
-  summaryValue: { fontSize: 14, color: '#111827', fontWeight: '500' },
-  divider: { height: 1, backgroundColor: '#F3F4F6', marginVertical: 12 },
-  totalLabel: { fontSize: 16, fontWeight: 'bold', color: '#111827' },
-  totalValue: { fontSize: 20, fontWeight: 'bold', color: '#10B981' },
+  summaryLabel: { fontSize: 14, color: '#4D5D73' },
+  summaryValue: { fontSize: 14, color: '#203044', fontWeight: '500' },
+  divider: { height: 1, backgroundColor: '#EAF1FF', marginVertical: 12 },
+  totalLabel: { fontSize: 16, fontWeight: 'bold', color: '#203044' },
+  totalValue: { fontSize: 20, fontWeight: 'bold', color: '#006945' },
 
   bottomBar: {
     backgroundColor: '#fff',
     padding: 16,
     paddingBottom: 34,
     borderTopWidth: 1,
-    borderTopColor: '#F3F4F6',
+    borderTopColor: '#EAF1FF',
   },
   checkoutButton: {
-    backgroundColor: '#10B981',
+    backgroundColor: '#006945',
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
@@ -309,13 +309,13 @@ const styles = StyleSheet.create({
   checkoutButtonText: { color: '#fff', fontSize: 16, fontWeight: 'bold' },
 
   emptyContent: { flex: 1, justifyContent: 'center', alignItems: 'center', padding: 40 },
-  emptyText: { marginTop: 20, fontSize: 18, color: '#6B7280', fontWeight: '500' },
+  emptyText: { marginTop: 20, fontSize: 18, color: '#4D5D73', fontWeight: '500' },
   browseButton: {
     marginTop: 30,
-    backgroundColor: '#ECFDF5',
+    backgroundColor: '#E6FFF5',
     paddingHorizontal: 40,
     paddingVertical: 14,
     borderRadius: 12,
   },
-  browseButtonText: { color: '#065F46', fontWeight: 'bold', fontSize: 16 },
+  browseButtonText: { color: '#005C3C', fontWeight: 'bold', fontSize: 16 },
 });

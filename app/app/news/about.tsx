@@ -34,7 +34,7 @@ export default function AboutScreen() {
           onPress={() => router.back()}
           activeOpacity={0.7}
         >
-          <Ionicons name="arrow-forward" size={24} color="#1F2937" />
+          <Ionicons name="arrow-forward" size={24} color="#203044" />
         </TouchableOpacity>
         <Text style={styles.headerTitle}>عن التطبيق</Text>
         <View style={styles.placeholder} />
@@ -66,7 +66,7 @@ export default function AboutScreen() {
         {/* Purpose Section */}
         <View style={styles.sectionCard}>
           <View style={styles.sectionHeaderRow}>
-            <Ionicons name="compass-outline" size={22} color="#10B981" />
+            <Ionicons name="compass-outline" size={22} color="#006945" />
             <Text style={styles.sectionTitle}>الغرض من النظام الإخباري</Text>
           </View>
 
@@ -82,7 +82,7 @@ export default function AboutScreen() {
         <View style={styles.featuresContainer}>
           <View style={styles.featureItem}>
             <View style={styles.featureIconBox}>
-              <Ionicons name="flash-outline" size={20} color="#10B981" />
+              <Ionicons name="flash-outline" size={20} color="#006945" />
             </View>
             <Text style={styles.featureTitle}>أخبار عاجلة</Text>
             {/*  <Text style={styles.featureDesc}>إشعارات لحظية للأحداث الطارئة</Text>*/}
@@ -90,7 +90,7 @@ export default function AboutScreen() {
 
           <View style={styles.featureItem}>
             <View style={styles.featureIconBox}>
-              <Ionicons name="flash-off-outline" size={20} color="#10B981" />
+              <Ionicons name="flash-off-outline" size={20} color="#006945" />
             </View>
             <Text style={styles.featureTitle}>بدون إعلانات</Text>
             {/*<Text style={styles.featureDesc}>تصفح الاخبار بدون إعلانات</Text>*/}
@@ -98,7 +98,7 @@ export default function AboutScreen() {
 
           <View style={styles.featureItem}>
             <View style={styles.featureIconBox}>
-              <Ionicons name="shield-checkmark-outline" size={20} color="#10B981" />
+              <Ionicons name="shield-checkmark-outline" size={20} color="#006945" />
             </View>
             <Text style={styles.featureTitle}>مصادر موثوقة</Text>
             {/*<Text style={styles.featureDesc}>فلترة الأخبار والتحقق من مصداقيتها</Text>*/}
@@ -107,7 +107,7 @@ export default function AboutScreen() {
 
         {/* Web Link Card */}
         <View style={styles.webCard}>
-          <Ionicons name="globe-outline" size={36} color="#10B981" style={{ marginBottom: 12 }} />
+          <Ionicons name="globe-outline" size={36} color="#006945" style={{ marginBottom: 12 }} />
           <Text style={styles.webTitle}>تصفح موقعنا الرسمي</Text>
           <Text style={styles.webDesc}>
             يمكنك أيضاً متابعة كافة التحليلات والتقارير الإخبارية الكاملة والمزيد من الخدمات الحصرية مباشرة عبر الويب.
@@ -143,7 +143,7 @@ export default function AboutScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#F9FAFB',
+    backgroundColor: '#F4F6FF',
   },
   header: {
     flexDirection: 'row',
@@ -153,20 +153,20 @@ const styles = StyleSheet.create({
     paddingVertical: 14,
     backgroundColor: '#fff',
     borderBottomWidth: 1,
-    borderBottomColor: '#F3F4F6',
+    borderBottomColor: '#EAF1FF',
   },
   backButton: {
     width: 36,
     height: 36,
     borderRadius: 18,
-    backgroundColor: '#F3F4F6',
+    backgroundColor: '#EAF1FF',
     justifyContent: 'center',
     alignItems: 'center',
   },
   headerTitle: {
     fontSize: 17,
     fontWeight: 'bold',
-    color: '#1F2937',
+    color: '#203044',
     textAlign: 'center',
   },
   placeholder: {
@@ -184,7 +184,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     marginBottom: 16,
     borderWidth: 1,
-    borderColor: '#F3F4F6',
+    borderColor: '#EAF1FF',
     shadowColor: '#000',
     shadowOffset: { width: 0, height: 4 },
     shadowOpacity: 0.03,
@@ -195,7 +195,7 @@ const styles = StyleSheet.create({
     width: 110,
     height: 110,
     borderRadius: 55,
-    backgroundColor: '#ECFDF5',
+    backgroundColor: '#E6FFF5',
     justifyContent: 'center',
     alignItems: 'center',
     marginBottom: 16,
@@ -218,28 +218,28 @@ const styles = StyleSheet.create({
   appName: {
     fontSize: 20,
     fontWeight: 'bold',
-    color: '#1F2937',
+    color: '#203044',
     marginBottom: 6,
     textAlign: 'center',
   },
   appSubtitle: {
     fontSize: 13,
-    color: '#10B981',
+    color: '#006945',
     fontWeight: '600',
     marginBottom: 16,
     textAlign: 'center',
   },
   versionBadge: {
-    backgroundColor: '#F3F4F6',
+    backgroundColor: '#EAF1FF',
     paddingHorizontal: 12,
     paddingVertical: 4,
     borderRadius: 12,
     borderWidth: 1,
-    borderColor: '#E5E7EB',
+    borderColor: '#C9DEFF',
   },
   versionText: {
     fontSize: 11,
-    color: '#6B7280',
+    color: '#4D5D73',
     fontWeight: 'bold',
   },
   sectionCard: {
@@ -248,7 +248,7 @@ const styles = StyleSheet.create({
     padding: 20,
     marginBottom: 16,
     borderWidth: 1,
-    borderColor: '#F3F4F6',
+    borderColor: '#EAF1FF',
     shadowColor: '#000',
     shadowOffset: { width: 0, height: 4 },
     shadowOpacity: 0.02,
@@ -264,12 +264,12 @@ const styles = StyleSheet.create({
   sectionTitle: {
     fontSize: 16,
     fontWeight: 'bold',
-    color: '#1F2937',
+    color: '#203044',
     textAlign:'center'
   },
   sectionBody: {
     fontSize: 14,
-    color: '#4B5563',
+    color: '#4D5D73',
     lineHeight: 24,
     //textAlign: 'right',
     marginBottom: 10,
@@ -286,7 +286,7 @@ const styles = StyleSheet.create({
     padding: 16,
     alignItems: 'center',
     borderWidth: 1,
-    borderColor: '#F3F4F6',
+    borderColor: '#EAF1FF',
     shadowColor: '#000',
     shadowOffset: { width: 0, height: 4 },
     shadowOpacity: 0.02,
@@ -297,7 +297,7 @@ const styles = StyleSheet.create({
     width: 40,
     height: 40,
     borderRadius: 12,
-    backgroundColor: '#ECFDF5',
+    backgroundColor: '#E6FFF5',
     justifyContent: 'center',
     alignItems: 'center',
     marginBottom: 10,
@@ -305,13 +305,13 @@ const styles = StyleSheet.create({
   featureTitle: {
     fontSize: 14,
     fontWeight: 'bold',
-    color: '#1F2937',
+    color: '#203044',
     marginBottom: 4,
     textAlign: 'center',
   },
   featureDesc: {
     fontSize: 11,
-    color: '#6B7280',
+    color: '#4D5D73',
     textAlign: 'center',
     lineHeight: 16,
   },
@@ -322,7 +322,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     marginBottom: 24,
     borderWidth: 1,
-    borderColor: '#F3F4F6',
+    borderColor: '#EAF1FF',
     shadowColor: '#000',
     shadowOffset: { width: 0, height: 4 },
     shadowOpacity: 0.03,
@@ -332,13 +332,13 @@ const styles = StyleSheet.create({
   webTitle: {
     fontSize: 16,
     fontWeight: 'bold',
-    color: '#1F2937',
+    color: '#203044',
     marginBottom: 6,
     textAlign: 'center',
   },
   webDesc: {
     fontSize: 13,
-    color: '#6B7280',
+    color: '#4D5D73',
     lineHeight: 20,
     textAlign: 'center',
     marginBottom: 18,
@@ -347,11 +347,11 @@ const styles = StyleSheet.create({
   webButton: {
     flexDirection: 'row-reverse',
     alignItems: 'center',
-    backgroundColor: '#10B981',
+    backgroundColor: '#006945',
     paddingVertical: 12,
     paddingHorizontal: 24,
     borderRadius: 14,
-    shadowColor: '#10B981',
+    shadowColor: '#006945',
     shadowOffset: { width: 0, height: 4 },
     shadowOpacity: 0.15,
     shadowRadius: 6,
@@ -375,7 +375,7 @@ const styles = StyleSheet.create({
   },
   footerCopyright: {
     fontSize: 11,
-    color: '#9CA3AF',
+    color: '#68788F',
     textAlign: 'center',
   },
 });

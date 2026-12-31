@@ -69,7 +69,7 @@ export function LatestNewslist() {
   if (loading) {
     return (
       <View style={styles.loadingContainer}>
-        <ActivityIndicator size="small" color="#10B981" />
+        <ActivityIndicator size="small" color="#006945" />
       </View>
     );
   }
@@ -114,9 +114,9 @@ export function LatestNewslist() {
 
 const styles = StyleSheet.create({
   container: {
-    paddingHorizontal: 20,
-    gap: 12,
-    marginVertical: 10,
+    paddingHorizontal: 16,
+    gap: 10,
+    marginVertical: 8,
   },
   loadingContainer: {
     padding: 20,
@@ -125,25 +125,22 @@ const styles = StyleSheet.create({
   },
   card: {
     flexDirection: 'row-reverse',
-    backgroundColor: '#fff',
-    borderRadius: 16,
+    backgroundColor: '#FFFFFF',
+    borderRadius: 14,
     padding: 12,
     alignItems: 'center',
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.05,
-    shadowRadius: 8,
-    elevation: 2,
     borderWidth: 1,
-    borderColor: '#F3F4F6',
+    borderColor: '#C9DEFF',
   },
   imageContainer: {
-    width: 90,
-    height: 90,
-    borderRadius: 12,
+    width: 88,
+    height: 88,
+    borderRadius: 10,
     overflow: 'hidden',
-    backgroundColor: '#F3F4F6',
+    backgroundColor: '#EAF1FF',
     marginRight: 12,
+    borderWidth: 1,
+    borderColor: '#DCE9FF',
   },
   image: {
     width: '100%',
@@ -153,47 +150,46 @@ const styles = StyleSheet.create({
   placeholderImage: {
     width: '100%',
     height: '100%',
-    backgroundColor: '#E5E7EB',
+    backgroundColor: '#EAF1FF',
     justifyContent: 'center',
     alignItems: 'center',
   },
   placeholderText: {
     fontSize: 12,
-    color: '#9CA3AF',
-    fontWeight: 'bold',
+    color: '#4D5D73',
+    fontWeight: '700',
   },
   content: {
     flex: 1,
     justifyContent: 'space-between',
-    height: 90,
-    paddingVertical: 4,
+    height: 88,
+    paddingVertical: 2,
     alignItems: 'stretch',
   },
   title: {
-    fontSize: 15,
-    fontWeight: 'bold',
-    color: '#1F2937',
-    lineHeight: 22,
+    fontSize: 14,
+    fontWeight: '700',
+    color: '#203044',
+    lineHeight: 21,
   },
   footer: {
     flexDirection: 'row',
-    // writingDirection removed
     alignItems: 'center',
     gap: 8,
   },
   sourceText: {
-    fontSize: 13,
-    color: '#10B981',
-    fontWeight: '600',
+    fontSize: 12,
+    color: '#006945',
+    fontWeight: '700',
   },
   timeText: {
-    fontSize: 12,
-    color: '#9CA3AF',
+    fontSize: 11,
+    color: '#68788F',
   },
   dot: {
     width: 4,
     height: 4,
     borderRadius: 2,
-    backgroundColor: '#D1D5DB',
+    backgroundColor: '#C9DEFF',
   },
 });

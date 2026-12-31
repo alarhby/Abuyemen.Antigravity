@@ -61,16 +61,16 @@ export default function SandrylaMyOrdersPage() {
 
   const getStatusColor = (status: string) => {
     switch(status) {
-      case 'PENDING': return '#F59E0B';
-      case 'PAID': return '#10B981';
-      case 'SHIPPED': return '#3B82F6';
-      case 'DELIVERED': return '#6B7280';
-      case 'CANCELED': return '#EF4444';
-      default: return '#111827';
+      case 'PENDING': return '#904D00';
+      case 'PAID': return '#006945';
+      case 'SHIPPED': return '#0050D4';
+      case 'DELIVERED': return '#4D5D73';
+      case 'CANCELED': return '#B90035';
+      default: return '#203044';
     }
   };
 
-  if (loading) return <ActivityIndicator size="large" color="#10B981" style={{ flex: 1 }} />;
+  if (loading) return <ActivityIndicator size="large" color="#006945" style={{ flex: 1 }} />;
 
   return (
     <SafeAreaView style={styles.container}>
@@ -79,7 +79,7 @@ export default function SandrylaMyOrdersPage() {
 
       <View style={styles.header}>
         <TouchableOpacity onPress={() => router.back()}>
-          <Ionicons name="arrow-forward" size={24} color="#374151" />
+          <Ionicons name="arrow-forward" size={24} color="#203044" />
         </TouchableOpacity>
         <Text style={styles.headerTitle}>طلباتي في المتجر</Text>
         <View style={{ width: 24 }} />
@@ -88,7 +88,7 @@ export default function SandrylaMyOrdersPage() {
       <ScrollView contentContainerStyle={styles.scrollContent}>
         {orders.length === 0 ? (
           <View style={styles.emptyState}>
-            <MaterialCommunityIcons name="clipboard-text-outline" size={80} color="#D1D5DB" />
+            <MaterialCommunityIcons name="clipboard-text-outline" size={80} color="#C9DEFF" />
             <Text style={styles.emptyText}>لا توجد طلبات سابقة</Text>
             <TouchableOpacity 
               style={styles.browseButton}
@@ -122,7 +122,7 @@ export default function SandrylaMyOrdersPage() {
                     <Text style={styles.itemName} numberOfLines={1}>{item.product.name}</Text>
                     <Text style={styles.itemDetails}>الكمية: {item.quantity} | المقاس: {item.product.size}</Text>
                   </View>
-                  <Ionicons name="chevron-back" size={16} color="#D1D5DB" />
+                  <Ionicons name="chevron-back" size={16} color="#C9DEFF" />
                 </TouchableOpacity>
               ))}
 
@@ -146,14 +146,14 @@ export default function SandrylaMyOrdersPage() {
                     params: { orderId: order.id, total: order.finalPrice }
                   })}
                 >
-                  <Ionicons name="card-outline" size={20} color="#10B981" />
+                  <Ionicons name="card-outline" size={20} color="#006945" />
                   <Text style={styles.confirmPaymentText}>تأكيد الدفع (إرفاق الإيصال)</Text>
                 </TouchableOpacity>
               )}
 
               {order.paymentProofUrl && order.status === 'PENDING' && (
                 <View style={styles.proofSentBadge}>
-                  <Ionicons name="checkmark-circle" size={16} color="#059669" />
+                  <Ionicons name="checkmark-circle" size={16} color="#006945" />
                   <Text style={styles.proofSentText}>تم إرسال إثبات الدفع - قيد المراجعة</Text>
                 </View>
               )}
@@ -167,7 +167,7 @@ export default function SandrylaMyOrdersPage() {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#F9FAFB' },
+  container: { flex: 1, backgroundColor: '#F4F6FF' },
   header: {
     flexDirection: 'row',
     justifyContent: 'space-between',
@@ -176,9 +176,9 @@ const styles = StyleSheet.create({
     height: 60,
     backgroundColor: '#fff',
     borderBottomWidth: 1,
-    borderBottomColor: '#F3F4F6',
+    borderBottomColor: '#EAF1FF',
   },
-  headerTitle: { fontSize: 18, fontWeight: 'bold', color: '#111827' },
+  headerTitle: { fontSize: 18, fontWeight: 'bold', color: '#203044' },
 
   scrollContent: { padding: 16 },
   orderCard: {
@@ -187,51 +187,51 @@ const styles = StyleSheet.create({
     padding: 16,
     marginBottom: 16,
     borderWidth: 1,
-    borderColor: '#F3F4F6',
+    borderColor: '#EAF1FF',
   },
   orderHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 },
-  orderId: { fontSize: 15, fontWeight: 'bold', color: '#111827' },
+  orderId: { fontSize: 15, fontWeight: 'bold', color: '#203044' },
   statusBadge: { paddingHorizontal: 10, paddingVertical: 4, borderRadius: 8 },
   statusText: { fontSize: 12, fontWeight: 'bold' },
 
-  divider: { height: 1, backgroundColor: '#F3F4F6', marginVertical: 12 },
+  divider: { height: 1, backgroundColor: '#EAF1FF', marginVertical: 12 },
 
   itemRow: { flexDirection: 'row', alignItems: 'center', marginBottom: 12 },
-  itemImage: { width: 50, height: 60, borderRadius: 8, backgroundColor: '#F9FAFB' },
+  itemImage: { width: 50, height: 60, borderRadius: 8, backgroundColor: '#F4F6FF' },
   itemInfo: { flex: 1, marginRight: 12, alignItems: 'flex-end' },
-  itemName: { fontSize: 13, fontWeight: 'bold', color: '#374151' },
-  itemDetails: { fontSize: 11, color: '#9CA3AF', marginTop: 2 },
+  itemName: { fontSize: 13, fontWeight: 'bold', color: '#203044' },
+  itemDetails: { fontSize: 11, color: '#68788F', marginTop: 2 },
 
   orderFooter: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   totalBlock: { alignItems: 'flex-end' },
-  totalLabel: { fontSize: 11, color: '#9CA3AF' },
-  totalValue: { fontSize: 16, fontWeight: 'bold', color: '#10B981' },
-  orderDate: { fontSize: 12, color: '#9CA3AF' },
+  totalLabel: { fontSize: 11, color: '#68788F' },
+  totalValue: { fontSize: 16, fontWeight: 'bold', color: '#006945' },
+  orderDate: { fontSize: 12, color: '#68788F' },
 
   emptyState: { flex: 1, justifyContent: 'center', alignItems: 'center', padding: 40, marginTop: 100 },
-  emptyText: { marginTop: 20, fontSize: 18, color: '#6B7280', fontWeight: '500' },
+  emptyText: { marginTop: 20, fontSize: 18, color: '#4D5D73', fontWeight: '500' },
   browseButton: {
     marginTop: 30,
-    backgroundColor: '#ECFDF5',
+    backgroundColor: '#E6FFF5',
     paddingHorizontal: 40,
     paddingVertical: 14,
     borderRadius: 12,
   },
-  browseButtonText: { color: '#065F46', fontWeight: 'bold', fontSize: 16 },
+  browseButtonText: { color: '#005C3C', fontWeight: 'bold', fontSize: 16 },
   confirmPaymentButton: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: '#ECFDF5',
+    backgroundColor: '#E6FFF5',
     paddingVertical: 12,
     borderRadius: 12,
     marginTop: 12,
     borderWidth: 1,
-    borderColor: '#10B981',
+    borderColor: '#006945',
     gap: 8,
   },
   confirmPaymentText: {
-    color: '#059669',
+    color: '#006945',
     fontWeight: 'bold',
     fontSize: 14,
   },
@@ -239,14 +239,14 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: '#F3F4F6',
+    backgroundColor: '#EAF1FF',
     paddingVertical: 10,
     borderRadius: 12,
     marginTop: 12,
     gap: 6,
   },
   proofSentText: {
-    color: '#059669',
+    color: '#006945',
     fontSize: 13,
     fontWeight: '500',
   },

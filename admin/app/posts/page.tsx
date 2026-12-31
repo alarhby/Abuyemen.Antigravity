@@ -207,7 +207,7 @@ export default function PostsPage() {
     };
 
     return (
-      <Badge className={colors[category] || 'bg-gray-100 text-gray-800'}>
+      <Badge className={colors[category] || 'bg-secondary text-foreground'}>
         {category}
       </Badge>
     );
@@ -226,7 +226,7 @@ export default function PostsPage() {
       <div className="flex justify-between items-center mb-6">
         <div>
           <h1 className="text-3xl font-bold">إدارة المحتوى</h1>
-          <p className="text-gray-600 mt-1">
+          <p className="text-muted-foreground mt-1">
             إدارة المقالات والأخبار والفعاليات
           </p>
         </div>
@@ -365,7 +365,7 @@ export default function PostsPage() {
                     href="https://www.markdownguide.org/basic-syntax/"
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="text-xs text-blue-500 mr-2"
+                    className="text-xs text-[#0050D4] mr-2"
                   >
                     دليل Markdown
                   </a>
@@ -452,7 +452,7 @@ export default function PostsPage() {
                   <TableCell className="font-medium">{post.title}</TableCell>
                   <TableCell>{getCategoryBadge(post.category)}</TableCell>
                   <TableCell>
-                    <code className="text-xs bg-gray-100 px-2 py-1 rounded">
+                    <code className="text-xs bg-secondary px-2 py-1 rounded">
                       {post.internal_slug}
                     </code>
                   </TableCell>
@@ -492,7 +492,7 @@ export default function PostsPage() {
           </Table>
 
           {posts.length === 0 && (
-            <div className="text-center py-12 text-gray-500">
+            <div className="text-center py-12 text-muted-foreground">
               لا توجد منشورات. قم بإضافة منشور جديد للبدء.
             </div>
           )}

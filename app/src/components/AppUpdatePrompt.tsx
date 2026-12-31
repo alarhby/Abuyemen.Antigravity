@@ -199,7 +199,7 @@ const styles = StyleSheet.create({
   versionTag: {
     fontSize: 14,
     fontWeight: '600',
-    color: '#10b981', // emerald-400
+    color: '#006945', // emerald-400
     backgroundColor: 'rgba(16, 185, 129, 0.1)', // emerald-500/10
     paddingHorizontal: 12,
     paddingVertical: 4,

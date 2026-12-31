@@ -210,7 +210,7 @@ export default function NewsFeedScreen() {
           <Image source={{ uri: fixImageUrl(item.imageUrl) }} style={styles.cardImage} />
         ) : (
           <View style={styles.cardImagePlaceholder}>
-            <Ionicons name="newspaper-outline" size={28} color="#D1D5DB" />
+            <Ionicons name="newspaper-outline" size={28} color="#C9DEFF" />
           </View>
         )}
       </View>
@@ -236,7 +236,7 @@ export default function NewsFeedScreen() {
         {/* ── Time Filter ── */}
         <View style={styles.filterSection}>
           <View style={styles.filterLabelRow}>
-            <Ionicons name="time-outline" size={18} color="#10B981" />
+            <Ionicons name="time-outline" size={18} color="#006945" />
             <Text style={styles.filterLabel}>الوقت</Text>
           </View>
           <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.filterScrollList}>
@@ -247,7 +247,7 @@ export default function NewsFeedScreen() {
                 onPress={() => setTempSelectedTime(time)}
               >
                 {tempSelectedTime === time && (
-                  <Ionicons name="checkmark-circle" size={14} color="#10B981" style={{ marginLeft: 4 }} />
+                  <Ionicons name="checkmark-circle" size={14} color="#006945" style={{ marginLeft: 4 }} />
                 )}
                 <Text style={[styles.filterChipText, tempSelectedTime === time && styles.filterChipTextActive]}>
                   {time}
@@ -262,7 +262,7 @@ export default function NewsFeedScreen() {
         {/* ── Source Filter ── */}
         <View style={styles.filterSection}>
           <View style={styles.filterLabelRow}>
-            <Ionicons name="newspaper-outline" size={18} color="#10B981" />
+            <Ionicons name="newspaper-outline" size={18} color="#006945" />
             <Text style={styles.filterLabel}>المصدر</Text>
           </View>
           <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.filterScrollList}>
@@ -271,7 +271,7 @@ export default function NewsFeedScreen() {
               onPress={() => setTempSelectedSource(null)}
             >
               {tempSelectedSource === null && (
-                <Ionicons name="checkmark-circle" size={14} color="#10B981" style={{ marginLeft: 4 }} />
+                <Ionicons name="checkmark-circle" size={14} color="#006945" style={{ marginLeft: 4 }} />
               )}
               <Text style={[styles.filterChipText, tempSelectedSource === null && styles.filterChipTextActive]}>
                 الكل
@@ -284,7 +284,7 @@ export default function NewsFeedScreen() {
                 onPress={() => setTempSelectedSource(source.id)}
               >
                 {tempSelectedSource === source.id && (
-                  <Ionicons name="checkmark-circle" size={14} color="#10B981" style={{ marginLeft: 4 }} />
+                  <Ionicons name="checkmark-circle" size={14} color="#006945" style={{ marginLeft: 4 }} />
                 )}
                 <Text style={[styles.filterChipText, tempSelectedSource === source.id && styles.filterChipTextActive]}>
                   {source.name}
@@ -299,13 +299,13 @@ export default function NewsFeedScreen() {
         {/* ── Toggles ── */}
         <View style={styles.filterSection}>
           <View style={styles.filterLabelRow}>
-            <Ionicons name="options-outline" size={18} color="#10B981" />
+            <Ionicons name="options-outline" size={18} color="#006945" />
             <Text style={styles.filterLabel}>خيارات إضافية</Text>
           </View>
 
           <View style={styles.toggleRow}>
             <View style={styles.toggleIconBox}>
-              <Ionicons name="flash" size={20} color={tempIsBreaking ? '#10B981' : '#9CA3AF'} />
+              <Ionicons name="flash" size={20} color={tempIsBreaking ? '#006945' : '#68788F'} />
             </View>
             <View style={styles.toggleTextGroup}>
               <Text style={styles.toggleLabel}>أخبار عاجلة فقط</Text>
@@ -314,14 +314,14 @@ export default function NewsFeedScreen() {
             <Switch
               value={tempIsBreaking}
               onValueChange={setTempIsBreaking}
-              trackColor={{ false: '#D1D5DB', true: '#10B981' }}
+              trackColor={{ false: '#C9DEFF', true: '#006945' }}
               thumbColor={tempIsBreaking ? '#fff' : '#f4f4f4'}
             />
           </View>
 
           <View style={styles.toggleRow}>
             <View style={styles.toggleIconBox}>
-              <Ionicons name="eye" size={20} color={tempMostWatched ? '#10B981' : '#9CA3AF'} />
+              <Ionicons name="eye" size={20} color={tempMostWatched ? '#006945' : '#68788F'} />
             </View>
             <View style={styles.toggleTextGroup}>
               <Text style={styles.toggleLabel}>الأكثر مشاهدة</Text>
@@ -330,7 +330,7 @@ export default function NewsFeedScreen() {
             <Switch
               value={tempMostWatched}
               onValueChange={setTempMostWatched}
-              trackColor={{ false: '#D1D5DB', true: '#10B981' }}
+              trackColor={{ false: '#C9DEFF', true: '#006945' }}
               thumbColor={tempMostWatched ? '#fff' : '#f4f4f4'}
             />
           </View>
@@ -365,8 +365,8 @@ export default function NewsFeedScreen() {
                       fetchNews(true, searchQuery, null, selectedTime, isBreaking, mostWatched);
                     }}
                   >
-                    <View style={[styles.sourceIcon, !selectedSource && { backgroundColor: '#ECFDF5' }]}>
-                      <Ionicons name="apps" size={28} color={!selectedSource ? "#10B981" : "#6B7280"} />
+                    <View style={[styles.sourceIcon, !selectedSource && { backgroundColor: '#E6FFF5' }]}>
+                      <Ionicons name="apps" size={28} color={!selectedSource ? "#006945" : "#4D5D73"} />
                     </View>
                     <Text style={[styles.sourceName, !selectedSource && styles.sourceNameActive]}>
                       الكل
@@ -385,11 +385,11 @@ export default function NewsFeedScreen() {
                         fetchNews(true, searchQuery, source.id, selectedTime, isBreaking, mostWatched);
                       }}
                     >
-                      <View style={[styles.sourceIcon, selectedSource === source.id && { backgroundColor: '#ECFDF5' }]}>
+                      <View style={[styles.sourceIcon, selectedSource === source.id && { backgroundColor: '#E6FFF5' }]}>
                         {source.logoUrl ? (
                           <Image source={{ uri: source.logoUrl }} style={{ width: 40, height: 40, borderRadius: 20 }} resizeMode="contain" />
                         ) : (
-                          <Text style={{ fontSize: 18, fontWeight: 'bold', color: selectedSource === source.id ? "#10B981" : "#6B7280" }}>
+                          <Text style={{ fontSize: 18, fontWeight: 'bold', color: selectedSource === source.id ? "#006945" : "#4D5D73" }}>
                             {source.name.charAt(0)}
                           </Text>
                         )}
@@ -409,7 +409,7 @@ export default function NewsFeedScreen() {
           ]}
           columnWrapperStyle={numColumns > 1 ? { gap: 16 } : undefined}
           refreshControl={
-            <RefreshControl refreshing={refreshing} onRefresh={onRefresh} colors={['#10B981']} />
+            <RefreshControl refreshing={refreshing} onRefresh={onRefresh} colors={['#006945']} />
           }
           onEndReached={() => {
             if (!loading && hasMore) fetchNews(false, searchQuery, selectedSource, selectedTime, isBreaking, mostWatched);
@@ -439,7 +439,7 @@ export default function NewsFeedScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#f5f5f5',
+    backgroundColor: '#F4F6FF',
   },
   center: {
     flex: 1,
@@ -470,7 +470,7 @@ const styles = StyleSheet.create({
     shadowRadius: 8,
     elevation: 2,
     borderWidth: 1,
-    borderColor: '#F3F4F6',
+    borderColor: '#EAF1FF',
   },
   cardContent: {
     flex: 1,
@@ -482,7 +482,7 @@ const styles = StyleSheet.create({
   cardTitle: {
     fontSize: 15,
     fontWeight: 'bold',
-    color: '#1F2937',
+    color: '#203044',
     lineHeight: 22,
     //textAlign: 'right',
   },
@@ -493,25 +493,25 @@ const styles = StyleSheet.create({
   },
   cardSource: {
     fontSize: 13,
-    color: '#10B981',
+    color: '#006945',
     fontWeight: '600',
   },
   cardTime: {
     fontSize: 12,
-    color: '#9CA3AF',
+    color: '#68788F',
   },
   cardDot: {
     width: 4,
     height: 4,
     borderRadius: 2,
-    backgroundColor: '#D1D5DB',
+    backgroundColor: '#C9DEFF',
   },
   cardImageBox: {
     width: 90,
     height: 90,
     borderRadius: 12,
     overflow: 'hidden',
-    backgroundColor: '#F3F4F6',
+    backgroundColor: '#EAF1FF',
     marginRight: 12,
   },
   cardImage: {
@@ -522,14 +522,14 @@ const styles = StyleSheet.create({
   cardImagePlaceholder: {
     width: '100%',
     height: '100%',
-    backgroundColor: '#F9FAFB',
+    backgroundColor: '#F4F6FF',
     justifyContent: 'center',
     alignItems: 'center',
   },
   emptyText: {
     textAlign: 'center',
     marginTop: 50,
-    color: '#999',
+    color: '#68788F',
     fontSize: 16,
   },
   searchContainer: { // Keeping searchContainer style for potential external wrapping, though component has its own.
@@ -556,11 +556,11 @@ const styles = StyleSheet.create({
   filterLabel: {
     fontSize: 16,
     fontWeight: 'bold',
-    color: '#111827',
+    color: '#203044',
   },
   filterDivider: {
     height: 1,
-    backgroundColor: '#F3F4F6',
+    backgroundColor: '#EAF1FF',
     marginVertical: 16,
   },
   filterScrollList: {
@@ -574,22 +574,22 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     paddingVertical: 9,
     borderRadius: 24,
-    backgroundColor: '#F9FAFB',
+    backgroundColor: '#F4F6FF',
     borderWidth: 1.5,
-    borderColor: '#E5E7EB',
+    borderColor: '#C9DEFF',
     gap: 4,
   },
   filterChipActive: {
-    backgroundColor: '#ECFDF5',
-    borderColor: '#10B981',
+    backgroundColor: '#E6FFF5',
+    borderColor: '#006945',
   },
   filterChipText: {
     fontSize: 14,
-    color: '#6B7280',
+    color: '#4D5D73',
     fontWeight: '500',
   },
   filterChipTextActive: {
-    color: '#059669',
+    color: '#006945',
     fontWeight: '700',
   },
   toggleRow: {
@@ -599,10 +599,10 @@ const styles = StyleSheet.create({
     marginBottom: 12,
     paddingVertical: 12,
     paddingHorizontal: 14,
-    backgroundColor: '#F9FAFB',
+    backgroundColor: '#F4F6FF',
     borderRadius: 14,
     borderWidth: 1,
-    borderColor: '#E5E7EB',
+    borderColor: '#C9DEFF',
     gap: 10,
   },
   toggleIconBox: {
@@ -613,7 +613,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
     borderWidth: 1,
-    borderColor: '#E5E7EB',
+    borderColor: '#C9DEFF',
   },
   toggleTextGroup: {
     flex: 1,
@@ -623,12 +623,12 @@ const styles = StyleSheet.create({
   toggleLabel: {
     fontSize: 15,
     fontWeight: '600',
-    color: '#111827',
+    color: '#203044',
     textAlign: 'right',
   },
   toggleSubLabel: {
     fontSize: 12,
-    color: '#9CA3AF',
+    color: '#68788F',
     textAlign: 'right',
   },
   applyButtonText: {
@@ -641,7 +641,7 @@ const styles = StyleSheet.create({
     backgroundColor: '#fff',
     paddingVertical: 16,
     borderBottomWidth: 1,
-    borderBottomColor: '#E5E7EB',
+    borderBottomColor: '#C9DEFF',
     marginBottom: 8,
   },
   sourcesList: {
@@ -657,19 +657,19 @@ const styles = StyleSheet.create({
     width: 64,
     height: 64,
     borderRadius: 32,
-    backgroundColor: '#F3F4F6',
+    backgroundColor: '#EAF1FF',
     justifyContent: 'center',
     alignItems: 'center',
     marginBottom: 8,
   },
   sourceName: {
     fontSize: 13,
-    color: '#374151',
+    color: '#203044',
     fontWeight: '500',
     textAlign: 'center',
   },
   sourceNameActive: {
-    color: '#10B981',
+    color: '#006945',
     fontWeight: 'bold',
   },
 });

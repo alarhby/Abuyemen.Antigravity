@@ -7,7 +7,7 @@ export default function MueaqibLayout() {
       screenOptions={{
         headerShown: false,
         contentStyle: {
-          backgroundColor: '#f3f4f6', // gray-100
+          backgroundColor: '#EAF1FF', // gray-100
         },
       }}
     >

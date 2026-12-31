@@ -79,7 +79,7 @@ export default function NotificationsScreen() {
       
       {/* Header */}
       <LinearGradient
-        colors={['#F9FAFB', '#F3F4F6']}
+        colors={['#F4F6FF', '#EAF1FF']}
         style={styles.header}
       >
         <View style={styles.headerContent}>
@@ -87,7 +87,7 @@ export default function NotificationsScreen() {
             style={styles.backButton}
             onPress={() => router.back()}
           >
-            <Ionicons name="arrow-forward" size={24} color="#374151" />
+            <Ionicons name="arrow-forward" size={24} color="#203044" />
           </TouchableOpacity>
           
           <Text style={styles.headerTitle}>الإشعارات</Text>
@@ -107,7 +107,7 @@ export default function NotificationsScreen() {
                 style={styles.actionBtn}
                 onPress={handleMarkAllRead}
               >
-                <Ionicons name="checkmark-done-outline" size={16} color="#10B981" />
+                <Ionicons name="checkmark-done-outline" size={16} color="#006945" />
                 <Text style={styles.actionBtnTextGreen}>تحديد كمقروء</Text>
               </TouchableOpacity>
             )}
@@ -117,7 +117,7 @@ export default function NotificationsScreen() {
                 style={[styles.actionBtn, styles.deleteBtn]}
                 onPress={handleClearAll}
               >
-                <Ionicons name="trash-outline" size={16} color="#EF4444" />
+                <Ionicons name="trash-outline" size={16} color="#B90035" />
                 <Text style={styles.actionBtnTextRed}>مسح الكل</Text>
               </TouchableOpacity>
             )}
@@ -136,7 +136,7 @@ export default function NotificationsScreen() {
         {notifications.length === 0 ? (
           <View style={styles.emptyContainer}>
             <View style={styles.emptyIconBg}>
-              <Ionicons name="notifications-off-outline" size={48} color="#D1D5DB" />
+              <Ionicons name="notifications-off-outline" size={48} color="#C9DEFF" />
             </View>
             <Text style={styles.emptyTitle}>لا توجد إشعارات</Text>
             <Text style={styles.emptySubtitle}>
@@ -168,7 +168,7 @@ export default function NotificationsScreen() {
                       <Ionicons 
                         name={isUnread ? "flash-sharp" : "notifications-outline"} 
                         size={20} 
-                        color={isUnread ? "#FFF" : "#9CA3AF"} 
+                        color={isUnread ? "#FFF" : "#68788F"} 
                       />
                     </View>
                     {isUnread && <View style={styles.unreadDot} />}
@@ -192,7 +192,7 @@ export default function NotificationsScreen() {
                       </Text>
                       {hasLink && (
                         <View style={styles.linkBadge}>
-                          <Ionicons name="open-outline" size={10} color="#10B981" />
+                          <Ionicons name="open-outline" size={10} color="#006945" />
                           <Text style={styles.linkBadgeText}>عرض الخبر</Text>
                         </View>
                       )}
@@ -214,13 +214,13 @@ export default function NotificationsScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#F9FAFB',
+    backgroundColor: '#F4F6FF',
   },
   header: {
     paddingTop: Platform.OS === 'ios' ? 54 : 44,
     paddingBottom: 16,
     borderBottomWidth: 1,
-    borderColor: '#E5E7EB',
+    borderColor: '#C9DEFF',
     shadowColor: '#000',
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.03,
@@ -242,12 +242,12 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     borderWidth: 1,
-    borderColor: '#F3F4F6',
+    borderColor: '#EAF1FF',
   },
   headerTitle: {
     fontSize: 20,
     fontWeight: 'bold',
-    color: '#111827',
+    color: '#203044',
     textAlign: 'center',
   },
   actionBar: {
@@ -259,7 +259,7 @@ const styles = StyleSheet.create({
   },
   unreadCountText: {
     fontSize: 13,
-    color: '#6B7280',
+    color: '#4D5D73',
     fontWeight: '500',
   },
   actionButtons: {
@@ -271,23 +271,23 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     backgroundColor: '#FFF',
     borderWidth: 1,
-    borderColor: '#E5E7EB',
+    borderColor: '#C9DEFF',
     paddingVertical: 6,
     paddingHorizontal: 10,
     borderRadius: 15,
     gap: 4,
   },
   deleteBtn: {
-    borderColor: '#FEE2E2',
+    borderColor: '#FFEFEF',
   },
   actionBtnTextGreen: {
     fontSize: 11,
-    color: '#10B981',
+    color: '#006945',
     fontWeight: 'bold',
   },
   actionBtnTextRed: {
     fontSize: 11,
-    color: '#EF4444',
+    color: '#B90035',
     fontWeight: 'bold',
   },
   listContainer: {
@@ -308,7 +308,7 @@ const styles = StyleSheet.create({
     width: 80,
     height: 80,
     borderRadius: 40,
-    backgroundColor: '#F3F4F6',
+    backgroundColor: '#EAF1FF',
     alignItems: 'center',
     justifyContent: 'center',
     marginBottom: 16,
@@ -316,12 +316,12 @@ const styles = StyleSheet.create({
   emptyTitle: {
     fontSize: 18,
     fontWeight: 'bold',
-    color: '#374151',
+    color: '#203044',
     marginBottom: 8,
   },
   emptySubtitle: {
     fontSize: 14,
-    color: '#9CA3AF',
+    color: '#68788F',
     textAlign: 'center',
     paddingHorizontal: 32,
     lineHeight: 22,
@@ -332,7 +332,7 @@ const styles = StyleSheet.create({
     padding: 14,
     marginBottom: 12,
     borderWidth: 1,
-    borderColor: '#E5E7EB',
+    borderColor: '#C9DEFF',
     shadowColor: '#000',
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.02,
@@ -342,7 +342,7 @@ const styles = StyleSheet.create({
   unreadCard: {
     backgroundColor: '#FFF',
     borderColor: 'rgba(16, 185, 129, 0.3)',
-    shadowColor: '#10B981',
+    shadowColor: '#006945',
     shadowOpacity: 0.05,
     shadowRadius: 8,
   },
@@ -362,10 +362,10 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   unreadIconBg: {
-    backgroundColor: '#10B981',
+    backgroundColor: '#006945',
   },
   readIconBg: {
-    backgroundColor: '#F3F4F6',
+    backgroundColor: '#EAF1FF',
   },
   unreadDot: {
     position: 'absolute',
@@ -374,7 +374,7 @@ const styles = StyleSheet.create({
     width: 10,
     height: 10,
     borderRadius: 5,
-    backgroundColor: '#EF4444',
+    backgroundColor: '#B90035',
     borderWidth: 1.5,
     borderColor: '#FFF',
   },
@@ -384,18 +384,18 @@ const styles = StyleSheet.create({
   },
   notificationTitle: {
     fontSize: 15,
-    color: '#4B5563',
+    color: '#4D5D73',
     fontWeight: '500',
     textAlign: 'right',
     marginBottom: 4,
   },
   unreadTitle: {
-    color: '#111827',
+    color: '#203044',
     fontWeight: 'bold',
   },
   notificationBody: {
     fontSize: 13,
-    color: '#6B7280',
+    color: '#4D5D73',
     lineHeight: 18,
     textAlign: 'right',
     marginBottom: 8,
@@ -408,7 +408,7 @@ const styles = StyleSheet.create({
   },
   timeText: {
     fontSize: 11,
-    color: '#9CA3AF',
+    color: '#68788F',
   },
   linkBadge: {
     flexDirection: 'row-reverse',
@@ -421,7 +421,7 @@ const styles = StyleSheet.create({
   },
   linkBadgeText: {
     fontSize: 10,
-    color: '#10B981',
+    color: '#006945',
     fontWeight: 'bold',
   },
 });

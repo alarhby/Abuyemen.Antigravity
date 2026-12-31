@@ -371,14 +371,14 @@ export default function CreateAdPage() {
       {/* Category Selection Dropdown */}
       <Text style={styles.label}>التصنيف *</Text>
       {loadingCategories ? (
-        <ActivityIndicator color="#10B981" />
+        <ActivityIndicator color="#006945" />
       ) : (
         <>
           <TouchableOpacity 
             style={styles.dropdownTrigger} 
             onPress={() => setIsCategoryModalOpen(true)}
           >
-            <Ionicons name="chevron-down" size={20} color="#6B7280" />
+            <Ionicons name="chevron-down" size={20} color="#4D5D73" />
             <View style={styles.selectedCategoryContainer}>
               {selectedCategory ? (
                 <>
@@ -414,7 +414,7 @@ export default function CreateAdPage() {
                 <View style={styles.modalHeader}>
                   <Text style={styles.modalTitle}>اختر التصنيف</Text>
                   <TouchableOpacity onPress={() => setIsCategoryModalOpen(false)}>
-                    <Ionicons name="close" size={24} color="#1F2937" />
+                    <Ionicons name="close" size={24} color="#203044" />
                   </TouchableOpacity>
                 </View>
                 <ScrollView contentContainerStyle={styles.modalScroll}>
@@ -433,7 +433,7 @@ export default function CreateAdPage() {
                       <Ionicons 
                         name={selectedCategory === cat.id ? "radio-button-on" : "radio-button-off"} 
                         size={20} 
-                        color={selectedCategory === cat.id ? "#10B981" : "#D1D5DB"} 
+                        color={selectedCategory === cat.id ? "#006945" : "#C9DEFF"} 
                       />
                       <View style={styles.dropdownItemContent}>
                         <Text style={[styles.dropdownItemText, selectedCategory === cat.id && styles.dropdownItemTextActive]}>
@@ -501,7 +501,7 @@ export default function CreateAdPage() {
         <Switch
           value={isNegotiable}
           onValueChange={setIsNegotiable}
-          trackColor={{ false: '#D1D5DB', true: '#10B981' }}
+          trackColor={{ false: '#C9DEFF', true: '#006945' }}
           thumbColor="#fff"
         />
         <Text style={styles.switchLabel}>السعر قابل للتفاوض</Text>
@@ -563,7 +563,7 @@ export default function CreateAdPage() {
         <Switch
           value={showPhone}
           onValueChange={setShowPhone}
-          trackColor={{ false: '#D1D5DB', true: '#10B981' }}
+          trackColor={{ false: '#C9DEFF', true: '#006945' }}
           thumbColor="#fff"
         />
         <Text style={styles.switchLabel}>إظهار رقم الهاتف في الإعلان</Text>
@@ -586,7 +586,7 @@ export default function CreateAdPage() {
         <Switch
           value={showWhatsApp}
           onValueChange={setShowWhatsApp}
-          trackColor={{ false: '#D1D5DB', true: '#10B981' }}
+          trackColor={{ false: '#C9DEFF', true: '#006945' }}
           thumbColor="#fff"
         />
         <Text style={styles.switchLabel}>إظهار واتساب في الإعلان</Text>
@@ -615,7 +615,7 @@ export default function CreateAdPage() {
               onPress={() => handleRemoveImage(index)}
               activeOpacity={0.7}
             >
-              <Ionicons name="close-circle" size={24} color="#EF4444" />
+              <Ionicons name="close-circle" size={24} color="#B90035" />
             </TouchableOpacity>
           </View>
         ))}
@@ -628,10 +628,10 @@ export default function CreateAdPage() {
             disabled={addingImage}
           >
             {addingImage ? (
-              <ActivityIndicator size="small" color="#10B981" />
+              <ActivityIndicator size="small" color="#006945" />
             ) : (
               <>
-                <Ionicons name="camera" size={32} color="#9CA3AF" />
+                <Ionicons name="camera" size={32} color="#68788F" />
                 <Text style={styles.addImageText}>إضافة صورة</Text>
               </>
             )}
@@ -668,7 +668,7 @@ export default function CreateAdPage() {
         {/* Header */}
         <View style={styles.header}>
           <TouchableOpacity onPress={handleBack} style={styles.backButton}>
-            <Ionicons name="chevron-forward" size={28} color="#1F2937" />
+            <Ionicons name="chevron-forward" size={28} color="#203044" />
           </TouchableOpacity>
           <Text style={styles.headerTitle}>نشر إعلان جديد</Text>
           <View style={{ width: 40 }} />
@@ -725,7 +725,7 @@ export default function CreateAdPage() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#F9FAFB',
+    backgroundColor: '#F4F6FF',
   },
   header: {
     flexDirection: 'row',
@@ -735,7 +735,7 @@ const styles = StyleSheet.create({
     paddingVertical: 12,
     backgroundColor: '#fff',
     borderBottomWidth: 1,
-    borderBottomColor: '#E5E7EB',
+    borderBottomColor: '#C9DEFF',
   },
   backButton: {
     padding: 4,
@@ -743,28 +743,28 @@ const styles = StyleSheet.create({
   headerTitle: {
     fontSize: 18,
     fontWeight: 'bold',
-    color: '#1F2937',
+    color: '#203044',
   },
   progressContainer: {
     padding: 16,
     backgroundColor: '#fff',
     borderBottomWidth: 1,
-    borderBottomColor: '#E5E7EB',
+    borderBottomColor: '#C9DEFF',
   },
   progressBar: {
     height: 6,
-    backgroundColor: '#E5E7EB',
+    backgroundColor: '#C9DEFF',
     borderRadius: 3,
     marginBottom: 8,
   },
   progressFill: {
     height: '100%',
-    backgroundColor: '#10B981',
+    backgroundColor: '#006945',
     borderRadius: 3,
   },
   progressText: {
     fontSize: 12,
-    color: '#6B7280',
+    color: '#4D5D73',
     textAlign: 'center',
   },
   scrollView: {
@@ -776,32 +776,32 @@ const styles = StyleSheet.create({
   stepTitle: {
     fontSize: 20,
     fontWeight: 'bold',
-    color: '#1F2937',
+    color: '#203044',
     marginBottom: 20,
     //textAlign: 'right',
   },
   label: {
     fontSize: 14,
     fontWeight: '600',
-    color: '#374151',
+    color: '#203044',
     //marginBottom: 8,
     //textAlign: 'right',
   },
   hint: {
     fontSize: 12,
-    color: '#6B7280',
+    color: '#4D5D73',
     marginBottom: 12,
     textAlign: 'right',
   },
   input: {
     backgroundColor: '#fff',
     borderWidth: 1,
-    borderColor: '#E5E7EB',
+    borderColor: '#C9DEFF',
     borderRadius: 12,
     paddingHorizontal: 16,
     paddingVertical: 12,
     fontSize: 15,
-    color: '#1F2937',
+    color: '#203044',
     textAlign: 'right',
   },
   textArea: {
@@ -811,7 +811,7 @@ const styles = StyleSheet.create({
   },
   charCount: {
     fontSize: 12,
-    color: '#9CA3AF',
+    color: '#68788F',
     textAlign: 'left',
     marginTop: 4,
     marginBottom: 16,
@@ -831,7 +831,7 @@ const styles = StyleSheet.create({
   },
   categoryCardActive: {
     // borderColor removed
-    backgroundColor: '#ECFDF5',
+    backgroundColor: '#E6FFF5',
   },
   categoryIcon: {
     width: 48,
@@ -843,11 +843,11 @@ const styles = StyleSheet.create({
   },
   categoryName: {
     fontSize: 12,
-    color: '#4B5563',
+    color: '#4D5D73',
     fontWeight: '500',
   },
   categoryNameActive: {
-    color: '#10B981',
+    color: '#006945',
     fontWeight: 'bold',
   },
   dropdownTrigger: {
@@ -856,7 +856,7 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     backgroundColor: '#fff',
     borderWidth: 1,
-    borderColor: '#E5E7EB',
+    borderColor: '#C9DEFF',
     borderRadius: 12,
     paddingHorizontal: 16,
     paddingVertical: 12,
@@ -869,7 +869,7 @@ const styles = StyleSheet.create({
   },
   selectedCategoryName: {
     fontSize: 15,
-    color: '#1F2937',
+    color: '#203044',
     fontWeight: '500',
   },
   miniIcon: {
@@ -881,7 +881,7 @@ const styles = StyleSheet.create({
   },
   placeholderText: {
     fontSize: 15,
-    color: '#9CA3AF',
+    color: '#68788F',
   },
   modalOverlay: {
     flex: 1,
@@ -901,12 +901,12 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     padding: 20,
     borderBottomWidth: 1,
-    borderBottomColor: '#F3F4F6',
+    borderBottomColor: '#EAF1FF',
   },
   modalTitle: {
     fontSize: 18,
     fontWeight: 'bold',
-    color: '#1F2937',
+    color: '#203044',
     textAlign: 'right',
   },
   modalScroll: {
@@ -922,7 +922,7 @@ const styles = StyleSheet.create({
     marginBottom: 8,
   },
   dropdownItemActive: {
-    backgroundColor: '#ECFDF5',
+    backgroundColor: '#E6FFF5',
   },
   dropdownItemContent: {
     flexDirection: 'row-reverse',
@@ -931,10 +931,10 @@ const styles = StyleSheet.create({
   },
   dropdownItemText: {
     fontSize: 16,
-    color: '#4B5563',
+    color: '#4D5D73',
   },
   dropdownItemTextActive: {
-    color: '#10B981',
+    color: '#006945',
     fontWeight: 'bold',
   },
   itemIcon: {
@@ -955,7 +955,7 @@ const styles = StyleSheet.create({
   currency: {
     fontSize: 16,
     fontWeight: 'bold',
-    color: '#1F2937',
+    color: '#203044',
   },
   switchRow: {
     flexDirection: 'row',
@@ -966,7 +966,7 @@ const styles = StyleSheet.create({
   },
   switchLabel: {
     fontSize: 14,
-    color: '#374151',
+    color: '#203044',
   },
   citiesContainer: {
     paddingVertical: 8,
@@ -977,20 +977,20 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     paddingVertical: 10,
     borderRadius: 20,
-    backgroundColor: '#F3F4F6',
+    backgroundColor: '#EAF1FF',
     borderWidth: 1,
-    borderColor: '#E5E7EB',
+    borderColor: '#C9DEFF',
   },
   cityChipActive: {
-    backgroundColor: '#ECFDF5',
-    borderColor: '#10B981',
+    backgroundColor: '#E6FFF5',
+    borderColor: '#006945',
   },
   cityText: {
     fontSize: 14,
-    color: '#4B5563',
+    color: '#4D5D73',
   },
   cityTextActive: {
-    color: '#10B981',
+    color: '#006945',
     fontWeight: '600',
   },
   imagesContainer: {
@@ -1019,23 +1019,23 @@ const styles = StyleSheet.create({
     height: 100,
     borderRadius: 12,
     borderWidth: 2,
-    borderColor: '#E5E7EB',
+    borderColor: '#C9DEFF',
     borderStyle: 'dashed',
     justifyContent: 'center',
     alignItems: 'center',
-    backgroundColor: '#F9FAFB',
+    backgroundColor: '#F4F6FF',
   },
   addImageButtonDisabled: {
     opacity: 0.7,
   },
   addImageText: {
     fontSize: 12,
-    color: '#9CA3AF',
+    color: '#68788F',
     marginTop: 4,
   },
   imageCount: {
     fontSize: 12,
-    color: '#6B7280',
+    color: '#4D5D73',
     marginTop: 12,
     textAlign: 'right',
   },
@@ -1045,7 +1045,7 @@ const styles = StyleSheet.create({
   previewTitle: {
     fontSize: 16,
     fontWeight: 'bold',
-    color: '#1F2937',
+    color: '#203044',
     marginBottom: 12,
     textAlign: 'right',
   },
@@ -1054,31 +1054,31 @@ const styles = StyleSheet.create({
     padding: 16,
     borderRadius: 12,
     borderWidth: 1,
-    borderColor: '#E5E7EB',
+    borderColor: '#C9DEFF',
   },
   previewCategory: {
     fontSize: 12,
-    color: '#10B981',
+    color: '#006945',
     fontWeight: '600',
     marginBottom: 8,
   },
   previewTitleText: {
     fontSize: 16,
     fontWeight: 'bold',
-    color: '#1F2937',
+    color: '#203044',
     marginBottom: 8,
     textAlign: 'right',
   },
   previewPrice: {
     fontSize: 14,
-    color: '#059669',
+    color: '#006945',
     fontWeight: '600',
     marginBottom: 4,
     textAlign: 'right',
   },
   previewLocation: {
     fontSize: 12,
-    color: '#6B7280',
+    color: '#4D5D73',
     textAlign: 'right',
   },
   bottomBar: {
@@ -1091,14 +1091,14 @@ const styles = StyleSheet.create({
     paddingVertical: 16,
     paddingBottom: 32,
     borderTopWidth: 1,
-    borderTopColor: '#E5E7EB',
+    borderTopColor: '#C9DEFF',
   },
   nextButton: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
     gap: 8,
-    backgroundColor: '#10B981',
+    backgroundColor: '#006945',
     paddingVertical: 16,
     borderRadius: 12,
   },

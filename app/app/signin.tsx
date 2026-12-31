@@ -157,7 +157,7 @@ export default function SignInScreen() {
       {/* Header */}
       <View style={styles.header}>
         <TouchableOpacity onPress={() => router.back()} style={styles.backButton}>
-          <Ionicons name="arrow-forward" size={24} color="#1F2937" />
+          <Ionicons name="arrow-forward" size={24} color="#203044" />
         </TouchableOpacity>
         <Text style={styles.headerTitle}>تسجيل الدخول</Text>
         <View style={{ width: 40 }} />
@@ -192,7 +192,7 @@ export default function SignInScreen() {
               <TextInput
                 style={styles.input}
                 placeholder="5XXXXXXXX أو 7XXXXXXXX"
-                placeholderTextColor="#9CA3AF"
+                placeholderTextColor="#68788F"
                 value={phone}
                 onChangeText={setPhone}
                 keyboardType="phone-pad"
@@ -215,7 +215,7 @@ export default function SignInScreen() {
               <TextInput
                 style={styles.input}
                 placeholder="أدخل رمز التحقق"
-                placeholderTextColor="#9CA3AF"
+                placeholderTextColor="#68788F"
                 value={otp}
                 onChangeText={setOtp}
                 keyboardType="number-pad"
@@ -269,7 +269,7 @@ export default function SignInScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#F9FAFB',
+    backgroundColor: '#F4F6FF',
   },
   header: {
     flexDirection: 'row',
@@ -280,20 +280,20 @@ const styles = StyleSheet.create({
     paddingBottom: 20,
     backgroundColor: '#fff',
     borderBottomWidth: 1,
-    borderBottomColor: '#E5E7EB',
+    borderBottomColor: '#C9DEFF',
   },
   backButton: {
     width: 40,
     height: 40,
     borderRadius: 20,
-    backgroundColor: '#F3F4F6',
+    backgroundColor: '#EAF1FF',
     justifyContent: 'center',
     alignItems: 'center',
   },
   headerTitle: {
     fontSize: 18,
     fontWeight: '700',
-    color: '#1F2937',
+    color: '#203044',
   },
   scrollView: {
     flex: 1,
@@ -310,20 +310,20 @@ const styles = StyleSheet.create({
     width: 100,
     height: 100,
     borderRadius: 50,
-    backgroundColor: '#D1FAE5',
+    backgroundColor: '#C9FFDF',
     justifyContent: 'center',
     alignItems: 'center',
   },
   title: {
     fontSize: 28,
     fontWeight: '700',
-    color: '#1F2937',
+    color: '#203044',
     textAlign: 'center',
     marginBottom: 8,
   },
   subtitle: {
     fontSize: 15,
-    color: '#6B7280',
+    color: '#4D5D73',
     textAlign: 'center',
     marginBottom: 32,
     lineHeight: 22,
@@ -334,7 +334,7 @@ const styles = StyleSheet.create({
   label: {
     fontSize: 15,
     fontWeight: '600',
-    color: '#1F2937',
+    color: '#203044',
     marginBottom: 8,
     textAlign: 'right',
   },
@@ -344,7 +344,7 @@ const styles = StyleSheet.create({
     backgroundColor: '#fff',
     borderRadius: 12,
     borderWidth: 1,
-    borderColor: '#E5E7EB',
+    borderColor: '#C9DEFF',
     paddingHorizontal: 16,
   },
   inputIcon: {
@@ -354,11 +354,11 @@ const styles = StyleSheet.create({
     flex: 1,
     paddingVertical: 16,
     fontSize: 16,
-    color: '#1F2937',
+    color: '#203044',
   },
   hint: {
     fontSize: 12,
-    color: '#6B7280',
+    color: '#4D5D73',
     marginTop: 6,
     textAlign: 'right',
   },
@@ -368,7 +368,7 @@ const styles = StyleSheet.create({
   },
   countdownText: {
     fontSize: 13,
-    color: '#6B7280',
+    color: '#4D5D73',
   },
   resendText: {
     fontSize: 14,
@@ -403,7 +403,7 @@ const styles = StyleSheet.create({
   },
   registerText: {
     fontSize: 14,
-    color: '#6B7280',
+    color: '#4D5D73',
   },
   registerLink: {
     fontSize: 14,

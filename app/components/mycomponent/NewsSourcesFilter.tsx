@@ -74,13 +74,13 @@ export const NewsSourcesFilter: React.FC<NewsSourcesFilterProps> = ({
       {/* Search Bar */}
       {!hideSearch && (
         <View style={styles.searchContainer}>
-          <Ionicons name="search" size={20} color="#4CAF50" style={styles.searchIcon} />
+          <Ionicons name="search" size={18} color="#006945" style={styles.searchIcon} />
           <TextInput
             style={styles.searchInput}
             placeholder="ابحث عن الأخبار ..."
             value={searchQuery}
             onChangeText={onSearchChange}
-            placeholderTextColor="#999"
+            placeholderTextColor="#68788F"
             textAlign="right"
           />
         </View>
@@ -90,7 +90,7 @@ export const NewsSourcesFilter: React.FC<NewsSourcesFilterProps> = ({
       {!hideSources && (
         loading ? (
           <View style={styles.loadingContainer}>
-            <ActivityIndicator size="small" color="#4CAF50" />
+            <ActivityIndicator size="small" color="#006945" />
           </View>
         ) : (
           <ScrollView 
@@ -109,8 +109,8 @@ export const NewsSourcesFilter: React.FC<NewsSourcesFilterProps> = ({
               <View style={[styles.sourceCircle, selectedSource === 'all' && styles.sourceCircleActive]}>
                 <Ionicons 
                   name="apps-outline" 
-                  size={24} 
-                  color={selectedSource === 'all' ? "#fff" : "#4CAF50"} 
+                  size={22} 
+                  color={selectedSource === 'all' ? "#005C3C" : "#006945"} 
                 />
               </View>
               <Text 
@@ -159,7 +159,7 @@ export const NewsSourcesFilter: React.FC<NewsSourcesFilterProps> = ({
                 onPress={() => router.push('/news/sources')}
               >
                 <View style={styles.viewAllCircle}>
-                  <Ionicons name="chevron-back" size={24} color="#4CAF50" />
+                  <Ionicons name="chevron-back" size={22} color="#006945" />
                 </View>
                 <Text style={styles.viewAllText}>
                   المزيد
@@ -175,17 +175,19 @@ export const NewsSourcesFilter: React.FC<NewsSourcesFilterProps> = ({
 
 const styles = StyleSheet.create({
   container: {
-    backgroundColor: '#fff',
+    backgroundColor: '#F4F6FF',
     paddingHorizontal: 16,
-    paddingTop: 12,
+    paddingTop: 10,
     paddingBottom: 8,
-    gap: 12,
+    gap: 10,
   },
   searchContainer: {
     flexDirection: 'row-reverse',
     alignItems: 'center',
-    backgroundColor: '#f5f5f5',
-    borderRadius: 8,
+    backgroundColor: '#FFFFFF',
+    borderRadius: 12,
+    borderWidth: 1,
+    borderColor: '#C9DEFF',
     paddingHorizontal: 12,
     height: 44,
   },
@@ -195,11 +197,11 @@ const styles = StyleSheet.create({
   searchInput: {
     flex: 1,
     fontSize: 14,
-    color: '#333',
+    color: '#203044',
     paddingVertical: 0,
   },
   loadingContainer: {
-    height: 100,
+    height: 92,
     justifyContent: 'center',
     alignItems: 'center',
   },
@@ -214,80 +216,79 @@ const styles = StyleSheet.create({
   sourceTab: {
     alignItems: 'center',
     gap: 6,
-    minWidth: 80,
+    minWidth: 74,
   },
-  sourceTabActive: {
-    // Active state handled by circle
-  },
+  sourceTabActive: {},
   sourceCircle: {
-    width: 56,
-    height: 56,
-    borderRadius: 28,
-    backgroundColor: '#f5f5f5',
-    borderWidth: 2,
-    borderColor: '#e0e0e0',
+    width: 54,
+    height: 54,
+    borderRadius: 27,
+    backgroundColor: '#FFFFFF',
+    borderWidth: 1.5,
+    borderColor: '#C9DEFF',
     justifyContent: 'center',
     alignItems: 'center',
     overflow: 'hidden',
   },
   sourceCircleActive: {
-    backgroundColor: '#4CAF50',
-    borderColor: '#4CAF50',
+    backgroundColor: '#00FEAD',
+    borderColor: '#006945',
   },
   sourceLogo: {
-    width: 40,
-    height: 40,
+    width: 38,
+    height: 38,
   },
   sourceInitial: {
-    fontSize: 20,
-    fontWeight: 'bold',
-    color: '#4CAF50',
+    fontSize: 18,
+    fontWeight: '700',
+    color: '#006945',
   },
   sourceInitialActive: {
-    color: '#fff',
+    color: '#005C3C',
   },
   sourceName: {
     fontSize: 12,
-    color: '#666',
+    color: '#4D5D73',
     textAlign: 'center',
-    maxWidth: 80,
+    maxWidth: 76,
+    fontWeight: '500',
   },
   sourceNameActive: {
-    color: '#4CAF50',
-    fontWeight: '600',
+    color: '#006945',
+    fontWeight: '700',
   },
   countBadge: {
-    backgroundColor: '#4CAF50',
+    backgroundColor: '#006945',
     paddingHorizontal: 8,
     paddingVertical: 2,
-    borderRadius: 10,
+    borderRadius: 9999,
     minWidth: 24,
     alignItems: 'center',
   },
   countText: {
     fontSize: 11,
-    color: '#fff',
-    fontWeight: '600',
+    color: '#FFFFFF',
+    fontWeight: '700',
   },
   viewAllTab: {
     alignItems: 'center',
     gap: 6,
-    minWidth: 80,
+    minWidth: 74,
   },
   viewAllCircle: {
-    width: 56,
-    height: 56,
-    borderRadius: 28,
-    backgroundColor: '#f5f5f5',
-    borderWidth: 2,
-    borderColor: '#4CAF50',
+    width: 54,
+    height: 54,
+    borderRadius: 27,
+    backgroundColor: '#EAF1FF',
+    borderWidth: 1.5,
+    borderColor: '#006945',
     borderStyle: 'dashed',
     justifyContent: 'center',
     alignItems: 'center',
   },
   viewAllText: {
     fontSize: 12,
-    color: '#4CAF50',
-    fontWeight: '600',
+    color: '#006945',
+    fontWeight: '700',
   },
 });

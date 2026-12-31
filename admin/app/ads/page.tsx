@@ -51,8 +51,8 @@ interface ClassifiedAd {
 const STATUS_COLORS: { [key: string]: string } = {
   ACTIVE: "bg-green-100 text-green-800",
   PENDING: "bg-yellow-100 text-yellow-800",
-  SOLD: "bg-gray-100 text-gray-800",
-  EXPIRED: "bg-gray-100 text-gray-600",
+  SOLD: "bg-secondary text-foreground",
+  EXPIRED: "bg-secondary text-muted-foreground",
   REJECTED: "bg-red-100 text-red-800",
   HIDDEN: "bg-purple-100 text-purple-800",
 };
@@ -234,7 +234,7 @@ export default function ClassifiedAdsPage() {
             <CardTitle className="text-sm font-medium text-muted-foreground">تم البيع</CardTitle>
           </CardHeader>
           <CardContent>
-            <div className="text-3xl font-bold text-gray-600">{stats.sold}</div>
+            <div className="text-3xl font-bold text-muted-foreground">{stats.sold}</div>
           </CardContent>
         </Card>
       </div>
@@ -323,7 +323,7 @@ export default function ClassifiedAdsPage() {
                         {ad.price ? `${ad.price.toLocaleString()} ${ad.currency}` : '-'}
                       </TableCell>
                       <TableCell>
-                        <Badge className={STATUS_COLORS[ad.status] || "bg-gray-100"}>
+                        <Badge className={STATUS_COLORS[ad.status] || "bg-secondary"}>
                           {STATUS_LABELS[ad.status] || ad.status}
                         </Badge>
                       </TableCell>
@@ -336,7 +336,7 @@ export default function ClassifiedAdsPage() {
                           <Dialog>
                             <DialogTrigger asChild>
                               <Button variant="ghost" size="icon" onClick={() => setSelectedAd(ad)}>
-                                <Eye className="h-4 w-4 text-blue-500" />
+                                <Eye className="h-4 w-4 text-[#0050D4]" />
                               </Button>
                             </DialogTrigger>
                             <DialogContent className="max-w-2xl">
@@ -392,7 +392,7 @@ export default function ClassifiedAdsPage() {
                                 size="icon" 
                                 onClick={() => handleModerate(ad.id, 'reject')}
                               >
-                                <XCircle className="h-4 w-4 text-red-500" />
+                                <XCircle className="h-4 w-4 text-[#B90035]" />
                               </Button>
                             </>
                           )}
@@ -402,7 +402,7 @@ export default function ClassifiedAdsPage() {
                             size="icon" 
                             onClick={() => handleFeature(ad.id, !ad.isFeatured)}
                           >
-                            <Star className={`h-4 w-4 ${ad.isFeatured ? 'text-yellow-500 fill-yellow-500' : 'text-gray-400'}`} />
+                            <Star className={`h-4 w-4 ${ad.isFeatured ? 'text-yellow-500 fill-yellow-500' : 'text-muted-foreground'}`} />
                           </Button>
 
                           <Button 
@@ -410,7 +410,7 @@ export default function ClassifiedAdsPage() {
                             size="icon" 
                             onClick={() => handleDelete(ad.id)}
                           >
-                            <Trash2 className="h-4 w-4 text-red-500" />
+                            <Trash2 className="h-4 w-4 text-[#B90035]" />
                           </Button>
                         </div>
                       </TableCell>

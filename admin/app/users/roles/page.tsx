@@ -320,7 +320,7 @@ export default function RolesPage() {
                             <Button 
                               variant="ghost" 
                               size="icon" 
-                              className="h-8 w-8 text-muted-foreground hover:text-emerald-500"
+                              className="h-8 w-8 text-muted-foreground hover:text-primary"
                               onClick={() => {
                                 setSelectedRole(role);
                                 form.reset({
