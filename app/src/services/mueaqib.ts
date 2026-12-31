@@ -35,6 +35,19 @@ export const mueaqibService = {
     }
   },
 
+  getMyMoaqebStatus: async (): Promise<{ isMoaqeb: boolean; services: any[] }> => {
+    try {
+      const user = await authService.getCurrentUser();
+      if (!user?.id) return { isMoaqeb: false, services: [] };
+      const response = await api.get('/mueaqib/me/status', {
+        headers: { 'x-user-id': user.id },
+      });
+      return response.data || { isMoaqeb: false, services: [] };
+    } catch {
+      return { isMoaqeb: false, services: [] };
+    }
+  },
+
   getRequests: async () => {
     try {
       const user = await authService.getCurrentUser();

@@ -10,6 +10,7 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { authService, User } from '../src/services/auth';
+import { mueaqibService } from '../src/services/mueaqib';
 import { useRouter } from 'expo-router';
 import { Ionicons, MaterialCommunityIcons } from '@expo/vector-icons';
 import { StatusBar } from 'expo-status-bar';
@@ -123,11 +124,18 @@ const WIDE_SERVICES: ServiceItem[] = [
 export default function Home() {
   const router = useRouter();
   const [user, setUser] = useState<User | null>(null);
+  const [isMoaqeb, setIsMoaqeb] = useState(false);
 
   useEffect(() => {
     const fetchUser = async () => {
       const currentUser = await authService.getCurrentUser();
       setUser(currentUser);
+      if (currentUser?.id) {
+        const st = await mueaqibService.getMyMoaqebStatus();
+        setIsMoaqeb(!!st?.isMoaqeb);
+      } else {
+        setIsMoaqeb(false);
+      }
     };
     fetchUser();
   }, []);
@@ -192,6 +200,47 @@ export default function Home() {
         contentContainerStyle={styles.scrollContent}
         showsVerticalScrollIndicator={false}
       >
+        {/* Moaqeb-Only Portal Entry Banner */}
+        {isMoaqeb && (
+          <TouchableOpacity
+            activeOpacity={0.9}
+            onPress={() => router.push('/mueaqib/marketplace' as any)}
+            style={{
+              marginHorizontal: 16,
+              marginTop: 10,
+              marginBottom: 4,
+              backgroundColor: '#006945',
+              borderRadius: 14,
+              padding: 13,
+              flexDirection: 'row-reverse',
+              alignItems: 'center',
+              gap: 12,
+            }}
+          >
+            <View
+              style={{
+                width: 40,
+                height: 40,
+                borderRadius: 11,
+                backgroundColor: '#00FEAD',
+                alignItems: 'center',
+                justifyContent: 'center',
+              }}
+            >
+              <Ionicons name="briefcase" size={20} color="#005C3C" />
+            </View>
+            <View style={{ flex: 1, alignItems: 'flex-end' }}>
+              <Text style={{ color: '#FFFFFF', fontSize: 15, fontWeight: '800' }}>
+                بوابة المعقّبين
+              </Text>
+              <Text style={{ color: '#C9FFDF', fontSize: 11, marginTop: 2 }}>
+                تصفح طلبات الخدمات المصرّح بها وإدارة مهامك
+              </Text>
+            </View>
+            <Ionicons name="chevron-back" size={20} color="#FFFFFF" />
+          </TouchableOpacity>
+        )}
+
         {/* Promotions Carousel */}
         <View style={styles.promoSection}>
           <PromotionBanner />

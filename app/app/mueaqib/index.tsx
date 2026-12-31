@@ -11,6 +11,8 @@ import {
   UIManager,
   LayoutAnimation,
   RefreshControl,
+  Modal,
+  Pressable,
 } from 'react-native';
 import { useRouter, useLocalSearchParams } from 'expo-router';
 import { mueaqibService } from '../../src/services/mueaqib';
@@ -24,7 +26,6 @@ if (Platform.OS === 'android' && UIManager.setLayoutAnimationEnabledExperimental
   UIManager.setLayoutAnimationEnabledExperimental(true);
 }
 
-// Vibrant Oasis tonal palette per stacked card layer
 const CARD_PALETTES = [
   { accent: '#006945', bg: '#E6FFF5', border: '#006945', badgeText: '#005C3C' },
   { accent: '#0050D4', bg: '#EAF1FF', border: '#0050D4', badgeText: '#003EA9' },
@@ -48,9 +49,22 @@ export default function MueaqibHome() {
   const [refreshing, setRefreshing] = useState(false);
   const [isLoggedIn, setIsLoggedIn] = useState(false);
 
-  // Stacked Card Deck state: false = stacked/overlapping, true = fanned out sequentially
+  // Real-time Moaqeb status (Portal is shown ONLY to designated Moaqebs)
+  const [moaqebStatus, setMoaqebStatus] = useState<{ isMoaqeb: boolean; services: any[] }>({
+    isMoaqeb: false,
+    services: [],
+  });
+
+  // Stacked Card Deck state: false = compact overlapping deck, true = fanned out sequentially
   const [isDeckExpanded, setIsDeckExpanded] = useState(false);
   const cardAnimsRef = useRef<Animated.Value[]>([]);
+
+  // Centered Spotlight Card state (shown in the middle of the screen when a service is tapped)
+  const [spotlightService, setSpotlightService] = useState<{
+    service: any;
+    index: number;
+  } | null>(null);
+  const spotlightScale = useRef(new Animated.Value(0.86)).current;
 
   useEffect(() => {
     if (params.tab === 'requests' || params.tab === 'services') {
@@ -75,6 +89,12 @@ export default function MueaqibHome() {
   const fetchData = async (isPull = false) => {
     const user = await authService.getCurrentUser();
     setIsLoggedIn(!!user);
+
+    // Check Moaqeb status in background
+    mueaqibService
+      .getMyMoaqebStatus()
+      .then((st) => setMoaqebStatus(st))
+      .catch(() => setMoaqebStatus({ isMoaqeb: false, services: [] }));
 
     if (isPull) setRefreshing(true);
     else setLoading(true);
@@ -105,7 +125,6 @@ export default function MueaqibHome() {
     }
   };
 
-  // Toggle stacked deck: tap once -> fan out sequentially; tap again -> neatly fold back
   const toggleDeck = () => {
     const nextExpanded = !isDeckExpanded;
     ensureAnims(services.length, isDeckExpanded);
@@ -135,7 +154,23 @@ export default function MueaqibHome() {
     }
   };
 
+  const openSpotlight = (service: any, index: number) => {
+    setSpotlightService({ service, index });
+    spotlightScale.setValue(0.86);
+    Animated.spring(spotlightScale, {
+      toValue: 1,
+      tension: 75,
+      friction: 8,
+      useNativeDriver: true,
+    }).start();
+  };
+
+  const closeSpotlight = () => {
+    setSpotlightService(null);
+  };
+
   const openServiceRequest = (service: any) => {
+    closeSpotlight();
     router.push({
       pathname: '/mueaqib/create',
       params: {
@@ -164,6 +199,10 @@ export default function MueaqibHome() {
     }
   };
 
+  const activeSpotlightPalette = spotlightService
+    ? CARD_PALETTES[spotlightService.index % CARD_PALETTES.length]
+    : CARD_PALETTES[0];
+
   return (
     <View style={styles.container}>
       <StatusBar style="dark" />
@@ -177,12 +216,16 @@ export default function MueaqibHome() {
           <Text style={styles.headerTitle}>خدمات التعقيب</Text>
           <Text style={styles.headerSubtitle}>معاملاتك الحكومية بسهولة وموثوقية</Text>
         </View>
-        <TouchableOpacity
-          style={styles.headerBtn}
-          onPress={() => router.push('/mueaqib/marketplace')}
-        >
-          <Ionicons name="briefcase-outline" size={20} color="#006945" />
-        </TouchableOpacity>
+        {moaqebStatus.isMoaqeb ? (
+          <TouchableOpacity
+            style={[styles.headerBtn, styles.headerBtnMoaqeb]}
+            onPress={() => router.push('/mueaqib/marketplace')}
+          >
+            <Ionicons name="briefcase" size={19} color="#FFFFFF" />
+          </TouchableOpacity>
+        ) : (
+          <View style={{ width: 38 }} />
+        )}
       </View>
 
       {/* Segmented Tabs */}
@@ -229,6 +272,28 @@ export default function MueaqibHome() {
           />
         }
       >
+        {/* Prominent Moaqeb-Only Portal Banner */}
+        {moaqebStatus.isMoaqeb && (
+          <TouchableOpacity
+            style={styles.moaqebPortalBanner}
+            activeOpacity={0.9}
+            onPress={() => router.push('/mueaqib/marketplace')}
+          >
+            <View style={styles.moaqebBannerIcon}>
+              <Ionicons name="briefcase" size={22} color="#005C3C" />
+            </View>
+            <View style={styles.moaqebBannerTextWrap}>
+              <Text style={styles.moaqebBannerTitle}>بوابة المعقّبين المعتمدين</Text>
+              <Text style={styles.moaqebBannerSub}>
+                تصفح الطلبات المتاحة وإدارة مهامك ({moaqebStatus.services.length || services.length} خدمات مصرّح بها)
+              </Text>
+            </View>
+            <View style={styles.moaqebBannerArrow}>
+              <Ionicons name="chevron-back" size={18} color="#FFFFFF" />
+            </View>
+          </TouchableOpacity>
+        )}
+
         {loading ? (
           <View style={styles.loadingBox}>
             <ActivityIndicator size="large" color={oasisColors.primary} />
@@ -241,13 +306,11 @@ export default function MueaqibHome() {
               <View style={styles.deckHintRow}>
                 <Ionicons
                   name={isDeckExpanded ? 'albums' : 'layers'}
-                  size={18}
+                  size={17}
                   color="#006945"
                 />
                 <Text style={styles.deckHintText}>
-                  {isDeckExpanded
-                    ? 'اضغط على أي بطاقة لطيّها مجدداً أو اطلب الخدمة'
-                    : 'اضغط على البطاقات المكدسة لفتحها واستعراض الخدمات'}
+                  اضغط على أي خدمة لعرضها وسط الشاشة وطلبها فوراً
                 </Text>
               </View>
               <TouchableOpacity
@@ -257,7 +320,7 @@ export default function MueaqibHome() {
               >
                 <Ionicons
                   name={isDeckExpanded ? 'contract-outline' : 'expand-outline'}
-                  size={15}
+                  size={14}
                   color={isDeckExpanded ? '#005C3C' : '#FFFFFF'}
                 />
                 <Text
@@ -278,7 +341,6 @@ export default function MueaqibHome() {
                 ensureAnims(services.length, isDeckExpanded);
                 const anim = cardAnimsRef.current[index] || new Animated.Value(isDeckExpanded ? 1 : 0);
 
-                // Subtle stacked scale depth when collapsed, full 1.0 when expanded
                 const depthFromFront = Math.max(0, services.length - 1 - index);
                 const collapsedScale = Math.max(0.95, 1 - depthFromFront * 0.007);
                 const scale = anim.interpolate({
@@ -286,8 +348,6 @@ export default function MueaqibHome() {
                   outputRange: [collapsedScale, 1],
                 });
 
-                const isTopOfStack = index === services.length - 1;
-                // Overlap only the lower decorative skirt (-18px) so every card's icon & title remain 100% visible
                 const overlapMargin = index === 0 ? 0 : isDeckExpanded ? 10 : -18;
 
                 return (
@@ -304,7 +364,7 @@ export default function MueaqibHome() {
                   >
                     <TouchableOpacity
                       activeOpacity={0.92}
-                      onPress={toggleDeck}
+                      onPress={() => openSpotlight(service, index)}
                       style={[
                         styles.stackCard,
                         !isDeckExpanded && styles.stackCardCollapsed,
@@ -315,7 +375,7 @@ export default function MueaqibHome() {
                         },
                       ]}
                     >
-                      {/* Compact Always-Visible Header Strip (Icon + Service Name + Order) */}
+                      {/* Compact Always-Visible Header Strip */}
                       <View style={styles.cardHeaderRow}>
                         <View style={[styles.iconBadge, { backgroundColor: palette.bg }]}>
                           <Ionicons
@@ -329,11 +389,6 @@ export default function MueaqibHome() {
                           <Text style={styles.cardTitle} numberOfLines={1}>
                             {service.name}
                           </Text>
-                          {!isDeckExpanded && isTopOfStack && (
-                            <Text style={styles.tapPrompt}>
-                              اضغط لفرد البطاقات وطلب الخدمة
-                            </Text>
-                          )}
                         </View>
 
                         <View style={[styles.orderChip, { backgroundColor: palette.bg }]}>
@@ -343,10 +398,10 @@ export default function MueaqibHome() {
                         </View>
                       </View>
 
-                      {/* Expanded Content: Full Description + Request CTA */}
+                      {/* Expanded Content when deck is fanned out */}
                       {isDeckExpanded && (
                         <View style={styles.expandedBody}>
-                          <Text style={styles.cardDescription} numberOfLines={4}>
+                          <Text style={styles.cardDescription} numberOfLines={3}>
                             {service.description || 'معاملات وخدمات تعقيب متكاملة وسريعة.'}
                           </Text>
                           <View style={styles.cardFooterRow}>
@@ -355,14 +410,14 @@ export default function MueaqibHome() {
                               onPress={() => openServiceRequest(service)}
                               activeOpacity={0.85}
                             >
-                              <Ionicons name="paper-plane-outline" size={16} color="#FFFFFF" />
-                              <Text style={styles.requestCtaText}>تفاصيل وطلب الخدمة</Text>
+                              <Ionicons name="paper-plane-outline" size={15} color="#FFFFFF" />
+                              <Text style={styles.requestCtaText}>طلب الخدمة الآن</Text>
                             </TouchableOpacity>
                             <TouchableOpacity
                               style={styles.foldHintBtn}
-                              onPress={toggleDeck}
+                              onPress={() => openSpotlight(service, index)}
                             >
-                              <Ionicons name="chevron-up" size={18} color="#4D5D73" />
+                              <Ionicons name="eye-outline" size={17} color="#203044" />
                             </TouchableOpacity>
                           </View>
                         </View>
@@ -453,6 +508,94 @@ export default function MueaqibHome() {
         )}
       </ScrollView>
 
+      {/* Centered Spotlight Card Modal when any service is selected */}
+      <Modal
+        visible={!!spotlightService}
+        transparent
+        animationType="fade"
+        onRequestClose={closeSpotlight}
+      >
+        <Pressable style={styles.spotlightBackdrop} onPress={closeSpotlight}>
+          <Pressable onPress={(e) => e.stopPropagation()} style={styles.spotlightCardHolder}>
+            {spotlightService && (
+              <Animated.View
+                style={[
+                  styles.spotlightCard,
+                  {
+                    borderTopColor: activeSpotlightPalette.accent,
+                    transform: [{ scale: spotlightScale }],
+                  },
+                ]}
+              >
+                <View style={styles.spotlightTopRow}>
+                  <TouchableOpacity style={styles.spotlightCloseBtn} onPress={closeSpotlight}>
+                    <Ionicons name="close" size={20} color="#203044" />
+                  </TouchableOpacity>
+                  <View
+                    style={[
+                      styles.spotlightOrderChip,
+                      { backgroundColor: activeSpotlightPalette.bg },
+                    ]}
+                  >
+                    <Text
+                      style={[
+                        styles.spotlightOrderText,
+                        { color: activeSpotlightPalette.badgeText },
+                      ]}
+                    >
+                      خدمة #{String(spotlightService.index + 1).padStart(2, '0')}
+                    </Text>
+                  </View>
+                </View>
+
+                <View style={styles.spotlightHeader}>
+                  <View
+                    style={[
+                      styles.spotlightIconCircle,
+                      { backgroundColor: activeSpotlightPalette.bg },
+                    ]}
+                  >
+                    <Ionicons
+                      name={(spotlightService.service.icon || 'document-text-outline') as any}
+                      size={30}
+                      color={activeSpotlightPalette.accent}
+                    />
+                  </View>
+                  <Text style={styles.spotlightTitle}>{spotlightService.service.name}</Text>
+                </View>
+
+                <ScrollView
+                  style={styles.spotlightDescScroll}
+                  showsVerticalScrollIndicator={false}
+                >
+                  <Text style={styles.spotlightDesc}>
+                    {spotlightService.service.description ||
+                      'معاملات وخدمات تعقيب متكاملة وسريعة بإشراف معقّبين معتمدين.'}
+                  </Text>
+                </ScrollView>
+
+                <View style={styles.spotlightActions}>
+                  <TouchableOpacity
+                    style={[
+                      styles.spotlightPrimaryBtn,
+                      { backgroundColor: activeSpotlightPalette.accent },
+                    ]}
+                    activeOpacity={0.85}
+                    onPress={() => openServiceRequest(spotlightService.service)}
+                  >
+                    <Ionicons name="paper-plane" size={17} color="#FFFFFF" />
+                    <Text style={styles.spotlightPrimaryText}>طلب الخدمة الآن</Text>
+                  </TouchableOpacity>
+                  <TouchableOpacity style={styles.spotlightCancelBtn} onPress={closeSpotlight}>
+                    <Text style={styles.spotlightCancelText}>إغلاق</Text>
+                  </TouchableOpacity>
+                </View>
+              </Animated.View>
+            )}
+          </Pressable>
+        </Pressable>
+      </Modal>
+
       <BottomNav />
     </View>
   );
@@ -483,6 +626,10 @@ const styles = StyleSheet.create({
     borderColor: '#C9DEFF',
     alignItems: 'center',
     justifyContent: 'center',
+  },
+  headerBtnMoaqeb: {
+    backgroundColor: '#006945',
+    borderColor: '#006945',
   },
   headerCenter: {
     flex: 1,
@@ -539,6 +686,46 @@ const styles = StyleSheet.create({
     paddingTop: 8,
     paddingBottom: 110,
   },
+  moaqebPortalBanner: {
+    flexDirection: 'row-reverse',
+    alignItems: 'center',
+    backgroundColor: '#006945',
+    borderRadius: 15,
+    padding: 13,
+    marginBottom: 14,
+    gap: 12,
+  },
+  moaqebBannerIcon: {
+    width: 42,
+    height: 42,
+    borderRadius: 12,
+    backgroundColor: '#00FEAD',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  moaqebBannerTextWrap: {
+    flex: 1,
+    alignItems: 'flex-end',
+  },
+  moaqebBannerTitle: {
+    fontSize: 15,
+    fontWeight: '800',
+    color: '#FFFFFF',
+  },
+  moaqebBannerSub: {
+    fontSize: 11,
+    color: '#C9FFDF',
+    marginTop: 2,
+    textAlign: 'right',
+  },
+  moaqebBannerArrow: {
+    width: 30,
+    height: 30,
+    borderRadius: 9999,
+    backgroundColor: 'rgba(255,255,255,0.18)',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
   loadingBox: {
     marginTop: 60,
     alignItems: 'center',
@@ -552,7 +739,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row-reverse',
     alignItems: 'center',
     justifyContent: 'space-between',
-    marginBottom: 14,
+    marginBottom: 12,
     gap: 8,
   },
   deckHintRow: {
@@ -573,7 +760,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 5,
     backgroundColor: '#006945',
-    paddingHorizontal: 12,
+    paddingHorizontal: 11,
     paddingVertical: 7,
     borderRadius: 9999,
   },
@@ -581,7 +768,7 @@ const styles = StyleSheet.create({
     backgroundColor: '#00FEAD',
   },
   deckToggleText: {
-    fontSize: 12,
+    fontSize: 11,
     fontWeight: '700',
     color: '#FFFFFF',
   },
@@ -590,7 +777,7 @@ const styles = StyleSheet.create({
   },
   deckContainer: {
     paddingTop: 4,
-    paddingBottom: 16,
+    paddingBottom: 14,
   },
   stackCardWrapper: {
     width: '100%',
@@ -633,12 +820,6 @@ const styles = StyleSheet.create({
     color: '#203044',
     textAlign: 'right',
   },
-  tapPrompt: {
-    fontSize: 11,
-    color: '#006945',
-    fontWeight: '600',
-    marginTop: 2,
-  },
   orderChip: {
     paddingHorizontal: 8,
     paddingVertical: 3,
@@ -649,8 +830,8 @@ const styles = StyleSheet.create({
     fontWeight: '800',
   },
   expandedBody: {
-    marginTop: 12,
-    paddingTop: 12,
+    marginTop: 10,
+    paddingTop: 10,
     borderTopWidth: 1,
     borderTopColor: '#EAF1FF',
   },
@@ -658,32 +839,32 @@ const styles = StyleSheet.create({
     fontSize: 13,
     color: '#4D5D73',
     textAlign: 'right',
-    lineHeight: 21,
-    marginBottom: 14,
+    lineHeight: 20,
+    marginBottom: 12,
   },
   cardFooterRow: {
     flexDirection: 'row-reverse',
     alignItems: 'center',
     justifyContent: 'space-between',
-    gap: 10,
+    gap: 8,
   },
   requestCtaBtn: {
     flex: 1,
     flexDirection: 'row-reverse',
     alignItems: 'center',
     justifyContent: 'center',
-    gap: 8,
-    paddingVertical: 11,
-    borderRadius: 11,
+    gap: 6,
+    paddingVertical: 10,
+    borderRadius: 10,
   },
   requestCtaText: {
     color: '#FFFFFF',
-    fontSize: 14,
+    fontSize: 13,
     fontWeight: '700',
   },
   foldHintBtn: {
-    width: 40,
-    height: 40,
+    width: 38,
+    height: 38,
     borderRadius: 10,
     backgroundColor: '#EAF1FF',
     borderWidth: 1,
@@ -794,5 +975,113 @@ const styles = StyleSheet.create({
     color: '#68788F',
     textAlign: 'right',
     marginTop: 8,
+  },
+  // Centered Spotlight Card Modal
+  spotlightBackdrop: {
+    flex: 1,
+    backgroundColor: 'rgba(0, 15, 33, 0.62)',
+    justifyContent: 'center',
+    alignItems: 'center',
+    paddingHorizontal: 20,
+  },
+  spotlightCardHolder: {
+    width: '100%',
+    maxWidth: 400,
+  },
+  spotlightCard: {
+    backgroundColor: '#FFFFFF',
+    borderRadius: 22,
+    borderWidth: 1,
+    borderColor: '#C9DEFF',
+    borderTopWidth: 5,
+    padding: 20,
+    shadowColor: '#000F21',
+    shadowOffset: { width: 0, height: 12 },
+    shadowOpacity: 0.25,
+    shadowRadius: 24,
+    elevation: 12,
+  },
+  spotlightTopRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginBottom: 14,
+  },
+  spotlightCloseBtn: {
+    width: 34,
+    height: 34,
+    borderRadius: 10,
+    backgroundColor: '#EAF1FF',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  spotlightOrderChip: {
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+    borderRadius: 9999,
+  },
+  spotlightOrderText: {
+    fontSize: 11,
+    fontWeight: '800',
+  },
+  spotlightHeader: {
+    alignItems: 'center',
+    gap: 10,
+    marginBottom: 14,
+  },
+  spotlightIconCircle: {
+    width: 64,
+    height: 64,
+    borderRadius: 18,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  spotlightTitle: {
+    fontSize: 19,
+    fontWeight: '800',
+    color: '#203044',
+    textAlign: 'center',
+  },
+  spotlightDescScroll: {
+    maxHeight: 190,
+    backgroundColor: '#F4F6FF',
+    borderRadius: 12,
+    borderWidth: 1,
+    borderColor: '#DCE9FF',
+    padding: 14,
+    marginBottom: 18,
+  },
+  spotlightDesc: {
+    fontSize: 13.5,
+    color: '#4D5D73',
+    textAlign: 'right',
+    lineHeight: 22,
+  },
+  spotlightActions: {
+    gap: 8,
+  },
+  spotlightPrimaryBtn: {
+    flexDirection: 'row-reverse',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 8,
+    paddingVertical: 14,
+    borderRadius: 12,
+  },
+  spotlightPrimaryText: {
+    color: '#FFFFFF',
+    fontSize: 15,
+    fontWeight: '800',
+  },
+  spotlightCancelBtn: {
+    paddingVertical: 11,
+    borderRadius: 12,
+    backgroundColor: '#EAF1FF',
+    alignItems: 'center',
+  },
+  spotlightCancelText: {
+    color: '#203044',
+    fontSize: 13,
+    fontWeight: '700',
   },
 });

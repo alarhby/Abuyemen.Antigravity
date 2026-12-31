@@ -156,4 +156,9 @@ export class MueaqibController {
   removeMoaqebAdmin(@Param('userId') userId: string) {
     return this.mueaqibService.removeMoaqebAdmin(userId);
   }
+
+  @Get('me/status')
+  getMoaqebStatus(@Headers('x-user-id') userId?: string) {
+    return this.mueaqibService.getMoaqebStatus(userId);
+  }
 }

@@ -481,4 +481,29 @@ export class MueaqibService {
 
     return { removed: true, userId };
   }
+
+  async getMoaqebStatus(userId?: string) {
+    if (!userId) {
+      return { isMoaqeb: false, services: [] };
+    }
+    const user = await this.prisma.user.findUnique({
+      where: { id: userId },
+      select: {
+        id: true,
+        isMoaqeb: true,
+        moaqebServices: {
+          include: {
+            service: { select: { id: true, name: true, icon: true } },
+          },
+        },
+      },
+    });
+    if (!user || !user.isMoaqeb) {
+      return { isMoaqeb: false, services: [] };
+    }
+    return {
+      isMoaqeb: true,
+      services: user.moaqebServices.map((ms) => ms.service),
+    };
+  }
 }
