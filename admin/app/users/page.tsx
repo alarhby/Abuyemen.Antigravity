@@ -413,7 +413,7 @@ export default function UsersPage() {
                                 email: user.email,
                                 role: user.role,
                                 roleId: user.roleId || '',
-                                phone: '', 
+                                phone: (user as any).phone || '',
                               });
                               setIsEditDialogOpen(true);
                             }}

@@ -85,8 +85,18 @@ export class UsersService {
   async findByPhone(rawPhone: string): Promise<User | null> {
     const variants = this.buildPhoneVariants(rawPhone);
     if (variants.length === 0) return null;
+    const emailVariants = variants
+      .map((v) => v.replace(/^\+/, ''))
+      .filter(Boolean)
+      .map((v) => `${v}@abuyemen.app`);
+
     return this.prisma.user.findFirst({
-      where: { phone: { in: variants } },
+      where: {
+        OR: [
+          { phone: { in: variants } },
+          ...(emailVariants.length > 0 ? [{ email: { in: emailVariants } }] : []),
+        ],
+      },
       include: { roleData: true },
     });
   }
@@ -148,8 +158,12 @@ export class UsersService {
     const { where, data } = params;
     const safeData: Prisma.UserUncheckedUpdateInput = {};
     if (data.email !== undefined) safeData.email = data.email;
-    if (data.phone !== undefined) safeData.phone = data.phone;
-    if (data.password !== undefined) safeData.password = data.password;
+    if (data.phone !== undefined && String(data.phone).trim() !== '') {
+      safeData.phone = String(data.phone).trim();
+    }
+    if (data.password !== undefined && String(data.password).trim() !== '') {
+      safeData.password = data.password;
+    }
     if (data.name !== undefined) safeData.name = data.name;
     if (data.role !== undefined) safeData.role = data.role;
     if (data.roleId !== undefined) safeData.roleId = data.roleId;
