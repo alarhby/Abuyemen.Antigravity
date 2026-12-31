@@ -280,14 +280,15 @@ export default function MueaqibHome() {
 
                 // Subtle stacked scale depth when collapsed, full 1.0 when expanded
                 const depthFromFront = Math.max(0, services.length - 1 - index);
-                const collapsedScale = Math.max(0.92, 1 - depthFromFront * 0.012);
+                const collapsedScale = Math.max(0.95, 1 - depthFromFront * 0.007);
                 const scale = anim.interpolate({
                   inputRange: [0, 1],
                   outputRange: [collapsedScale, 1],
                 });
 
                 const isTopOfStack = index === services.length - 1;
-                const overlapMargin = index === 0 ? 0 : isDeckExpanded ? 12 : -44;
+                // Overlap only the lower decorative skirt (-18px) so every card's icon & title remain 100% visible
+                const overlapMargin = index === 0 ? 0 : isDeckExpanded ? 10 : -18;
 
                 return (
                   <Animated.View
@@ -306,19 +307,20 @@ export default function MueaqibHome() {
                       onPress={toggleDeck}
                       style={[
                         styles.stackCard,
+                        !isDeckExpanded && styles.stackCardCollapsed,
                         {
-                          borderColor: isDeckExpanded ? '#C9DEFF' : palette.border + '45',
+                          borderColor: isDeckExpanded ? '#C9DEFF' : palette.border + '55',
                           borderTopColor: palette.accent,
-                          borderTopWidth: 4,
+                          borderTopWidth: 3.5,
                         },
                       ]}
                     >
-                      {/* Top Strip / Always Visible Header */}
+                      {/* Compact Always-Visible Header Strip (Icon + Service Name + Order) */}
                       <View style={styles.cardHeaderRow}>
                         <View style={[styles.iconBadge, { backgroundColor: palette.bg }]}>
                           <Ionicons
                             name={(service.icon || 'document-text-outline') as any}
-                            size={22}
+                            size={18}
                             color={palette.accent}
                           />
                         </View>
@@ -329,7 +331,7 @@ export default function MueaqibHome() {
                           </Text>
                           {!isDeckExpanded && isTopOfStack && (
                             <Text style={styles.tapPrompt}>
-                              اضغط هنا لفتح جميع البطاقات ({services.length})
+                              اضغط لفرد البطاقات وطلب الخدمة
                             </Text>
                           )}
                         </View>
@@ -595,25 +597,29 @@ const styles = StyleSheet.create({
   },
   stackCard: {
     backgroundColor: '#FFFFFF',
-    borderRadius: 16,
+    borderRadius: 15,
     borderWidth: 1,
-    paddingHorizontal: 16,
-    paddingVertical: 14,
+    paddingHorizontal: 14,
+    paddingVertical: 11,
     shadowColor: '#203044',
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.07,
-    shadowRadius: 10,
+    shadowOffset: { width: 0, height: -2 },
+    shadowOpacity: 0.08,
+    shadowRadius: 8,
     elevation: 4,
+  },
+  stackCardCollapsed: {
+    paddingTop: 9,
+    paddingBottom: 24,
   },
   cardHeaderRow: {
     flexDirection: 'row-reverse',
     alignItems: 'center',
-    gap: 12,
+    gap: 10,
   },
   iconBadge: {
-    width: 44,
-    height: 44,
-    borderRadius: 12,
+    width: 34,
+    height: 34,
+    borderRadius: 10,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -622,7 +628,7 @@ const styles = StyleSheet.create({
     alignItems: 'flex-end',
   },
   cardTitle: {
-    fontSize: 16,
+    fontSize: 14,
     fontWeight: '800',
     color: '#203044',
     textAlign: 'right',
@@ -634,12 +640,12 @@ const styles = StyleSheet.create({
     marginTop: 2,
   },
   orderChip: {
-    paddingHorizontal: 9,
-    paddingVertical: 4,
+    paddingHorizontal: 8,
+    paddingVertical: 3,
     borderRadius: 9999,
   },
   orderChipText: {
-    fontSize: 11,
+    fontSize: 10,
     fontWeight: '800',
   },
   expandedBody: {
