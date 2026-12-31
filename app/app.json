@@ -2,7 +2,7 @@
   "expo": {
     "name": "Abuyemen News",
     "slug": "app",
-    "version": "1.0.4",
+    "version": "1.0.5",
     "platforms": ["android"],
     "orientation": "portrait",
     "icon": "./assets/icon.png",
